@@ -53,19 +53,19 @@ const footerData = footer as FooterData;
               {company.postal_address && <p>{company.postal_address}</p>}
               {company.phone && (
               <p>
-                <a href={`tel:${company.phone}`} class="hover:text-primary transition-colors">
+                <a href={`tel:${company.phone}`} class="inline-block py-1.5 hover:text-primary transition-colors">
                   {company.phone}
                 </a>
               </p>
               )}
               <p>
-                <a href={`mailto:${company.contact_email_address}`} class="hover:text-primary transition-colors">
+                <a href={`mailto:${company.contact_email_address}`} class="inline-block py-1.5 hover:text-primary transition-colors">
                   {company.contact_email_address}
                 </a>
               </p>
               {company.instagram_url && (
               <p>
-                <a href={company.instagram_url} target="_blank" rel="noopener me" class="hover:text-primary transition-colors">
+                <a href={company.instagram_url} target="_blank" rel="noopener me" class="inline-block py-1.5 hover:text-primary transition-colors">
                   Instagram
                 </a>
               </p>
