@@ -255,7 +255,6 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
               id="mobile-navigation-menu"
               role="region"
               aria-label="Menu"
-              aria-hidden={!isMobileMenuOpen}
             >
               <ul
                 className="lg:flex grid items-center gap-0 lg:gap-1.5 list-none lg:p-0 m-0 mb-6 lg:mb-0"
@@ -335,7 +334,6 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
                             } lg:group-hover:opacity-100 lg:group-hover:visible lg:group-hover:translate-y-0`}
                             role="menu"
                             aria-labelledby={`dropdown-button-${i}`}
-                            aria-hidden={openDropdown !== i}
                           >
                             <ul>
                               {item.link === "/blog/" ? (
