@@ -23,8 +23,8 @@
   --color-alert: #ff7a6b; /* Erreur */
 
   /* Typographie */
-  --font-display: "Cal Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cal Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* Rayons (planche 13) : boutons 14, cartes 20, grands blocs 28 */
   --radius-button: 14px;

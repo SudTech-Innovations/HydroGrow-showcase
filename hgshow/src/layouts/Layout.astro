@@ -1,4 +1,8 @@
 ---
+// Polices et icônes servies par le site : aucun appel à un service tiers
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource/cal-sans/400.css";
+import "@phosphor-icons/web/regular";
 import "../styles/global.css";
 import { getCollection } from "astro:content";
 import { SEO } from "astro-seo";
@@ -111,10 +115,6 @@ const blogTags = [...new Set((await getCollection("blog", ({ data }) => !data.dr
     />
     <script type="application/ld+json" set:html={structuredData} is:inline />
     <!-- Icônes : traits arrondis, un seul ton (charte v2, planche 13) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cal+Sans&display=swap" />
-    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
     <script is:inline>
       // Le balisage utilise `ph-xxx` seul ; Phosphor v2 exige aussi la classe `ph`.
       document.addEventListener("DOMContentLoaded", function () {
