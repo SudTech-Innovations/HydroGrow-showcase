@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import Button from "../../shared/Button.astro";
 
 // Define TypeScript interfaces
@@ -78,9 +79,11 @@ const hasPrice = price !== undefined && price !== null && price !== "";
             </p>
             <!-- Strikethrough Vector -->
             <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20">
-              <img
+              <Image
                 src="/images/pricing/Vector1.svg"
                 alt="Strikethrough"
+                width={80}
+                height={11}
                 loading="lazy"
                 class="w-auto h-auto"
               />

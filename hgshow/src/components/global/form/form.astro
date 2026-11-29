@@ -1,5 +1,7 @@
 ---
 import Button from "../../shared/Button.astro";
+import { Image } from "astro:assets";
+import { resolveImage } from "../../../shared/images";
 import companyData from "@data/company.json";
 
 const company = companyData as any;
@@ -110,7 +112,7 @@ const currentCreator: CreatorInfo = creator ? { ...defaultCreator, ...creator } 
                   {displayAddress.heading}
                 </h3>
                 <div class="flex items-start gap-2 text-gray-600 hover:text-gray-900 transition-colors">
-                  <img
+                  <Image
                     src={displayAddress.image || "/images/default-address.png"}
                     alt={displayAddress.image_alt || "Address icon"}
                     loading="lazy"
@@ -134,7 +136,7 @@ const currentCreator: CreatorInfo = creator ? { ...defaultCreator, ...creator } 
                   href={`tel:${displayPhone.cell}`}
                   class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
                 >
-                  <img
+                  <Image
                     src={displayPhone.image || "/images/default-phone.png"}
                     alt={displayPhone.image_alt || "Phone icon"}
                     loading="lazy"
@@ -156,7 +158,7 @@ const currentCreator: CreatorInfo = creator ? { ...defaultCreator, ...creator } 
                   href={`mailto:${displayEmail.email}`}
                   class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
                 >
-                  <img
+                  <Image
                     src={displayEmail.image || "/images/default-email.png"}
                     alt={displayEmail.image_alt || "Email icon"}
                     loading="lazy"
@@ -277,9 +279,10 @@ const currentCreator: CreatorInfo = creator ? { ...defaultCreator, ...creator } 
           <!-- Avatar -->
           <div class="relative shrink-0 text-center">
             <div class="w-32 h-32 sm:w-40 sm:h-40 rounded-[20px] overflow-hidden shadow-lg ring-4 ring-primary/20 bg-primary/10 mx-auto">
-              <img
-                src={currentCreator.image || "/images/team/nicolas.webp"}
+              <Image
+                src={resolveImage(currentCreator.image || "/images/team/nicolas.webp")}
                 alt={currentCreator.image_alt || currentCreator.name || "Photo"}
+                width={320}
                 class="w-full h-full object-cover"
                 loading="lazy"
               />

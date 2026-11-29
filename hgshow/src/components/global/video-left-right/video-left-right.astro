@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import { resolveImage } from "../../../shared/images";
 import MarkdownIt from "markdown-it";
 import Button from "../../shared/Button.astro";
 import Heading from "../../shared/Heading.astro";
@@ -76,10 +77,11 @@ const { title, description, button, video } = Astro.props;
           <div class="relative img-float img-float-lg">
             <div class="rounded-[28px] overflow-hidden relative">
               <Image
-                src={video.image}
+                src={resolveImage(video.image)}
                 alt={video.image_alt}
                 width={648}
-                height={400}
+                widths={[480, 648, 1296]}
+                sizes="(min-width: 1024px) 648px, 100vw"
                 class="w-full"
                 loading="lazy"
               />

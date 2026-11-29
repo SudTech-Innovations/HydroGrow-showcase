@@ -1,6 +1,7 @@
 ---
 import Button from "@components/shared/Button.astro";
 import { Image } from "astro:assets";
+import { resolveImage } from "../../../shared/images";
 import MarkdownIt from "markdown-it";
 import Heading from "../../shared/Heading.astro";
 import DotGrid from "../../shared/DotGrid.astro";
@@ -35,11 +36,12 @@ const { image, image_alt, title, description, button, reversed, landscape, stats
             <div class="relative z-10 overflow-hidden rounded-[28px] bg-gray-50 ring-1 ring-pixel/40">
               <Image
                 class="w-full h-auto object-cover"
-                src={image}
+                src={resolveImage(image)}
                 alt={image_alt}
                 loading="lazy"
-                width={landscape ? 1600 : 696}
-                height={landscape ? 893 : 752}
+                width={landscape ? 1600 : 1392}
+                widths={[480, 800, 1200, 1600]}
+                sizes="(min-width: 1024px) 50vw, 100vw"
               />
             </div>
           </div>

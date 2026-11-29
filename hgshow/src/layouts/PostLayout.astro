@@ -3,7 +3,8 @@ import PostSummary from "@components/blog/summary.astro";
 import Heading from "@components/shared/Heading.astro";
 import Layout, { type SEOProps } from "@layouts/Layout.astro";
 import type { MarkdownLayoutProps } from "astro";
-import { Image } from "astro:assets";
+import { getImage, Image } from "astro:assets";
+import { resolveImage } from "../shared/images";
 import { getCollection } from "astro:content";
 
 type Props =
@@ -56,11 +57,13 @@ const relatedPosts = allPosts
   .sort((a, b) => score(b.data.tags) - score(a.data.tags) || b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
 
-// L'image de couverture de l'article sert aussi d'aperçu de partage (Open Graph)
+// L'image de couverture de l'article sert aussi d'aperçu de partage (Open Graph), en JPEG de 1200 px
+const cover = featured_image?.image ? resolveImage(featured_image.image) : null;
+const shareImage = cover && typeof cover !== "string" ? (await getImage({ src: cover, width: 1200, format: "jpg" })).src : cover;
 const seo = {
   ...(props.seo ?? {}),
   page_description: props.seo?.page_description ?? null,
-  featured_image: featured_image?.image ?? props.seo?.featured_image ?? null,
+  featured_image: shareImage ?? props.seo?.featured_image ?? null,
   featured_image_alt: featured_image?.image_alt ?? props.seo?.featured_image_alt ?? null,
   open_graph_type: "article",
 } as SEOProps;
@@ -70,7 +73,7 @@ const jsonLd = {
   "@type": "BlogPosting",
   headline: title,
   description: seo.page_description,
-  image: featured_image?.image ? new URL(featured_image.image, siteUrl).toString() : undefined,
+  image: shareImage ? new URL(shareImage, siteUrl).toString() : undefined,
   datePublished: new Date(date).toISOString(),
   dateModified: new Date(updated ?? date).toISOString(),
   inLanguage: "fr-FR",
@@ -132,8 +135,9 @@ const jsonLd = {
                 <div class="max-w-[1200px] max-h-96  lg:max-h-[666px] w-full h-[666px]">
                   <Image
                     width={1200}
-                    height={666}
-                    src={featured_image.image}
+                    widths={[640, 1200, 1600]}
+                    sizes="(min-width: 1024px) 1200px, (min-width: 690px) 100vw, 690px"
+                    src={resolveImage(featured_image.image)}
                     class="w-full h-full  max-w-full max-h-full object-cover rounded-[20px]"
                     alt={featured_image.image_alt}
                   />

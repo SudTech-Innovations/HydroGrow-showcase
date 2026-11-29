@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import { resolveImage } from "../../shared/images";
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
@@ -19,11 +20,12 @@ const {
   <a data-astro-prefetch href={`/blog/${slug}/`} class="block aspect-4/3 overflow-hidden" tabindex="-1">
     <Image
       transition:persist={`blog-image-${slug}`}
-      src={thumb_image.image}
+      src={resolveImage(thumb_image.image)}
       alt={thumb_image.image_alt || title}
       loading="lazy"
-      width={400}
-      height={300}
+      width={800}
+      widths={[400, 800]}
+      sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
       format="avif"
       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
     />

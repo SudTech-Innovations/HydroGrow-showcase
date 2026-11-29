@@ -2,6 +2,7 @@
 import Modal from "@components/shared/Modal.astro";
 import VideoPlayer from "@components/shared/VideoPlayer.astro";
 import { Image } from "astro:assets";
+import { resolveImage } from "../../../shared/images";
 import Rings from "@components/shared/Rings.astro";
 import DotGrid from "@components/shared/DotGrid.astro";
 
@@ -36,10 +37,11 @@ export interface Props {
             {
               image && (
                 <Image
-                  src={image}
+                  src={resolveImage(image)}
                   alt={image_alt}
                   width={1200}
-                  height={675}
+                  widths={[640, 1200, 1600]}
+                  sizes="(min-width: 1024px) 1000px, 100vw"
                   class="w-full"
                   loading="lazy"
                 />

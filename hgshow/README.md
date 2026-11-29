@@ -19,7 +19,7 @@ npm run dev
 | Articles de blog | `src/content/blog/` (voir `BLOG-CONSIGNES.md`) |
 | Mentions légales et confidentialité | `src/pages/` |
 | Navigation, pied de page, coordonnées, FAQ | `data/` |
-| Images | `public/images/` |
+| Images | `src/assets/images/` (photos, optimisées au build), `public/images/` (logos, SVG, favicons) |
 
 L'URL de production est définie dans `astro.config.mjs` et `public/robots.txt`.
 

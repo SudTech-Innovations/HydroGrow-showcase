@@ -25,7 +25,8 @@ export const DOSSIERS = {
   exports: resolve(ici, "../exports"),
   projets: resolve(ici, "../projets"),
   medias: resolve(ici, "../medias"),
-  images: resolve(ici, "../../hgshow/public/images"),
+  images: resolve(ici, "../../hgshow/src/assets/images"), // photos optimisées par le site
+  imagesPubliques: resolve(ici, "../../hgshow/public/images"), // logos, SVG, favicons
   blog: resolve(ici, "../../hgshow/src/content/blog"),
 };
 for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports]) mkdirSync(d, { recursive: true });
@@ -201,7 +202,8 @@ async function fichiersImages(base, prefixe, sous = "") {
   return out;
 }
 export async function images() {
-  return { medias: await fichiersImages(DOSSIERS.medias, "/medias"), site: await fichiersImages(DOSSIERS.images, "/images") };
+  const site = await Promise.all([DOSSIERS.images, DOSSIERS.imagesPubliques].map((d) => fichiersImages(d, "/images")));
+  return { medias: await fichiersImages(DOSSIERS.medias, "/medias"), site: site.flat().sort() };
 }
 
 // Lecture volontairement simple du front matter des articles (une clé par ligne)
@@ -479,7 +481,9 @@ export function demarrer(port = PORT) {
     try {
       if (url.pathname.startsWith("/api/")) return await api(req, res, url);
       if (url.pathname.startsWith("/images/")) {
-        const p = dans(DOSSIERS.images, url.pathname.slice(8));
+        const rel = url.pathname.slice(8);
+        const photo = dans(DOSSIERS.images, rel);
+        const p = photo && existsSync(photo) ? photo : dans(DOSSIERS.imagesPubliques, rel);
         return p ? servirFichier(res, p) : res.writeHead(403).end();
       }
       if (url.pathname.startsWith("/medias/")) {

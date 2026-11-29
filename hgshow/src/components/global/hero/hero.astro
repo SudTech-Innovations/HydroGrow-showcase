@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import { resolveImage } from "../../../shared/images";
 import Button from "../../shared/Button.astro";
 import Heading from "../../shared/Heading.astro";
 import Text from "../../shared/Text.astro";
@@ -84,10 +85,11 @@ const hasSingleImage = image && image_alt;
                 {
                   heroImage?.image && (
                     <Image
-                      src={heroImage.image}
+                      src={resolveImage(heroImage.image)}
                       alt={heroImage.image_alt || ""}
                       width={600}
-                      height={400}
+                      widths={[300, 600, 900]}
+                      sizes="(min-width: 1024px) 300px, 40vw"
                       fetchpriority={i === 0 ? 'high' : undefined}
                       class="w-full h-full object-cover rounded-[28px] bg-deep shadow-xl ring-1 ring-pixel/50"
                       loading="eager"
@@ -104,10 +106,11 @@ const hasSingleImage = image && image_alt;
         /* Single Image Layout (Original Style) */
         <div class="max-w-3xl flex-none sm:max-w-5xl lg:max-w-none img-float img-float-lg">
           <Image
-            src={image}
+            src={resolveImage(image)}
             alt={image_alt || ""}
             width={1400}
-            height={1159}
+            widths={[640, 960, 1400]}
+            sizes="(min-width: 1280px) 680px, (min-width: 1024px) 560px, 100vw"
             loading={"eager"}
             fetchpriority="high"
             class="h-auto w-full max-w-full lg:w-[560px] xl:w-[680px] rounded-[28px] bg-deep shadow-xl ring-1 ring-pixel/50"

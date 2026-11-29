@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import footer from "../../../data/footer.json";
 import companyData from "@data/company.json";
 
@@ -38,9 +39,11 @@ const footerData = footer as FooterData;
         <div class="w-full lg:w-1/3 px-4 order-2 lg:order-1 lg:mr-auto">
           <div class="mt-7 md:mt-0 text-center lg:text-left sm:text-left">
             <a data-astro-prefetch href={footerData.logo_url} class="inline-block mb-6 sm:mb-5">
-              <img
+              <Image
                 src={footerData.logo}
                 alt="HydroGrow"
+                width={225}
+                height={48}
                 class="h-12 w-auto max-w-full"
               />
             </a>

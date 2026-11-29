@@ -150,7 +150,7 @@ draft: true
 - **`draft: true`** tant que Nicolas n'a pas validé. Un brouillon n'est pas publié.
 - **`date` et `updated`** : voir « Dates ».
 
-**Image** : format WebP, 1600 × 893 pixels, dans `public/images/blog/`. Plan serré, lumière naturelle, touche bleutée dans les ombres, peu de personnes, pas de banque d'images (charte, « La photographie »).
+**Image** : format WebP, 1600 × 893 pixels, dans `src/assets/images/blog/`. Plan serré, lumière naturelle, touche bleutée dans les ombres, peu de personnes, pas de banque d'images (charte, « La photographie »).
 
 **Mots-clés `tags`** : 3 par article, choisis de préférence dans cette liste. Ils alimentent le bloc « À lire aussi » et le menu du blog. Un nouveau mot-clé doit être ajouté à `data/blog-tag-groups.json`.
 
