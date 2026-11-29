@@ -59,7 +59,7 @@ const relatedPosts = allPosts
 
 // L'image de couverture de l'article sert aussi d'aperçu de partage (Open Graph), en JPEG de 1200 px
 const cover = featured_image?.image ? resolveImage(featured_image.image) : null;
-const shareImage = cover && typeof cover !== "string" ? (await getImage({ src: cover, width: 1200, format: "jpg" })).src : cover;
+const shareImage = cover ? (await getImage({ src: cover, width: 1200, format: "jpg" })).src : null;
 const seo = {
   ...(props.seo ?? {}),
   page_description: props.seo?.page_description ?? null,

@@ -8,6 +8,12 @@ const assets = import.meta.glob<ImageMetadata>("/src/assets/images/**/*.{webp,pn
 
 /**
  * Traduit un chemin écrit dans les contenus (« /images/blog/photo.webp ») en image à optimiser.
- * Un fichier resté dans public/ (SVG, favicon…) garde son chemin.
+ * Le build s'arrête si le fichier n'est pas dans src/assets/images.
  */
-export const resolveImage = (path: string): ImageMetadata | string => assets[`/src/assets${path}`] ?? path;
+export function resolveImage(path: string): ImageMetadata {
+  const image = assets[`/src/assets${path}`];
+  if (!image) {
+    throw new Error(`Image introuvable : « ${path} ». Placez le fichier dans src/assets${path} (webp, png, jpg ou avif).`);
+  }
+  return image;
+}
