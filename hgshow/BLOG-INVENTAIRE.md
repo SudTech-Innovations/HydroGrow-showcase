@@ -30,10 +30,10 @@ Le bloc « À lire aussi » en bas de chaque article est automatique (mots-clés
 |---|---|---|---|---|
 | A01 | [hydroponie ou culture en terre](src/content/blog/pourquoi-passer-a-l-hydroponie.md) | Découvrir | 2 | 5 |
 | A02 | [capteurs hydroponie](src/content/blog/5-donnees-a-surveiller-hydroponie.md) | Pilotage | 3 | 3 |
-| A03 | [pH en hydroponie](src/content/blog/ph-en-hydroponie-pourquoi-quelques-dixiemes-changent-tout.md) | Eau et nutriments | 9 | 8 |
-| A04 | [EC en hydroponie](src/content/blog/ec-en-hydroponie-plus-de-nutriments-ne-veut-pas-dire-plus-de-croissance.md) | Eau et nutriments | 8 | 6 |
+| A03 | [pH en hydroponie](src/content/blog/ph-en-hydroponie-pourquoi-quelques-dixiemes-changent-tout.md) | Eau et nutriments | 10 | 8 |
+| A04 | [EC en hydroponie](src/content/blog/ec-en-hydroponie-plus-de-nutriments-ne-veut-pas-dire-plus-de-croissance.md) | Eau et nutriments | 9 | 6 |
 | A05 | [température de l'eau en hydroponie](src/content/blog/pourquoi-surveiller-temperature-eau-hydroponie.md) | Eau et nutriments | 7 | 6 |
-| A06 | [qualité de l'eau en hydroponie](src/content/blog/qualite-eau-peut-ruiner-culture-hydroponique.md) | Eau et nutriments | 6 | 5 |
+| A06 | [qualité de l'eau en hydroponie](src/content/blog/qualite-eau-peut-ruiner-culture-hydroponique.md) | Eau et nutriments | 7 | 5 |
 | A07 | [consommation d'eau en hydroponie](src/content/blog/economiser-de-leau-grace-a-lhydroponie.md) | Durabilité | 2 | 5 |
 | A08 | [maladies en hydroponie](src/content/blog/hydroponie-maladies-sans-terre-risques.md) | Prévention | 5 | 5 |
 | A09 | [panne de pompe en hydroponie](src/content/blog/panne-de-pompe-culture-en-danger.md) | Prévention | 5 | 5 |
@@ -43,6 +43,7 @@ Le bloc « À lire aussi » en bas de chaque article est automatique (mots-clés
 | A13 | [intelligence artificielle en hydroponie](src/content/blog/comprendre-architecture-ia-nexus.md) | Technologie | 5 | 0 |
 | A14 | [vision par ordinateur en hydroponie](src/content/blog/la-vision-par-ordinateur-au-service-des-plantes.md) | Technologie | 2 | 1 |
 | A15 | [algues en hydroponie](src/content/blog/algues-en-hydroponie.md) | Prévention | 2 | 5 |
+| A16 | [engrais en hydroponie](src/content/blog/engrais-en-hydroponie.md) | Eau et nutriments | 0 | 6 |
 
 ## Variantes du chapitre HydroGrow
 
@@ -56,7 +57,7 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 | Mise en situation | 2 | A09, A10 |
 | Chronologie | 2 | A01, A12 |
 | Avant / avec | 2 | A06, A05 |
-| Duo | 2 | A08, A14 |
+| Duo | 3 | A08, A14, A16 |
 
 ## Fiches
 
@@ -96,7 +97,7 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 - **Textes de lien :** pH en hydroponie ; pH (acidité de l'eau)
 - **Variante HydroGrow :** Étapes
 - **Pointe vers :** A06, A04, A11 ; pages : `/pricing/`, `/contact/`
-- **Reçoit de :** A01, A02, A04, A06, A10, A12, A13, A14, A15
+- **Reçoit de :** A01, A02, A04, A06, A10, A12, A13, A14, A15, A16
 - **Sources :** [logarithmique, selon Penn State](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) ; [Oklahoma State University recommande 5 à 6, souvent 5,5](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [University of Minnesota indique 5,4 à 7](https://extension.umn.edu/how/small-scale-hydroponics) ; [University of Kentucky retient 5,5 à 6,5](https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf) ; [peu alcaline voit son pH changer facilement](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) ; [University of Minnesota](https://extension.umn.edu/how/small-scale-hydroponics) ; [Oklahoma State University](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [Étalonnez le pH-mètre avec des solutions de référence](https://extension.psu.edu/a-water-quality-toolkit-for-greenhouse-and-nursery-production)
 
 ### A04. EC en hydroponie : plus de nutriments, pas plus de croissance
@@ -109,7 +110,7 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 - **Textes de lien :** EC en hydroponie ; EC (concentration en nutriments)
 - **Variante HydroGrow :** Questions du lecteur
 - **Pointe vers :** A03, A06, A02 ; pages : `/pricing/`, `/contact/`
-- **Reçoit de :** A01, A02, A03, A06, A10, A12, A13, A14
+- **Reçoit de :** A01, A02, A03, A06, A10, A12, A13, A14, A16
 - **Sources :** [deux unités équivalentes](https://extension.psu.edu/a-water-quality-toolkit-for-greenhouse-and-nursery-production) ; [les différents sels n'y contribuent pas de la même façon](https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf) ; [d'une croissance ralentie ou de carences (Oklahoma State University)](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [faire flétrir les plantes alors qu'elles sont arrosées (Penn State)](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) ; [Oklahoma State University publie des plages par culture](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [University of Kentucky indique, pour la plupart des plantes en serre](https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf)
 
 ### A05. Température de l'eau en hydroponie : pourquoi la surveiller ?
@@ -135,7 +136,7 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 - **Textes de lien :** qualité de l'eau en hydroponie ; analyse de l'eau
 - **Variante HydroGrow :** Avant / avec
 - **Pointe vers :** A03, A04, A08 ; pages : `/pricing/`, `/contact/`
-- **Reçoit de :** A01, A03, A04, A07, A08, A15
+- **Reçoit de :** A01, A03, A04, A07, A08, A15, A16
 - **Sources :** [Penn State conseille une analyse complète dans un laboratoire accrédité](https://extension.psu.edu/a-water-quality-toolkit-for-greenhouse-and-nursery-production) ; [Oregon State University liste les éléments à faire analyser dans une eau d'irrigation](https://extension.oregonstate.edu/sites/extd8/files/catalog/auto/EM9522.pdf) ; [gêne l'absorption du potassium, du calcium et du magnésium](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) ; [Oklahoma State University publie des valeurs acceptables dans l'eau de départ](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [surveiller l'eau et, si nécessaire, la traiter](https://doi.org/10.3390/ijerph120707457)
 
 ### A07. Hydroponie et eau : quelle économie peut-on vraiment attendre ?
@@ -254,6 +255,19 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 - **Pointe vers :** A09, A05, A08, A03, A06 ; pages : `/pricing/`, `/contact/`
 - **Reçoit de :** A07, A09
 - **Sources :** [UConn rappelle que les algues ont besoin d'eau, de lumière et d'éléments minéraux pour pousser](https://ipm.cahnr.uconn.edu/managing-algae-in-the-greenhouse/) ; [Oklahoma State University note qu'une eau peu profonde et stagnante, riche en nutriments, favorise leur croissance](https://extension.okstate.edu/fact-sheets/algae-control-for-greenhouse-production) ; [UConn signale que des algues abondantes sur les allées présentent un risque de chute](https://ipm.cahnr.uconn.edu/managing-algae-in-the-greenhouse/) ; [Oklahoma State University conseille de couvrir les bacs hydroponiques d'un couvercle ou d'un plastique noir](https://extension.okstate.edu/fact-sheets/algae-control-for-greenhouse-production) ; [La bibliothèque horticole de l'Université de Washington fait de l'exclusion de la lumière la priorité](https://depts.washington.edu/hortlib/pal/eliminating-algae-in-hydroponic-systems/)
+
+### A16. Engrais en hydroponie : bien les choisir
+
+- **Adresse :** `/blog/engrais-en-hydroponie/` (brouillon)
+- **Description :** Engrais en hydroponie : format, étiquette, stade de culture, produits organiques et stockage. Les repères pour choisir et ajuster vos apports.
+- **Mot-clé principal :** engrais en hydroponie
+- **Mots-clés secondaires :** choisir ses engrais, NPK, solution mère, calcium et magnésium, engrais organique, stades de culture, stockage
+- **Faire un lien ici quand :** on parle de choisir, comparer, préparer ou stocker des engrais
+- **Textes de lien :** engrais en hydroponie ; choisir ses engrais
+- **Variante HydroGrow :** Duo
+- **Pointe vers :** A06, A04, A03 ; pages : `/pricing/`, `/contact/`
+- **Reçoit de :** aucun pour l'instant. **À la publication**, ajouter un lien depuis A04 (fin du premier paragraphe sous « Ce que l'EC mesure ») et A06 (fin de la section sur le prélèvement) : la construction refuse les liens vers un brouillon.
+- **Sources :** [une fiche d'Ohio State University sur la tomate sous serre](https://cfaes.osu.edu/fact-sheet/hydroponic-nutrient-solution-optimized-greenhouse-tomato-production) ; [Penn State Extension sur le calcium et le magnésium](https://extension.psu.edu/hydroponics-systems-nutrient-solution-programs-and-recipes) ; [lecture d'une étiquette (Clemson)](https://hgic.clemson.edu/factsheet/reading-a-fertilizer-label/) ; [essai sur laitue (Chowdhury et al., 2024)](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2024.1401089/full) ; [essai sur laitue en NFT (Hooks et al., 2022)](https://www.maxapress.com/article/doi/10.48130/TIH-2022-0001) ; [stockage des engrais (UF/IFAS)](https://edis.ifas.ufl.edu/publication/AG494/pdf)
 
 ## Pages du site à cibler
 
