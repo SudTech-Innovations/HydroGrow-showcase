@@ -4,9 +4,9 @@ updated: 2026-11-30
 title: "Température de l'eau en hydroponie : pourquoi la surveiller ?"
 tags: ["eau", "capteurs", "racines"]
 author: "Équipe HydroGrow"
-thumb_image: { image: /images/blog/hydroponie-temperature.webp, image_alt: Sonde de température dans les racines }
-featured_image: { image: /images/blog/hydroponie-temperature.webp, image_alt: Température de la solution nutritive }
-seo: { page_description: "Température de l'eau en hydroponie : effet sur les racines et l'oxygène dissous, repères à adapter et intérêt de la mesure continue.", canonical_url: , featured_image: /images/blog/hydroponie-temperature.webp, featured_image_alt: Température eau hydroponie, author_twitter_handle: , open_graph_type: article, no_index: false }
+thumb_image: { image: /images/blog/hydroponie-temperature.webp, image_alt: "Sonde de température en inox plongée dans un bac, à côté d'un panier d'où pendent des racines" }
+featured_image: { image: /images/blog/hydroponie-temperature.webp, image_alt: "Sonde de température en inox plongée dans un bac, à côté d'un panier d'où pendent des racines" }
+seo: { page_description: "Température de l'eau en hydroponie : effet sur les racines et l'oxygène dissous, repères à adapter et intérêt de la mesure continue.", canonical_url: , featured_image: /images/blog/hydroponie-temperature.webp, featured_image_alt: "Sonde de température en inox plongée dans un bac, à côté d'un panier d'où pendent des racines", author_twitter_handle: , open_graph_type: article, no_index: false }
 draft: false
 ---
 

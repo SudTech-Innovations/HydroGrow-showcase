@@ -4,9 +4,9 @@ updated: 2026-11-25
 title: "Capteurs en hydroponie : les 5 données à surveiller"
 tags: ["tableau de bord", "capteurs", "guide"]
 author: "Équipe HydroGrow"
-thumb_image: { image: /images/blog/hydroponie-donnees.webp, image_alt: Tableau de bord et culture hydroponique }
-featured_image: { image: /images/blog/hydroponie-donnees.webp, image_alt: Suivi des données hydroponiques }
-seo: { page_description: "pH, EC, température de l'eau, niveau et climat : les 5 données à suivre avec des capteurs pour piloter une installation hydroponique.", canonical_url: , featured_image: /images/blog/hydroponie-donnees.webp, featured_image_alt: Données hydroponiques, author_twitter_handle: , open_graph_type: article, no_index: false }
+thumb_image: { image: /images/blog/hydroponie-donnees.webp, image_alt: "Cinq capteurs de culture alignés sur un tissu bleu, vus de dessus" }
+featured_image: { image: /images/blog/hydroponie-donnees.webp, image_alt: "Cinq capteurs de culture alignés sur un tissu bleu, vus de dessus" }
+seo: { page_description: "pH, EC, température de l'eau, niveau et climat : les 5 données à suivre avec des capteurs pour piloter une installation hydroponique.", canonical_url: , featured_image: /images/blog/hydroponie-donnees.webp, featured_image_alt: "Cinq capteurs de culture alignés sur un tissu bleu, vus de dessus", author_twitter_handle: , open_graph_type: article, no_index: false }
 draft: false
 ---
 

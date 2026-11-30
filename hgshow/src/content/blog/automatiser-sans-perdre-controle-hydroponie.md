@@ -4,9 +4,9 @@ updated: 2026-11-25
 title: "Automatisation hydroponique : garder le contrôle"
 tags: ["automatisation", "capteurs", "guide"]
 author: "Équipe HydroGrow"
-thumb_image: { image: /images/blog/hydroponie-automatisation.webp, image_alt: Serre hydroponique automatisée }
-featured_image: { image: /images/blog/hydroponie-automatisation.webp, image_alt: Automatisation d'une culture hydroponique }
-seo: { page_description: "Automatisation hydroponique : une méthode progressive, des capteurs aux actionneurs, avec des seuils révisables et des garde-fous.", canonical_url: , featured_image: /images/blog/hydroponie-automatisation.webp, featured_image_alt: Automatisation hydroponie, author_twitter_handle: , open_graph_type: article, no_index: false }
+thumb_image: { image: /images/blog/hydroponie-automatisation.webp, image_alt: "Trois pompes doseuses et leurs tuyaux souples sur un mur gris, près d'un basilic" }
+featured_image: { image: /images/blog/hydroponie-automatisation.webp, image_alt: "Trois pompes doseuses et leurs tuyaux souples sur un mur gris, près d'un basilic" }
+seo: { page_description: "Automatisation hydroponique : une méthode progressive, des capteurs aux actionneurs, avec des seuils révisables et des garde-fous.", canonical_url: , featured_image: /images/blog/hydroponie-automatisation.webp, featured_image_alt: "Trois pompes doseuses et leurs tuyaux souples sur un mur gris, près d'un basilic", author_twitter_handle: , open_graph_type: article, no_index: false }
 draft: false
 ---
 

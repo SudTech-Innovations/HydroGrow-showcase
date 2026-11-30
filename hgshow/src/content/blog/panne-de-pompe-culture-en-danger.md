@@ -4,9 +4,9 @@ updated: 2026-11-25
 title: "Panne de pompe en hydroponie : quel délai avant le danger ?"
 tags: ["maintenance", "alertes", "fiabilité"]
 author: "Équipe HydroGrow"
-thumb_image: { image: /images/blog/hydroponie-pompe.webp, image_alt: Pompe et circuit hydroponique }
-featured_image: { image: /images/blog/hydroponie-pompe.webp, image_alt: Équipement de pompe hydroponique }
-seo: { page_description: "Panne de pompe en hydroponie : ce qui détermine le délai avant danger, les risques pour les racines et comment s'y préparer.", canonical_url: , featured_image: /images/blog/hydroponie-pompe.webp, featured_image_alt: Pompe hydroponique, author_twitter_handle: , open_graph_type: article, no_index: false }
+thumb_image: { image: /images/blog/hydroponie-pompe.webp, image_alt: "Pompe immergée démontée sur un établi, à côté de sa grille encrassée, d'une brosse et d'un chiffon" }
+featured_image: { image: /images/blog/hydroponie-pompe.webp, image_alt: "Pompe immergée démontée sur un établi, à côté de sa grille encrassée, d'une brosse et d'un chiffon" }
+seo: { page_description: "Panne de pompe en hydroponie : ce qui détermine le délai avant danger, les risques pour les racines et comment s'y préparer.", canonical_url: , featured_image: /images/blog/hydroponie-pompe.webp, featured_image_alt: "Pompe immergée démontée sur un établi, à côté de sa grille encrassée, d'une brosse et d'un chiffon", author_twitter_handle: , open_graph_type: article, no_index: false }
 draft: false
 ---
 

@@ -6,15 +6,15 @@ tags: ["prévention", "maintenance", "eau"]
 author: "Équipe HydroGrow"
 thumb_image:
   image: /images/blog/hydroponie-algues.webp
-  image_alt: "Réservoir hydroponique avec des algues"
+  image_alt: "Bac hydroponique au couvercle entrouvert, paroi et eau couvertes d'algues vertes"
 featured_image:
   image: /images/blog/hydroponie-algues.webp
-  image_alt: "Réservoir hydroponique avec des algues"
+  image_alt: "Bac hydroponique au couvercle entrouvert, paroi et eau couvertes d'algues vertes"
 seo:
   page_description: "Algues en hydroponie : pourquoi elles apparaissent dans le réservoir, ce qu'elles coûtent à la culture et les gestes simples pour les prévenir."
   canonical_url:
   featured_image: /images/blog/hydroponie-algues.webp
-  featured_image_alt: "Réservoir hydroponique avec des algues"
+  featured_image_alt: "Bac hydroponique au couvercle entrouvert, paroi et eau couvertes d'algues vertes"
   author_twitter_handle:
   open_graph_type: article
   no_index: false

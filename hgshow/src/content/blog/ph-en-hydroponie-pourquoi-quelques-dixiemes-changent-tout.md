@@ -6,15 +6,15 @@ tags: ["eau", "capteurs", "guide"]
 author: "Équipe HydroGrow"
 thumb_image:
   image: /images/blog/hydroponie-ph.webp
-  image_alt: Racines hydroponiques et sonde pH
+  image_alt: "Tube à essai contenant un liquide vert, dans un support en bois sur un rebord de fenêtre"
 featured_image:
   image: /images/blog/hydroponie-ph.webp
-  image_alt: Mesure du pH dans une solution nutritive
+  image_alt: "Tube à essai contenant un liquide vert, dans un support en bois sur un rebord de fenêtre"
 seo:
   page_description: "pH en hydroponie : valeurs repères, causes de la dérive, effet sur les nutriments et routine de mesure pour une solution stable."
   canonical_url:
   featured_image: /images/blog/hydroponie-ph.webp
-  featured_image_alt: Mesure du pH en hydroponie
+  featured_image_alt: "Tube à essai contenant un liquide vert, dans un support en bois sur un rebord de fenêtre"
   author_twitter_handle:
   open_graph_type: article
   no_index: false

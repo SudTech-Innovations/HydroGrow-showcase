@@ -9,16 +9,16 @@ tags:
   - innovation
 author: Nicolas Vinckier
 thumb_image:
-  image: /images/blog/blog1.webp
-  image_alt: Visualisation réseau neuronal
+  image: /images/blog/hydroponie-ia-nexus.webp
+  image_alt: "Trois points blancs disposés autour d'un point vert sur des cercles concentriques"
 featured_image:
-  image: /images/blog/blog1.webp
-  image_alt: Représentation abstraite de Nexus
+  image: /images/blog/hydroponie-ia-nexus.webp
+  image_alt: "Trois points blancs disposés autour d'un point vert sur des cercles concentriques"
 seo:
   page_description: "Intelligence artificielle en hydroponie : comment Pulse, Orbit, Nexus et Argos sont conçus pour surveiller, anticiper, arbitrer et observer."
   canonical_url:
-  featured_image: /images/blog/blog1.webp
-  featured_image_alt: Cerveau IA HydroGrow
+  featured_image: /images/blog/hydroponie-ia-nexus.webp
+  featured_image_alt: "Trois points blancs disposés autour d'un point vert sur des cercles concentriques"
   author_twitter_handle:
   open_graph_type: article
   no_index: false

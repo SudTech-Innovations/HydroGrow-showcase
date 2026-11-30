@@ -9,16 +9,16 @@ tags:
   - time-lapse
 author: Nicolas Vinckier
 thumb_image:
-  image: /images/blog/blog2.webp
-  image_alt: Oeil cybernétique sur une feuille
+  image: /images/blog/hydroponie-vision.webp
+  image_alt: "Rosette de laitue vue de dessus, dans un panier de billes d'argile sur un couvercle gris"
 featured_image:
-  image: /images/blog/blog2.webp
-  image_alt: Analyse visuelle d'une laitue par IA
+  image: /images/blog/hydroponie-vision.webp
+  image_alt: "Rosette de laitue vue de dessus, dans un panier de billes d'argile sur un couvercle gris"
 seo:
   page_description: "Vision par ordinateur en hydroponie : ce que la caméra HydroGrow prévoit de vous montrer, et une routine d'observation à lancer dès maintenant."
   canonical_url:
-  featured_image: /images/blog/blog2.webp
-  featured_image_alt: Analyse visuelle IA
+  featured_image: /images/blog/hydroponie-vision.webp
+  featured_image_alt: "Rosette de laitue vue de dessus, dans un panier de billes d'argile sur un couvercle gris"
   author_twitter_handle:
   open_graph_type: article
   no_index: false

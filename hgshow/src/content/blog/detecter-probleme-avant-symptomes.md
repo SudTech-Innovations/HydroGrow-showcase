@@ -4,9 +4,9 @@ updated: 2026-11-30
 title: "Surveillance hydroponique : agir avant les symptômes"
 tags: ["alertes", "données", "prévention"]
 author: "Équipe HydroGrow"
-thumb_image: { image: /images/blog/hydroponie-detection.webp, image_alt: Capteurs et plantes hydroponiques }
-featured_image: { image: /images/blog/hydroponie-detection.webp, image_alt: Détection précoce dans une serre hydroponique }
-seo: { page_description: "Surveillance hydroponique : comment les tendances de pH, EC, niveau et température permettent d'inspecter avant les symptômes visibles.", canonical_url: , featured_image: /images/blog/hydroponie-detection.webp, featured_image_alt: Détection précoce hydroponie, author_twitter_handle: , open_graph_type: article, no_index: false }
+thumb_image: { image: /images/blog/hydroponie-detection.webp, image_alt: "Feuille de laitue saine couverte de gouttelettes, nervures bien visibles" }
+featured_image: { image: /images/blog/hydroponie-detection.webp, image_alt: "Feuille de laitue saine couverte de gouttelettes, nervures bien visibles" }
+seo: { page_description: "Surveillance hydroponique : comment les tendances de pH, EC, niveau et température permettent d'inspecter avant les symptômes visibles.", canonical_url: , featured_image: /images/blog/hydroponie-detection.webp, featured_image_alt: "Feuille de laitue saine couverte de gouttelettes, nervures bien visibles", author_twitter_handle: , open_graph_type: article, no_index: false }
 draft: false
 ---
 

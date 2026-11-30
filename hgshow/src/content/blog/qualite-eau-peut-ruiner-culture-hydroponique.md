@@ -4,9 +4,9 @@ updated: 2026-11-25
 title: "Qualité de l'eau en hydroponie : les points à analyser"
 tags: ["eau", "nutriments", "guide"]
 author: "Équipe HydroGrow"
-thumb_image: { image: /images/blog/hydroponie-qualite-eau.webp, image_alt: Analyse de la qualité de l'eau }
-featured_image: { image: /images/blog/hydroponie-qualite-eau.webp, image_alt: Échantillon d'eau pour hydroponie }
-seo: { page_description: "Qualité de l'eau en hydroponie : pH, EC, alcalinité, dureté et ions à connaître avant de préparer la solution nutritive.", canonical_url: , featured_image: /images/blog/hydroponie-qualite-eau.webp, featured_image_alt: Qualité de l'eau hydroponie, author_twitter_handle: , open_graph_type: article, no_index: false }
+thumb_image: { image: /images/blog/hydroponie-qualite-eau.webp, image_alt: "Carafe et deux verres d'eau sur un évier en inox, devant une fenêtre" }
+featured_image: { image: /images/blog/hydroponie-qualite-eau.webp, image_alt: "Carafe et deux verres d'eau sur un évier en inox, devant une fenêtre" }
+seo: { page_description: "Qualité de l'eau en hydroponie : pH, EC, alcalinité, dureté et ions à connaître avant de préparer la solution nutritive.", canonical_url: , featured_image: /images/blog/hydroponie-qualite-eau.webp, featured_image_alt: "Carafe et deux verres d'eau sur un évier en inox, devant une fenêtre", author_twitter_handle: , open_graph_type: article, no_index: false }
 draft: false
 ---
 

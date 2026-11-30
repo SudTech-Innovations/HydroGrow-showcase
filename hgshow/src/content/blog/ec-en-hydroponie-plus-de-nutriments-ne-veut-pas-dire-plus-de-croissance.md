@@ -4,9 +4,9 @@ updated: 2026-11-25
 title: "EC en hydroponie : plus de nutriments, pas plus de croissance"
 tags: ["nutriments", "capteurs", "guide"]
 author: "Équipe HydroGrow"
-thumb_image: { image: /images/blog/hydroponie-ec.webp, image_alt: Mesure EC dans une installation hydroponique }
-featured_image: { image: /images/blog/hydroponie-ec.webp, image_alt: Conductivité de la solution nutritive }
-seo: { page_description: "Comprendre l'EC en hydroponie : valeurs repères, risques de sous et de sur-fertilisation, et bon suivi de la solution nutritive.", canonical_url: , featured_image: /images/blog/hydroponie-ec.webp, featured_image_alt: Mesure EC, author_twitter_handle: , open_graph_type: article, no_index: false }
+thumb_image: { image: /images/blog/hydroponie-ec.webp, image_alt: "Testeur de poche noir plongé dans un verre d'eau sur une table en bois" }
+featured_image: { image: /images/blog/hydroponie-ec.webp, image_alt: "Testeur de poche noir plongé dans un verre d'eau sur une table en bois" }
+seo: { page_description: "Comprendre l'EC en hydroponie : valeurs repères, risques de sous et de sur-fertilisation, et bon suivi de la solution nutritive.", canonical_url: , featured_image: /images/blog/hydroponie-ec.webp, featured_image_alt: "Testeur de poche noir plongé dans un verre d'eau sur une table en bois", author_twitter_handle: , open_graph_type: article, no_index: false }
 draft: false
 ---
 

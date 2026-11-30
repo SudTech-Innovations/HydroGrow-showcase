@@ -4,9 +4,9 @@ updated: 2026-11-30
 title: "Hydroponie et eau : quelle économie peut-on vraiment attendre ?"
 tags: ["eau", "durabilité", "guide"]
 author: "Équipe HydroGrow"
-thumb_image: { image: /images/blog/hydroponie-eau.webp, image_alt: Circuit d'eau hydroponique en serre }
-featured_image: { image: /images/blog/hydroponie-eau.webp, image_alt: Système hydroponique à recirculation }
-seo: { page_description: "Consommation d'eau en hydroponie : ce que le circuit fermé permet d'économiser, les pertes qui restent et comment les mesurer.", canonical_url: , featured_image: /images/blog/hydroponie-eau.webp, featured_image_alt: Eau en hydroponie, author_twitter_handle: , open_graph_type: article, no_index: false }
+thumb_image: { image: /images/blog/hydroponie-eau.webp, image_alt: "Goutte d'eau suspendue au bout d'une racine blanche" }
+featured_image: { image: /images/blog/hydroponie-eau.webp, image_alt: "Goutte d'eau suspendue au bout d'une racine blanche" }
+seo: { page_description: "Consommation d'eau en hydroponie : ce que le circuit fermé permet d'économiser, les pertes qui restent et comment les mesurer.", canonical_url: , featured_image: /images/blog/hydroponie-eau.webp, featured_image_alt: "Goutte d'eau suspendue au bout d'une racine blanche", author_twitter_handle: , open_graph_type: article, no_index: false }
 draft: false
 ---
 

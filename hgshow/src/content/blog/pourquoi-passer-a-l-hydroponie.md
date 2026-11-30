@@ -9,16 +9,16 @@ tags:
   - science
 author: Nicolas Vinckier
 thumb_image:
-  image: /images/blog/blog3.webp
-  image_alt: Racines blanches saines
+  image: /images/blog/hydroponie-balcon.webp
+  image_alt: "Basilic et fraisiers dans un bac hydroponique à billes d'argile, sur un balcon devant des toits de ville"
 featured_image:
-  image: /images/blog/blog3.webp
-  image_alt: Comparaison croissance terre vs eau
+  image: /images/blog/hydroponie-balcon.webp
+  image_alt: "Basilic et fraisiers dans un bac hydroponique à billes d'argile, sur un balcon devant des toits de ville"
 seo:
   page_description: "Hydroponie ou pleine terre : ce que disent les études sur le rendement et l'eau, le coût en énergie et les points à maîtriser avant de se lancer."
   canonical_url:
-  featured_image: /images/blog/blog3.webp
-  featured_image_alt: Terre vs Hydroponie
+  featured_image: /images/blog/hydroponie-balcon.webp
+  featured_image_alt: "Basilic et fraisiers dans un bac hydroponique à billes d'argile, sur un balcon devant des toits de ville"
   author_twitter_handle:
   open_graph_type: article
   no_index: false

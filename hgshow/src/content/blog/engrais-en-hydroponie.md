@@ -5,16 +5,16 @@ title: "Engrais en hydroponie : bien les choisir"
 tags: ["nutriments", "eau", "guide"]
 author: "Équipe HydroGrow"
 thumb_image:
-  image: /images/blog/hydroponie-ec.webp
-  image_alt: "Mesure d'une solution nutritive en hydroponie"
+  image: /images/blog/hydroponie-engrais.webp
+  image_alt: "Flacons sans étiquette, doseur, cuillère et sels blancs sur une ardoise, vus de dessus"
 featured_image:
-  image: /images/blog/hydroponie-ec.webp
-  image_alt: "Mesure d'une solution nutritive en hydroponie"
+  image: /images/blog/hydroponie-engrais.webp
+  image_alt: "Flacons sans étiquette, doseur, cuillère et sels blancs sur une ardoise, vus de dessus"
 seo:
   page_description: "Engrais en hydroponie : format, étiquette, stade de culture, produits organiques et stockage. Les repères pour choisir et ajuster vos apports."
   canonical_url:
-  featured_image: /images/blog/hydroponie-ec.webp
-  featured_image_alt: "Mesure d'une solution nutritive en hydroponie"
+  featured_image: /images/blog/hydroponie-engrais.webp
+  featured_image_alt: "Flacons sans étiquette, doseur, cuillère et sels blancs sur une ardoise, vus de dessus"
   author_twitter_handle:
   open_graph_type: article
   no_index: false

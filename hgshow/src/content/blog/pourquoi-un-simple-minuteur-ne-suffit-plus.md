@@ -9,16 +9,16 @@ tags:
   - guide
 author: Nicolas Vinckier
 thumb_image:
-  image: /images/blog/blog4.webp
-  image_alt: Système hydroponique connecté
+  image: /images/blog/hydroponie-minuteur.webp
+  image_alt: "Minuteur mécanique à cavaliers fixé au mur, près d'une plante sur un rebord de fenêtre"
 featured_image:
-  image: /images/blog/blog4.webp
-  image_alt: Dashboard HydroGrow sur tablette devant une serre
+  image: /images/blog/hydroponie-minuteur.webp
+  image_alt: "Minuteur mécanique à cavaliers fixé au mur, près d'une plante sur un rebord de fenêtre"
 seo:
   page_description: "Hydroponie connectée : les limites du minuteur et ce qu'apportent capteurs, objets connectés et pilotage local face aux pannes."
   canonical_url:
-  featured_image: /images/blog/blog4.webp
-  featured_image_alt: Dashboard HydroGrow
+  featured_image: /images/blog/hydroponie-minuteur.webp
+  featured_image_alt: "Minuteur mécanique à cavaliers fixé au mur, près d'une plante sur un rebord de fenêtre"
   author_twitter_handle:
   open_graph_type: article
   no_index: false

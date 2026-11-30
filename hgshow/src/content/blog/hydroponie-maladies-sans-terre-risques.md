@@ -4,9 +4,9 @@ updated: 2026-11-25
 title: "Maladies en hydroponie : sans terre, mais pas sans risques"
 tags: ["santé des plantes", "prévention", "maintenance"]
 author: "Équipe HydroGrow"
-thumb_image: { image: /images/blog/hydroponie-maladies.webp, image_alt: Inspection des racines hydroponiques }
-featured_image: { image: /images/blog/hydroponie-maladies.webp, image_alt: Prévention sanitaire en hydroponie }
-seo: { page_description: "Maladies en hydroponie : les sources de contamination qui subsistent sans sol, les signes sur les racines et les gestes de prévention.", canonical_url: , featured_image: /images/blog/hydroponie-maladies.webp, featured_image_alt: Maladies hydroponie, author_twitter_handle: , open_graph_type: article, no_index: false }
+thumb_image: { image: /images/blog/hydroponie-maladies.webp, image_alt: "Main tenant un panier de billes d'argile d'où pendent des racines blanches et des racines brunies" }
+featured_image: { image: /images/blog/hydroponie-maladies.webp, image_alt: "Main tenant un panier de billes d'argile d'où pendent des racines blanches et des racines brunies" }
+seo: { page_description: "Maladies en hydroponie : les sources de contamination qui subsistent sans sol, les signes sur les racines et les gestes de prévention.", canonical_url: , featured_image: /images/blog/hydroponie-maladies.webp, featured_image_alt: "Main tenant un panier de billes d'argile d'où pendent des racines blanches et des racines brunies", author_twitter_handle: , open_graph_type: article, no_index: false }
 draft: false
 ---
 
