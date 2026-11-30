@@ -8,7 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check:links": "node integrations/links/cli.mjs",
-    "test": "node --test \"integrations/**/*.test.mjs\"",
+    "test": "node --test \"integrations/**/*.test.mjs\" \"src/**/*.test.mjs\"",
     "astro": "astro"
   },
   "dependencies": {

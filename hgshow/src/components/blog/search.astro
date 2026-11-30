@@ -1,0 +1,130 @@
+---
+import type { CollectionEntry } from "astro:content";
+import PostSummary from "./summary.astro";
+
+interface Props {
+  // Tous les articles publiés, pas seulement ceux de la page affichée
+  posts: CollectionEntry<"blog">[];
+}
+
+const { posts } = Astro.props;
+---
+
+{/* Masquée sans JavaScript : la liste paginée reste alors le moyen de parcourir le blog */}
+<div data-blog-search hidden class="max-w-7xl mx-auto px-6 lg:px-14 pt-12">
+  <form role="search" class="relative max-w-2xl mx-auto">
+    <label for="blog-search" class="sr-only">Rechercher un article</label>
+    <i class="ph ph-magnifying-glass absolute left-5 top-1/2 -translate-y-1/2 text-xl text-mist/70 pointer-events-none" aria-hidden="true"></i>
+    <input
+      id="blog-search"
+      type="search"
+      name="q"
+      autocomplete="off"
+      enterkeyhint="search"
+      placeholder="Rechercher un article (pH, algues, pompe…)"
+      class="w-full bg-deep text-mist placeholder:text-mist/60 border border-pixel/60 rounded-[14px] py-4 pl-14 pr-5 transition-colors focus:border-primary" />
+  </form>
+
+  <p data-search-status role="status" class="mt-4 text-center text-gray-600 empty:hidden"></p>
+  <div data-search-results hidden class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 items-stretch py-12"></div>
+
+  {/* Cartes prêtes à l'emploi : rien n'est chargé tant qu'elles ne sont pas affichées */}
+  <template data-search-cards>
+    {posts.map((post) => (
+      <div data-slug={post.id}>
+        <PostSummary post={post} />
+      </div>
+    ))}
+  </template>
+</div>
+
+<script>
+  import { createSearch, type SearchDocument } from "../../shared/search";
+
+  const root = document.querySelector<HTMLElement>("[data-blog-search]");
+  if (root) {
+    const form = root.querySelector("form")!;
+    const input = root.querySelector("input")!;
+    const status = root.querySelector<HTMLElement>("[data-search-status]")!;
+    const results = root.querySelector<HTMLElement>("[data-search-results]")!;
+    const template = root.querySelector<HTMLTemplateElement>("[data-search-cards]")!;
+    // Liste paginée, remplacée par les résultats pendant une recherche
+    const browse = document.querySelectorAll<HTMLElement>("[data-blog-browse]");
+
+    const cards = new Map(
+      [...template.content.querySelectorAll<HTMLElement>("[data-slug]")].map((card) => [card.dataset.slug!, card]),
+    );
+
+    let engine: Promise<ReturnType<typeof createSearch>> | undefined;
+    const load = () =>
+      (engine ??= fetch("/blog/recherche.json")
+        .then((response) => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.json() as Promise<SearchDocument[]>;
+        })
+        .then(createSearch)
+        .catch((error) => {
+          engine = undefined; // nouvel essai à la prochaine frappe
+          throw error;
+        }));
+
+    function show(searching: boolean) {
+      results.hidden = !searching;
+      browse.forEach((element) => (element.hidden = searching));
+    }
+
+    async function update() {
+      const query = input.value.trim();
+
+      // La recherche suit dans l'adresse : « Retour » depuis un article la retrouve
+      const url = new URL(location.href);
+      if (query) url.searchParams.set("q", query);
+      else url.searchParams.delete("q");
+      history.replaceState(history.state, "", url);
+
+      if (!/[\p{L}\p{N}]/u.test(query)) {
+        status.textContent = "";
+        show(false);
+        return;
+      }
+
+      let search;
+      try {
+        search = await load();
+      } catch {
+        status.textContent = "La recherche est indisponible pour le moment.";
+        show(false);
+        return;
+      }
+      // La saisie a changé pendant le chargement
+      if (query !== input.value.trim()) return;
+
+      const { slugs, correction } = search(query);
+      results.replaceChildren(...slugs.flatMap((slug) => cards.get(slug)?.cloneNode(true) ?? []));
+      show(true);
+
+      const count = `${slugs.length} article${slugs.length > 1 ? "s" : ""}`;
+      status.textContent = !slugs.length
+        ? `Aucun article ne correspond à « ${query} ».`
+        : correction
+          ? `${count} pour « ${correction} » (saisie corrigée)`
+          : `${count} pour « ${query} »`;
+    }
+
+    let timer: number | undefined;
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(update, 150);
+    });
+    input.addEventListener("focus", () => load().catch(() => {}), { once: true });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      clearTimeout(timer);
+      update();
+    });
+
+    root.hidden = false;
+    input.value = new URLSearchParams(location.search).get("q") ?? "";
+    if (input.value) update();
+  }
+</script>

@@ -1,6 +1,7 @@
 ---
 import BlogList from "@components/blog/list.astro";
 import BlogPagination from "@components/blog/pagination.astro";
+import BlogSearch from "@components/blog/search.astro";
 import Layout from "@layouts/Layout.astro";
 import { getCollection, getEntry, type CollectionEntry } from "astro:content";
 
@@ -44,9 +45,16 @@ export interface Props {
 
 const { page: pagination } = Astro.props;
 const posts = pagination.data;
+
+// La recherche porte sur tous les articles, pas seulement sur la page affichée
+const allPosts = await getCollection("blog", ({ data }) => !data.draft);
 ---
 
 <Layout title={frontmatter.title} seo={frontmatter.seo} noindex={pagination.currentPage > 1}>
-  <BlogList posts={posts} page={page.data} />
-  <BlogPagination pagination={{ ...pagination, data: posts }} />
+  <BlogList posts={posts} page={page.data}>
+    <BlogSearch slot="search" posts={allPosts} />
+  </BlogList>
+  <div data-blog-browse>
+    <BlogPagination pagination={{ ...pagination, data: posts }} />
+  </div>
 </Layout>

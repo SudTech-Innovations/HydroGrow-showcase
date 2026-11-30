@@ -41,6 +41,8 @@ Une adresse calculée (`/blog/${slug}/`) n'est vérifiée qu'au build. Dans les 
 
 L'URL de production est définie dans `astro.config.mjs` et `public/robots.txt`.
 
+La recherche du blog (`src/shared/search.ts`) tolère les fautes de frappe. Elle porte sur le titre, les mots-clés, la description et le texte des articles publiés, et se met à jour toute seule au build. `npm test` la vérifie.
+
 Les adresses des mots-clés (`/tags/…`) sont déduites des libellés par `src/shared/tags.ts`. Les redirections permanentes sont dans `vercel.json` ; elles ne s'appliquent que sur Vercel, pas avec `npm run dev`.
 
 ## Origine
