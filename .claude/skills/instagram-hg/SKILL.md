@@ -54,4 +54,4 @@ N'exportez les PNG (`exporter_projet`, ou le bouton du studio) que si la personn
 - Titres de moins de 50 caractères, une idée par diapo, le détail va dans la légende.
 - Carrousel : couverture, contenu, puis diapo « fin » avec appel à l'action (hydrogrow.fr, lien en bio ; compte @hydrogrow.app).
 - Légende : accroche dans les 125 premiers caractères, 3 à 5 hashtags, texte alternatif sur chaque image.
-- Le détail complet est dans `HydroGrow - Charte graphique (DA) v2.md`, l'API dans `instagram/studio/IA.md`.
+- Le détail complet est dans `hydrogrow DA/HydroGrow - Charte graphique (DA) v2.md`, l'API dans `instagram/studio/IA.md`.
