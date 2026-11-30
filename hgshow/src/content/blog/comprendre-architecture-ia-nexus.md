@@ -17,7 +17,7 @@ featured_image:
 seo:
   page_description: "Intelligence artificielle en hydroponie : comment Pulse, Orbit et Nexus sont conçus pour surveiller, anticiper et arbitrer avec des garde-fous."
   canonical_url:
-  featured_image: /images/blog/featured-ai-brain.jpg
+  featured_image: /images/blog/blog1.webp
   featured_image_alt: Cerveau IA HydroGrow
   author_twitter_handle:
   open_graph_type: article

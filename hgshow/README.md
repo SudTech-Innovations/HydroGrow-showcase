@@ -11,6 +11,24 @@ npm run dev
 
 `npm run build` génère le site dans `dist/`.
 
+## Liens internes
+
+Après avoir renommé un article, un mot-clé ou une image :
+
+```bash
+npm run check:links
+```
+
+La commande lit les sources et liste, avec le fichier et la ligne, les liens à corriger. Sont contrôlés : les liens et images des contenus Markdown, des composants, des pages et de `data/`, les ancres (`#section`), les adresses absolues vers `hydrogrow.fr`, les liens vers un brouillon, et les liens vers une ancienne adresse redirigée dans `vercel.json`. Les liens externes ne le sont pas.
+
+| Quand | Ce qui se passe |
+|---|---|
+| `npm run dev` | Avertissement `[liens-internes]` dans le terminal, mis à jour à chaque enregistrement. Le serveur continue de tourner. |
+| `npm run build` | Contrôle des sources puis de tout le site construit (y compris les adresses calculées par les composants). Le build échoue au premier lien à corriger. |
+| GitHub Actions et Vercel | Les deux lancent le build : la vérification passe au rouge et le déploiement n'a pas lieu. |
+
+Une adresse calculée (`/blog/${slug}/`) n'est vérifiée qu'au build. Dans les sources, les ancres sont jugées avec indulgence quand elles viennent d'un composant : le build tranche. Une nouvelle route dynamique dans `src/pages/` est à déclarer dans `integrations/links/check.mjs`. `npm test` vérifie le contrôle lui-même.
+
 ## Contenu
 
 | Quoi | Où |

@@ -17,7 +17,7 @@ featured_image:
 seo:
   page_description: "Hydroponie ou pleine terre : ce que disent les études sur le rendement et l'eau, le coût en énergie et les points à maîtriser avant de se lancer."
   canonical_url:
-  featured_image: /images/blog/featured-growth-comparison.jpg
+  featured_image: /images/blog/blog3.webp
   featured_image_alt: Terre vs Hydroponie
   author_twitter_handle:
   open_graph_type: article

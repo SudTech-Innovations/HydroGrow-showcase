@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import { readdirSync, readFileSync } from "node:fs";
+import internalLinks from "./integrations/links/integration.mjs";
 
 // Dernière modification de chaque article (champ `updated`, sinon `date`), pour le <lastmod> du sitemap
 const blogDir = new URL("./src/content/blog/", import.meta.url);
@@ -32,6 +33,8 @@ export default defineConfig({
         return lastmod ? { ...item, lastmod: new Date(lastmod).toISOString() } : item;
       },
     }),
+    // Liens internes : avertissement en dev, échec du build (voir README.md)
+    internalLinks(),
   ],
   vite: {
     plugins: [tailwindcss()],

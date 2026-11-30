@@ -17,7 +17,7 @@ featured_image:
 seo:
   page_description: "Hydroponie connectée : les limites du minuteur et ce qu'apportent capteurs, objets connectés et pilotage local face aux pannes."
   canonical_url:
-  featured_image: /images/blog/featured-hydro-tech.jpg
+  featured_image: /images/blog/blog4.webp
   featured_image_alt: Dashboard HydroGrow
   author_twitter_handle:
   open_graph_type: article

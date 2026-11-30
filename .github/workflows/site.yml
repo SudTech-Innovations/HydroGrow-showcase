@@ -1,0 +1,28 @@
+name: Site
+
+on:
+  push:
+    branches: [SudBranch]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build et liens internes
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hgshow
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26.x
+          cache: npm
+          cache-dependency-path: hgshow/package-lock.json
+      - run: npm ci
+      - run: npm test
+      # Le build échoue si un lien interne est obsolète (integrations/links)
+      - run: npm run build
