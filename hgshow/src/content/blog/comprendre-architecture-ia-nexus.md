@@ -10,15 +10,15 @@ tags:
 author: Nicolas Vinckier
 thumb_image:
   image: /images/blog/hydroponie-ia-nexus.webp
-  image_alt: "Trois points blancs disposés autour d'un point vert sur des cercles concentriques"
+  image_alt: "Boîtier gris à diode verte relié par des câbles noirs, sur une table en bois entre des feuilles de laitue"
 featured_image:
   image: /images/blog/hydroponie-ia-nexus.webp
-  image_alt: "Trois points blancs disposés autour d'un point vert sur des cercles concentriques"
+  image_alt: "Boîtier gris à diode verte relié par des câbles noirs, sur une table en bois entre des feuilles de laitue"
 seo:
   page_description: "Intelligence artificielle en hydroponie : comment Pulse, Orbit, Nexus et Argos sont conçus pour surveiller, anticiper, arbitrer et observer."
   canonical_url:
   featured_image: /images/blog/hydroponie-ia-nexus.webp
-  featured_image_alt: "Trois points blancs disposés autour d'un point vert sur des cercles concentriques"
+  featured_image_alt: "Boîtier gris à diode verte relié par des câbles noirs, sur une table en bois entre des feuilles de laitue"
   author_twitter_handle:
   open_graph_type: article
   no_index: false
