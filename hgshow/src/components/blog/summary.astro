@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { resolveImage } from "../../shared/images";
+import { tagUrl } from "../../shared/tags";
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
@@ -36,7 +37,7 @@ const {
         tags.slice(0, 2).map((tag: string) => (
           <a
             data-astro-prefetch
-            href={`/tags/${tag.toLowerCase()}`}
+            href={tagUrl(tag)}
             class="inline-flex items-center px-3 py-1 text-[13px] leading-[18px] font-semibold bg-primary/15 hover:bg-primary text-primary hover:text-night rounded-full transition-colors">
             {tag[0].toUpperCase() + tag.slice(1)}
           </a>

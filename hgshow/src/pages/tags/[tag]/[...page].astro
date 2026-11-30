@@ -3,30 +3,33 @@ import BlogList from "@components/blog/list.astro";
 import BlogPagination from "@components/blog/pagination.astro";
 import Layout from "@layouts/Layout.astro";
 import tagGroups from "@data/blog-tag-groups.json";
+import { tagsBySlug } from "../../../shared/tags";
 import type { Page } from "astro";
 import { getCollection, getEntry, type CollectionEntry } from "astro:content";
 
 export async function getStaticPaths({ paginate }: { paginate: Function }) {
-  const tags: Record<string, any> = {};
   const page = await getEntry("pages", "blog");
   const posts = await getCollection("blog", ({ data }) => !data.draft);
-  posts.forEach(({ data }) => data.tags.forEach((tag: string) => (tags[tag] = true)));
+  const tags = tagsBySlug(posts.flatMap(({ data }) => data.tags));
 
-  return Object.keys(tags).flatMap((tag) => {
+  return [...tags].flatMap(([slug, tag]) => {
     const filteredPosts = posts.filter(({ data }) => data.tags.includes(tag));
     return paginate(filteredPosts, {
-      params: { tag },
+      params: { tag: slug },
+      props: { tag },
       pageSize: page?.data.page_size,
     });
   });
 }
 
 interface Props {
+  tag: string;
   page: Page;
   posts: CollectionEntry<"blog">[];
 }
 
-const tag = Astro.params.tag ?? "";
+// Libellé affiché ; l'URL (Astro.params.tag) n'en est que le slug
+const { tag } = Astro.props;
 const blogPage = (await getEntry("pages", "blog"))?.data;
 
 if (!blogPage) {

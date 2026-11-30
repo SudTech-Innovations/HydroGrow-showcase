@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/tags/tableau%20de%20bord/", "destination": "/tags/tableau-de-bord/", "permanent": true },
+    { "source": "/tags/tableau%20de%20bord", "destination": "/tags/tableau-de-bord/", "permanent": true },
+    { "source": "/tags/pr%C3%A9vention/", "destination": "/tags/prevention/", "permanent": true },
+    { "source": "/tags/pr%C3%A9vention", "destination": "/tags/prevention/", "permanent": true },
+    { "source": "/tags/sant%C3%A9%20des%20plantes/", "destination": "/tags/sante-des-plantes/", "permanent": true },
+    { "source": "/tags/sant%C3%A9%20des%20plantes", "destination": "/tags/sante-des-plantes/", "permanent": true },
+    { "source": "/tags/computer%20vision/", "destination": "/tags/computer-vision/", "permanent": true },
+    { "source": "/tags/computer%20vision", "destination": "/tags/computer-vision/", "permanent": true },
+    { "source": "/tags/intelligence%20artificielle/", "destination": "/tags/intelligence-artificielle/", "permanent": true },
+    { "source": "/tags/intelligence%20artificielle", "destination": "/tags/intelligence-artificielle/", "permanent": true },
+    { "source": "/tags/donn%C3%A9es/", "destination": "/tags/donnees/", "permanent": true },
+    { "source": "/tags/donn%C3%A9es", "destination": "/tags/donnees/", "permanent": true },
+    { "source": "/tags/durabilit%C3%A9/", "destination": "/tags/durabilite/", "permanent": true },
+    { "source": "/tags/durabilit%C3%A9", "destination": "/tags/durabilite/", "permanent": true },
+    { "source": "/tags/d%C3%A9butant/", "destination": "/tags/debutant/", "permanent": true },
+    { "source": "/tags/d%C3%A9butant", "destination": "/tags/debutant/", "permanent": true },
+    { "source": "/tags/fiabilit%C3%A9/", "destination": "/tags/fiabilite/", "permanent": true },
+    { "source": "/tags/fiabilit%C3%A9", "destination": "/tags/fiabilite/", "permanent": true }
+  ]
+}

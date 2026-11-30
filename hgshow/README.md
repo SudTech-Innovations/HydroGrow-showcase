@@ -23,6 +23,8 @@ npm run dev
 
 L'URL de production est définie dans `astro.config.mjs` et `public/robots.txt`.
 
+Les adresses des mots-clés (`/tags/…`) sont déduites des libellés par `src/shared/tags.ts`. Les redirections permanentes sont dans `vercel.json` ; elles ne s'appliquent que sur Vercel, pas avec `npm run dev`.
+
 ## Origine
 
 Le site est construit à partir du modèle Sendit de CloudCannon, sous licence MIT (voir `LICENSE.md`).

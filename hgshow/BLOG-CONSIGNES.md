@@ -162,6 +162,10 @@ draft: true
 | Technologie | technologie, iot, innovation, intelligence artificielle, computer vision, time-lapse |
 | Découvrir l'hydroponie | débutant, science, durabilité |
 
+- **Écrire le libellé tel qu'il s'affiche**, en français, avec ses espaces et ses accents. L'adresse de la page est déduite automatiquement (`src/shared/tags.ts`) : « santé des plantes » donne `/tags/sante-des-plantes/`. Rien d'autre à saisir.
+- **Toujours la même écriture** : deux libellés qui donnent la même adresse (« données » et « Donnees ») font échouer la construction du site.
+- **Renommer ou retirer un mot-clé change ou supprime son adresse** : ajouter alors une redirection de l'ancienne vers la nouvelle dans `vercel.json`.
+
 ## 9. Dates
 
 | Champ | Quand le remplir |

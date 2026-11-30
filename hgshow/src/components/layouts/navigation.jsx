@@ -5,6 +5,7 @@ import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 import { useClickOutside } from "../../hooks/useClickOutside";
 import { useKeyPress } from "../../hooks/useKeyPress";
 import { useSticky } from "../../hooks/useSticky";
+import { tagUrl } from "../../shared/tags";
 
 /**
  * @param {{ pageUrl?: any; blogTags?: string[] }} props
@@ -75,7 +76,6 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
     return normalizePath(pageUrl.pathname) === normalizePath(link);
   };
 
-  const tagLink = (tag) => `/tags/${encodeURIComponent(tag)}/`;
   const formatTag = (tag) => tag.charAt(0).toLocaleUpperCase("fr-FR") + tag.slice(1);
   const configuredTags = new Set(tagGroups.flatMap((group) => group.tags));
   const visibleTags = new Set(blogTags);
@@ -273,7 +273,7 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
                           <button
                             ref={getDropdownButtonRef(i)}
                             id={`dropdown-button-${i}`}
-                            className={`block w-full whitespace-nowrap text-left px-10 lg:px-3 xl:px-5 py-3 text-2xl lg:text-base xl:text-xl font-normal lg:rounded-lg transition-colors duration-200 hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset ${isPageActive(item.link) || (item.link === "/blog/" ? blogTags.some((tag) => isPageActive(tagLink(tag))) : item.dropdown?.some((dropdownItem) => isPageActive(dropdownItem.dropdown_link))) ? "text-primary" : "text-gray-700"} flex items-center lg:justify-start`}
+                            className={`block w-full whitespace-nowrap text-left px-10 lg:px-3 xl:px-5 py-3 text-2xl lg:text-base xl:text-xl font-normal lg:rounded-lg transition-colors duration-200 hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset ${isPageActive(item.link) || (item.link === "/blog/" ? blogTags.some((tag) => isPageActive(tagUrl(tag))) : item.dropdown?.some((dropdownItem) => isPageActive(dropdownItem.dropdown_link))) ? "text-primary" : "text-gray-700"} flex items-center lg:justify-start`}
                             onClick={(e) => {
                               handleDropdownClick(e, i);
                               // Close mobile menu if it's a regular link (not dropdown)
@@ -359,8 +359,8 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
                                           <li key={tag} role="none">
                                             <a
                                               data-astro-prefetch
-                                              className={`block px-14 lg:px-7 py-2 text-lg font-normal hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset transition-all duration-200 ${isPageActive(tagLink(tag)) ? "text-primary" : "text-gray-700"}`}
-                                              href={tagLink(tag)}
+                                              className={`block px-14 lg:px-7 py-2 text-lg font-normal hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset transition-all duration-200 ${isPageActive(tagUrl(tag)) ? "text-primary" : "text-gray-700"}`}
+                                              href={tagUrl(tag)}
                                               onClick={closeMobileMenu}
                                               role="menuitem"
                                             >
