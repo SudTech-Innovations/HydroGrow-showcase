@@ -54,7 +54,7 @@ Ces valeurs ne se transposent pas à la laitue ou aux herbes aromatiques. Suivez
 
 Un engrais organique n'est pas toujours utilisable tel quel : [des microbes doivent d'abord le décomposer en éléments assimilables](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2024.1401089/full). Dans cet essai de 2024 sur laitue, la plus faible croissance a été observée en NFT (un mince film d'eau le long des racines). Les auteurs jugent l'engrais organique liquide testé adapté aux systèmes avec substrat (le support des racines), sans l'avoir comparé à un engrais minéral.
 
-Dans [un essai de 2022 sur laitue en NFT](https://www.maxapress.com/article/doi/10.48130/TIH-2022-0001), ajouter un inoculant (un apport de microbes) à l'engrais organique a augmenté la matière sèche de 17 % par rapport à l'engrais organique seul, lors de la première expérience. L'EC et le pH ont toutefois beaucoup fluctué. Testez donc à petite échelle avant de convertir une installation.
+Dans [un essai de 2022 sur laitue en NFT](https://www.maxapress.com/article/doi/10.48130/TIH-2022-0001), ajouter un inoculant (un apport de microbes) à l'engrais organique a augmenté la matière sèche de 17 % par rapport à l'engrais organique seul, lors de la première expérience, et l'a rendue comparable à celle obtenue avec un engrais minéral. Dans une seconde expérience, où cette solution organique inoculée était réutilisée, elle était inférieure à celle du minéral. L'EC et le pH ont toutefois beaucoup fluctué. Testez donc à petite échelle avant de convertir une installation.
 
 ## Stocker les engrais sans mauvaise surprise
 

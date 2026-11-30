@@ -1,7 +1,7 @@
 ---
 _schema: default
 date: 2025-08-10T00:00:00Z
-updated: 2026-11-25
+updated: 2026-11-30
 title: "Hydroponie ou culture en terre : rendement, eau et énergie"
 tags:
   - débutant
@@ -29,11 +29,13 @@ Hydroponie ou culture en terre : qu'est-ce que cela change réellement ? En hydr
 
 ## Rendement : ce que disent les études
 
-Les comparaisons portent sur des cultures précises. Sur la laitue sous serre, [l'essai comparatif de Wang et al. (2023)](https://doi.org/10.3389/fpls.2023.1165856) rapporte, en hydroponie, un rendement supérieur de plus de 134 % à celui de la culture en terre, avec un investissement initial et des coûts de fonctionnement nettement plus élevés. Ce chiffre décrit une étude et ses conditions : il ne se transpose pas tel quel à toutes les cultures ni à toutes les installations.
+Les comparaisons portent sur des cultures précises. Sur la laitue sous serre, [l'essai comparatif de Wang et al. (2023)](https://doi.org/10.3389/fpls.2023.1165856) rapporte, en hydroponie, un rendement supérieur de plus de 134 % à celui de la culture en terre, avec un investissement initial et des coûts de fonctionnement nettement plus élevés. L'hydroponie y comptait 29,8 plants par m², contre 17,5 en terre : le rendement étant rapporté à la surface, une partie de l'écart peut venir de cette densité. Ce chiffre décrit une étude et ses conditions : il ne se transpose pas tel quel à toutes les cultures ni à toutes les installations.
+
+L'hydroponie permet aussi d'exploiter la hauteur, ce que cet essai ne testait pas. [Oregon State University indique que le NFT vertical peut nettement augmenter la densité de culture](https://extension.oregonstate.edu/catalog/pub/em9457), au prix de plus d'ombre, qui peut demander un éclairage d'appoint.
 
 ## Moins d'eau, plus d'énergie
 
-Une [comparaison sur la laitue (Barbosa et al., 2015)](https://doi.org/10.3390/ijerph120606879) estime la consommation à environ 20 litres d'eau par kilo récolté en hydroponie, contre 250 en culture conventionnelle. Elle chiffre aussi la contrepartie : environ 82 fois plus d'énergie. Les valeurs en hydroponie y sont calculées, et non mesurées sur une exploitation. Le détail des pertes qui subsistent est expliqué dans [Hydroponie et eau : quelle économie attendre ?](/blog/economiser-de-leau-grace-a-lhydroponie/).
+Une [comparaison sur la laitue (Barbosa et al., 2015)](https://doi.org/10.3390/ijerph120606879) oppose une serre hydroponique modélisée à la culture conventionnelle à Yuma, en Arizona : environ 20 litres d'eau par kilo récolté, contre 250. Elle chiffre aussi la contrepartie : environ 82 fois plus d'énergie. Les valeurs en hydroponie y sont calculées, et non mesurées sur une exploitation. Le détail des pertes qui subsistent est expliqué dans [Hydroponie et eau : quelle économie attendre ?](/blog/economiser-de-leau-grace-a-lhydroponie/).
 
 ## Choisir sa culture et son système
 

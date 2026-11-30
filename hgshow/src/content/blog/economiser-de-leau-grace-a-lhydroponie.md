@@ -1,6 +1,6 @@
 ---
 date: 2026-08-11
-updated: 2026-11-25
+updated: 2026-11-30
 title: "Hydroponie et eau : quelle économie peut-on vraiment attendre ?"
 tags: ["eau", "durabilité", "guide"]
 author: "Équipe HydroGrow"
@@ -14,7 +14,7 @@ La consommation d'eau en hydroponie peut être nettement réduite, car la soluti
 
 ## Un ordre de grandeur, pas une garantie
 
-Une [comparaison sur la laitue (Barbosa et al., 2015)](https://doi.org/10.3390/ijerph120606879) estime environ 20 litres d'eau par kilo récolté en hydroponie, contre 250 en culture conventionnelle, avec en contrepartie environ 82 fois plus d'énergie. Les valeurs en hydroponie y sont calculées, et non mesurées sur une exploitation.
+Une [comparaison sur la laitue (Barbosa et al., 2015)](https://doi.org/10.3390/ijerph120606879) oppose une serre hydroponique modélisée à la culture conventionnelle à Yuma, en Arizona : environ 20 litres d'eau par kilo récolté contre 250, avec en contrepartie environ 82 fois plus d'énergie. Les valeurs en hydroponie y sont calculées, et non mesurées sur une exploitation.
 
 Ce résultat ne constitue pas une promesse pour toutes les installations. La culture, le climat, le type de système et la conduite changent le bilan. Voir aussi la comparaison [hydroponie ou culture en terre](/blog/pourquoi-passer-a-l-hydroponie/).
 
@@ -28,7 +28,7 @@ Même un circuit fermé n'est pas hermétique. La plante transpire ; l'eau s'év
 
 Les vidanges pèsent aussi. Les recommandations varient : [Oklahoma State University conseille un remplacement complet toutes les deux semaines](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics), tandis que [University of Minnesota juge qu'une culture courte comme la laitue peut s'en passer dans un petit système](https://extension.umn.edu/how/small-scale-hydroponics). Une [eau de départ chargée en sels](/blog/qualite-eau-peut-ruiner-culture-hydroponique/) peut imposer des vidanges plus fréquentes. Avant tout rejet, vérifiez la réglementation applicable : l'eau vidangée contient des engrais.
 
-Une nouvelle eau d'appoint mérite enfin d'être contrôlée : [Oklahoma State University recommande de vérifier qu'elle convient](https://extension.okstate.edu/fact-sheets/principles-of-small-scale-aquaponics), qu'elle vienne du réseau, d'un forage ou de la pluie.
+Une nouvelle eau d'appoint mérite enfin d'être contrôlée. Pour ces mêmes petits systèmes d'aquaponie, [Oklahoma State University recommande de vérifier qu'elle convient](https://extension.okstate.edu/fact-sheets/principles-of-small-scale-aquaponics), qu'elle vienne du réseau, d'un forage ou de la pluie.
 
 ## Mesurer votre bilan
 

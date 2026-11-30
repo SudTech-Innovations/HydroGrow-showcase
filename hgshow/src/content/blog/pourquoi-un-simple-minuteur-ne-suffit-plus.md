@@ -1,7 +1,7 @@
 ---
 _schema: default
 date: 2025-10-24T00:00:00Z
-updated: 2026-11-25
+updated: 2026-11-30
 title: "Hydroponie connectée : pourquoi un minuteur ne suffit plus"
 tags:
   - technologie
@@ -53,15 +53,15 @@ L'IoT (Internet des objets, des appareils reliés entre eux) ajoute le retour d'
 
 Beaucoup de solutions connectées dépendent du cloud, des serveurs à distance. Pour du vivant, une coupure de connexion ne doit pas tout arrêter. HydroGrow est conçu selon une architecture hybride, qui associe traitement sur place (*edge computing*) et services en ligne :
 
-1. **Un cerveau local** (un Raspberry Pi, un petit ordinateur) : la logique critique, comme la régulation du pH et les cycles d'arrosage, reste dans votre installation.
+1. **Un cerveau local** (un boîtier de contrôle installé sur place) : la logique critique, comme la régulation du pH et les cycles d'arrosage, reste dans votre installation.
 2. **Un fonctionnement hors ligne** : en cas de coupure internet, le système est prévu pour continuer à gérer la culture et à enregistrer les données.
-3. **Une synchronisation différée** : au retour de la connexion, les données seront envoyées pour l'analyse à long terme par [notre intelligence artificielle, Nexus](/blog/comprendre-architecture-ia-nexus/).
+3. **Nexus en local** : les boîtiers enverront leurs données à [notre intelligence artificielle, Nexus](/blog/comprendre-architecture-ia-nexus/), qui tournera elle aussi sur place. Elle figure dans la [formule Agronome Pro](/pricing/).
 
 Une coupure d'internet n'est pas une coupure de courant. Sans électricité, un pilotage local s'arrête aussi : prévoyez une alimentation de secours pour les équipements vitaux.
 
 ## Stabiliser le pH avec des mesures fiables
 
-Des sondes de pH et d'EC plongées dans le même bac peuvent se perturber électriquement et fausser les mesures. Le Pack Total IA prévoit une **isolation galvanique**, qui sépare électriquement les sondes. Les packs Confort et Total IA prévoient aussi des **pompes péristaltiques**, des pompes doseuses de précision, pour ajuster le pH automatiquement. Une [automatisation avec des garde-fous](/blog/automatiser-sans-perdre-controle-hydroponie/) reste indispensable.
+Des sondes de pH et d'EC plongées dans le même bac peuvent se perturber électriquement et fausser les mesures. Le Pack Total IA prévoit une **isolation galvanique**, qui sépare électriquement les sondes. Les packs Confort et Total IA prévoient aussi des **pompes de régulation du pH**, pour l'ajuster automatiquement. Une [automatisation avec des garde-fous](/blog/automatiser-sans-perdre-controle-hydroponie/) reste indispensable.
 
 Plus de mesures ne signifie pas moins d'entretien. Les sondes se nettoient et s'étalonnent, les tuyaux des pompes doseuses s'usent, et une liaison sans fil peut être perturbée. Prévoyez ce temps dans le planning, comme pour le reste du matériel.
 

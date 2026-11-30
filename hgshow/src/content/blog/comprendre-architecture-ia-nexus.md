@@ -1,7 +1,7 @@
 ---
 _schema: default
 date: 2025-11-15T00:00:00Z
-updated: 2026-11-25
+updated: 2026-11-30
 title: "IA en hydroponie : comment Nexus est conçu pour décider"
 tags:
   - intelligence artificielle
@@ -27,13 +27,13 @@ draft: false
 
 En hydroponie, l'intelligence artificielle touche à du vivant : une erreur de dosage ne s'annule pas d'un clic, et une solution nutritive (l'eau enrichie qui alimente les plantes) trop concentrée peut compromettre une récolte.
 
-C'est pourquoi **HydroGrow** ne prévoit pas une seule intelligence artificielle, mais **trois agents spécialisés**, c'est-à-dire trois programmes ayant chacun un rôle. Voici l'architecture sur laquelle nous travaillons.
+C'est pourquoi **HydroGrow** ne prévoit pas une seule intelligence artificielle, mais **trois agents spécialisés**, c'est-à-dire trois programmes ayant chacun un rôle. Leur ensemble porte le nom d'**Edgia** et il est conçu pour s'exécuter sur place (*Edge AI*). Voici l'architecture sur laquelle nous travaillons.
 
 ## Pulse, Orbit et Nexus : trois rôles
 
-**Pulse** est l'agent de terrain. Il regarde le présent, sur une fenêtre de 12 heures. Si le [pH (acidité de l'eau)](/blog/ph-en-hydroponie-pourquoi-quelques-dixiemes-changent-tout/) chute brutalement ou si la [température de l'eau](/blog/pourquoi-surveiller-temperature-eau-hydroponie/) dépasse le seuil fixé (par exemple 26 °C), il est conçu pour déclencher l'alerte ou les mesures correctives sans chercher d'abord à optimiser la croissance. Sa priorité : protéger la culture.
+**Pulse** est l'agent de terrain. Il regarde le présent, à court terme. Si le [pH (acidité de l'eau)](/blog/ph-en-hydroponie-pourquoi-quelques-dixiemes-changent-tout/) chute brutalement ou si la [température de l'eau](/blog/pourquoi-surveiller-temperature-eau-hydroponie/) dépasse le seuil fixé (par exemple 26 °C), il est conçu pour déclencher l'alerte ou les mesures correctives sans chercher d'abord à optimiser la croissance. Sa priorité : protéger la culture.
 
-**Orbit** joue le rôle d'agronome virtuel. Il analyse les cycles sur 30 jours ou plus pour préparer le rendement, par exemple en proposant d'ajuster l'équilibre entre azote et potassium à l'approche de la floraison. Sa priorité : optimiser dans la durée.
+**Orbit** joue le rôle d'agronome virtuel. Il analyse les cycles sur la durée pour préparer le rendement, par exemple en proposant d'ajuster l'équilibre entre azote et potassium à l'approche de la floraison. Sa priorité : optimiser dans la durée.
 
 **Nexus** est l'arbitre. Il reçoit les propositions des deux autres et tranche, à l'aide d'un **score de confiance** (une note qui exprime à quel point une proposition est jugée sûre) et de **garde-fous biologiques**, des limites fixes inscrites dans le programme.
 
@@ -48,7 +48,7 @@ Les valeurs de ce tableau sont des exemples de réglage, pas des recommandations
 
 ## Des garde-fous contre les erreurs
 
-Les IA génératives, capables de produire du texte, peuvent inventer des faits : on parle d'« hallucinations ». Pour une culture, c'est inacceptable. Notre système **Edgia**, une IA qui s'exécute sur place (*Edge AI*), prévoit que, sous un score de confiance de **85 %**, la proposition soit rejetée au profit de règles simples fondées sur des seuils.
+Les IA génératives, capables de produire du texte, peuvent inventer des faits : on parle d'« hallucinations ». Pour une culture, c'est inacceptable. **Edgia** prévoit que, sous un **seuil de confiance** fixé à l'avance, la proposition soit rejetée au profit de règles simples fondées sur des seuils.
 
 Un score élevé n'est pas une preuve. Il s'ajoute aux limites fixes et à votre contrôle, sans les remplacer.
 

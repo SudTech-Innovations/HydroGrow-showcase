@@ -1,6 +1,6 @@
 ---
 date: 2026-08-06
-updated: 2026-11-25
+updated: 2026-11-30
 title: "Surveillance hydroponique : agir avant les symptômes"
 tags: ["alertes", "données", "prévention"]
 author: "Équipe HydroGrow"
@@ -53,7 +53,7 @@ Ce raisonnement n'exige aucun modèle complexe. Il demande surtout de connaître
 
 ## Les limites de la surveillance
 
-La surveillance ne remplace pas l'inspection : elle la rend plus ciblée. Des universités conseillent de [vérifier le pH et l'EC chaque jour](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics). Dans les systèmes NFT (un mince film d'eau le long des racines), l'University of Minnesota recommande aussi d'[examiner les feuilles et les racines à la recherche de carences, de mildiou ou de pourriture](https://extension.umn.edu/how/small-scale-hydroponics), pour repérer les [maladies](/blog/hydroponie-maladies-sans-terre-risques/).
+La surveillance ne remplace pas l'inspection : elle la rend plus ciblée. Le rythme des relevés varie selon les sources. Oklahoma State University conseille de [vérifier le pH et l'EC chaque jour](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics). Pour les systèmes NFT (un mince film d'eau le long des racines), l'University of Minnesota indique de les contrôler dans l'eau chaque semaine, ainsi qu'à chaque appoint. Elle recommande aussi d'[examiner les feuilles et les racines à la recherche de carences, de mildiou ou de pourriture](https://extension.umn.edu/how/small-scale-hydroponics), pour repérer les [maladies](/blog/hydroponie-maladies-sans-terre-risques/).
 
 Des ravageurs ou une infection débutante peuvent ne rien changer aux mesures de l'eau. À l'inverse, trop d'alertes finissent par ne plus être lues : réglez-les sur ce qui demande réellement une intervention.
 

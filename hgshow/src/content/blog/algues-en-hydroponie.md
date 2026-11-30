@@ -1,6 +1,6 @@
 ---
 date: 2026-11-26
-updated:
+updated: 2026-11-30
 title: "Algues en hydroponie : les comprendre et les éviter"
 tags: ["prévention", "maintenance", "eau"]
 author: "Équipe HydroGrow"
@@ -25,7 +25,7 @@ Un voile vert dans le réservoir, un dépôt sur les plaques ou au fond des cana
 
 ## Pourquoi des algues apparaissent-elles ?
 
-[UConn rappelle que les algues ont besoin d'eau, de lumière et d'éléments minéraux pour pousser](https://ipm.cahnr.uconn.edu/managing-algae-in-the-greenhouse/). Une solution nutritive (l'eau enrichie qui alimente les plantes) leur fournit les deux premiers en permanence : il suffit que la lumière l'atteigne. La même fiche ajoute que la chaleur, l'humidité et la fertigation (l'apport d'engrais par l'eau d'arrosage), idéales pour les cultures, profitent aussi aux algues.
+[UConn rappelle que les algues ont besoin d'eau, de lumière et d'éléments minéraux pour pousser](https://ipm.cahnr.uconn.edu/managing-algae-in-the-greenhouse/). Une solution nutritive (l'eau enrichie qui alimente les plantes) leur fournit en permanence l'eau et les éléments minéraux : il suffit que la lumière l'atteigne. La même fiche ajoute que la chaleur, l'humidité et la fertigation (l'apport d'engrais par l'eau d'arrosage), idéales pour les cultures, profitent aussi aux algues.
 
 [Oklahoma State University note qu'une eau peu profonde et stagnante, riche en nutriments, favorise leur croissance](https://extension.okstate.edu/fact-sheets/algae-control-for-greenhouse-production). Les endroits à regarder en premier :
 
@@ -44,7 +44,7 @@ Enfin, [UConn signale que des algues abondantes sur les allées présentent un r
 
 ## Prévenir : couper la lumière d'abord
 
-[Oklahoma State University conseille de couvrir les bacs hydroponiques d'un couvercle ou d'un plastique noir](https://extension.okstate.edu/fact-sheets/algae-control-for-greenhouse-production), pour que la lumière n'atteigne pas la surface de la solution. [La bibliothèque horticole de l'Université de Washington fait de l'exclusion de la lumière la priorité](https://depts.washington.edu/hortlib/pal/eliminating-algae-in-hydroponic-systems/) face aux algues.
+[Oklahoma State University conseille de couvrir les bacs hydroponiques d'un couvercle ou d'un plastique noir](https://extension.okstate.edu/fact-sheets/algae-control-for-greenhouse-production), pour que la lumière n'atteigne pas la surface de la solution.
 
 Une liste de contrôle simple, à reprendre à chaque mise en culture :
 
@@ -62,7 +62,7 @@ Les surfaces où des algues ont poussé (réservoirs, goutteurs, plaques flottan
 
 Notez chaque vidange et chaque nettoyage : vous verrez vite si les algues reviennent toujours au même endroit.
 
-Les algicides, eux, ne sont pas la première réponse. D'après Oklahoma State University, la plupart des algicides sont peu testés en hydroponie et peuvent faire varier le [pH (acidité de la solution)](/blog/ph-en-hydroponie-pourquoi-quelques-dixiemes-changent-tout/). Plusieurs produits de nettoyage cités par UConn ne doivent pas être utilisés dans une serre qui produit des cultures alimentaires. La bibliothèque de l'Université de Washington rappelle qu'un algicide peut abîmer les plantes et n'a pas sa place sur des légumes que l'on mange.
+Les algicides, eux, ne sont pas la première réponse. D'après Oklahoma State University, la plupart des algicides sont peu testés en hydroponie et peuvent faire varier le [pH (acidité de la solution)](/blog/ph-en-hydroponie-pourquoi-quelques-dixiemes-changent-tout/). Plusieurs produits de nettoyage cités par UConn ne doivent pas être utilisés dans une serre qui produit des cultures alimentaires. La fiche d'Oklahoma State prévient aussi qu'une application directe peut abîmer certaines cultures.
 
 Si vous envisagez un produit, lisez son étiquette : usage autorisé, culture concernée, dose. Oklahoma State University et UConn le soulignent.
 

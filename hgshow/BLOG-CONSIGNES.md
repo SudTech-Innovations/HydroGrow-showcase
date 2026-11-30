@@ -87,7 +87,7 @@ Dire ce qui a déjà fonctionné sur la première version, au passé, puis ce qu
 
 | | A déjà fonctionné (première version) | Prévu, à annoncer comme tel |
 |---|---|---|
-| Logiciel | Affichage des mesures, historique et courbes, alertes hors plage, carnet de culture (plantes, dates, notes), pH et EC saisis à la main | IA Nexus (avec Pulse et Orbit), analyse d'images, score de santé, time-lapse |
+| Logiciel | Affichage des mesures, historique et courbes, alertes hors plage, carnet de culture (plantes, dates, notes), pH et EC saisis à la main | IA Nexus (avec Pulse et Orbit, ensemble Edgia), agents Argos d'analyse d'images, score de santé, time-lapse |
 | Matériel | Capteurs de température de l'eau, de niveau et de climat (air, humidité, lumière) | Sondes de pH et d'EC, boîtier, caméra, dosage, pompes, éclairage, pilotage local sans internet |
 
 - La première version évolue : nous travaillons sur la méthode et sur le code. Ne pas écrire que ses fonctions sont disponibles aujourd'hui.

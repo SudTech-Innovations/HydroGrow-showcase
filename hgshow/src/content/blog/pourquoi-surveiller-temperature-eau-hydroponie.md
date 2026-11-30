@@ -1,6 +1,6 @@
 ---
 date: 2026-08-09
-updated: 2026-11-25
+updated: 2026-11-30
 title: "Température de l'eau en hydroponie : pourquoi la surveiller ?"
 tags: ["eau", "capteurs", "racines"]
 author: "Équipe HydroGrow"
@@ -14,7 +14,7 @@ La température de l'eau en hydroponie est celle dans laquelle baignent les raci
 
 ## Quelle température viser ?
 
-[Oklahoma State University situe l'optimum autour de 22 à 24 °C](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics). En culture sous éclairage artificiel, [une étude sur la laitue rouge (Levine et al., 2023)](https://doi.org/10.1093/aob/mcad127) a obtenu la plus forte biomasse (masse de plante produite) à 25 °C, parmi trois températures testées : 15, 25 et 35 °C. Avec seulement trois valeurs comparées, cette étude ne désigne pas un réglage au degré près.
+[Oklahoma State University situe l'optimum autour de 22 à 24 °C](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics). [Le guide de University of Kentucky pour les serres](https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf) mentionne plutôt 18 à 22 °C, sans préciser s'il s'agit de l'eau ou de l'air. En culture sous éclairage artificiel, [une étude sur la laitue rouge (Levine et al., 2023)](https://doi.org/10.1093/aob/mcad127) a obtenu la plus forte biomasse (masse de plante produite) à 25 °C, parmi trois températures testées au niveau des racines : 15, 25 et 35 °C. Avec seulement trois valeurs comparées, cette étude ne désigne pas un réglage au degré près.
 
 Une cible utile s'adapte à l'espèce, au système et au climat. Suivez aussi l'écart entre le jour et la nuit : une moyenne correcte peut cacher des pics.
 
@@ -28,7 +28,7 @@ La température seule ne rend pas une plante malade. Elle crée des conditions p
 
 La température de l'air de la serre ne dit pas tout. Un réservoir exposé au soleil, une pompe qui chauffe ou une vague de chaleur peuvent faire varier l'eau indépendamment de l'ambiance.
 
-Le type de système compte. Dans les canaux peu profonds du NFT (un mince film d'eau le long des racines), [la solution est sensible à la température ambiante (Oregon State University)](https://extension.oregonstate.edu/catalog/pub/em9457). La culture en eau profonde, ou DWC, [conserve mieux la chaleur que le NFT](https://extension.okstate.edu/fact-sheets/principles-of-small-scale-aquaponics), un atout en saison froide et une contrainte pendant les fortes chaleurs.
+Le type de système compte. Dans les canaux peu profonds du NFT (un mince film d'eau le long des racines), [la solution est sensible à la température ambiante (Oregon State University)](https://extension.oregonstate.edu/catalog/pub/em9457). La culture en eau profonde, ou DWC, [conserve mieux la chaleur que le NFT](https://extension.okstate.edu/fact-sheets/principles-of-small-scale-aquaponics). Cela peut aider en saison froide ; pendant les fortes chaleurs, surveillez l'eau de près.
 
 ## Limiter les écarts
 

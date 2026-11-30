@@ -35,6 +35,8 @@ Le **Pack Total IA** d'HydroGrow prévoit, en plus des sondes, une caméra. Voic
 - **un score de santé de 0 à 100 %,** accompagné d'animations qui signalent l'urgence ;
 - **un time-lapse (une vidéo accélérée) en fin de cycle,** généré par l'application, de la graine à la récolte.
 
+Ce score sera établi par **Argos**, nos agents d'IA (intelligence artificielle) dédiés à l'analyse d'images. Nous les prévoyons pour un diagnostic optique par caméra : carences foliaires, parasites et maturité des plantes.
+
 Imaginons un matin, vous ouvrez l'application avant de rejoindre la culture. Le score a baissé. Vous commencez alors votre tournée par les plantes à vérifier. Sur place, vous trouvez la cause, ou constatez une fausse alerte, et vous le notez.
 
 Le score doit se lire comme une invitation à regarder, pas comme un verdict. Décidez à l'avance qui le consulte et sous quel délai : une image ne sert que si quelqu'un va voir la plante.
@@ -49,7 +51,7 @@ Les sondes immergées renseignent sur l'eau qui alimente les racines, mais qui o
 - **les taches :** carence, maladie ou ravageur, à confirmer par une inspection ;
 - **la chlorose :** un jaunissement des feuilles, parfois discret à ses débuts.
 
-La caméra ne pose pas de diagnostic à elle seule. Elle complète la prévention des [maladies en hydroponie](/blog/hydroponie-maladies-sans-terre-risques/) et la [détection précoce par les mesures](/blog/detecter-probleme-avant-symptomes/). L'[IA Nexus](/blog/comprendre-architecture-ia-nexus/) pourra croiser ces observations avec les mesures de la solution nutritive pour affiner ses conseils.
+Le diagnostic optique d'Argos restera à confirmer par une inspection. La caméra complète la prévention des [maladies en hydroponie](/blog/hydroponie-maladies-sans-terre-risques/) et la [détection précoce par les mesures](/blog/detecter-probleme-avant-symptomes/). L'[IA Nexus](/blog/comprendre-architecture-ia-nexus/) pourra croiser ces observations avec les mesures de la solution nutritive pour affiner ses conseils.
 
 ## Une routine d'observation à lancer dès maintenant
 
@@ -75,7 +77,7 @@ Cette étude ne porte pas sur HydroGrow, et les méthodes ont évolué depuis. E
 
 Une feuille pâlit : que se passait-il autour d'elle ? C'est le duo que HydroGrow veut former, avec caméra, capteurs, boîtier de contrôle et application dans le même ensemble.
 
-**L'œil, à venir.** La caméra du [Pack Total IA](/pricing/), l'analyse d'images, le score de santé et le time-lapse restent à développer et à valider.
+**L'œil, à venir.** La caméra du [Pack Total IA](/pricing/), l'analyse d'images par Argos, le score de santé et le time-lapse restent à développer et à valider.
 
 **Le contexte, déjà amorcé.** Des capteurs ont mesuré la température de l'eau, le niveau et le climat, dont la lumière. Une première version du logiciel a affiché ces mesures, tracé leur historique, déclenché des alertes et tenu un carnet de culture. Les sondes de pH et d'EC sont prévues.
 

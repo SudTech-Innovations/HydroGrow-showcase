@@ -28,11 +28,11 @@ Le bloc « À lire aussi » en bas de chaque article est automatique (mots-clés
 
 | N° | Mot-clé principal | Thème | Liens reçus | Liens externes |
 |---|---|---|---|---|
-| A01 | [hydroponie ou culture en terre](src/content/blog/pourquoi-passer-a-l-hydroponie.md) | Découvrir | 2 | 5 |
+| A01 | [hydroponie ou culture en terre](src/content/blog/pourquoi-passer-a-l-hydroponie.md) | Découvrir | 2 | 6 |
 | A02 | [capteurs hydroponie](src/content/blog/5-donnees-a-surveiller-hydroponie.md) | Pilotage | 3 | 3 |
-| A03 | [pH en hydroponie](src/content/blog/ph-en-hydroponie-pourquoi-quelques-dixiemes-changent-tout.md) | Eau et nutriments | 10 | 8 |
+| A03 | [pH en hydroponie](src/content/blog/ph-en-hydroponie-pourquoi-quelques-dixiemes-changent-tout.md) | Eau et nutriments | 10 | 9 |
 | A04 | [EC en hydroponie](src/content/blog/ec-en-hydroponie-plus-de-nutriments-ne-veut-pas-dire-plus-de-croissance.md) | Eau et nutriments | 9 | 6 |
-| A05 | [température de l'eau en hydroponie](src/content/blog/pourquoi-surveiller-temperature-eau-hydroponie.md) | Eau et nutriments | 7 | 6 |
+| A05 | [température de l'eau en hydroponie](src/content/blog/pourquoi-surveiller-temperature-eau-hydroponie.md) | Eau et nutriments | 7 | 7 |
 | A06 | [qualité de l'eau en hydroponie](src/content/blog/qualite-eau-peut-ruiner-culture-hydroponique.md) | Eau et nutriments | 7 | 5 |
 | A07 | [consommation d'eau en hydroponie](src/content/blog/economiser-de-leau-grace-a-lhydroponie.md) | Durabilité | 2 | 5 |
 | A08 | [maladies en hydroponie](src/content/blog/hydroponie-maladies-sans-terre-risques.md) | Prévention | 5 | 5 |
@@ -42,7 +42,7 @@ Le bloc « À lire aussi » en bas de chaque article est automatique (mots-clés
 | A12 | [hydroponie connectée](src/content/blog/pourquoi-un-simple-minuteur-ne-suffit-plus.md) | Technologie | 2 | 1 |
 | A13 | [intelligence artificielle en hydroponie](src/content/blog/comprendre-architecture-ia-nexus.md) | Technologie | 5 | 0 |
 | A14 | [vision par ordinateur en hydroponie](src/content/blog/la-vision-par-ordinateur-au-service-des-plantes.md) | Technologie | 2 | 1 |
-| A15 | [algues en hydroponie](src/content/blog/algues-en-hydroponie.md) | Prévention | 2 | 5 |
+| A15 | [algues en hydroponie](src/content/blog/algues-en-hydroponie.md) | Prévention | 2 | 4 |
 | A16 | [engrais en hydroponie](src/content/blog/engrais-en-hydroponie.md) | Eau et nutriments | 0 | 6 |
 
 ## Variantes du chapitre HydroGrow
@@ -72,7 +72,7 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 - **Variante HydroGrow :** Chronologie
 - **Pointe vers :** A07, A03, A04, A05, A06 ; pages : `/about/`, `/pricing/`, `/contact/`
 - **Reçoit de :** A07, A08
-- **Sources :** [l'essai comparatif de Wang et al. (2023)](https://doi.org/10.3389/fpls.2023.1165856) ; [comparaison sur la laitue (Barbosa et al., 2015)](https://doi.org/10.3390/ijerph120606879) ; [University of Minnesota juge les herbes aromatiques, les légumes-feuilles et les cultures courtes particulièrement adaptés](https://extension.umn.edu/how/small-scale-hydroponics) ; [Oregon State University souligne que les canaux conviennent surtout aux plantes à cycle court ou à petites racines](https://extension.oregonstate.edu/catalog/pub/em9457) ; [en manquer favorise leur pourriture (University of Minnesota)](https://extension.umn.edu/how/small-scale-hydroponics)
+- **Sources :** [l'essai comparatif de Wang et al. (2023)](https://doi.org/10.3389/fpls.2023.1165856) ; [comparaison sur la laitue (Barbosa et al., 2015)](https://doi.org/10.3390/ijerph120606879) ; [University of Minnesota juge les herbes aromatiques, les légumes-feuilles et les cultures courtes particulièrement adaptés](https://extension.umn.edu/how/small-scale-hydroponics) ; [Oregon State University souligne que les canaux conviennent surtout aux plantes à cycle court ou à petites racines](https://extension.oregonstate.edu/catalog/pub/em9457) ; [en manquer favorise leur pourriture (University of Minnesota)](https://extension.umn.edu/how/small-scale-hydroponics) ; [Oregon State University indique que le NFT vertical peut nettement augmenter la densité de culture](https://extension.oregonstate.edu/catalog/pub/em9457)
 
 ### A02. Capteurs en hydroponie : les 5 données à surveiller
 
@@ -98,7 +98,7 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 - **Variante HydroGrow :** Étapes
 - **Pointe vers :** A06, A04, A11 ; pages : `/pricing/`, `/contact/`
 - **Reçoit de :** A01, A02, A04, A06, A10, A12, A13, A14, A15, A16
-- **Sources :** [logarithmique, selon Penn State](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) ; [Oklahoma State University recommande 5 à 6, souvent 5,5](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [University of Minnesota indique 5,4 à 7](https://extension.umn.edu/how/small-scale-hydroponics) ; [University of Kentucky retient 5,5 à 6,5](https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf) ; [peu alcaline voit son pH changer facilement](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) ; [University of Minnesota](https://extension.umn.edu/how/small-scale-hydroponics) ; [Oklahoma State University](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [Étalonnez le pH-mètre avec des solutions de référence](https://extension.psu.edu/a-water-quality-toolkit-for-greenhouse-and-nursery-production)
+- **Sources :** [logarithmique, selon Penn State](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) ; [Oklahoma State University recommande 5 à 6, souvent 5,5](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [University of Minnesota indique 5,4 à 7](https://extension.umn.edu/how/small-scale-hydroponics) ; [University of Kentucky retient 5,5 à 6,5](https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf) ; [peu alcaline voit son pH changer facilement](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) ; [University of Minnesota](https://extension.umn.edu/how/small-scale-hydroponics) ; [Oklahoma State University](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [Étalonnez le pH-mètre avec des solutions de référence](https://extension.psu.edu/a-water-quality-toolkit-for-greenhouse-and-nursery-production) ; [un essai sur sept variétés de laitue, en NFT sous climat subtropical](https://doi.org/10.56093/ijas.v96i2.169868)
 
 ### A04. EC en hydroponie : plus de nutriments, pas plus de croissance
 
@@ -124,7 +124,7 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 - **Variante HydroGrow :** Avant / avec
 - **Pointe vers :** A08, A09, A02 ; pages : `/pricing/`, `/contact/`
 - **Reçoit de :** A01, A02, A08, A09, A10, A13, A15
-- **Sources :** [plus l'eau se réchauffe, moins elle contient d'oxygène dissous (USGS)](https://www.usgs.gov/water-science-school/science/dissolved-oxygen-and-water) ; [Oklahoma State University situe l'optimum autour de 22 à 24 °C](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [une étude sur la laitue rouge (Levine et al., 2023)](https://doi.org/10.1093/aob/mcad127) ; [certaines pourritures des racines](https://doi.org/10.1590/S0100-54052006000400001) ; [la solution est sensible à la température ambiante (Oregon State University)](https://extension.oregonstate.edu/catalog/pub/em9457) ; [conserve mieux la chaleur que le NFT](https://extension.okstate.edu/fact-sheets/principles-of-small-scale-aquaponics)
+- **Sources :** [plus l'eau se réchauffe, moins elle contient d'oxygène dissous (USGS)](https://www.usgs.gov/water-science-school/science/dissolved-oxygen-and-water) ; [Oklahoma State University situe l'optimum autour de 22 à 24 °C](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [une étude sur la laitue rouge (Levine et al., 2023)](https://doi.org/10.1093/aob/mcad127) ; [certaines pourritures des racines](https://doi.org/10.1590/S0100-54052006000400001) ; [la solution est sensible à la température ambiante (Oregon State University)](https://extension.oregonstate.edu/catalog/pub/em9457) ; [conserve mieux la chaleur que le NFT](https://extension.okstate.edu/fact-sheets/principles-of-small-scale-aquaponics) ; [Le guide de University of Kentucky pour les serres](https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf)
 
 ### A06. Qualité de l'eau en hydroponie : les points à analyser
 
@@ -235,7 +235,7 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 - **Adresse :** `/blog/la-vision-par-ordinateur-au-service-des-plantes/`
 - **Description :** Vision par ordinateur en hydroponie : ce que la caméra HydroGrow prévoit de vous montrer, et une routine d'observation à lancer dès maintenant.
 - **Mot-clé principal :** vision par ordinateur en hydroponie
-- **Mots-clés secondaires :** caméra, time-lapse, chlorose, flétrissement, score de santé, routine d'observation
+- **Mots-clés secondaires :** caméra, time-lapse, chlorose, flétrissement, score de santé, routine d'observation, Argos
 - **Faire un lien ici quand :** on parle de caméra, d'images, d'observation ou de l'aspect des feuilles
 - **Textes de lien :** vision par ordinateur ; la caméra de suivi
 - **Variante HydroGrow :** Duo
@@ -254,7 +254,7 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 - **Variante HydroGrow :** Questions du lecteur
 - **Pointe vers :** A09, A05, A08, A03, A06 ; pages : `/pricing/`, `/contact/`
 - **Reçoit de :** A07, A09
-- **Sources :** [UConn rappelle que les algues ont besoin d'eau, de lumière et d'éléments minéraux pour pousser](https://ipm.cahnr.uconn.edu/managing-algae-in-the-greenhouse/) ; [Oklahoma State University note qu'une eau peu profonde et stagnante, riche en nutriments, favorise leur croissance](https://extension.okstate.edu/fact-sheets/algae-control-for-greenhouse-production) ; [UConn signale que des algues abondantes sur les allées présentent un risque de chute](https://ipm.cahnr.uconn.edu/managing-algae-in-the-greenhouse/) ; [Oklahoma State University conseille de couvrir les bacs hydroponiques d'un couvercle ou d'un plastique noir](https://extension.okstate.edu/fact-sheets/algae-control-for-greenhouse-production) ; [La bibliothèque horticole de l'Université de Washington fait de l'exclusion de la lumière la priorité](https://depts.washington.edu/hortlib/pal/eliminating-algae-in-hydroponic-systems/)
+- **Sources :** [UConn rappelle que les algues ont besoin d'eau, de lumière et d'éléments minéraux pour pousser](https://ipm.cahnr.uconn.edu/managing-algae-in-the-greenhouse/) ; [Oklahoma State University note qu'une eau peu profonde et stagnante, riche en nutriments, favorise leur croissance](https://extension.okstate.edu/fact-sheets/algae-control-for-greenhouse-production) ; [UConn signale que des algues abondantes sur les allées présentent un risque de chute](https://ipm.cahnr.uconn.edu/managing-algae-in-the-greenhouse/) ; [Oklahoma State University conseille de couvrir les bacs hydroponiques d'un couvercle ou d'un plastique noir](https://extension.okstate.edu/fact-sheets/algae-control-for-greenhouse-production)
 
 ### A16. Engrais en hydroponie : bien les choisir
 

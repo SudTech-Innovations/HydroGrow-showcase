@@ -1,6 +1,6 @@
 ---
 date: 2026-08-13
-updated: 2026-11-25
+updated: 2026-11-30
 title: "pH en hydroponie : pourquoi quelques dixièmes changent tout"
 tags: ["eau", "capteurs", "guide"]
 author: "Équipe HydroGrow"
@@ -25,7 +25,7 @@ Le pH en hydroponie décrit l'acidité ou l'alcalinité de la solution nutritive
 
 ## Quel pH viser, et pourquoi quelques dixièmes comptent
 
-L'échelle va de 0 (très acide) à 14 (très alcalin), avec 7 pour le point neutre. Elle est [logarithmique, selon Penn State](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) : un écart d'une unité représente une concentration en ions hydrogène, responsables de l'acidité, dix fois plus élevée ou plus faible. Un écart de 0,3 unité correspond ainsi à un rapport d'environ deux. Un chiffre qui paraît à peine bouger traduit donc un changement réel.
+L'échelle va de 0 (très acide) à 14 (très alcalin), avec 7 pour le point neutre. Elle est [logarithmique, selon Penn State](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) : un écart d'une unité représente une concentration en ions hydrogène, responsables de l'acidité, dix fois plus élevée ou plus faible. Un écart de 0,3 unité correspond ainsi à un rapport d'environ deux.
 
 Les repères varient selon les sources :
 
@@ -34,7 +34,9 @@ Les repères varient selon les sources :
 - Penn State donne 5 à 7 pour les légumes ;
 - [University of Kentucky retient 5,5 à 6,5](https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf) dans son guide pour les serres.
 
-La bonne plage dépend de la culture et du système. Partez de la recommandation propre à votre espèce, ou de celle de votre fournisseur de plants, puis notez la fourchette retenue : toute l'équipe corrigera selon la même règle.
+Pour la laitue, le tableau de la fiche d'Oklahoma State indique pourtant 6 à 7. Le besoin peut aussi varier au sein d'une même espèce : [un essai sur sept variétés de laitue, en NFT sous climat subtropical](https://doi.org/10.56093/ijas.v96i2.169868), a relevé une interaction significative entre l'EC, le pH et la variété.
+
+La bonne plage dépend de la culture, de la variété et du système. Partez de la recommandation propre à votre espèce, ou de celle de votre fournisseur de plants, puis notez la fourchette retenue : toute l'équipe corrigera selon la même règle.
 
 ## Ce que le pH change pour les plantes
 
@@ -79,6 +81,6 @@ Un chiffre isolé dit peu. Une courbe raconte une histoire. Voici le trajet que 
 2. **Tracer.** La courbe montrait son évolution, à côté de vos notes de culture.
 3. **Alerter.** Une valeur hors plage était signalée.
 4. **Mesurer en continu.** Prochaine étape : la sonde de pH, prévue dès le Pack Essentiel.
-5. **Corriger.** Les pompes de régulation sont prévues à partir du Pack Confort, détaillé avec les [formules et packs](/pricing/).
+5. **Corriger.** Les pompes de régulation sont prévues à partir du Pack Confort, détaillé avec les [formules et packs](/pricing/). Nous voulons aussi qu'HydroGrow apprenne à adapter seul le pH à votre culture : cet apprentissage reste à développer.
 
 L'étalonnage restera votre geste, et vous garderez [la main sur l'automatisation](/blog/automatiser-sans-perdre-controle-hydroponie/). Ce pH qui grimpe en silence, autant le voir venir : [Être informé du lancement](/contact/).
