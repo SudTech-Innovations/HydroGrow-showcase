@@ -1,6 +1,6 @@
 # Inventaire des articles de blog HydroGrow
 
-À consulter avant de créer ou de modifier un article, pour choisir son mot-clé et placer les liens internes (maillage). Pour le ton, la structure et la validation, voir les [consignes de rédaction](BLOG-CONSIGNES.md). État au 26 novembre 2026.
+À consulter avant de créer ou de modifier un article, pour choisir son mot-clé et placer les liens internes (maillage). Pour le ton, la structure et la validation, voir les [consignes de rédaction](BLOG-CONSIGNES.md). État au 30 novembre 2026.
 
 ## Avant de publier
 
@@ -229,13 +229,13 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 - **Reçoit de :** A09, A10, A11, A12, A14
 - **Sources :** aucune
 
-### A14. Vision par ordinateur en hydroponie : voir les plantes
+### A14. Vision par ordinateur en hydroponie : au quotidien
 
 - **Adresse :** `/blog/la-vision-par-ordinateur-au-service-des-plantes/`
-- **Description :** Vision par ordinateur en hydroponie : la caméra prévue par HydroGrow pour les time-lapses et le repérage visuel du stress des plantes.
+- **Description :** Vision par ordinateur en hydroponie : ce que la caméra HydroGrow prévoit de vous montrer, et une routine d'observation à lancer dès maintenant.
 - **Mot-clé principal :** vision par ordinateur en hydroponie
-- **Mots-clés secondaires :** caméra, ESP32-CAM, time-lapse, chlorose, flétrissement, score de santé
-- **Faire un lien ici quand :** on parle de caméra, d'images ou de l'aspect des feuilles
+- **Mots-clés secondaires :** caméra, time-lapse, chlorose, flétrissement, score de santé, routine d'observation
+- **Faire un lien ici quand :** on parle de caméra, d'images, d'observation ou de l'aspect des feuilles
 - **Textes de lien :** vision par ordinateur ; la caméra de suivi
 - **Variante HydroGrow :** Duo
 - **Pointe vers :** A03, A04, A08, A10, A13 ; pages : `/pricing/`, `/contact/`
