@@ -15,7 +15,7 @@ featured_image:
   image: /images/blog/blog1.webp
   image_alt: Représentation abstraite de Nexus
 seo:
-  page_description: "Intelligence artificielle en hydroponie : comment Pulse, Orbit et Nexus sont conçus pour surveiller, anticiper et arbitrer avec des garde-fous."
+  page_description: "Intelligence artificielle en hydroponie : comment Pulse, Orbit, Nexus et Argos sont conçus pour surveiller, anticiper, arbitrer et observer."
   canonical_url:
   featured_image: /images/blog/blog1.webp
   featured_image_alt: Cerveau IA HydroGrow
@@ -27,28 +27,37 @@ draft: false
 
 En hydroponie, l'intelligence artificielle touche à du vivant : une erreur de dosage ne s'annule pas d'un clic, et une solution nutritive (l'eau enrichie qui alimente les plantes) trop concentrée peut compromettre une récolte.
 
-C'est pourquoi **HydroGrow** ne prévoit pas une seule intelligence artificielle, mais **trois agents spécialisés**, c'est-à-dire trois programmes ayant chacun un rôle. Leur ensemble porte le nom d'**Edgia** et il est conçu pour s'exécuter sur place (*Edge AI*). Voici l'architecture sur laquelle nous travaillons.
+C'est pourquoi **HydroGrow** ne prévoit pas une seule intelligence artificielle, mais une **tétrade d'IA** : Pulse, Orbit, Nexus et Argos, chacun ayant son rôle. Elle fait partie d'**Edgia**, notre IA conçue pour s'exécuter sur place (*Edge AI*). Un duo, Atlas et Echo, est prévu à ses côtés. Voici l'architecture sur laquelle nous travaillons.
 
-## Pulse, Orbit et Nexus : trois rôles
+## Quatre rôles, et un duo à vos côtés
 
-**Pulse** est l'agent de terrain. Il regarde le présent, à court terme. Si le [pH (acidité de l'eau)](/blog/ph-en-hydroponie-pourquoi-quelques-dixiemes-changent-tout/) chute brutalement ou si la [température de l'eau](/blog/pourquoi-surveiller-temperature-eau-hydroponie/) dépasse le seuil fixé (par exemple 26 °C), il est conçu pour déclencher l'alerte ou les mesures correctives sans chercher d'abord à optimiser la croissance. Sa priorité : protéger la culture.
+**Pulse** veille au court terme. Il est prévu pour corriger les dérives du [pH (acidité de l'eau)](/blog/ph-en-hydroponie-pourquoi-quelques-dixiemes-changent-tout/), compenser l'eau évaporée et rythmer l'arrosage. Si la [température de l'eau](/blog/pourquoi-surveiller-temperature-eau-hydroponie/) dépasse le seuil fixé (par exemple 26 °C), il doit donner l'alerte. Sa priorité : protéger la culture.
 
-**Orbit** joue le rôle d'agronome virtuel. Il analyse les cycles sur la durée pour préparer le rendement, par exemple en proposant d'ajuster l'équilibre entre azote et potassium à l'approche de la floraison. Sa priorité : optimiser dans la durée.
+**Orbit** joue le rôle d'agronome stratège sur tout le cycle d'un lot. Il visera le rendement et la qualité en ajustant la lumière reçue chaque jour et l'[EC (concentration en nutriments)](/blog/ec-en-hydroponie-plus-de-nutriments-ne-veut-pas-dire-plus-de-croissance/) selon le stade, puis affinera la date de récolte avec Argos.
 
-**Nexus** est l'arbitre. Il reçoit les propositions des deux autres et tranche, à l'aide d'un **score de confiance** (une note qui exprime à quel point une proposition est jugée sûre) et de **garde-fous biologiques**, des limites fixes inscrites dans le programme.
+**Argos** sera l'œil de l'ensemble : des agents d'analyse d'images chargés de repérer par caméra les carences, les brûlures d'engrais, les ravageurs et les moisissures, de suivre la surface couverte par le feuillage et d'estimer la maturité. Son diagnostic restera à confirmer sur place.
+
+**Nexus** est l'arbitre. Il doit départager les demandes d'Orbit, de Pulse, d'Argos et d'Echo, puis envoyer les ordres au matériel et les consigner dans un journal. Il est conçu en deux parties :
+
+- **une partie cognitive**, qui analyse les situations où plusieurs besoins s'opposent et formule ses raisons en langage clair ;
+- **une partie déterministe**, faite de règles strictes (seuils de pH, durée maximale d'injection, pompe bloquée si le niveau est bas), prévue pour prendre le relais si l'IA tarde ou tombe en panne.
+
+**Atlas** analysera les mesures, les événements climatiques, les récoltes et vos retours, pour chercher des liens, affiner les fiches des espèces et conseiller Nexus, Orbit et Pulse.
+
+**Echo** sera votre interlocuteur : il répondra à vos questions, expliquera les choix du système et transmettra vos demandes à Nexus.
 
 ## Un exemple d'arbitrage
 
 | Situation | Proposition | Décision prévue |
 |---|---|---|
 | Orbit veut pousser la culture, Pulse détecte un manque d'eau | Augmenter les apports | La protection de la culture passe avant l'optimisation |
-| Orbit suggère une [EC (concentration en nutriments)](/blog/ec-en-hydroponie-plus-de-nutriments-ne-veut-pas-dire-plus-de-croissance/) de 3,5 mS/cm, limite réglée à 3 | Augmenter le dosage | Ordre bloqué |
+| Orbit suggère une EC de 3,5 mS/cm, limite réglée à 3 | Augmenter le dosage | Ordre bloqué |
 
 Les valeurs de ce tableau sont des exemples de réglage, pas des recommandations pour votre culture.
 
 ## Des garde-fous contre les erreurs
 
-Les IA génératives, capables de produire du texte, peuvent inventer des faits : on parle d'« hallucinations ». Pour une culture, c'est inacceptable. **Edgia** prévoit que, sous un **seuil de confiance** fixé à l'avance, la proposition soit rejetée au profit de règles simples fondées sur des seuils.
+Les IA génératives, capables de produire du texte, peuvent inventer des faits : on parle d'« hallucinations ». Pour une culture, c'est inacceptable. **Edgia** prévoit donc que, sous un **seuil de confiance** fixé à l'avance, la proposition soit rejetée au profit des règles de la partie déterministe. Nexus s'appuiera aussi sur un **score de confiance** (une note qui exprime à quel point une proposition est jugée sûre) et sur des **garde-fous biologiques**, des limites fixes inscrites dans le programme.
 
 Un score élevé n'est pas une preuve. Il s'ajoute aux limites fixes et à votre contrôle, sans les remplacer.
 
@@ -63,7 +72,7 @@ La qualité d'un conseil dépend de ce qu'on lui fournit :
 
 Une mesure fausse peut conduire à une proposition fausse, même avec un bon modèle.
 
-Gardez aussi une trace des propositions refusées et de leur raison. Elle permet de voir si une limite est trop stricte, si une sonde dérive ou si le conseil ne correspond pas à votre conduite de culture. L'IA reste une aide : l'observation des plantes et votre expérience comptent dans chaque décision.
+Gardez aussi une trace des propositions refusées et de leur raison. Elle permet de voir si une limite est trop stricte, si une sonde dérive ou si le conseil ne correspond pas à votre conduite de culture.
 
 ## Les questions à poser à un outil
 
@@ -76,7 +85,7 @@ Avant de confier un dosage à une IA, quelle qu'elle soit, vérifiez :
 
 Commencez par comparer les conseils à vos propres décisions, sans action automatique. Cette période d'observation montre où l'outil se trompe. Demandez enfin où sont stockées les données de votre exploitation, qui peut y accéder et comment les récupérer.
 
-L'idée n'est pas de confier votre culture à un système opaque, mais de combiner des agents qui se contrôlent pendant que vous gardez la main : c'est notre approche de l'[automatisation hydroponique](/blog/automatiser-sans-perdre-controle-hydroponie/). Elle s'appuiera aussi, à terme, sur la [vision par ordinateur](/blog/la-vision-par-ordinateur-au-service-des-plantes/).
+L'idée n'est pas de confier votre culture à un système opaque, mais de combiner des agents qui se contrôlent pendant que vous gardez la main : c'est notre approche de l'[automatisation hydroponique](/blog/automatiser-sans-perdre-controle-hydroponie/). Avec Argos, elle s'appuiera aussi, à terme, sur la [vision par ordinateur](/blog/la-vision-par-ordinateur-au-service-des-plantes/).
 
 ## HydroGrow et Nexus : vos questions sans détour
 

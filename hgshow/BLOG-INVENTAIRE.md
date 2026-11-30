@@ -220,9 +220,9 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 ### A13. IA en hydroponie : comment Nexus est conçu pour décider
 
 - **Adresse :** `/blog/comprendre-architecture-ia-nexus/`
-- **Description :** Intelligence artificielle en hydroponie : comment Pulse, Orbit et Nexus sont conçus pour surveiller, anticiper et arbitrer avec des garde-fous.
+- **Description :** Intelligence artificielle en hydroponie : comment Pulse, Orbit, Nexus et Argos sont conçus pour surveiller, anticiper, arbitrer et observer.
 - **Mot-clé principal :** intelligence artificielle en hydroponie
-- **Mots-clés secondaires :** Nexus, Pulse, Orbit, Edgia, Edge AI, score de confiance
+- **Mots-clés secondaires :** Nexus, Pulse, Orbit, Argos, Atlas, Echo, Edgia, Edge AI, score de confiance
 - **Faire un lien ici quand :** on mentionne l'IA ou Nexus
 - **Textes de lien :** intelligence artificielle en hydroponie ; l'IA Nexus
 - **Variante HydroGrow :** Questions du lecteur

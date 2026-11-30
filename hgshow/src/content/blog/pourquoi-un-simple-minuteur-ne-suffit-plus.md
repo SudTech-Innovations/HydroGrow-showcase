@@ -56,6 +56,7 @@ Beaucoup de solutions connectées dépendent du cloud, des serveurs à distance.
 1. **Un cerveau local** (un boîtier de contrôle installé sur place) : la logique critique, comme la régulation du pH et les cycles d'arrosage, reste dans votre installation.
 2. **Un fonctionnement hors ligne** : en cas de coupure internet, le système est prévu pour continuer à gérer la culture et à enregistrer les données.
 3. **Nexus en local** : les boîtiers enverront leurs données à [notre intelligence artificielle, Nexus](/blog/comprendre-architecture-ia-nexus/), qui tournera elle aussi sur place. Elle figure dans la [formule Agronome Pro](/pricing/).
+4. **Un jumeau numérique dans le cloud** (une réplique virtuelle de votre installation) : c'est l'objectif que nous visons, en complément de l'IA sur place (*Edge AI*).
 
 Une coupure d'internet n'est pas une coupure de courant. Sans électricité, un pilotage local s'arrête aussi : prévoyez une alimentation de secours pour les équipements vitaux.
 
