@@ -1,0 +1,85 @@
+{
+  "slug": "8-defi-de-noel-jour-4-l-aneth",
+  "version": 3,
+  "titre": "Défi de Noël · Jour 4 : l'aneth",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-04",
+  "legende": {
+    "texte": "L'aneth, c'est la star du saumon fumé. Une herbe fine, parfumée, facile à cultiver sans terre.\n\nOn la cueille au dernier moment pour le repas du 24, avec le saumon.\n\nJour 4 du défi de Noël. Demain, un peu de technique : pourquoi les plantes se passent de soleil en décembre.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "aneth",
+      "herbesaromatiques",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "97ebcn14",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "4",
+        "mois": "déc.",
+        "sur": "Focus plante",
+        "titre": "L'aneth, star du\nsaumon *fumé*",
+        "infos": "Des feuilles fines\nUne herbe parfumée\nPour le repas du 24\nÀ cueillir au dernier moment",
+        "pastille": "Défi de Noël · jour 4",
+        "ornements": true
+      },
+      "alt": "Calendrier de l'Avent, jour 4 : l'aneth, star du saumon fumé."
+    },
+    {
+      "id": "lcxtyh8g",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "La plante",
+        "icone": "pousse",
+        "titre": "Une herbe facile",
+        "texte": "L'aneth aime la lumière et une eau fraîche. En hydroponie, elle pousse sans terre dans une solution nutritive.",
+        "cartes": "Lumière | Plusieurs heures par jour, régulières.\nEau | Fraîche, sans excès de chaleur.",
+        "ornements": true
+      },
+      "alt": "L'aneth en hydroponie : de la lumière régulière et une eau fraîche."
+    },
+    {
+      "id": "lm3fiv2v",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "haut-gauche",
+        "sur": "À la cuisine",
+        "icone": "recolte",
+        "titre": "À cueillir au dernier moment",
+        "texte": "Avec le saumon fumé, un peu d'aneth frais, ajouté juste avant de servir, garde son parfum.",
+        "cartes": "Le geste | Couper d'abord les brins extérieurs.\nLe plus | Du frais pour le repas du 24.",
+        "ornements": true
+      },
+      "alt": "Conseil de récolte : couper les brins extérieurs de l'aneth juste avant de servir."
+    },
+    {
+      "id": "250w6sge",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Rendez-vous\n*demain.*",
+        "texte": "Enregistrez ce post pour suivre le défi jusqu'au 24.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true
+      },
+      "alt": "Rendez-vous demain ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "modifie": "2026-12-01T19:21:05.361Z",
+  "decor": "hiver"
+}

@@ -1,0 +1,85 @@
+{
+  "slug": "9-defi-de-noel-jour-5-la-lumiere",
+  "version": 4,
+  "titre": "Défi de Noël · Jour 5 : la lumière",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-05",
+  "legende": {
+    "texte": "En décembre, le soleil se fait rare. Pour les plantes, le rouge et le bleu suffisent : une LED les fournit.\n\nLe bleu favorise le feuillage, le rouge aide la floraison et la fructification. C'est une simplification : les besoins varient selon la plante.\n\nJour 5 du défi de Noël. Demain, un quiz en story.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "led",
+      "lumiere",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "1xij3az3",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "5",
+        "mois": "déc.",
+        "sur": "Coulisses techniques",
+        "titre": "Des plantes sans\n*soleil* en décembre",
+        "infos": "La lumière, c'est de l'énergie\nLe rouge et le bleu comptent\nUne LED les fournit\nMême en hiver",
+        "pastille": "Défi de Noël · jour 5",
+        "ornements": true
+      },
+      "alt": "Calendrier de l'Avent, jour 5 : des plantes sans soleil en décembre."
+    },
+    {
+      "id": "clyf3rh4",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Le spectre",
+        "icone": "soleil",
+        "titre": "Chaque couleur a son rôle",
+        "texte": "Les plantes utilisent surtout le rouge et le bleu de la lumière.",
+        "cartes": "Bleu | Favorise le feuillage, compact et bien vert.\nRouge | Aide la floraison et la fructification.",
+        "ornements": true
+      },
+      "alt": "Le bleu favorise le feuillage, le rouge aide la floraison et la fructification."
+    },
+    {
+      "id": "uxlhw0b4",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "haut-gauche",
+        "sur": "À savoir",
+        "icone": "idee",
+        "titre": "Une simplification",
+        "texte": "Les LED horticoles combinent ces couleurs. Les besoins varient selon la plante : herbes, salades ou fruits.",
+        "cartes": "Herbes et salades | Une lumière plutôt riche en bleu.\nFruits | Plus de rouge à la floraison.",
+        "ornements": true
+      },
+      "alt": "Les besoins en lumière varient : plus de bleu pour les herbes, plus de rouge pour les fruits."
+    },
+    {
+      "id": "tlff2ohy",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Rendez-vous\n*demain.*",
+        "texte": "Enregistrez ce post pour suivre le défi jusqu'au 24.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true
+      },
+      "alt": "Rendez-vous demain ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "modifie": "2026-12-01T19:21:37.945Z",
+  "decor": "hiver"
+}

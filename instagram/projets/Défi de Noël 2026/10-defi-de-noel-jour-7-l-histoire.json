@@ -1,0 +1,85 @@
+{
+  "slug": "10-defi-de-noel-jour-7-l-histoire",
+  "version": 4,
+  "titre": "Défi de Noël · Jour 7 : l'histoire",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-07",
+  "legende": {
+    "texte": "Cultiver sans terre n'est pas une idée d'hier : les premières plantes en solution nutritive datent des années 1860.\n\nEn 1937, William Gericke fait paraître le mot « hydroponie ». Aujourd'hui, on l'a surtout connectée.\n\nJour 7 du défi de Noël : une semaine déjà.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "histoire",
+      "saviezvous",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "js15is9a",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "7",
+        "mois": "déc.",
+        "sur": "Le saviez-vous ?",
+        "titre": "Une *idée* plus vieille\nqu'on le croit",
+        "infos": "Vers 1860 : les premières solutions\n1937 : le mot « hydroponie »\nÎle de Wake : des légumes sans terre\nAujourd'hui : connectée",
+        "pastille": "Défi de Noël · jour 7",
+        "ornements": true
+      },
+      "alt": "Calendrier de l'Avent, jour 7 : l'hydroponie est plus ancienne qu'on le croit."
+    },
+    {
+      "id": "qukp1s5s",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "XIXᵉ siècle",
+        "icone": "horloge",
+        "titre": "Cultiver dans l'eau, dès 1860",
+        "texte": "Des botanistes allemands, Sachs puis Knop, font pousser des plantes dans une solution nutritive.",
+        "cartes": "Avant | On croyait la terre indispensable.\nEnsuite | On prouve que les minéraux dissous suffisent.",
+        "ornements": true
+      },
+      "alt": "Vers 1860, les botanistes Sachs et Knop font pousser des plantes dans une solution nutritive."
+    },
+    {
+      "id": "wl8vbq6q",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "haut-gauche",
+        "sur": "XXᵉ siècle",
+        "icone": "cube",
+        "titre": "Du laboratoire à l'assiette",
+        "texte": "En 1937, le mot « hydroponie » paraît dans la revue Science, sous la plume de William Gericke. Dans les années 1930, la Pan Am cultive des légumes sans terre sur l'île de Wake.",
+        "cartes": "1937 | Le mot « hydroponie » apparaît.\nÎle de Wake | Des légumes frais sur un îlot aride.",
+        "ornements": true
+      },
+      "alt": "En 1937, le mot hydroponie paraît dans la revue Science ; des légumes sont cultivés sans terre sur l'île de Wake."
+    },
+    {
+      "id": "gikhafxf",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Rendez-vous\n*demain.*",
+        "texte": "Enregistrez ce post pour suivre le défi jusqu'au 24.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true
+      },
+      "alt": "Rendez-vous demain ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "modifie": "2026-12-01T19:24:13.923Z",
+  "decor": "hiver"
+}

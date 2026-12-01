@@ -1,0 +1,85 @@
+{
+  "slug": "5-defi-de-noel-jour-2-l-eau",
+  "version": 5,
+  "titre": "Défi de Noël · Jour 2 : l'eau",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-02",
+  "legende": {
+    "texte": "Jusqu'à 90 % d'eau en moins : en circuit fermé, l'eau tourne en boucle et rien ne se perd, même en hiver.\n\nUn mot sur le chiffre : il vient d'études par modélisation. Sur le terrain, les économies mesurées sont plus modestes, souvent de 30 à 55 %.\n\nJour 2 du défi de Noël. Demain, une anecdote venue de l'Antarctique.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "economiedeau",
+      "jardinage",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "ia1vkcvq",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "2",
+        "mois": "déc.",
+        "sur": "Le chiffre du jour",
+        "titre": "Jusqu'à *90 %*\nd'eau en moins",
+        "infos": "En circuit fermé\nL'eau tourne en boucle\nRien ne se perd\nMême en hiver",
+        "pastille": "Défi de Noël · jour 2",
+        "ornements": true
+      },
+      "alt": "Calendrier de l'Avent, jour 2 : jusqu'à 90 % d'eau en moins en circuit fermé."
+    },
+    {
+      "id": "e0hz409n",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Comment ça marche",
+        "icone": "goutte",
+        "titre": "L'eau reste dans le circuit",
+        "texte": "La solution nutritive circule en boucle : ce que la plante n'absorbe pas retourne au bac.",
+        "cartes": "Culture classique | L'eau s'infiltre dans le sol ou s'évapore.\nCircuit fermé | L'eau est recyclée, on ajoute seulement l'appoint.",
+        "ornements": true
+      },
+      "alt": "Schéma en deux cartes : culture classique contre circuit fermé où l'eau est recyclée."
+    },
+    {
+      "id": "0r2t7jqz",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "haut-gauche",
+        "sur": "À retenir",
+        "icone": "niveau",
+        "titre": "Un chiffre, pas une règle",
+        "texte": "Jusqu'à 90 % vient d'études par modélisation. Des essais mesurent plutôt 30 à 55 % d'eau en moins : le résultat dépend du système et de la culture.",
+        "cartes": "Modélisation | Environ 90 % pour de la laitue, selon un calcul.\nEssais mesurés | Souvent entre 30 et 55 %.",
+        "ornements": true
+      },
+      "alt": "À retenir : jusqu'à 90 % vient de modélisations, les essais mesurés donnent souvent 30 à 55 %."
+    },
+    {
+      "id": "di8wu2v3",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Rendez-vous\n*demain.*",
+        "texte": "Enregistrez ce post pour suivre le défi jusqu'au 24.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true
+      },
+      "alt": "Rendez-vous demain ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "modifie": "2026-12-01T19:24:30.132Z",
+  "decor": "hiver"
+}

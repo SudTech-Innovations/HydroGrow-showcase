@@ -1,0 +1,85 @@
+{
+  "slug": "6-defi-de-noel-jour-3-la-nuit-polaire",
+  "version": 6,
+  "titre": "Défi de Noël · Jour 3 : la nuit polaire",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-03",
+  "legende": {
+    "texte": "Des légumes frais pendant la nuit polaire ? En 2018, une serre sans terre en a produit en Antarctique.\n\nC'était la serre EDEN-ISS, à la station allemande Neumayer III : tomates, concombres, salades et herbes, en complément des autres vivres. La vraie cantine des lutins ? Presque.\n\nJour 3 du défi de Noël. Demain, le focus plante : l'aneth.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "antarctique",
+      "led",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "vlfxgzej",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "3",
+        "mois": "déc.",
+        "sur": "Anecdote polaire",
+        "titre": "Cultiver pendant\nla *nuit polaire*",
+        "infos": "En Antarctique\nSous lumière LED\nDes légumes frais\nEn plein hiver",
+        "pastille": "Défi de Noël · jour 3",
+        "ornements": true
+      },
+      "alt": "Calendrier de l'Avent, jour 3 : cultiver pendant la nuit polaire."
+    },
+    {
+      "id": "ym0064uh",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Sur place",
+        "icone": "soleil",
+        "titre": "Une serre en pleine nuit",
+        "texte": "À la station allemande Neumayer III, une serre sans terre a produit tomates et concombres pendant la nuit polaire de 2018.",
+        "cartes": "La lumière | Des LED remplacent le soleil.\nL'eau | Une solution nutritive, sans terre.",
+        "ornements": true
+      },
+      "alt": "Une serre sans terre de la station Neumayer III, en Antarctique, éclairée par des LED."
+    },
+    {
+      "id": "xg8z9kd7",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "haut-gauche",
+        "sur": "Pourquoi",
+        "icone": "recolte",
+        "titre": "Du frais, en complément",
+        "texte": "Ces récoltes s'ajoutent aux autres vivres de la station. Elles apportent du frais pendant des mois sans soleil.",
+        "cartes": "Au menu | Tomates, concombres, salades et herbes.\nLe plus | Un repas frais pour la mi-hiver.",
+        "ornements": true
+      },
+      "alt": "Au menu de la station : tomates, concombres, salades et herbes fraîches."
+    },
+    {
+      "id": "s35oo1nu",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Rendez-vous\n*demain.*",
+        "texte": "Enregistrez ce post pour suivre le défi jusqu'au 24.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true
+      },
+      "alt": "Rendez-vous demain ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "modifie": "2026-12-01T19:24:30.194Z",
+  "decor": "hiver"
+}

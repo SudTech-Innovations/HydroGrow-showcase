@@ -1,0 +1,69 @@
+{
+  "slug": "7-defi-de-noel-jour-6-quiz",
+  "version": 5,
+  "titre": "Défi de Noël · Jour 6 : quiz",
+  "format": "story",
+  "pied": "aucun",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-06",
+  "legende": {
+    "texte": "Vrai ou faux : sans terre, les plantes ont moins de vitamines ? Réponse en story : faux, pas de perte automatique.\n\nLes études sont nuancées : tout dépend de la variété, de la nutrition et de la fraîcheur. À publier en story, avec le sticker quiz d'Instagram si vous le souhaitez.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "quiz",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "jqxo7eta",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "6",
+        "mois": "déc.",
+        "sur": "Quiz du jour",
+        "titre": "Vrai ou *faux* ?",
+        "infos": "Sans terre, les plantes ont moins de vitamines.\nVotre avis ?\nRéponse ensuite",
+        "pastille": "Défi de Noël · jour 6",
+        "ornements": true
+      },
+      "alt": "Quiz du jour 6 : sans terre, les plantes ont-elles moins de vitamines ?"
+    },
+    {
+      "id": "bhp0mf9v",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "haut-gauche",
+        "sur": "La réponse : faux",
+        "icone": "valide",
+        "titre": "Pas de perte automatique",
+        "texte": "Selon les études, la teneur en vitamines dépend de la variété, de la nutrition et de la fraîcheur, pas de la terre elle-même.",
+        "cartes": "Nutrition | Des minéraux bien dosés comptent plus que la terre.\nFraîcheur | Cueilli juste avant d'être mangé.",
+        "ornements": true
+      },
+      "alt": "Réponse : faux, la teneur en vitamines dépend de la nutrition et de la fraîcheur, pas de la terre."
+    },
+    {
+      "id": "rhqawz55",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Rendez-vous\n*demain.*",
+        "texte": "Suivez le défi jusqu'au 24.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true
+      },
+      "alt": "Rendez-vous demain ; retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "modifie": "2026-12-01T19:24:13.875Z",
+  "decor": "hiver"
+}

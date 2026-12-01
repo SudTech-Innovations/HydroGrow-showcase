@@ -1,0 +1,88 @@
+{
+  "slug": "4-lancement-du-defi-noel",
+  "version": 26,
+  "titre": "Lancement du défi Noël",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "publie",
+  "date": "2026-12-01",
+  "legende": {
+    "texte": "24 jours pour cultiver notre repas de Noël : radis rouges, pois et aneth, semés pour être prêts le 24.\n\nUn post par jour tout le mois de décembre : un chiffre, une anecdote, un quiz, un peu d'histoire, et des nouvelles de nos cultures au fil des jours.\n\nRendez-vous demain pour le premier chiffre du défi.\n\nEt vous, vous cultivez quoi pour les fêtes ?\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "micropousses",
+      "jardinage",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "py456xig",
+      "modele": "fetes-couverture",
+      "champs": {
+        "image": "/medias/gemini-generated-image-nlaw0pnlaw0pnlaw.jpg",
+        "posX": 50,
+        "posY": 50,
+        "zoom": 100,
+        "voile": "fort",
+        "logoHaut": false,
+        "sur": "Défi de Noël",
+        "titre": "*24 jours* pour cultiver\nnotre repas de Noël",
+        "texte": "Des micro-pousses et de l'aneth, prêtes pour le repas de Noël.",
+        "pastille": "",
+        "ornements": true
+      },
+      "alt": "Couverture : 24 jours pour cultiver notre repas de Noël."
+    },
+    {
+      "id": "c9gz1tre",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Au programme",
+        "icone": "pousse",
+        "titre": "Trois cultures à *suivre*",
+        "texte": "Des radis rouges, des pois et de l'aneth, prêts pour le 24.",
+        "cartes": "Radis rouges | Croquants, avec une touche poivrée.\nPois | Des pousses tendres à grignoter.\nAneth | Parfumée, idéale pour le saumon et les entrées.",
+        "ornements": true
+      },
+      "alt": "Trois cultures : radis rouges, pois et aneth."
+    },
+    {
+      "id": "bvuftnb3",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "1",
+        "mois": "déc.",
+        "sur": "Calendrier de l'Avent",
+        "titre": "Chaque jour,\n*un post*",
+        "infos": "Un chiffre, une anecdote\nUn quiz, un peu d'histoire\nRendez-vous demain",
+        "pastille": "Suivez le défi jusqu'au 24",
+        "ornements": true
+      },
+      "alt": "Calendrier de l'Avent : un post par jour jusqu'au 24 décembre."
+    },
+    {
+      "id": "3z9xqk36",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Rendez-vous le\n*24.*",
+        "texte": "Enregistrez ce post pour suivre le défi.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true
+      },
+      "alt": "Appel à enregistrer le post et à suivre le défi sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "modifie": "2026-12-01T19:35:21.516Z",
+  "decor": "hiver"
+}
