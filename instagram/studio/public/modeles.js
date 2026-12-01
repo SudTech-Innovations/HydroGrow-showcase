@@ -150,8 +150,11 @@ const C = {
   icone: (defaut = "pousse") => ({ id: "icone", label: "Icône", type: "icone", defaut }),
 };
 
-const photo = (d) =>
-  `<div class="hg-photo" style="background-image:url('${encodeURI(d.image ?? "")}');background-position:${d.posX ?? 50}% ${d.posY ?? 50}%;background-size:${(d.zoom ?? 100) > 100 ? `${d.zoom}% auto` : "cover"}"></div>`;
+// Photo en « cover » cadrée par posX/posY ; le zoom l'agrandit autour du point cadré
+const photo = (d) => {
+  const x = d.posX ?? 50, y = d.posY ?? 50, z = Math.max(100, Math.min(300, Number(d.zoom) || 100));
+  return `<div class="hg-photo" style="background-image:url('${encodeURI(d.image ?? "")}');background-position:${x}% ${y}%${z > 100 ? `;transform:scale(${z / 100});transform-origin:${x}% ${y}%` : ""}"></div>`;
+};
 
 // ---------- Modèles ----------
 
@@ -769,6 +772,11 @@ Object.assign(MODELES, {
   }),
 });
 
+// Taille du texte (EDI-02) : commune à tous les modèles, réduit le corps de la diapo d'un bloc
+// (titres, textes, cartes) pour corriger un débordement, sans descendre sous 85 % (charte).
+export const CHAMP_TAILLE = { id: "taille", label: "Taille du texte", type: "curseur", min: 85, max: 100, defaut: 100, aide: "Réduit tout le texte de la diapo (85 % au plus bas). « Ajuster » trouve la bonne valeur quand le contenu déborde." };
+for (const m of Object.values(MODELES)) if (!m.champs.some((c) => c.id === "taille")) m.champs.push(CHAMP_TAILLE);
+
 export function valeursParDefaut(modele) {
   return Object.fromEntries(MODELES[modele].champs.map((c) => [c.id, c.defaut]));
 }
@@ -781,7 +789,9 @@ export function rendreDiapo(diapo, ctx) {
   const m = MODELES[diapo.modele] ?? MODELES.couverture;
   const f = FORMATS[ctx.format] ?? FORMATS.portrait;
   const d = { ...valeursParDefaut(diapo.modele in MODELES ? diapo.modele : "couverture"), ...diapo.champs };
-  const html = m.rendu(d, { ...ctx, f });
+  let html = m.rendu(d, { ...ctx, f });
+  const taille = Math.max(CHAMP_TAILLE.min, Math.min(100, Number(d.taille) || 100));
+  if (taille < 100) html = html.replace(/<div class="hg-corps[^"]*"/, (x) => `${x} style="zoom:${taille / 100}"`);
   // Le décor de saison se glisse entre le fond et le contenu
   // Les modèles du groupe « Fêtes » portent leurs ornements même sans décor sur le projet (et jamais en double)
   const saison = ctx.decor || (m.groupe === "Fêtes" && d.ornements ? "hiver" : "");

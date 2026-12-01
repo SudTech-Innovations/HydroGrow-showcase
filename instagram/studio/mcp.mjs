@@ -206,12 +206,51 @@ const OUTILS = [
   },
   {
     name: "verifier_projet",
-    description: "Vérifie le projet comme l'onglet Vérifier du studio : débordements mesurés sur le rendu réel, ton de voix, longueur des titres, part de vert, textes alternatifs, légende et hashtags.",
+    description: "Vérifie le projet comme l'onglet Vérifier du studio : débordements mesurés sur le rendu réel (avec la taille qui les corrigerait, voir ajuster_texte), ton de voix, longueur des titres, part de vert, contraste, texte trop petit, photos en basse résolution, textes alternatifs, légende et hashtags.",
     inputSchema: { type: "object", properties: { projet: { type: "string" } }, required: ["projet"] },
     async run({ projet }) {
       await signaler("vérifie le projet", projet, null);
       const v = await api(`projets/${projet}/verifier`);
       return texte(v.length ? v : "Aucun problème : tout est dans la charte.");
+    },
+  },
+  {
+    name: "ajuster_texte",
+    description: "Corrige les débordements en réduisant un peu le texte des diapos concernées (champ « taille », de 100 à 85 % au plus bas, jamais sous 24 px), mesuré sur le rendu réel. Les diapos qui ne tiennent pas même à 85 % sont signalées : il faut alors raccourcir le texte.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projet: { type: "string" },
+        diapos: { type: "array", items: { type: ["integer", "string"] }, description: "Numéros (1 = première) ou ids ; toutes les diapos qui débordent par défaut" },
+      },
+      required: ["projet"],
+    },
+    async run({ projet, diapos }) {
+      await signaler("ajuste la taille du texte", projet, null);
+      return texte(await api(`projets/${projet}/ajuster`, { methode: "POST", corps: { diapos, auteur: NOM } }));
+    },
+  },
+  {
+    name: "versions",
+    description: "Historique des versions d'un projet (gardées toutes les 10 minutes d'édition pendant 2 jours, puis une par jour pendant 90 jours). Actions : lister (versions, de la plus récente à la plus ancienne : id, heure, auteurs, nombre de diapos) ; lire (version : le projet complet à ce moment-là) ; restaurer (version : remet le projet dans cet état, réversible, la personne le voit en direct). Ne restaurez que si la personne le demande.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projet: { type: "string" },
+        action: { type: "string", enum: ["lister", "lire", "restaurer"] },
+        version: { type: "string", description: "id de la version (lire, restaurer)" },
+      },
+      required: ["projet", "action"],
+    },
+    async run({ projet, action, version }) {
+      if (action === "lister") return texte((await api(`projets/${projet}/versions`)).map(({ apercu, ...v }) => v));
+      if (action === "lire") return texte(await api(`projets/${projet}/versions/${encodeURIComponent(version ?? "")}`));
+      if (action === "restaurer") {
+        await signaler("restaure une version précédente", projet, null);
+        const r = await api(`projets/${projet}/restaurer`, { methode: "POST", corps: { version, auteur: NOM } });
+        return texte(r.ops ? { ok: true, version: r.projet.version, operations: r.ops } : "Le projet est déjà dans cet état.");
+      }
+      throw new Error(`Action « ${action} » inconnue.`);
     },
   },
   {
@@ -253,10 +292,31 @@ const OUTILS = [
   },
   {
     name: "lister_images",
-    description: "Images utilisables dans les diapos (champ image / portrait) : médias importés et images du site.",
+    description: "Images utilisables dans les diapos (champ image / portrait) : médias importés et images du site, adresses seules. Pour les étiquettes, la définition et les projets qui les utilisent, voir mediatheque.",
     inputSchema: { type: "object", properties: {} },
     async run() {
       return texte(await api("images"));
+    },
+  },
+  {
+    name: "mediatheque",
+    description: "Médiathèque du studio. lister : images (vos médias et celles du site) avec leur définition (l × h px), « basse » si moins de 1080 px de côté (floue en plein cadre), leurs étiquettes et les projets qui les utilisent ; filtres q (nom, étiquette, titre de projet), etiquette, filtre (medias, site, utilisees, inutilisees, basses). etiqueter : remplace les étiquettes d'une image (url, etiquettes). Préférez une photo jamais utilisée, nette, conforme à la charte.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["lister", "etiqueter"] },
+        q: { type: "string" },
+        etiquette: { type: "string" },
+        filtre: { type: "string", enum: ["medias", "site", "utilisees", "inutilisees", "basses"] },
+        url: { type: "string", description: "etiqueter : adresse de l'image (/medias/… ou /images/…)" },
+        etiquettes: { type: "array", items: { type: "string" }, description: "etiqueter : nouvelles étiquettes (vide = aucune)" },
+      },
+      required: ["action"],
+    },
+    async run({ action, q, etiquette, filtre, url, etiquettes = [] }) {
+      if (action === "lister") return texte(await api(`medias?${encoder({ q, etiquette, filtre })}`));
+      if (action === "etiqueter") return texte(await api("medias/etiquettes", { methode: "PUT", corps: { url, etiquettes, auteur: NOM } }));
+      throw new Error(`Action « ${action} » inconnue.`);
     },
   },
   {
@@ -511,6 +571,7 @@ Pour assister : appelez etat_studio pour voir où elle en est, catalogue pour co
 Travaillez à côté d'elle, pas à sa place : ne touchez pas au champ qu'elle est en train d'éditer, proposez par envoyer_message quand un changement est discutable, et n'exportez que si elle le demande.
 Si etat_studio signale des demandesEnAttente (accroches, relecture), traitez-les : proposer_accroches pour les accroches ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
 Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags).
+Édition : ajuster_texte corrige un débordement en réduisant un peu le texte (85 % au plus bas) ; mediatheque trouve une photo (étiquettes, déjà utilisées, basse résolution) ; versions revient à un état antérieur du projet, seulement si la personne le demande.
 ${CHARTE}`;
 
 // ---------- Protocole MCP (JSON-RPC sur stdio, un message par ligne) ----------
@@ -525,7 +586,7 @@ async function traiter(m) {
     return repondre(id, {
       protocolVersion: params?.protocolVersion ?? "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.2.0" },
+      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.3.0" },
       instructions: INSTRUCTIONS,
     });
   }

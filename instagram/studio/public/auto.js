@@ -298,6 +298,7 @@ export function fautes(texte) {
 // contexte = { autres: projets résumés (gestion.resumeListe), mesures: { contraste: { i: ratio }, petits: { i: { taille, car } } } }
 
 const MOTS_ALARME = /\b(attention|urgent|catastrophe|danger|mourir|incroyable|révolution\w*|miracle|meilleur au monde|jamais vu)\b/i;
+const EN_CAPITALES = new Set(["sur", "labelMythe", "labelRealite", "mois"]); // text-transform: uppercase dans diapo.css
 const SIGLES = new Set(["EC", "PH", "IOT", "CO2", "CO₂", "LED", "IA", "UV", "PPM", "DIY", "NFT", "DWC", "HG"]);
 
 const MARQUE = new Set(["hydrogrow", "hydrogrowfr", "hydroponie"]);
@@ -317,7 +318,12 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
   projet.diapos.forEach((d, i) => {
     const c = d.champs ?? {};
     const k = i + 1;
-    if (debordements.has(i)) add("erreur", "Le contenu dépasse du cadre : raccourcissez le texte ou retirez une carte.", k);
+    if (debordements.has(i)) {
+      // Ajustement automatique (EDI-02) : taille du corps qui ferait tenir le contenu
+      const t = mesures.ajustements?.[i];
+      add("erreur", t ? `Le contenu dépasse du cadre : « Ajuster » réduit le texte à ${t} % pour qu'il tienne.` : t === 0 ? "Le contenu dépasse du cadre, même avec le texte réduit au minimum de la charte : raccourcissez le texte ou retirez une carte." : "Le contenu dépasse du cadre : raccourcissez le texte ou retirez une carte.", k);
+      if (t) out.at(-1).ajuster = t;
+    }
     const titre = String(c.titre ?? c.citation ?? "");
     const brut = titre.replace(/\*/g, "");
     if (brut.length > 70) add("attention", `Titre long (${brut.length} caractères) : visez moins de 50 pour une lecture en un coup d'œil.`, k);
@@ -326,7 +332,9 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
     const tout = Object.values(c).filter((v) => typeof v === "string").join(" ");
     if (/!{2,}/.test(tout)) add("attention", "Ponctuation appuyée (« !! ») : le ton HydroGrow reste calme.", k);
     if (MOTS_ALARME.test(tout)) add("attention", `Mot à éviter (« ${tout.match(MOTS_ALARME)[0]} ») : expert, calme, rassurant, jamais de grandes promesses.`, k);
-    const capitales = (tout.match(/\b[A-ZÀ-Ý]{4,}\b/g) ?? []).filter((m) => !SIGLES.has(m));
+    // Les champs que la charte affiche de toute façon en capitales (sur-titre, étiquettes, mois) ne comptent pas
+    const casse = Object.entries(c).filter(([id, v]) => typeof v === "string" && !EN_CAPITALES.has(id)).map(([, v]) => v).join(" ");
+    const capitales = (casse.match(/\b[A-ZÀ-Ý]{4,}\b/g) ?? []).filter((m) => !SIGLES.has(m));
     if (capitales.length) add("attention", `Mot en capitales (« ${capitales[0]} ») : on ne crie pas.`, k);
     if ((c.texte ?? "").length > 260) add("conseil", "Texte un peu long pour une diapo : gardez le détail pour la légende.", k);
     const champsModele = MODELES[d.modele]?.champs ?? [];
@@ -349,6 +357,10 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
     const ratio = mesures.contraste?.[i];
     if (ratio != null && ratio < 3) add("attention", `Texte peu lisible sur la photo (contraste ${virgule(ratio)}:1) : voile plus fort, autre cadrage ou autre photo.`, k);
     else if (ratio != null && ratio < 4.5) add("conseil", `Contraste juste sur la photo (${virgule(ratio)}:1, 4,5 conseillé) : essayez le voile « Fort » ou un autre cadrage.`, k);
+    // Photo agrandie au-delà de sa définition (EDI-04)
+    const res = mesures.resolution?.[i];
+    if (res?.facteur > 1.25) add("attention", `Photo en basse résolution (${res.l} × ${res.h} px) : agrandie ${virgule(res.facteur)} fois, elle sera floue. Choisissez une image plus grande ou dézoomez.`, k);
+    else if (res?.facteur > 1.1) add("conseil", `Photo un peu juste (${res.l} × ${res.h} px, agrandie ${virgule(res.facteur)} fois) : une image plus grande serait plus nette.`, k);
     const petit = mesures.petits?.[i];
     if (petit?.taille && petit.taille < 24) add("attention", `Texte trop petit sur mobile : ${Math.round(petit.taille)} px, soit environ ${Math.round(petit.taille * 0.36)} px sur un téléphone.`, k);
     if (petit?.car > 320) add("conseil", `Beaucoup de petit texte (${petit.car} caractères) : sur un téléphone, gardez le détail pour la légende.`, k);

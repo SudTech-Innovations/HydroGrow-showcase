@@ -30,6 +30,7 @@ Une IA (Claude ou une autre) peut créer, relire et modifier les posts pendant q
 - **Groupes** : « + Groupe » crée un groupe, qui est un vrai dossier de `instagram/projets`. Glissez une carte sur un groupe pour l'y ranger (son fichier y est déplacé), ou sur « Sans groupe » pour l'en sortir ; le menu « Groupe » de l'éditeur fait de même. Un groupe sélectionné peut être renommé (le dossier aussi) ou supprimé : ses projets reviennent alors sans groupe, rien n'est effacé. Un projet créé pendant qu'un groupe est affiché y est rangé, et une déclinaison suit le groupe de son original.
 - **Calendrier éditorial** : vue mois ou semaine à partir du champ « Date ». Glissez un post sur un autre jour pour le replanifier, ou dans « Sans date ». Chaque semaine affiche le nombre de posts prévus face à l'objectif (2 par semaine par défaut, réglable) ; les semaines en dessous et les longues périodes sans publication sont signalées.
 - **Banque d'idées** : un sujet en une ligne, modifiable d'un clic, puis « Carrousel », « Plan » ou « Story » pour en faire un brouillon.
+- **Médiathèque** : toutes les images, vos médias et celles du site. Recherche par nom, étiquette ou projet, filtres « Jamais utilisées », « Déjà utilisées » et « Basse résolution ». Chaque image affiche sa définition, ses étiquettes (à modifier dans sa fiche, bouton « i ») et les projets qui l'utilisent. Une image de moins de 1080 px de côté est signalée : en plein cadre, elle serait floue. Elle s'ouvre aussi au choix d'une photo dans l'éditeur.
 
 ## Les modèles
 
@@ -46,10 +47,13 @@ Formats : post 4:5 (1080 × 1350), carré (1080 × 1080), story (1080 × 1920, a
 ## Dans l'éditeur
 
 - **Diapos** : glisser pour réordonner, dupliquer (Ctrl+D), supprimer, annuler (Ctrl+Z) et rétablir (Ctrl+Y).
-- **Diapo** : les champs du modèle, le choix de photo (images du site ou vos propres photos, rangées dans `instagram/medias`) et le texte alternatif.
+- **Sur l'aperçu** : cliquez un texte de la diapo (titre, sur-titre, texte, une ligne de liste…) pour le modifier sur place. Pendant la saisie, la syntaxe `*accent*` reste visible. Entrée valide un texte d'une ligne, Ctrl+Entrée un texte de plusieurs lignes, Échap annule. Glissez la photo pour la recadrer et utilisez la molette pour zoomer : le zoom agrandit la photo autour du point cadré.
+- **Taille du texte** : quand le contenu déborde, « Ajuster » (onglet Vérifier ou réglage « Taille du texte » de la diapo) réduit tout le texte de la diapo juste assez pour qu'il tienne. La réduction s'arrête à 85 % et jamais sous 24 px. Au-delà, il faut raccourcir le texte.
+- **Historique** : l'état du projet est gardé toutes les 10 minutes d'édition pendant 2 jours, puis un par jour pendant 90 jours. Vous pouvez revoir une version et la restaurer, même après avoir fermé la page. Une restauration est réversible : bouton « Annuler », ou l'état d'avant, qui reste dans l'historique.
+- **Diapo** : les champs du modèle, le choix de photo dans la médiathèque (images du site ou vos propres photos, rangées dans `instagram/medias`) et le texte alternatif.
 - **Légende** : rédaction automatique depuis les diapos, appels à l'action, hashtags par thème, compteur de caractères et aperçu de l'accroche. « Demander des accroches à l'IA » : l'IA connectée propose plusieurs débuts de légende, « Utiliser » remplace le premier paragraphe. **Mes blocs** (passages réutilisables) et **Mes groupes** de hashtags ; le petit chiffre sur un hashtag dit dans combien des 5 derniers posts il a servi.
 - **Activité** : ce qu'une IA ou un autre onglet a changé, diapo par diapo.
-- **Vérifier** : texte qui déborde, titre trop long, trop de vert, mots en capitales ou alarmistes, « !! », texte alternatif manquant, plus de 20 diapos, légende trop longue, trop de hashtags. Et aussi : fautes fréquentes et typographie (espaces, majuscules, mots répétés), contraste du texte sur la photo, texte trop petit pour un téléphone, chiffre clé ou graphique sans source, accroche de plus de 125 caractères, mêmes hashtags que les derniers posts, sujet trop proche d'un autre post. « Demander une relecture à l'IA » confie le reste à l'IA connectée.
+- **Vérifier** : texte qui déborde (avec « Ajuster » quand une réduction suffit), photo en basse résolution (agrandie au-delà de sa définition), titre trop long, trop de vert, mots en capitales ou alarmistes, « !! », texte alternatif manquant, plus de 20 diapos, légende trop longue, trop de hashtags. Et aussi : fautes fréquentes et typographie (espaces, majuscules, mots répétés), contraste du texte sur la photo, texte trop petit pour un téléphone, chiffre clé ou graphique sans source, accroche de plus de 125 caractères, mêmes hashtags que les derniers posts, sujet trop proche d'un autre post. « Demander une relecture à l'IA » confie le reste à l'IA connectée.
 - **Aperçu Instagram** : le carrousel à faire défiler dans un cadre de téléphone, avec la légende coupée à « … plus », ou la story avec ses barres de progression.
 - **Décliner…** : crée la story ou le carré à partir du post (toutes les diapos, la couverture seule, ou la couverture et la fin), dans un nouveau projet lié à l'original.
 - **Série…** : fait de ce post le modèle d'une série numérotée (`{n}` dans les textes devient le numéro), ou crée l'épisode suivant.
@@ -66,7 +70,8 @@ L'enregistrement est automatique.
 | `instagram/exports/<projet>/1.png, 2.png…` | Les images exportées, dans l'ordre du carrousel. |
 | `instagram/exports/<projet>/legende.md` | La légende, les hashtags et les textes alternatifs, prêts à copier. |
 | `instagram/medias/` | Les photos importées. |
-| `instagram/bibliotheque/` | Banque d'idées, séries, blocs et groupes de hashtags favoris, réglages (rythme visé). |
+| `instagram/bibliotheque/` | Banque d'idées, séries, blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`). |
+| `instagram/historique/<projet>/` | Les versions successives de chaque projet. Ce dossier est local : il est exclu de git. |
 
 ## Export sans ouvrir le studio
 

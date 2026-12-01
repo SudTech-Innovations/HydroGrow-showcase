@@ -406,3 +406,50 @@ dialog.modale-telephone { width: auto; }
 .form-groupe label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
 .actions-modale { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
+
+/* Édition directe sur l'aperçu (EDI-01) et recadrage à la souris (EDI-03) */
+#apercu .vignette > .echelle { pointer-events: auto; }
+.aide-apercu { flex: none; text-align: center; font-size: 12px; color: var(--doux); margin: -14px 0 10px; min-height: 16px; }
+#apercu [data-edit] { cursor: text; border-radius: calc(6px * var(--k, 1)); }
+#apercu [data-edit]:hover { outline: calc(2px * var(--k, 1)) dashed rgba(91,227,168,.8); outline-offset: calc(4px * var(--k, 1)); }
+#apercu .en-edition { white-space: pre-wrap; outline: calc(2.5px * var(--k, 1)) solid var(--vert) !important; outline-offset: calc(4px * var(--k, 1)); background: rgba(8,23,43,.35); caret-color: var(--vert); }
+#apercu.sur-photo { cursor: grab; }
+#apercu.recadre, #apercu.recadre * { cursor: grabbing !important; user-select: none; }
+.verifs li .btn.petit { margin-top: 8px; display: block; }
+
+/* Médiathèque (EDI-04) */
+.media-outils { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+.media-outils input[type=search] { flex: 1 1 260px; }
+.media-etiquettes { margin-bottom: 10px; }
+.media-etiquettes:empty { display: none; }
+.grille-medias { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.carte-media { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.vignette-media { aspect-ratio: 1; border-radius: 14px; border: 2px solid transparent; background: var(--nuit) center/cover; cursor: pointer; padding: 0; width: 100%; }
+.vignette-media:hover, .carte-media.actuelle .vignette-media { border-color: var(--vert); }
+.badges-media { position: absolute; left: 6px; top: 6px; right: 34px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
+.badge-media { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: rgba(8,23,43,.85); color: var(--brume); white-space: nowrap; }
+.badge-media.alerte { background: var(--ambre); color: var(--nuit); }
+.badge-media.ici { background: var(--vert); color: var(--nuit); }
+.info-media { position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(8,23,43,.85); color: var(--brume); font: italic 600 13px Georgia, serif; cursor: pointer; }
+.info-media:hover { background: var(--vert); color: var(--nuit); }
+.tags-media { font-size: 11px; color: var(--doux); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail-media { display: grid; grid-template-columns: 220px 1fr; gap: 18px; background: var(--nuit); border-radius: 18px; padding: 14px; margin-bottom: 14px; }
+.detail-photo { border-radius: 12px; background: #000 center/contain no-repeat; min-height: 200px; }
+.detail-infos { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.detail-infos > b { overflow-wrap: anywhere; }
+.doux { color: var(--doux); font-size: 13px; }
+.alerte-media { margin: 0; font-size: 13px; color: var(--nuit); background: var(--ambre); border-radius: 10px; padding: 8px 10px; }
+.usages-media { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+@media (max-width: 640px) { .detail-media { grid-template-columns: 1fr; } }
+
+/* Historique des versions (EDI-05) */
+.versions { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.version { display: flex; align-items: center; gap: 12px; background: var(--nuit); border-radius: 14px; padding: 8px 10px; }
+.version.actuelle { outline: 1.5px solid var(--vert); }
+.version-mini { flex: none; width: 64px; }
+.version-infos { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; }
+.version-infos span, .version-infos small { color: var(--doux); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.version-actions { display: flex; gap: 6px; flex: none; }
+.detail-version { background: var(--nuit); border-radius: 18px; padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+.detail-version-tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.legende-version { white-space: pre-wrap; font-size: 13px; color: var(--doux); }

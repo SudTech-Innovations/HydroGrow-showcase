@@ -31,11 +31,11 @@ La colonne « Statut » indique ce qui a été développé (le 1er décembre 202
 
 | ID | Idée | Apport | Effort | Statut |
 |---|---|---|---|---|
-| EDI-01 | Édition directe sur l'aperçu | Cliquer un titre sur la diapo pour le modifier | M | À faire |
-| EDI-02 | Ajustement automatique du texte | Corriger un débordement en réduisant un peu le corps, dans les limites de la charte | M | À faire |
-| EDI-03 | Recadrage à la souris | Glisser et zoomer la photo au lieu d'utiliser les curseurs | S | À faire |
-| EDI-04 | Médiathèque | Étiquettes, recherche, photos déjà utilisées, alerte si la résolution est trop faible | M | À faire |
-| EDI-05 | Historique des versions | Revenir à un état d'hier, même après fermeture de la page | M | À faire |
+| EDI-01 | Édition directe sur l'aperçu | Cliquer un titre sur la diapo pour le modifier | M | Développé |
+| EDI-02 | Ajustement automatique du texte | Corriger un débordement en réduisant un peu le corps, dans les limites de la charte | M | Développé |
+| EDI-03 | Recadrage à la souris | Glisser et zoomer la photo au lieu d'utiliser les curseurs | S | Développé |
+| EDI-04 | Médiathèque | Étiquettes, recherche, photos déjà utilisées, alerte si la résolution est trop faible | M | Développé |
+| EDI-05 | Historique des versions | Revenir à un état d'hier, même après fermeture de la page | M | Développé |
 
 ## 4. Légende et qualité (LEG)
 

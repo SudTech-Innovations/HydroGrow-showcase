@@ -1,8 +1,8 @@
-import { FORMATS, ICONES, MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
+import { FORMATS, ICONES, MODELES, nouvelId, riche, valeursParDefaut } from "./modeles.js";
 import { APPELS, EXEMPLE_PLAN, HASHTAGS, accroche, altAuto, depuisArticle, depuisPlan, diapo, legendeDepuisDiapos, remplacerAccroche, verifier } from "./auto.js";
 import { appliquer, assurerIds, difference } from "./operations.js";
 import { CONTENUS, TRIS, ajouterJours, aujourdhui, decliner, episodeSuivant, filtrerProjets, lundi, planning, remplirNumero, trierProjets } from "./gestion.js";
-import { mesurer } from "./mesures.js";
+import { mesurer, tailleIdeale } from "./mesures.js";
 import { apercuInstagram } from "./apercu-ig.js";
 import { $, $$, api, dateCourte, envoyer, esc, fermerModale, marque, ouvrirModale, slugifier, svgIcone, toast, vignette } from "./outils.js";
 
@@ -213,6 +213,7 @@ function ecouter() {
     if (e.type === "collection" && e.nom === "series") api("collections/series").then((l) => ((series = l), remplirLiens()), () => {});
     if (e.type === "collection" && (e.nom === "blocs" || e.nom === "groupes")) chargerFavoris().then(() => projet && !$("#onglet-legende").hidden && rendreLegende());
     if (e.type === "groupes" && projet) chargerGroupes();
+    if (e.type === "collection" && e.nom === "medias") rechargerMediatheque?.();
     if (e.type === "deplace" && projet && e.slug === projet.slug) {
       projet.groupe = e.groupe;
       if (base) base.groupe = e.groupe;
@@ -306,7 +307,7 @@ function construireAccueil() {
       <section class="accueil-principal">
         <div class="filtres">
           <h2>Projets <span id="nb-projets" class="compte"></span></h2>
-          <div class="vues"><button class="puce" data-vue="liste">Grille</button><button class="puce" data-vue="calendrier">Calendrier</button></div>
+          <div class="vues"><button class="puce" data-vue="liste">Grille</button><button class="puce" data-vue="calendrier">Calendrier</button><button class="puce" data-action="mediatheque" title="Toutes les images : étiquettes, recherche, photos déjà utilisées">Médiathèque</button></div>
         </div>
         <div class="recherche">
           <input id="recherche" type="search" placeholder="Rechercher un titre, un texte, un #hashtag…" value="${esc(vue.q)}" aria-label="Rechercher">
@@ -956,12 +957,14 @@ function planifierMesures() {
 }
 
 function rendreApercu() {
+  if (editionApercu) return; // un texte est en cours de saisie sur l'aperçu : on ne le remplace pas
   const zone = $("#apercu");
   const f = FORMATS[projet.format ?? "portrait"];
   const r = zone.getBoundingClientRect();
   const s = Math.min((r.width - 48) / f.l, (r.height - 32) / f.h, 1);
   const larg = Math.max(200, Math.floor(f.l * s));
   zone.innerHTML = projet.diapos.length ? vignette(projet, courant, larg) : `<p class="vide">Ajoutez une diapo pour commencer.</p>`;
+  preparerApercu(larg / f.l);
   $("#position").textContent = projet.diapos.length ? `${courant + 1} / ${projet.diapos.length}` : "";
   if ($("#zones").checked && projet.diapos.length) {
     const v = $(".vignette", zone);
@@ -1033,6 +1036,246 @@ $("#liste").addEventListener("drop", (e) => {
 });
 $("#liste").addEventListener("dragend", () => ((glisse = null), $$("#liste li").forEach((l) => l.classList.remove("glisse", "cible"))));
 
+// ---------- Édition directe sur l'aperçu (EDI-01) et recadrage à la souris (EDI-03) ----------
+// Un clic sur un texte de la grande diapo le rend modifiable sur place (on y voit la syntaxe
+// *accent* et les retours à la ligne) ; glisser la photo la recadre, la molette zoome. Tout passe
+// par modifier(), donc par les mêmes opérations que l'inspecteur (annulation, IA en direct).
+
+let editionApercu = null; // { el, cible, id }
+let ciblesApercu = []; // { champ, type, ligne?, partie? } pour chaque texte modifiable de la diapo
+let echelleApercu = 1;
+const paireBrute = (l) => {
+  const [a, ...b] = l.split("|");
+  return [a, b.join("|")];
+};
+
+// Valeur source (avant mise en forme) d'un texte de la diapo
+function valeurCible(d, c) {
+  const v = String(d.champs[c.champ] ?? valeursParDefaut(d.modele)[c.champ] ?? "");
+  if (c.ligne == null) return v;
+  const l = v.split("\n")[c.ligne] ?? "";
+  return c.partie == null ? l.trim() : paireBrute(l)[c.partie].trim();
+}
+
+// Repère les éléments de la diapo qui affichent un champ texte (ou une ligne d'une liste)
+function preparerApercu(echelle) {
+  echelleApercu = echelle;
+  ciblesApercu = [];
+  const zone = $("#apercu");
+  const hg = $(".hg", zone);
+  const d = projet.diapos[courant];
+  if (!hg || !d) return majAideApercu(d, null);
+  $(".echelle", zone).style.setProperty("--k", String(1 / echelle));
+  const m = MODELES[d.modele];
+  const vals = { ...valeursParDefaut(d.modele), ...d.champs };
+  const tmp = document.createElement("div");
+  const cle = (s) => ((tmp.innerHTML = riche(s)), tmp.innerHTML);
+  const candidats = new Map();
+  const ajouter = (html, c) => html && !candidats.has(html) && candidats.set(html, c);
+  for (const c of m?.champs ?? []) {
+    if (c.type !== "texte" && c.type !== "zone") continue;
+    const v = String(vals[c.id] ?? "");
+    if (!v.trim()) continue;
+    ajouter(cle(v), { champ: c.id, type: c.type });
+    if (c.type === "zone")
+      v.split("\n").forEach((l, k) => {
+        if (!l.trim()) return;
+        ajouter(cle(l.trim()), { champ: c.id, type: c.type, ligne: k });
+        if (l.includes("|")) paireBrute(l).forEach((x, n) => x.trim() && ajouter(cle(x.trim()), { champ: c.id, type: c.type, ligne: k, partie: n }));
+      });
+  }
+  for (const el of $$(".hg-cadre *", hg)) {
+    if (el.closest(".hg-pied, [data-edit], svg")) continue;
+    const c = candidats.get(el.innerHTML.trim());
+    if (!c) continue;
+    el.dataset.edit = String(ciblesApercu.push(c) - 1);
+    el.title = "Cliquer pour modifier";
+  }
+  majAideApercu(d, hg);
+}
+
+function majAideApercu(d, hg) {
+  const aide = $("#aide-apercu");
+  if (!aide) return;
+  const morceaux = [];
+  if (ciblesApercu.length) morceaux.push("Cliquez un texte pour le modifier sur place");
+  if (hg && cadrages(d, hg).length) morceaux.push(MODELES[d.modele]?.champs.some((c) => c.id === "zoom") ? "glissez la photo pour la recadrer, molette pour zoomer" : "glissez la photo pour la recadrer");
+  aide.textContent = morceaux.length ? `${morceaux.join(" · ")}.` : "";
+}
+
+function editerSurApercu(el) {
+  const d = projet.diapos[courant];
+  const cible = ciblesApercu[Number(el.dataset.edit)];
+  if (!d || !cible) return;
+  editionApercu = { el, cible, id: d.id };
+  el.classList.add("en-edition");
+  el.removeAttribute("title");
+  el.textContent = valeurCible(d, cible);
+  el.contentEditable = "plaintext-only";
+  el.spellcheck = true;
+  el.focus();
+  getSelection().selectAllChildren(el);
+  champActif = cible.champ;
+  signalerPlusTard();
+}
+
+function finirEditionApercu(garder = true) {
+  const e = editionApercu;
+  if (!e) return;
+  editionApercu = null;
+  champActif = null;
+  const d = projet?.diapos.find((x) => x.id === e.id);
+  if (!garder || !d) return projet && rendreApercu();
+  const { champ, type, ligne, partie } = e.cible;
+  let saisi = e.el.innerText.replace(/\r/g, "").replace(/\n+$/, "");
+  const avant = String(d.champs[champ] ?? valeursParDefaut(d.modele)[champ] ?? "");
+  let apres;
+  if (ligne == null) apres = type === "texte" ? saisi.replace(/\s*\n\s*/g, " ") : saisi;
+  else {
+    // Une ligne d'une liste : on remplace seulement elle (et seulement sa moitié pour « gauche | droite »)
+    saisi = saisi.replace(/\s*\n\s*/g, " ").trim();
+    const ls = avant.split("\n");
+    const l = ls[ligne] ?? "";
+    if (partie == null) ls[ligne] = saisi;
+    else {
+      const [a, b] = paireBrute(l);
+      ls[ligne] = partie === 0 ? `${saisi}${a.endsWith(" ") ? " " : ""}|${b}` : `${a}|${b.startsWith(" ") ? " " : ""}${saisi}`;
+    }
+    apres = ls.join("\n");
+  }
+  if (apres === avant) return rendreApercu();
+  modifier(() => (d.champs[champ] = apres), { inspecteur: true });
+}
+
+$("#apercu").addEventListener("keydown", (e) => {
+  if (!editionApercu) return;
+  e.stopPropagation();
+  if (e.key === "Escape") return e.preventDefault(), finirEditionApercu(false);
+  const uneLigne = editionApercu.cible.type === "texte" || editionApercu.cible.ligne != null;
+  if (e.key === "Enter" && (uneLigne || e.ctrlKey || e.metaKey)) return e.preventDefault(), finirEditionApercu(true);
+});
+$("#apercu").addEventListener("focusout", (e) => editionApercu?.el === e.target && finirEditionApercu(true));
+
+// Photos recadrables de la diapo : champs de position (et de zoom) qui les pilotent
+function cadrages(d, hg) {
+  const ids = new Set((MODELES[d?.modele]?.champs ?? []).map((c) => c.id));
+  const photos = $$(".hg-photo", hg);
+  if (ids.has("posAvant")) return [{ el: photos[0], x: "posAvant" }, { el: photos[1], x: "posApres" }].filter((c) => c.el);
+  if (ids.has("posX") && photos[0]) return [{ el: photos[0], x: "posX", y: "posY", zoom: ids.has("zoom") ? "zoom" : null }];
+  return [];
+}
+function cadrageSous(x, y) {
+  const hg = $("#apercu .hg");
+  const d = projet?.diapos[courant];
+  if (!hg || !d) return null;
+  return cadrages(d, hg).find((c) => {
+    const r = c.el.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  }) ?? null;
+}
+
+const imagesChargees = new Map();
+function tailleImage(src) {
+  if (!imagesChargees.has(src))
+    imagesChargees.set(src, new Promise((ok) => {
+      const im = new Image();
+      im.onload = () => ok({ l: im.naturalWidth, h: im.naturalHeight });
+      im.onerror = () => ok(null);
+      im.src = src;
+    }));
+  return imagesChargees.get(src);
+}
+
+let recadrage = null;
+$("#apercu").addEventListener("pointerdown", async (e) => {
+  if (e.button !== 0 || editionApercu || e.target.closest("[data-edit]")) return;
+  const c = cadrageSous(e.clientX, e.clientY);
+  if (!c) return;
+  e.preventDefault();
+  const d = projet.diapos[courant];
+  const vals = { ...valeursParDefaut(d.modele), ...d.champs };
+  const src = c.el.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
+  const etat = { c, d, x0: e.clientX, y0: e.clientY, px: Number(vals[c.x] ?? 50), py: c.y ? Number(vals[c.y] ?? 50) : 50, bouge: false };
+  recadrage = etat;
+  $("#apercu").setPointerCapture(e.pointerId);
+  $("#apercu").classList.add("recadre");
+  const t = src && (await tailleImage(src));
+  if (recadrage !== etat || !t) return;
+  // Course du cadrage en pixels de la diapo : la photo est en « cover » (marge = ce qui dépasse),
+  // puis agrandie de z autour du point cadré, ce qui ajoute (z - 1) × la taille du cadre
+  const W = c.el.offsetWidth, H = c.el.offsetHeight;
+  const z = (c.zoom ? Number(vals[c.zoom] ?? 100) : 100) / 100;
+  const k = Math.max(W / t.l, H / t.h);
+  etat.marge = { x: (z - 1) * W + z * (t.l * k - W), y: (z - 1) * H + z * (t.h * k - H) };
+});
+$("#apercu").addEventListener("pointermove", (e) => {
+  const r = recadrage;
+  if (!r) {
+    // Curseur : main sur une photo recadrable
+    if (projet && !editionApercu) $("#apercu").classList.toggle("sur-photo", !e.target.closest("[data-edit]") && !!cadrageSous(e.clientX, e.clientY));
+    return;
+  }
+  if (!r.marge) return;
+  const dx = (e.clientX - r.x0) / echelleApercu, dy = (e.clientY - r.y0) / echelleApercu;
+  if (Math.abs(dx) + Math.abs(dy) > 3) r.bouge = true;
+  const borne = (v) => Math.round(Math.max(0, Math.min(100, v)) * 10) / 10;
+  // Glisser vers la droite montre la partie gauche de la photo : la position diminue
+  r.nx = r.marge.x > 0.5 ? borne(r.px - (dx / r.marge.x) * 100) : r.px;
+  r.ny = r.c.y && r.marge.y > 0.5 ? borne(r.py - (dy / r.marge.y) * 100) : r.py;
+  r.c.el.style.backgroundPosition = `${r.nx}% ${r.c.y ? r.ny : 50}%`;
+  if (r.c.el.style.transform) r.c.el.style.transformOrigin = r.c.el.style.backgroundPosition;
+});
+function finirRecadrage() {
+  const r = recadrage;
+  if (!r) return;
+  recadrage = null;
+  $("#apercu").classList.remove("recadre");
+  if (!r.bouge || r.nx == null) return;
+  modifier(() => {
+    r.d.champs[r.c.x] = r.nx;
+    if (r.c.y) r.d.champs[r.c.y] = r.ny;
+  }, { inspecteur: true });
+}
+$("#apercu").addEventListener("pointerup", finirRecadrage);
+$("#apercu").addEventListener("pointercancel", finirRecadrage);
+$("#apercu").addEventListener("click", (e) => {
+  const el = e.target.closest("[data-edit]");
+  if (el && !editionApercu) editerSurApercu(el);
+});
+$("#apercu").addEventListener("wheel", (e) => {
+  const c = !editionApercu && cadrageSous(e.clientX, e.clientY);
+  if (!c?.zoom) return;
+  e.preventDefault();
+  const d = projet.diapos[courant];
+  const z = Number(d.champs[c.zoom] ?? 100);
+  const nz = Math.max(100, Math.min(200, z + (e.deltaY < 0 ? 5 : -5)));
+  if (nz !== z) modifier(() => (d.champs[c.zoom] = nz), { inspecteur: true });
+}, { passive: false });
+
+// Ajustement automatique du texte (EDI-02) : mesuré sur la vignette de la diapo, à taille réelle
+function ajusterDiapo(i = courant, { silencieux = false } = {}) {
+  const hg = $$("#liste .hg")[i];
+  const d = projet.diapos[i];
+  if (!hg || !d) return false;
+  const t = tailleIdeale(hg);
+  const actuelle = Number(d.champs.taille ?? 100);
+  if (!t) {
+    if (!silencieux) toast("Même réduit à 85 %, le texte ne tient pas : raccourcissez-le ou retirez une carte.", null, 5000);
+    return false;
+  }
+  if (t === actuelle) {
+    if (!silencieux) toast(t === 100 ? "Le texte tient déjà en taille normale." : `Le texte est déjà à la bonne taille (${t} %).`);
+    return false;
+  }
+  modifier(() => (d.champs.taille = t), { inspecteur: true });
+  if (!silencieux) toast(t < actuelle ? `Texte réduit à ${t} % : tout tient dans le cadre.` : `Texte agrandi à ${t} % : il tient toujours dans le cadre.`);
+  return true;
+}
+function ajusterTout() {
+  const n = [...debordements].filter((i) => ajusterDiapo(i, { silencieux: true })).length;
+  toast(n ? `${n} diapo${n > 1 ? "s" : ""} ajustée${n > 1 ? "s" : ""}.` : "Aucune diapo n'a pu être ajustée : raccourcissez le texte.", null, 4000);
+}
+
 // ---------- Inspecteur : diapo ----------
 
 function rendreInspecteur() {
@@ -1056,6 +1299,8 @@ function rendreInspecteur() {
         case "case":
           return `<label class="champ champ-case"><input type="checkbox" data-champ="${c.id}" ${v ? "checked" : ""}>${c.label}</label>`;
         case "curseur":
+          if (c.id === "taille")
+            return `<label class="champ"><span>${c.label}<em><b data-val>${v}</b> % <button class="btn lien" data-action="ajuster-diapo" title="Trouve la plus grande taille où tout le texte tient dans le cadre">Ajuster</button></em></span><input type="range" min="${c.min}" max="${c.max}" data-champ="${c.id}" value="${v}">${aide}</label>`;
           return `<label class="champ"><span>${c.label}<em>${v}</em></span><input type="range" min="${c.min ?? 0}" max="${c.max ?? 100}" data-champ="${c.id}" value="${v}"></label>`;
         case "image":
           return `<div class="champ"><span>${c.label}</span><div class="choix-image"><span class="mini-photo" style="background-image:url('${encodeURI(v)}')"></span><div><button class="btn" data-image="${c.id}">Choisir une image</button>${v ? `<code title="${esc(v)}">${esc(v)}</code>` : ""}</div></div></div>`;
@@ -1080,7 +1325,10 @@ $("#onglet-diapo").addEventListener("input", (e) => {
   const id = t.dataset.champ;
   if (!id) return;
   const v = t.type === "checkbox" ? t.checked : t.type === "range" ? Number(t.value) : t.value;
-  if (t.type === "range") t.previousElementSibling.querySelector("em").textContent = v;
+  if (t.type === "range") {
+    const em = t.previousElementSibling.querySelector("em");
+    (em.querySelector("[data-val]") ?? em).textContent = v;
+  }
   modifier(() => (d.champs[id] = v));
 });
 $("#onglet-diapo").addEventListener("click", (e) => {
@@ -1156,44 +1404,224 @@ function changerModele() {
   });
 }
 
-// ---------- Choix d'image ----------
+// ---------- Médiathèque (EDI-04) ----------
+// Toutes les images (vos médias et celles du site) avec leurs étiquettes, leur définition et les
+// projets qui les utilisent. Sert à choisir une image (choisir = fonction) ou à ranger (accueil).
 
-async function choisirImage(actuelle, choisir) {
-  const corps = ouvrirModale("Choisir une image", `<p class="charge">Chargement…</p>`);
-  const charger = async () => {
-    const { medias, site } = await api("images");
-    const grille = (liste) => `<div class="grille-images">${liste.map((u) => `<button data-url="${esc(u)}" title="${esc(u)}" aria-pressed="${u === actuelle}" style="background-image:url('${encodeURI(u)}')"></button>`).join("")}</div>`;
-    corps.innerHTML = `
-      <label class="depot" id="depot">Glissez vos photos ici ou <u>parcourez</u> (jpg, png, webp). Elles sont rangées dans <code>instagram/medias</code>.<input type="file" accept="image/png,image/jpeg,image/webp,image/avif" multiple hidden></label>
-      <h3>Vos médias</h3>${medias.length ? grille(medias) : `<p class="vide">Aucun média importé pour l'instant.</p>`}
-      <h3>Images du site</h3>${grille(site)}
-      <p class="aide-plan">Charte : plans serrés, lumière naturelle, peu de personnes, jamais de photo de banque d'images.</p>`;
-    const depot = $("#depot", corps);
-    const envoyer = async (fichiers) => {
-      let derniere;
-      for (const f of fichiers) {
-        try {
-          derniere = (await api("medias", { method: "POST", headers: { "x-nom": f.name }, body: f })).url;
-        } catch (e) {
-          toast(e.message);
-        }
-      }
-      if (derniere) actuelle = derniere;
-      await charger();
+const sansAccents = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const FILTRES_MEDIAS = { "": "Toutes", medias: "Vos médias", site: "Site", inutilisees: "Jamais utilisées", utilisees: "Déjà utilisées", basses: "Basse résolution" };
+const poidsLisible = (o) => (o > 1e6 ? `${(o / 1e6).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(o / 1e3))} Ko`);
+let rechargerMediatheque = null;
+
+async function mediatheque({ actuelle = "", choisir = null } = {}) {
+  const corps = ouvrirModale(choisir ? "Choisir une image" : "Médiathèque", `<p class="charge">Chargement…</p>`);
+  const etat = { liste: [], q: "", filtre: lireLocal("media-filtre", ""), etiquette: "", detail: actuelle || null };
+  corps.innerHTML = `
+    <div class="media-outils">
+      <input id="media-q" type="search" placeholder="Rechercher un nom, une étiquette, un projet…" aria-label="Rechercher une image">
+      <div class="puces" id="media-filtres"></div>
+    </div>
+    <div class="puces media-etiquettes" id="media-etiquettes"></div>
+    <div id="media-detail"></div>
+    <label class="depot" id="depot">Glissez vos photos ici ou <u>parcourez</u> (jpg, png, webp). Elles sont rangées dans <code>instagram/medias</code>.<input type="file" accept="image/png,image/jpeg,image/webp,image/avif" multiple hidden></label>
+    <div id="media-grille"></div>
+    <p class="aide-plan">Charte : plans serrés, lumière naturelle, peu de personnes, jamais de photo de banque d'images. Au moins 1080 px de côté pour une photo plein cadre.</p>`;
+
+  const visibles = () => {
+    const mots = sansAccents(etat.q).split(/\s+/).filter(Boolean);
+    return etat.liste.filter(
+      (m) =>
+        (!mots.length || mots.every((w) => sansAccents(`${m.url} ${m.etiquettes.join(" ")} ${m.usages.map((u) => u.titre).join(" ")}`).includes(w))) &&
+        (!etat.etiquette || m.etiquettes.includes(etat.etiquette)) &&
+        ({ medias: m.source === "medias", site: m.source === "site", utilisees: m.usages.length > 0, inutilisees: !m.usages.length, basses: m.basse }[etat.filtre] ?? true),
+    );
+  };
+  const carte = (m) => {
+    const ici = projet && m.usages.some((u) => u.projet === projet.slug);
+    return `<div class="carte-media${m.url === actuelle ? " actuelle" : ""}" data-url="${esc(m.url)}" title="${esc(m.nom)}">
+      <button class="vignette-media" data-media="${esc(m.url)}" style="background-image:url('${encodeURI(m.url)}')" aria-label="${choisir ? "Choisir" : "Voir"} ${esc(m.nom)}"></button>
+      <div class="badges-media">${m.basse ? `<span class="badge-media alerte" title="Moins de ${1080} px de côté">${m.l} × ${m.h}</span>` : ""}${m.usages.length ? `<span class="badge-media${ici ? " ici" : ""}" title="${esc(m.usages.map((u) => u.titre).join(", "))}">${ici ? "Ce projet" : `Utilisée${m.usages.length > 1 ? ` ×${m.usages.length}` : ""}`}</span>` : ""}</div>
+      <button class="info-media" data-info="${esc(m.url)}" title="Détails et étiquettes">i</button>
+      ${m.etiquettes.length ? `<span class="tags-media">${m.etiquettes.map(esc).join(" · ")}</span>` : ""}
+    </div>`;
+  };
+  const rendreGrille = () => {
+    $("#media-filtres", corps).innerHTML = Object.entries(FILTRES_MEDIAS)
+      .map(([k, n]) => `<button class="puce" data-filtre-media="${k}" aria-pressed="${etat.filtre === k}">${n}${k === "basses" ? ` (${etat.liste.filter((m) => m.basse).length})` : ""}</button>`)
+      .join("");
+    const tags = [...new Set(etat.liste.flatMap((m) => m.etiquettes))].sort((a, b) => a.localeCompare(b, "fr"));
+    $("#media-etiquettes", corps).innerHTML = tags.length ? tags.map((t) => `<button class="puce" data-etiquette="${esc(t)}" aria-pressed="${etat.etiquette === t}">#${esc(t)}</button>`).join("") : "";
+    const v = visibles();
+    const parSource = (src, titre) => {
+      const l = v.filter((m) => m.source === src);
+      return l.length ? `<h3>${titre} <span class="compte">${l.length}</span></h3><div class="grille-medias">${l.map(carte).join("")}</div>` : "";
     };
-    $("input", depot).onchange = (e) => envoyer([...e.target.files]);
-    depot.ondragover = (e) => (e.preventDefault(), depot.classList.add("survol"));
-    depot.ondragleave = () => depot.classList.remove("survol");
-    depot.ondrop = (e) => (e.preventDefault(), envoyer([...e.dataTransfer.files]));
+    $("#media-grille", corps).innerHTML = v.length ? parSource("medias", "Vos médias") + parSource("site", "Images du site") : `<p class="vide petit">Aucune image ne correspond.</p>`;
+  };
+  const rendreDetail = () => {
+    const m = etat.liste.find((x) => x.url === etat.detail);
+    const el = $("#media-detail", corps);
+    if (!m) return (el.innerHTML = "");
+    const def = m.vectoriel ? "Image vectorielle" : m.l ? `${m.l} × ${m.h} px` : "Définition inconnue";
+    el.innerHTML = `<div class="detail-media">
+      <div class="detail-photo" style="background-image:url('${encodeURI(m.url)}')"></div>
+      <div class="detail-infos">
+        <b>${esc(m.nom)}</b>
+        <span class="doux">${def}${m.poids ? ` · ${poidsLisible(m.poids)}` : ""} · ${m.source === "medias" ? "vos médias" : "site"}</span>
+        ${m.basse ? `<p class="alerte-media">Moins de 1080 px de côté : en plein cadre, la photo sera agrandie, donc floue. Elle convient pour une vignette ou un portrait.</p>` : ""}
+        <label class="champ"><span>Étiquettes</span><input id="media-tags" value="${esc(m.etiquettes.join(", "))}" placeholder="basilic, récolte, serre…"><small>Séparées par des virgules. Elles servent à retrouver la photo.</small></label>
+        <div class="usages-media">${m.usages.length ? `<span class="doux">Utilisée dans :</span>${m.usages.map((u) => `<button class="puce" data-ouvrir-projet="${esc(u.projet)}" title="Ouvrir le projet">${esc(u.titre)} · diapo${u.diapos.length > 1 ? "s" : ""} ${u.diapos.join(", ")}</button>`).join("")}` : `<span class="doux">Jamais utilisée.</span>`}</div>
+        <div class="actions-modale"><button class="btn" data-fermer-detail>Fermer</button><button class="btn" data-enregistrer-tags>Enregistrer les étiquettes</button>${choisir ? `<button class="btn principal" data-utiliser="${esc(m.url)}">Utiliser cette image</button>` : ""}</div>
+      </div>
+    </div>`;
+  };
+  const charger = async () => {
+    etat.liste = await api("medias");
+    if (!$("#media-grille", corps)?.isConnected) return;
+    rendreGrille();
+    rendreDetail();
+  };
+  rechargerMediatheque = () => $("#media-grille", corps)?.isConnected && charger();
+
+  const envoyerFichiers = async (fichiers) => {
+    let derniere;
+    for (const f of fichiers) {
+      try {
+        derniere = (await api("medias", { method: "POST", headers: { "x-nom": f.name }, body: f })).url;
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+    if (derniere) (actuelle = derniere), (etat.detail = derniere), (etat.filtre = ""), (etat.q = ""), ($("#media-q", corps).value = "");
+    await charger();
+  };
+  const depot = $("#depot", corps);
+  $("input", depot).onchange = (e) => envoyerFichiers([...e.target.files]);
+  depot.ondragover = (e) => (e.preventDefault(), depot.classList.add("survol"));
+  depot.ondragleave = () => depot.classList.remove("survol");
+  depot.ondrop = (e) => (e.preventDefault(), depot.classList.remove("survol"), envoyerFichiers([...e.dataTransfer.files]));
+  $("#media-q", corps).oninput = (e) => ((etat.q = e.target.value), rendreGrille());
+
+  const enregistrerTags = async () => {
+    const url = etat.detail;
+    const valeur = $("#media-tags", corps)?.value ?? "";
+    try {
+      const r = await envoyer("medias/etiquettes", "PUT", { url, etiquettes: valeur.split(",") });
+      const m = etat.liste.find((x) => x.url === url);
+      if (m) m.etiquettes = r.etiquettes;
+      rendreGrille();
+      rendreDetail();
+      toast("Étiquettes enregistrées");
+    } catch (e) {
+      toast(e.message);
+    }
   };
   corps.onclick = (e) => {
-    const b = e.target.closest("[data-url]");
-    if (!b) return;
+    const f = e.target.closest("[data-filtre-media]");
+    if (f) return (etat.filtre = f.dataset.filtreMedia), ecrireLocal("media-filtre", etat.filtre), rendreGrille();
+    const t = e.target.closest("[data-etiquette]");
+    if (t) return (etat.etiquette = etat.etiquette === t.dataset.etiquette ? "" : t.dataset.etiquette), rendreGrille();
+    const info = e.target.closest("[data-info]");
+    if (info) return (etat.detail = info.dataset.info), rendreDetail(), $("#media-detail", corps).scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (e.target.closest("[data-fermer-detail]")) return (etat.detail = null), rendreDetail();
+    if (e.target.closest("[data-enregistrer-tags]")) return enregistrerTags();
+    const url = e.target.closest("[data-utiliser]")?.dataset.utiliser ?? e.target.closest("[data-media]")?.dataset.media;
+    if (!url) return;
+    if (!choisir || (!e.target.closest("[data-utiliser]") && etat.liste.find((m) => m.url === url)?.basse && !confirm("Cette image fait moins de 1080 px de côté : elle risque d'être floue en plein cadre. L'utiliser quand même ?"))) {
+      if (!choisir) (etat.detail = url), rendreDetail(), $("#media-detail", corps).scrollIntoView({ block: "nearest", behavior: "smooth" });
+      return;
+    }
     corps.onclick = null;
+    rechargerMediatheque = null;
     fermerModale();
-    choisir(b.dataset.url);
+    choisir(url);
   };
+  corps.onkeydown = (e) => e.key === "Enter" && e.target.id === "media-tags" && (e.preventDefault(), enregistrerTags());
   await charger();
+}
+const choisirImage = (actuelle, choisir) => mediatheque({ actuelle, choisir });
+
+// ---------- Historique des versions (EDI-05) ----------
+// Le serveur garde l'état du projet toutes les 10 minutes d'édition (2 jours), puis un par jour
+// (90 jours), dans instagram/historique. On peut revoir une version et y revenir, même après avoir
+// fermé la page ; une restauration est elle-même une version, donc réversible.
+
+const jourVersion = (iso) => {
+  const j = iso.slice(0, 10), auj = new Date();
+  const local = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const jl = local(new Date(iso));
+  if (jl === local(auj)) return "Aujourd'hui";
+  if (jl === local(new Date(auj - 864e5))) return "Hier";
+  return new Date(iso).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) || j;
+};
+const heureCourte = (iso) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+async function fenetreVersions() {
+  await sauver();
+  const slug = projet.slug;
+  const corps = ouvrirModale("Historique des versions", `<p class="charge">Chargement…</p>`);
+  const liste = await api(`projets/${slug}/versions`).catch((e) => (toast(e.message), []));
+  if (projet?.slug !== slug) return;
+  if (!liste.length) return (corps.innerHTML = `<p class="vide">Pas encore de version enregistrée : elles se créent au fil des modifications.</p>`);
+  const jours = new Map();
+  for (const v of liste) {
+    const j = jourVersion(v.quand ?? v.debut);
+    if (!jours.has(j)) jours.set(j, []);
+    jours.get(j).push(v);
+  }
+  const ligne = (v, k) => {
+    const debut = heureCourte(v.debut), fin = heureCourte(v.quand ?? v.debut);
+    const qui = [...new Set(v.auteurs.map(nom))].join(", ");
+    return `<li class="version${k === 0 ? " actuelle" : ""}" data-version="${esc(v.id)}">
+      <div class="version-mini">${v.apercu ? vignette({ format: v.format, decor: v.decor, pied: "aucun", diapos: [v.apercu] }, 0, 64) : ""}</div>
+      <div class="version-infos"><b>${debut === fin ? fin : `${debut} – ${fin}`}${k === 0 ? ` <span class="badge-media ici">Version actuelle</span>` : ""}${v.restauration ? ` <span class="badge-media">Restauration</span>` : ""}</b>
+        <span>${esc(v.titre ?? "")} · ${v.diapos} diapo${v.diapos > 1 ? "s" : ""}${qui ? ` · ${esc(qui)}` : ""}</span>
+        ${v.messages.length ? `<small>${esc(v.messages.slice(-2).join(" · "))}</small>` : ""}</div>
+      <div class="version-actions"><button class="btn petit" data-voir-version="${esc(v.id)}">Voir</button>${k === 0 ? "" : `<button class="btn petit" data-restaurer="${esc(v.id)}">Restaurer</button>`}</div>
+    </li>`;
+  };
+  let k = 0;
+  corps.innerHTML = `<p class="aide-plan">L'état du projet est gardé toutes les 10 minutes d'édition pendant 2 jours, puis une fois par jour pendant 90 jours (dossier <code>instagram/historique</code>). Restaurer une version est réversible : l'état actuel reste dans l'historique.</p>
+    <div id="version-detail"></div>
+    ${[...jours].map(([j, vs]) => `<h3>${esc(j.charAt(0).toUpperCase() + j.slice(1))}</h3><ul class="versions">${vs.map((v) => ligne(v, k++)).join("")}</ul>`).join("")}`;
+
+  corps.onclick = async (e) => {
+    const voir = e.target.closest("[data-voir-version]")?.dataset.voirVersion;
+    if (voir) {
+      const v = await api(`projets/${slug}/versions/${encodeURIComponent(voir)}`).catch((err) => toast(err.message));
+      if (!v) return;
+      const p = { ...v.projet, diapos: v.projet.diapos ?? [] };
+      const info = liste.find((x) => x.id === voir);
+      $("#version-detail", corps).innerHTML = `<div class="detail-version"><div class="detail-version-tete"><b>${esc(jourVersion(v.quand ?? info.debut))}, ${heureCourte(v.quand ?? info.debut)} · ${esc(p.titre ?? "")}</b><div class="actions-modale"><button class="btn" data-fermer-version>Fermer</button>${voir === liste[0].id ? "" : `<button class="btn principal" data-restaurer="${esc(voir)}">Restaurer cette version</button>`}</div></div>
+        <div class="apercu-plan">${p.diapos.map((_, i) => vignette(p, i, 150)).join("")}</div>
+        ${p.legende?.texte ? `<details><summary>Légende</summary><p class="legende-version">${esc(p.legende.texte)}</p></details>` : ""}</div>`;
+      return $("#version-detail", corps).scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    if (e.target.closest("[data-fermer-version]")) return ($("#version-detail", corps).innerHTML = "");
+    const id = e.target.closest("[data-restaurer]")?.dataset.restaurer;
+    if (!id) return;
+    const actuelle = liste[0].id;
+    fermerModale();
+    await restaurer(slug, id, actuelle);
+  };
+}
+
+async function restaurer(slug, id, retour = null) {
+  await sauver();
+  return enFile(async () => {
+    try {
+      const r = await api(`projets/${slug}/restaurer`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ version: id, auteur: "humain", source: CLIENT }) });
+      if (projet?.slug !== slug) return;
+      if (!r.ops) return toast("Le projet est déjà dans cet état.");
+      const distantes = integrer(r.projet, base);
+      courant = Math.min(courant, projet.diapos.length - 1);
+      rafraichir({ inspecteur: true, entete: true });
+      journal({ auteur: "humain", texte: "a restauré une version précédente.", ops: distantes });
+      toast("Version restaurée", retour ? { libelle: "Annuler", fn: () => restaurer(slug, retour) } : null, 8000);
+    } catch (e) {
+      toast(e.message);
+    }
+  });
 }
 
 // ---------- Légende ----------
@@ -1348,13 +1776,15 @@ function rendreVerifications() {
   $("#onglet-verifier").innerHTML = tete + (liste.length
     ? `<ul class="verifs">${liste
         .sort((a, b) => ["erreur", "attention", "conseil"].indexOf(a.niveau) - ["erreur", "attention", "conseil"].indexOf(b.niveau))
-        .map((v) => `<li class="${v.niveau}" ${v.diapo ? `data-diapo="${v.diapo - 1}"` : ""}><b>${noms[v.niveau]}${v.diapo ? ` · diapo ${v.diapo}` : ""}</b>${esc(v.texte)}</li>`)
-        .join("")}</ul>`
+        .map((v) => `<li class="${v.niveau}" ${v.diapo ? `data-diapo="${v.diapo - 1}"` : ""}><b>${noms[v.niveau]}${v.diapo ? ` · diapo ${v.diapo}` : ""}</b>${esc(v.texte)}${v.ajuster ? `<button class="btn petit" data-ajuster="${v.diapo - 1}">Ajuster à ${v.ajuster} %</button>` : ""}</li>`)
+        .join("")}</ul>${liste.filter((v) => v.ajuster).length > 1 ? `<div class="ligne-actions"><button class="btn" data-action="ajuster-tout">Ajuster toutes les diapos qui débordent</button></div>` : ""}`
     : `<div class="tout-va-bien"><strong>Tout est dans la charte.</strong>Le post est prêt à être exporté.</div>`);
 }
 $("#onglet-verifier").addEventListener("click", (e) => {
   const annuler = e.target.closest("[data-annuler-demande]")?.dataset.annulerDemande;
   if (annuler) return modifier(() => (projet.demandes = projet.demandes.filter((d) => d.id !== annuler)));
+  const aj = e.target.closest("[data-ajuster]");
+  if (aj) return ajusterDiapo(Number(aj.dataset.ajuster));
   const li = e.target.closest("[data-diapo]");
   if (!li) return;
   courant = Number(li.dataset.diapo);
@@ -1509,6 +1939,10 @@ document.addEventListener("click", (e) => {
     ajouter: ajouterDiapo,
     plan: () => editerPlan(projet),
     "changer-modele": changerModele,
+    "ajuster-diapo": () => ajusterDiapo(),
+    "ajuster-tout": ajusterTout,
+    versions: fenetreVersions,
+    mediatheque: () => mediatheque(),
     precedente: () => courant > 0 && (courant--, rafraichir({ inspecteur: true })),
     suivante: () => courant < projet.diapos.length - 1 && (courant++, rafraichir({ inspecteur: true })),
     annuler,
@@ -1555,7 +1989,7 @@ document.addEventListener("click", (e) => {
 
 document.addEventListener("keydown", (e) => {
   if (!projet || $("#modale").open) return;
-  const saisie = e.target.matches("input, textarea, select");
+  const saisie = e.target.matches("input, textarea, select") || e.target.isContentEditable;
   const ctrl = e.ctrlKey || e.metaKey;
   if (ctrl && e.key.toLowerCase() === "s") return e.preventDefault(), sauver();
   if (ctrl && e.key.toLowerCase() === "z" && !saisie) return e.preventDefault(), (e.shiftKey ? retablir : annuler)();

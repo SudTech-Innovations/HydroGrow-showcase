@@ -10,12 +10,12 @@
 // Voir IA.md pour l'API.
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, watch } from "node:fs";
-import { readFile, writeFile, unlink, readdir, mkdir, rename, rmdir } from "node:fs/promises";
+import { readFile, writeFile, unlink, readdir, mkdir, rename, rmdir, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { appliquer, assurerIds } from "./public/operations.js";
+import { appliquer, assurerIds, difference } from "./public/operations.js";
 import { altAuto, depuisArticle, depuisPlan, diapo, legendeDepuisDiapos, verifier } from "./public/auto.js";
 import { FONDS, FORMATS, ICONES, MODELES, nouvelId } from "./public/modeles.js";
 import { decliner, episodeSuivant, filtrerProjets, planning, projetEpisode, resumeListe, serieDepuisProjet, trierProjets } from "./public/gestion.js";
@@ -31,8 +31,9 @@ export const DOSSIERS = {
   imagesPubliques: resolve(ici, "../../hgshow/public/images"), // logos, SVG, favicons
   blog: resolve(ici, "../../hgshow/src/content/blog"),
   bibliotheque: resolve(ici, "../bibliotheque"), // idées, séries, blocs et groupes de hashtags favoris, réglages
+  historique: resolve(ici, "../historique"), // versions successives des projets (EDI-05), hors git
 };
-for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports, DOSSIERS.bibliotheque]) mkdirSync(d, { recursive: true });
+for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports, DOSSIERS.bibliotheque, DOSSIERS.historique]) mkdirSync(d, { recursive: true });
 
 export const PORT = Number(process.env.PORT ?? 4400);
 let portActif = PORT;
@@ -213,8 +214,93 @@ export async function charger(slug) {
   return p;
 }
 
+// ---------- Historique des versions (EDI-05) ----------
+// Chaque écriture met à jour la photo de la tranche de 10 minutes en cours : on garde donc l'état
+// du projet toutes les 10 minutes d'édition, pendant 2 jours, puis le dernier état de chaque jour
+// pendant 90 jours. Une restauration ouvre toujours une nouvelle tranche, pour pouvoir revenir
+// en arrière. Fichiers : instagram/historique/<projet>/<début de la tranche>.json (hors git).
+
+const TRANCHE = 10 * 60_000, RECENT = 48 * 3600_000, GARDE = 90 * 24 * 3600_000;
+const dossierVersions = (slug) => join(DOSSIERS.historique, slug);
+const idVersion = (quand) => new Date(quand).toISOString().replace(/[:.]/g, "-");
+const dateVersion = (id) => Date.parse(id.replace(/T(\d\d)-(\d\d)-(\d\d)-(\d+)Z$/, "T$1:$2:$3.$4Z"));
+const ID_VERSION = /^\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d-\d{3}Z$/;
+const idsVersions = async (slug) => (await readdir(dossierVersions(slug)).catch(() => [])).filter((f) => ID_VERSION.test(f.slice(0, -5))).map((f) => f.slice(0, -5)).sort();
+
+async function instantane(slug, p, { auteur = "inconnu", message = "", jalon = false, avant = null } = {}) {
+  const dossier = dossierVersions(slug);
+  await mkdir(dossier, { recursive: true });
+  let ids = await idsVersions(slug);
+  // Premier passage sur un projet existant : on garde aussi l'état d'avant la modification
+  if (!ids.length && avant) {
+    const id = idVersion(Date.parse(avant.modifie ?? "") || Date.now() - TRANCHE);
+    await writeFile(join(dossier, `${id}.json`), JSON.stringify({ quand: avant.modifie ?? null, version: avant.version, auteurs: [], message: "État avant les modifications suivies", projet: avant }));
+    ids = [id];
+  }
+  const maintenant = Date.now();
+  const dernier = ids.at(-1);
+  let id = idVersion(maintenant), auteurs = [auteur], messages = message ? [message] : [];
+  if (dernier && !jalon && maintenant - dateVersion(dernier) < TRANCHE) {
+    try {
+      const a = JSON.parse(await readFile(join(dossier, `${dernier}.json`), "utf8"));
+      if (!a.jalon) {
+        id = dernier;
+        auteurs = [...new Set([...(a.auteurs ?? []), auteur])];
+        messages = [...new Set([...(a.messages ?? []), ...messages])].slice(-8);
+      }
+    } catch {}
+  }
+  await writeFile(join(dossier, `${id}.json`), JSON.stringify({ quand: new Date(maintenant).toISOString(), version: p.version, auteurs, messages, ...(jalon ? { jalon: true } : {}), projet: p }));
+  // Élagage : tout ce qui a moins de 2 jours, puis le dernier état de chaque jour
+  const parJour = new Map();
+  for (const x of await idsVersions(slug)) {
+    const age = maintenant - dateVersion(x);
+    if (age > GARDE) await unlink(join(dossier, `${x}.json`)).catch(() => {});
+    else if (age > RECENT) {
+      const jour = x.slice(0, 10);
+      if (parJour.has(jour)) await unlink(join(dossier, `${parJour.get(jour)}.json`)).catch(() => {});
+      parJour.set(jour, x);
+    }
+  }
+}
+
+export async function versions(slug) {
+  if (!SLUG.test(slug)) throw Object.assign(new Error("Nom de projet invalide."), { code: 400 });
+  const out = [];
+  for (const id of (await idsVersions(slug)).reverse()) {
+    try {
+      const v = JSON.parse(await readFile(join(dossierVersions(slug), `${id}.json`), "utf8"));
+      out.push({ id, debut: new Date(dateVersion(id)).toISOString(), quand: v.quand, version: v.version, auteurs: v.auteurs ?? [], messages: v.messages ?? [], restauration: !!v.jalon, titre: v.projet?.titre, format: v.projet?.format, decor: v.projet?.decor, diapos: v.projet?.diapos?.length ?? 0, apercu: v.projet?.diapos?.[0] ?? null });
+    } catch {}
+  }
+  return out;
+}
+
+export async function lireVersion(slug, id) {
+  if (!SLUG.test(slug) || !ID_VERSION.test(String(id))) throw Object.assign(new Error("Version invalide."), { code: 400 });
+  try { return JSON.parse(await readFile(join(dossierVersions(slug), `${id}.json`), "utf8")); }
+  catch { throw Object.assign(new Error(`Version « ${id} » introuvable.`), { code: 404 }); }
+}
+
+// Remet le projet dans l'état d'une version, par des opérations : les autres éditeurs suivent en direct
+export async function restaurerVersion(slug, id, meta = {}) {
+  const v = await lireVersion(slug, id);
+  return sousVerrou(slug, async () => {
+    const courant = await charger(slug);
+    const ancien = assurerIds(structuredClone(v.projet));
+    ancien.demandes = courant.demandes; // les demandes à l'IA en cours ne reviennent pas en arrière
+    const ops = difference(courant, ancien);
+    if (!ops.length) return { projet: courant, ops: 0 };
+    const nouveau = appliquer(courant, ops);
+    nouveau.version = courant.version + 1;
+    const quand = new Date(v.quand ?? dateVersion(id)).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: process.env.TZ || undefined });
+    await ecrire(slug, nouveau, { auteur: meta.auteur ?? "inconnu", source: meta.source ?? null, message: `Version du ${quand} restaurée`, ops, jalon: true });
+    return { projet: nouveau, ops: ops.length };
+  });
+}
+
 // Un nouveau projet va dans `groupe` s'il est donné ; un projet existant reste où il est
-async function ecrire(slug, p, { auteur = "inconnu", message = "", source = null, ops = null, groupe } = {}) {
+async function ecrire(slug, p, { auteur = "inconnu", message = "", source = null, ops = null, groupe, jalon = false, avant = null } = {}) {
   p.slug = slug;
   delete p.groupe;
   p.modifie = new Date().toISOString();
@@ -230,6 +316,7 @@ async function ecrire(slug, p, { auteur = "inconnu", message = "", source = null
   }
   await writeFile(fichierProjet(slug, g), texte);
   emplacements.set(slug, g);
+  await instantane(slug, p, { auteur, message, jalon, avant }).catch(() => {});
   diffuser({ type: "projet", slug, version: p.version, auteur, message, source, ops });
   return p;
 }
@@ -241,7 +328,7 @@ export function modifierProjet(slug, ops, meta = {}) {
     const erreurs = [];
     const nouveau = appliquer(courant, ops, { erreurs });
     nouveau.version = courant.version + 1;
-    await ecrire(slug, nouveau, { ...meta, ops });
+    await ecrire(slug, nouveau, { ...meta, ops, avant: courant });
     return { projet: nouveau, erreurs };
   });
 }
@@ -465,6 +552,122 @@ export async function images() {
   return { medias: await fichiersImages(DOSSIERS.medias, "/medias"), site: site.flat().sort() };
 }
 
+// ---------- Médiathèque (EDI-04) ----------
+// Étiquettes libres (instagram/bibliotheque/medias.json : { "/medias/x.jpg": ["basilic"] }),
+// définition lue dans l'en-tête des fichiers, projets qui utilisent chaque image.
+
+export const DEFINITION_MIN = 1080; // px : en dessous, une photo plein cadre est agrandie, donc floue
+const ETIQUETTES = join(DOSSIERS.bibliotheque, "medias.json");
+const normal = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+// Largeur et hauteur d'une image d'après son en-tête (png, jpeg, webp, avif, svg)
+export function dimensions(b) {
+  try {
+    if (b.length > 24 && b.readUInt32BE(0) === 0x89504e47) return { l: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      for (let o = 2; o + 9 < b.length; ) {
+        if (b[o] !== 0xff) { o++; continue; }
+        const m = b[o + 1];
+        if (m === 0xff || m === 0x01 || (m >= 0xd0 && m <= 0xd8)) { o += m === 0xff ? 1 : 2; continue; }
+        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { h: b.readUInt16BE(o + 5), l: b.readUInt16BE(o + 7) };
+        o += 2 + b.readUInt16BE(o + 2);
+      }
+    }
+    if (b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") {
+      const t = b.toString("ascii", 12, 16);
+      if (t === "VP8X") return { l: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+      if (t === "VP8L") { const v = b.readUInt32LE(21); return { l: (v & 0x3fff) + 1, h: ((v >>> 14) & 0x3fff) + 1 }; }
+      if (t === "VP8 ") return { l: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+    }
+    if (b.toString("ascii", 4, 8) === "ftyp") {
+      const i = b.indexOf("ispe");
+      if (i > 0) return { l: b.readUInt32BE(i + 8), h: b.readUInt32BE(i + 12) };
+    }
+    const svg = b.toString("utf8", 0, 2000);
+    if (/<svg/i.test(svg)) return { vectoriel: true };
+  } catch {}
+  return null;
+}
+
+const cacheDimensions = new Map(); // chemin → { cle, dims }
+async function dimensionsFichier(chemin) {
+  const st = await stat(chemin).catch(() => null);
+  if (!st) return null;
+  const cle = `${st.size}:${st.mtimeMs}`;
+  const c = cacheDimensions.get(chemin);
+  if (c?.cle === cle) return c.dims;
+  const dims = { ...(dimensions(await readFile(chemin)) ?? {}), poids: st.size };
+  cacheDimensions.set(chemin, { cle, dims });
+  return dims;
+}
+
+export async function lireEtiquettes() {
+  try { return JSON.parse(await readFile(ETIQUETTES, "utf8")); } catch { return {}; }
+}
+export function etiqueterMedia(url, etiquettes, meta = {}) {
+  if (!/^\/(medias|images)\//.test(String(url ?? ""))) throw Object.assign(new Error("Indiquez l'adresse d'une image (/medias/… ou /images/…)."), { code: 400 });
+  const liste = [...new Set((Array.isArray(etiquettes) ? etiquettes : String(etiquettes ?? "").split(","))
+    .map((t) => String(t).replace(/^#/, "").replace(/\s+/g, " ").trim().toLowerCase().slice(0, 40)).filter(Boolean))].slice(0, 20);
+  return sousVerrou("c:medias", async () => {
+    const tout = await lireEtiquettes();
+    if (liste.length) tout[url] = liste;
+    else delete tout[url];
+    await writeFile(ETIQUETTES, JSON.stringify(tout, null, 2) + "\n");
+    diffuser({ type: "collection", nom: "medias", auteur: meta.auteur ?? "inconnu", message: "" });
+    return { url, etiquettes: liste };
+  });
+}
+
+// Projets et diapos qui utilisent chaque image (champs de type image des modèles)
+async function usagesImages() {
+  const usages = new Map();
+  for (const [slug, groupe] of [...indexer()]) {
+    let p;
+    try { p = JSON.parse(await readFile(fichierProjet(slug, groupe), "utf8")); } catch { continue; }
+    (p.diapos ?? []).forEach((d, i) => {
+      for (const c of MODELES[d.modele]?.champs ?? []) {
+        if (c.type !== "image") continue;
+        if (d.modele === "fetes" && c.id === "image" && d.champs?.visuel !== "photo") continue;
+        const url = d.champs?.[c.id] ?? c.defaut;
+        if (!url) continue;
+        if (!usages.has(url)) usages.set(url, []);
+        const u = usages.get(url);
+        const deja = u.find((x) => x.projet === slug);
+        if (deja) deja.diapos.push(i + 1);
+        else u.push({ projet: slug, titre: p.titre, statut: p.statut, date: p.date ?? "", diapos: [i + 1] });
+      }
+    });
+  }
+  return usages;
+}
+
+// criteres : { q (nom ou étiquette), etiquette, filtre: "medias" | "site" | "utilisees" | "inutilisees" | "basses" }
+export async function mediatheque({ q = "", etiquette = "", filtre = "" } = {}) {
+  const sources = [
+    ["medias", DOSSIERS.medias, "/medias"],
+    ["site", DOSSIERS.images, "/images"],
+    ["site", DOSSIERS.imagesPubliques, "/images"],
+  ];
+  const [etiq, usages] = await Promise.all([lireEtiquettes(), usagesImages()]);
+  const vus = new Set();
+  const out = [];
+  for (const [source, base, prefixe] of sources) {
+    for (const url of await fichiersImages(base, prefixe)) {
+      if (vus.has(url)) continue;
+      vus.add(url);
+      const d = (await dimensionsFichier(dans(base, url.slice(prefixe.length + 1)))) ?? {};
+      const basse = !d.vectoriel && d.l > 0 && Math.min(d.l, d.h) < DEFINITION_MIN;
+      out.push({ url, nom: url.split("/").pop(), source, ...(d.vectoriel ? { vectoriel: true } : { l: d.l ?? null, h: d.h ?? null }), poids: d.poids ?? null, basse, etiquettes: etiq[url] ?? [], usages: usages.get(url) ?? [] });
+    }
+  }
+  const mots = normal(q).split(/\s+/).filter(Boolean);
+  return out
+    .filter((m) => !mots.length || mots.every((w) => normal(`${m.url} ${m.etiquettes.join(" ")} ${m.usages.map((u) => u.titre).join(" ")}`).includes(w)))
+    .filter((m) => !etiquette || m.etiquettes.some((t) => normal(t) === normal(etiquette)))
+    .filter((m) => ({ medias: m.source === "medias", site: m.source === "site", utilisees: m.usages.length > 0, inutilisees: !m.usages.length, basses: m.basse })[filtre] ?? true)
+    .sort((a, b) => (a.source === b.source ? 0 : a.source === "medias" ? -1 : 1));
+}
+
 // Lecture volontairement simple du front matter des articles (une clé par ligne)
 function lireArticle(nom, md) {
   const m = md.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
@@ -546,13 +749,36 @@ export async function apercu(slug, quoi = "planche", echelle = 1) {
   });
 }
 
-// Mesure le débordement réel de chaque diapo (même rendu que l'export), puis vérifie la charte
+// Mesures sur le rendu réel (même rendu que l'export) : débordement, ajustement possible,
+// contraste, petit texte, résolution des photos
+async function mesurerProjet(slug) {
+  const dom = await avecProfil((tmp) => lancer(chrome(), [...argsChrome(tmp, 1200, 1000), "--dump-dom", `http://127.0.0.1:${portActif}/rendu.html?projet=${slug}&mesure=1`]));
+  try { return JSON.parse(dom.match(/<pre id="mesure">([\s\S]*?)<\/pre>/)[1].replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")); } catch { return { deborde: [] }; }
+}
+
+// Vérifie la charte sur le projet
 export async function verifierProjet(slug) {
   const p = await charger(slug);
-  const dom = await avecProfil((tmp) => lancer(chrome(), [...argsChrome(tmp, 1200, 1000), "--dump-dom", `http://127.0.0.1:${portActif}/rendu.html?projet=${slug}&mesure=1`]));
-  let m = { deborde: [] };
-  try { m = JSON.parse(dom.match(/<pre id="mesure">([\s\S]*?)<\/pre>/)[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&")); } catch {}
+  const m = await mesurerProjet(slug);
   return verifier(p, new Set(m.deborde ?? []), { autres: await listeProjets(), mesures: m });
+}
+
+// Ajustement automatique du texte (EDI-02) : réduit la taille du corps des diapos qui débordent,
+// sans descendre sous 85 % ni sous 24 px. diapos : numéros ou ids (toutes par défaut).
+export async function ajusterTexte(slug, { diapos } = {}, meta = {}) {
+  const p = await charger(slug);
+  const m = await mesurerProjet(slug);
+  const vise = (d, i) => !diapos?.length || diapos.some((x) => String(x) === String(i + 1) || x === d.id);
+  const ops = [], ajustees = [], impossibles = [];
+  for (const i of m.deborde ?? []) {
+    const d = p.diapos[i];
+    if (!d || !vise(d, i)) continue;
+    const t = m.ajustements?.[i];
+    if (t) ops.push({ op: "champ", diapo: d.id, champ: "taille", valeur: t }), ajustees.push({ diapo: i + 1, taille: t });
+    else impossibles.push(i + 1);
+  }
+  if (ops.length) await modifierProjet(slug, ops, { ...meta, message: `Texte ajusté pour tenir dans le cadre (diapo${ajustees.length > 1 ? "s" : ""} ${ajustees.map((a) => a.diapo).join(", ")})` });
+  return { ajustees, impossibles, ...(impossibles.length ? { conseil: "Même réduit à 85 %, le contenu de ces diapos ne tient pas : raccourcissez le texte ou retirez une carte." } : {}), ...(!ops.length && !impossibles.length ? { message: "Aucune diapo ne déborde." } : {}) };
 }
 
 // Exporte toutes les diapos d'un projet en PNG, plus sa légende en Markdown
@@ -686,7 +912,7 @@ async function api(req, res, url) {
       const r = await sousVerrou(param, async () => {
         const ancien = await charger(param).catch(() => null);
         p.version = (ancien?.version ?? 0) + 1;
-        return ecrire(param, p, { auteur: String(req.headers["x-auteur"] ?? "inconnu"), source: req.headers["x-source"] ?? null, message: "Projet remplacé.", groupe: decodeURIComponent(req.headers["x-groupe"] ?? "") });
+        return ecrire(param, p, { auteur: String(req.headers["x-auteur"] ?? "inconnu"), source: req.headers["x-source"] ?? null, message: "Projet remplacé.", groupe: decodeURIComponent(req.headers["x-groupe"] ?? ""), avant: ancien });
       });
       return json(res, 200, { ok: true, version: r.version });
     }
@@ -708,6 +934,18 @@ async function api(req, res, url) {
       return res.end(png);
     }
     if (sous === "verifier" && m === "GET") return json(res, 200, await verifierProjet(param));
+    if (sous === "ajuster" && m === "POST") {
+      const c = await corpsJson(req);
+      return json(res, 200, await ajusterTexte(param, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+    }
+    if (sous === "versions" && m === "GET") {
+      const id = url.pathname.split("/")[5];
+      return json(res, 200, id ? await lireVersion(param, decodeURIComponent(id)) : await versions(param));
+    }
+    if (sous === "restaurer" && m === "POST") {
+      const c = await corpsJson(req);
+      return json(res, 200, await restaurerVersion(param, c.version, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+    }
     if (sous === "legende" && m === "GET") return servirTexte(res, legendeMarkdown(await charger(param)));
     if (sous === "decliner" && m === "POST") {
       const c = await corpsJson(req);
@@ -772,6 +1010,11 @@ async function api(req, res, url) {
 
   if (route === "images" && m === "GET") return json(res, 200, await images());
 
+  if (route === "medias" && m === "GET") return json(res, 200, await mediatheque(Object.fromEntries(url.searchParams)));
+  if (route === "medias" && param === "etiquettes" && m === "PUT") {
+    const c = await corpsJson(req);
+    return json(res, 200, await etiqueterMedia(c.url, c.etiquettes, { auteur: c.auteur ?? "inconnu" }));
+  }
   if (route === "medias" && m === "POST") {
     const nom = String(req.headers["x-nom"] ?? "image")
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "")

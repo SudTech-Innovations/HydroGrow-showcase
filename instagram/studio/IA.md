@@ -53,11 +53,14 @@ Outils disponibles :
 | `creer_projet` | Nouveau projet depuis un plan écrit, un article du blog ou une liste de diapos. |
 | `modifier_projet` | Applique des opérations, avec un message qui vous est affiché. |
 | `apercu` | Image du rendu réel (une diapo ou la planche complète). |
-| `verifier_projet` | Les vérifications de l'onglet Vérifier, débordements compris. |
+| `verifier_projet` | Les vérifications de l'onglet Vérifier, débordements compris, avec la taille qui les corrigerait et les photos en basse résolution. |
+| `ajuster_texte` | Corrige un débordement en réduisant un peu le texte des diapos (champ `taille`, de 100 à 85 %, jamais sous 24 px). |
+| `versions` | Historique d'un projet : lister, lire une version, la restaurer (réversible). |
 | `exporter_projet` | Export des PNG et de la légende. |
 | `envoyer_message` | Un message affiché dans le studio. |
 | `signaler` | Ce que l'IA est en train de faire. |
 | `lister_articles`, `lister_images` | Articles du blog et images disponibles. |
+| `mediatheque` | Images avec définition, alerte de basse résolution, étiquettes et projets qui les utilisent ; recherche, filtres et étiquetage. |
 | `rechercher_projets` | Recherche et tri des projets (texte, statut, format, hashtag, série, groupe, période). |
 | `groupes` | Groupes de publications (dossiers de `instagram/projets`) : lister, créer, renommer, supprimer, ranger des projets. |
 | `calendrier` | Posts prévus semaine par semaine, semaines sous le rythme visé et longues périodes sans post. |
@@ -101,6 +104,12 @@ Le studio tourne sur `http://127.0.0.1:4400`.
 | POST | `/api/episode` | `{ serie, date?, numero?, auteur }` : épisode suivant d'une série. |
 | POST | `/api/transformer-idee` | `{ id, mode: carrousel \| vierge \| plan \| serie, format?, date?, plan?, serie? }`. |
 | GET | `/api/demandes` | Demandes à l'IA en attente, tous projets. |
+| POST | `/api/projets/<projet>/ajuster` | `{ diapos?, auteur }` : réduit le texte des diapos qui débordent. Renvoie `{ ajustees, impossibles }`. |
+| GET | `/api/projets/<projet>/versions` | Versions gardées, de la plus récente à la plus ancienne. |
+| GET | `/api/projets/<projet>/versions/<id>` | Une version : `{ quand, auteurs, messages, projet }`. |
+| POST | `/api/projets/<projet>/restaurer` | `{ version, auteur }` : remet le projet dans cet état, par des opérations. |
+| GET | `/api/medias?q=&etiquette=&filtre=` | Médiathèque. Le filtre vaut `medias`, `site`, `utilisees`, `inutilisees` ou `basses`. |
+| PUT | `/api/medias/etiquettes` | `{ url, etiquettes: [...] }` : remplace les étiquettes d'une image. |
 
 Les opérations sont décrites en tête de [`public/operations.js`](public/operations.js). En voici un exemple :
 
@@ -119,6 +128,8 @@ Les opérations sont décrites en tête de [`public/operations.js`](public/opera
 Les diapos se désignent par leur `id`, qui ne change pas quand on les réordonne, plutôt que par leur position.
 
 Opérations ajoutées : `variantes` (accroches proposées), `demander` et `traiter` (demandes à l'IA), et les champs de projet `serie`, `numero` et `origine` (projet décliné) dans l'opération `projet`.
+
+Chaque modèle a un champ `taille` (de 85 à 100, 100 par défaut) qui réduit d'un bloc le texte de la diapo. Pour un modèle avec photo, `zoom` (de 100 à 200) agrandit la photo autour du point cadré par `posX` et `posY`.
 
 ### Modifier directement les fichiers
 
