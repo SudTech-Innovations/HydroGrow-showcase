@@ -212,6 +212,14 @@ function ecouter() {
     }
     if (e.type === "collection" && e.nom === "series") api("collections/series").then((l) => ((series = l), remplirLiens()), () => {});
     if (e.type === "collection" && (e.nom === "blocs" || e.nom === "groupes")) chargerFavoris().then(() => projet && !$("#onglet-legende").hidden && rendreLegende());
+    if (e.type === "groupes" && projet) chargerGroupes();
+    if (e.type === "deplace" && projet && e.slug === projet.slug) {
+      projet.groupe = e.groupe;
+      if (base) base.groupe = e.groupe;
+      remplirGroupeProjet();
+      if (e.auteur !== "humain") toast(`${nom(e.auteur)} a ${e.groupe ? `rangé ce projet dans « ${e.groupe} »` : "sorti ce projet de son groupe"}`, null, 4000);
+      return;
+    }
     if (e.type === "nouveau" && e.auteur !== "humain") {
       journal({ auteur: e.auteur, texte: `a créé le projet « ${e.titre} »` });
       toast(`${nom(e.auteur)} a créé « ${e.titre} »`, { libelle: "Ouvrir", fn: () => ouvrir(e.slug) }, 8000);
@@ -250,8 +258,9 @@ function ecouter() {
 
 const STATUTS = { idee: "Idée", brouillon: "Brouillon", pret: "Prêt", publie: "Publié" };
 const ABREV = { portrait: "4:5", carre: "1:1", story: "Story" };
-const vue = { mode: lireLocal("vue", "liste"), cal: lireLocal("cal", "mois"), ref: aujourdhui(), q: "", statut: "tous", format: "tous", hashtag: "", serie: "toutes", tri: lireLocal("tri", "date") };
+const vue = { mode: lireLocal("vue", "liste"), cal: lireLocal("cal", "mois"), ref: aujourdhui(), q: "", statut: "tous", format: "tous", hashtag: "", serie: "toutes", tri: lireLocal("tri", "date"), groupe: lireLocal("groupe", "tous") };
 let listeAccueil = [], series = [], idees = [], reglagesStudio = { rythme: 2 };
+let groupesStudio = []; // groupes de publications (GES-06) : les sous-dossiers de instagram/projets
 
 async function accueil() {
   if (projet) await sauver();
@@ -268,10 +277,13 @@ async function accueil() {
   el.hidden = false;
   signalerPlusTard();
   rendrePresences();
-  [listeAccueil, series, idees, reglagesStudio] = await Promise.all([api("projets"), api("collections/series"), api("collections/idees"), api("reglages")]);
+  let g;
+  [listeAccueil, series, idees, reglagesStudio, g] = await Promise.all([api("projets"), api("collections/series"), api("collections/idees"), api("reglages"), api("groupes").catch(() => ({ groupes: [] }))]);
+  groupesStudio = g.groupes;
   autresProjets = listeAccueil;
   if (projet) return; // un projet a été ouvert entre-temps
   if (!$("#resultats", el)) construireAccueil();
+  rendreGroupes();
   rendreFiltres();
   rendreResultats();
   rendreIdees();
@@ -303,6 +315,7 @@ function construireAccueil() {
           <select id="f-serie" aria-label="Série"></select>
           <select id="f-tri" aria-label="Tri">${Object.entries(TRIS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select>
         </div>
+        <div id="groupes-barre" class="groupes-barre"></div>
         <div class="filtres statuts">${["tous", ...Object.keys(STATUTS)].map((s) => `<button class="puce" data-filtre="${s}">${s === "tous" ? "Tous" : STATUTS[s]}</button>`).join("")}</div>
         <div id="resultats"></div>
       </section>
@@ -311,6 +324,146 @@ function construireAccueil() {
   $("#f-format").value = vue.format;
   $("#f-tri").value = vue.tri;
 }
+
+// ---------- Groupes de publications (GES-06) ----------
+// Chaque groupe est un dossier de instagram/projets ; on y range un projet en glissant sa
+// carte sur le groupe, ou depuis le menu « Groupe » de l'éditeur.
+
+const DOSSIER = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
+const icDossier = `<svg class="ic-dossier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">${DOSSIER}</svg>`;
+
+function rendreGroupes() {
+  const el = $("#groupes-barre");
+  if (!el) return;
+  if (vue.groupe !== "tous" && vue.groupe !== "" && !groupesStudio.some((g) => g.nom === vue.groupe)) vue.groupe = "tous";
+  if (vue.groupe === "" && !groupesStudio.length) vue.groupe = "tous";
+  const n = (nom) => listeAccueil.filter((p) => (p.groupe ?? "") === nom).length;
+  const puce = (val, libelle, nb) =>
+    `<button class="puce groupe" data-groupe="${esc(val)}" data-groupe-cible="${esc(val)}" aria-pressed="${vue.groupe === val}" title="Glissez une carte ici pour ${val ? `la ranger dans « ${esc(val)} »` : "la sortir de son groupe"}">${libelle}<span class="nb">${nb}</span></button>`;
+  const choisi = vue.groupe && vue.groupe !== "tous";
+  el.innerHTML = `
+    <button class="puce groupe" data-groupe="tous" aria-pressed="${vue.groupe === "tous"}">Tous les projets<span class="nb">${listeAccueil.length}</span></button>
+    ${groupesStudio.map((g) => puce(g.nom, `${icDossier}${esc(g.nom)}`, n(g.nom))).join("")}
+    ${groupesStudio.length ? puce("", "Sans groupe", n("")) : ""}
+    <button class="puce groupe ajout" data-groupe-nouveau title="Crée un dossier dans instagram/projets">+ Groupe</button>
+    ${choisi ? `<span class="groupe-outils"><button class="btn lien" data-groupe-renommer>Renommer</button><button class="btn lien" data-groupe-supprimer>Supprimer le groupe</button></span>` : ""}
+    ${groupesStudio.length && vue.mode !== "calendrier" ? `<span class="groupe-aide">Glissez une carte sur un groupe pour l'y ranger.</span>` : ""}`;
+}
+
+function choisirGroupe(nom) {
+  vue.groupe = nom;
+  ecrireLocal("groupe", nom);
+  rendreGroupes();
+  rendreResultats();
+}
+
+// Création ou renommage ; avec `ranger`, le projet indiqué est rangé dans le nouveau groupe
+function fenetreGroupe({ ancien = null, ranger = null, ensuite = null } = {}) {
+  const corps = ouvrirModale(ancien ? "Renommer le groupe" : "Nouveau groupe", `
+    <form class="form-groupe">
+      <label>Nom du groupe<input name="nom" value="${esc(ancien ?? "")}" maxlength="60" required placeholder="Ex. Série d'hiver, Coulisses…"></label>
+      <p class="aide-plan">Le groupe est un vrai dossier de <code>instagram/projets</code>. ${ancien ? "Le dossier est renommé sur le disque, avec les projets qu'il contient." : "Les fichiers des projets que vous y rangez y sont déplacés."}</p>
+      <div class="actions-modale"><button type="button" class="btn" data-fermer>Annuler</button><button class="btn principal">${ancien ? "Renommer" : ranger ? "Créer et ranger" : "Créer"}</button></div>
+    </form>`, { large: false });
+  const f = $("form", corps);
+  f.nom.focus();
+  f.nom.select();
+  $("[data-fermer]", corps).onclick = fermerModale;
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const r = ancien
+        ? await envoyer(`groupes/${encodeURIComponent(ancien)}`, "PUT", { nom: f.nom.value })
+        : ranger
+          ? await envoyer("deplacer", "POST", { projets: [ranger], groupe: f.nom.value })
+          : await envoyer("groupes", "POST", { nom: f.nom.value });
+      const nom = r.nom ?? r.groupe;
+      fermerModale();
+      if (ensuite) return ensuite(nom);
+      vue.groupe = nom;
+      ecrireLocal("groupe", nom);
+      toast(ancien ? `Groupe renommé en « ${nom} »` : `Groupe « ${nom} » créé`);
+      accueil();
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+}
+
+async function supprimerGroupe(nom) {
+  const nb = listeAccueil.filter((p) => p.groupe === nom).length;
+  const corps = ouvrirModale(`Supprimer « ${nom} » ?`, `
+    <p>${nb ? `${nb > 1 ? `Ses ${nb} projets reviennent` : "Son projet revient"} dans « Sans groupe ». ` : ""}Le dossier est supprimé ; aucun projet n'est effacé.</p>
+    <div class="actions-modale"><button class="btn" data-fermer>Annuler</button><button class="btn principal" data-confirmer>Supprimer le groupe</button></div>`, { large: false });
+  $("[data-fermer]", corps).onclick = fermerModale;
+  $("[data-confirmer]", corps).onclick = async () => {
+    try {
+      await api(`groupes/${encodeURIComponent(nom)}`, { method: "DELETE", headers: { "x-auteur": "humain" } });
+      fermerModale();
+      vue.groupe = "tous";
+      ecrireLocal("groupe", "tous");
+      toast(`Groupe « ${nom} » supprimé`);
+      accueil();
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+}
+
+// Glisser-déposer d'une carte sur un groupe ("" = sans groupe)
+async function rangerProjet(slug, groupe) {
+  const p = listeAccueil.find((x) => x.slug === slug);
+  if (!p || (p.groupe ?? "") === groupe) return;
+  const avant = p.groupe ?? "";
+  p.groupe = groupe;
+  rendreGroupes();
+  rendreResultats();
+  try {
+    await envoyer("deplacer", "POST", { projets: [slug], groupe });
+    toast(groupe ? `« ${p.titre} » rangé dans « ${groupe} »` : `« ${p.titre} » sorti de son groupe`, { libelle: "Annuler", fn: () => envoyer("deplacer", "POST", { projets: [slug], groupe: avant }) }, 6000);
+  } catch (err) {
+    p.groupe = avant;
+    rendreGroupes();
+    rendreResultats();
+    toast(err.message);
+  }
+}
+
+// Menu « Groupe » de l'éditeur
+function remplirGroupeProjet() {
+  const sel = $("#groupe");
+  if (!sel || !projet) return;
+  const g = projet.groupe ?? "";
+  const noms = groupesStudio.map((x) => x.nom);
+  if (g && !noms.includes(g)) noms.push(g);
+  sel.innerHTML = `<option value="">Sans groupe</option>${noms.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("")}<option value="__nouveau">Nouveau groupe…</option>`;
+  sel.value = g;
+}
+async function chargerGroupes() {
+  groupesStudio = (await api("groupes").catch(() => ({ groupes: groupesStudio }))).groupes;
+  remplirGroupeProjet();
+}
+$("#groupe").addEventListener("change", async (e) => {
+  const slug = projet.slug;
+  const voulu = e.target.value;
+  const ranger = (nom) => {
+    projet.groupe = nom;
+    if (base) base.groupe = nom;
+    chargerGroupes();
+    toast(nom ? `Projet rangé dans « ${nom} »` : "Projet sorti de son groupe");
+  };
+  if (voulu === "__nouveau") {
+    remplirGroupeProjet(); // remet la valeur actuelle en attendant
+    return fenetreGroupe({ ranger: slug, ensuite: ranger });
+  }
+  try {
+    const r = await envoyer("deplacer", "POST", { projets: [slug], groupe: voulu });
+    ranger(r.groupe);
+  } catch (err) {
+    remplirGroupeProjet();
+    toast(err.message);
+  }
+});
 
 function rendreFiltres() {
   const tags = [...new Set(listeAccueil.flatMap((p) => p.hashtags ?? []))].sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
@@ -324,7 +477,7 @@ function rendreFiltres() {
 function rendreResultats() {
   const r = $("#resultats");
   if (!r) return;
-  const visibles = trierProjets(filtrerProjets(listeAccueil, vue), vue.tri);
+  const visibles = trierProjets(filtrerProjets(listeAccueil, { ...vue, groupe: vue.groupe || "tous", sansGroupe: vue.groupe === "" }), vue.tri);
   $("#nb-projets").textContent = visibles.length === listeAccueil.length ? `(${listeAccueil.length})` : `(${visibles.length} sur ${listeAccueil.length})`;
   $$("[data-vue]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.vue === vue.mode));
   $$("[data-filtre]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.filtre === vue.statut));
@@ -339,13 +492,13 @@ function rendreResultats() {
   }
 }
 
-const miniature = (p, larg) => (p.apercu ? vignette({ format: p.format, pied: "aucun", diapos: [p.apercu] }, 0, larg) : "");
+const miniature = (p, larg) => (p.apercu ? vignette({ format: p.format, decor: p.decor, pied: "aucun", diapos: [p.apercu] }, 0, larg) : "");
 
 function grilleHtml(visibles) {
   if (!visibles.length) return `<p class="vide">Aucun projet${listeAccueil.length ? " ne correspond à ces critères" : ""}.</p>`;
   const nomSerie = (id) => series.find((s) => s.id === id)?.nom ?? id;
   return `<div class="projets">${visibles
-    .map((p) => `<article class="projet" data-ouvrir="${p.slug}">${miniature(p, 200).replace('class="vignette"', 'class="vignette" style="width:100%"')}<div class="projet-info"><b>${esc(p.titre)}</b><div class="projet-meta"><span class="statut statut-${p.statut}">${STATUTS[p.statut] ?? p.statut}</span><span>${ABREV[p.format] ?? ""} · ${p.diapos} diapo${p.diapos > 1 ? "s" : ""}</span>${p.date ? `<span>${dateCourte(p.date)}</span>` : ""}</div>${p.serie || p.origine || p.demandes ? `<div class="projet-meta">${p.serie ? `<span class="etiquette-serie">${esc(nomSerie(p.serie))}${p.numero ? ` · n°${p.numero}` : ""}</span>` : ""}${p.origine ? `<span>Déclinaison</span>` : ""}${p.demandes ? `<span class="etiquette-ia">Demande à l'IA</span>` : ""}</div>` : ""}</div></article>`)
+    .map((p) => `<article class="projet" draggable="true" data-ouvrir="${p.slug}" data-glisser="${p.slug}">${miniature(p, 200).replace('class="vignette"', 'class="vignette" style="width:100%"')}<div class="projet-info"><b>${esc(p.titre)}</b><div class="projet-meta"><span class="statut statut-${p.statut}">${STATUTS[p.statut] ?? p.statut}</span><span>${ABREV[p.format] ?? ""} · ${p.diapos} diapo${p.diapos > 1 ? "s" : ""}</span>${p.date ? `<span>${dateCourte(p.date)}</span>` : ""}${p.groupe && vue.groupe === "tous" ? `<span class="etiquette-groupe">${icDossier}${esc(p.groupe)}</span>` : ""}</div>${p.serie || p.origine || p.demandes ? `<div class="projet-meta">${p.serie ? `<span class="etiquette-serie">${esc(nomSerie(p.serie))}${p.numero ? ` · n°${p.numero}` : ""}</span>` : ""}${p.origine ? `<span>Déclinaison</span>` : ""}${p.demandes ? `<span class="etiquette-ia">Demande à l'IA</span>` : ""}</div>` : ""}</div></article>`)
     .join("")}</div>`;
 }
 
@@ -496,6 +649,11 @@ async function fenetreSeries() {
 // ---------- Événements de l'accueil ----------
 
 $("#accueil").addEventListener("click", async (e) => {
+  const gr = e.target.closest("[data-groupe]");
+  if (gr) return choisirGroupe(gr.dataset.groupe);
+  if (e.target.closest("[data-groupe-nouveau]")) return fenetreGroupe();
+  if (e.target.closest("[data-groupe-renommer]")) return fenetreGroupe({ ancien: vue.groupe });
+  if (e.target.closest("[data-groupe-supprimer]")) return supprimerGroupe(vue.groupe);
   const f = e.target.closest("[data-filtre]");
   if (f) return (vue.statut = f.dataset.filtre), rendreResultats();
   const v = e.target.closest("[data-vue]");
@@ -579,19 +737,20 @@ $("#accueil").addEventListener("dragstart", (e) => {
   g.classList.add("glisse");
 });
 $("#accueil").addEventListener("dragover", (e) => {
-  const j = e.target.closest("[data-date]");
+  const j = e.target.closest("[data-date], [data-groupe-cible]");
   if (!j || !e.dataTransfer.types.includes("text/x-projet")) return;
   e.preventDefault();
   $$(".survol", $("#accueil")).forEach((x) => x !== j && x.classList.remove("survol"));
   j.classList.add("survol");
 });
-$("#accueil").addEventListener("dragleave", (e) => e.target.closest?.("[data-date]")?.classList.remove("survol"));
+$("#accueil").addEventListener("dragleave", (e) => e.target.closest?.("[data-date], [data-groupe-cible]")?.classList.remove("survol"));
 $("#accueil").addEventListener("drop", (e) => {
-  const j = e.target.closest("[data-date]");
+  const j = e.target.closest("[data-date], [data-groupe-cible]");
   const slug = e.dataTransfer.getData("text/x-projet");
   if (!j || !slug) return;
   e.preventDefault();
   j.classList.remove("survol");
+  if ("groupeCible" in j.dataset) return rangerProjet(slug, j.dataset.groupeCible);
   replanifier(slug, j.dataset.date);
 });
 $("#accueil").addEventListener("dragend", () => $$(".glisse, .survol", $("#accueil")).forEach((x) => x.classList.remove("glisse", "survol")));
@@ -614,7 +773,8 @@ async function creer(base) {
   };
   if (!p.legende.texte) p.legende.texte = legendeDepuisDiapos(p.diapos);
   for (const d of p.diapos) d.alt ||= altAuto(d);
-  await api(`projets/${slug}`, { method: "PUT", headers: { "x-auteur": "humain", "x-source": CLIENT }, body: JSON.stringify(assurerIds(p)) });
+  const groupe = projet ? projet.groupe ?? "" : vue.groupe === "tous" ? "" : vue.groupe;
+  await api(`projets/${slug}`, { method: "PUT", headers: { "x-auteur": "humain", "x-source": CLIENT, "x-groupe": encodeURIComponent(groupe) }, body: JSON.stringify(assurerIds(p)) });
   fermerModale();
   await ouvrir(slug);
 }
@@ -662,7 +822,7 @@ function editerPlan(cible, { texte = EXEMPLE_PLAN, titre = "", apres = null } = 
   const zone = $("#plan-texte", corps);
   const maj = () => {
     const diapos = depuisPlan(zone.value);
-    const p = { format: cible?.format ?? "portrait", pied: cible?.pied ?? "pagination", diapos };
+    const p = { format: cible?.format ?? "portrait", decor: cible?.decor, pied: cible?.pied ?? "pagination", diapos };
     $("#plan-apercu", corps).innerHTML = diapos.map((_, i) => vignette(p, i, 150)).join("");
     $("#plan-nb", corps).textContent = `${diapos.length} diapo${diapos.length > 1 ? "s" : ""} : ${diapos.map((d) => MODELES[d.modele].nom).join(", ")}`;
     return diapos;
@@ -693,6 +853,7 @@ async function ouvrir(slug) {
   base = structuredClone(projet);
   mesuresDiapos = {};
   chargerAutres().then(() => projet && (rendreVerifications(), remplirLiens()));
+  chargerGroupes();
   courant = 0;
   historique = [];
   futur = [];
@@ -712,9 +873,11 @@ function remplirEntete() {
   $("#titre").value = projet.titre ?? "";
   $("#format").value = projet.format ?? "portrait";
   $("#pied").value = projet.pied ?? "pagination";
+  $("#decor").value = projet.decor ?? "";
   $("#statut").value = projet.statut ?? "brouillon";
   $("#date").value = projet.date ?? "";
   document.title = `${projet.titre} · Studio Instagram`;
+  remplirGroupeProjet();
   remplirLiens();
 }
 
@@ -729,7 +892,7 @@ function remplirLiens() {
     ...declinaisons.map((a) => `<button class="puce" data-ouvrir-projet="${esc(a.slug)}" title="Ouvrir la déclinaison">${esc(ABREV[a.format] ?? a.format)} : ${esc(a.titre)}</button>`),
   ].join("");
 }
-for (const id of ["titre", "format", "pied", "statut", "date"]) {
+for (const id of ["titre", "format", "pied", "decor", "statut", "date"]) {
   $(`#${id}`).addEventListener(id === "titre" ? "input" : "change", (e) => modifier(() => (projet[id] = e.target.value)));
 }
 
@@ -937,7 +1100,7 @@ $("#onglet-diapo").addEventListener("click", (e) => {
 
 // Galerie des modèles : ajout d'une diapo ou changement de modèle
 function galerieModeles(titre, actuel, choisir) {
-  const p = { format: projet.format, pied: "aucun", diapos: [] };
+  const p = { format: projet.format, decor: projet.decor, pied: "aucun", diapos: [] };
   const groupes = {};
   for (const [k, m] of Object.entries(MODELES)) (groupes[m.groupe] ??= []).push(k);
   const corps = ouvrirModale(
@@ -1290,7 +1453,7 @@ async function fenetreSerie() {
         if (a === "modele") {
           const { serieDepuisProjet } = await import("./gestion.js");
           const m = serieDepuisProjet(projet, { nom: sr.nom, titre: sr.titre });
-          await envoyer(`collections/series/${encodeURIComponent(sr.id)}`, "PUT", { diapos: m.diapos, legende: m.legende, format: m.format, pied: m.pied });
+          await envoyer(`collections/series/${encodeURIComponent(sr.id)}`, "PUT", { diapos: m.diapos, legende: m.legende, format: m.format, pied: m.pied, decor: m.decor });
           fermerModale();
           toast("Modèle de la série mis à jour");
         }

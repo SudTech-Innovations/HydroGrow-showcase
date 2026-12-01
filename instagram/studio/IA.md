@@ -58,7 +58,8 @@ Outils disponibles :
 | `envoyer_message` | Un message affiché dans le studio. |
 | `signaler` | Ce que l'IA est en train de faire. |
 | `lister_articles`, `lister_images` | Articles du blog et images disponibles. |
-| `rechercher_projets` | Recherche et tri des projets (texte, statut, format, hashtag, série, période). |
+| `rechercher_projets` | Recherche et tri des projets (texte, statut, format, hashtag, série, groupe, période). |
+| `groupes` | Groupes de publications (dossiers de `instagram/projets`) : lister, créer, renommer, supprimer, ranger des projets. |
 | `calendrier` | Posts prévus semaine par semaine, semaines sous le rythme visé et longues périodes sans post. |
 | `replanifier` | Change la date de publication prévue d'un projet. |
 | `idees` | Banque d'idées : lister, ajouter, modifier, supprimer, transformer en projet. |
@@ -88,7 +89,10 @@ Le studio tourne sur `http://127.0.0.1:4400`.
 | GET | `/api/evenements` | Flux en direct (Server-Sent Events) de tous les changements. |
 | POST | `/api/evenements` | `{ auteur, texte, projet? }` : affiche un message dans le studio. |
 | GET | `/api/blog`, `/api/images` | Articles du blog et images disponibles. |
-| GET | `/api/projets?q=&statut=&format=&hashtag=&serie=&depuis=&jusqua=&tri=` | Recherche et tri. |
+| GET | `/api/projets?q=&statut=&format=&hashtag=&serie=&groupe=&sansGroupe=&depuis=&jusqua=&tri=` | Recherche et tri. Chaque projet indique son `groupe` (vide = racine). |
+| GET / POST | `/api/groupes` | `{ groupes: [{ nom, projets }], sansGroupe }` ; création avec `{ nom }`. |
+| PUT / DELETE | `/api/groupes/<nom>` | Renomme (`{ nom }`) ou supprime le dossier ; ses projets reviennent à la racine. |
+| POST | `/api/deplacer` | `{ projets: [...], groupe }` : range des projets (groupe créé au besoin, vide = sans groupe). |
 | GET | `/api/calendrier?debut=&fin=&rythme=` | Semaines, trous et silences. |
 | GET / PUT | `/api/reglages` | `{ rythme }` : posts visés par semaine. |
 | POST | `/api/projets/<projet>/decliner` | `{ format, contenu: tout \| couverture \| couverture-fin, auteur }`. |
@@ -118,4 +122,4 @@ Opérations ajoutées : `variantes` (accroches proposées), `demander` et `trait
 
 ### Modifier directement les fichiers
 
-Une IA peut aussi modifier `instagram/projets/<projet>.json` à la main : le studio le voit et se met à jour. Dans ce cas, la fusion fine n'a pas lieu. Si vous éditez le même projet au même moment, l'API reste préférable.
+Une IA peut aussi modifier `instagram/projets/<projet>.json` (ou `instagram/projets/<groupe>/<projet>.json`) à la main : le studio le voit et se met à jour. Dans ce cas, la fusion fine n'a pas lieu. Si vous éditez le même projet au même moment, l'API reste préférable.

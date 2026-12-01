@@ -2,9 +2,7 @@
 //   node instagram/studio/exporter.mjs 4-mon-post        → un projet
 //   node instagram/studio/exporter.mjs --tous            → tous les projets
 //   node instagram/studio/exporter.mjs --prets           → ceux au statut « prêt »
-import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { DOSSIERS, demarrer, exporter } from "./serveur.mjs";
+import { demarrer, exporter, listeProjets } from "./serveur.mjs";
 
 const args = process.argv.slice(2);
 if (!args.length) {
@@ -14,10 +12,8 @@ if (!args.length) {
 
 let slugs = args.filter((a) => !a.startsWith("--"));
 if (args.includes("--tous") || args.includes("--prets")) {
-  for (const f of (await readdir(DOSSIERS.projets)).filter((f) => f.endsWith(".json"))) {
-    const p = JSON.parse(await readFile(join(DOSSIERS.projets, f), "utf8"));
-    if (args.includes("--tous") || p.statut === "pret") slugs.push(p.slug);
-  }
+  // Les projets rangés dans un groupe (sous-dossier) sont compris
+  for (const p of await listeProjets()) if (args.includes("--tous") || p.statut === "pret") slugs.push(p.slug);
 }
 
 const port = 4500 + Math.floor(Math.random() * 400);

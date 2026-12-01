@@ -27,18 +27,21 @@ Une IA (Claude ou une autre) peut créer, relire et modifier les posts pendant q
 ## L'accueil
 
 - **Recherche et tri** : texte libre (titres, diapos, légendes, `#hashtag`), filtres par statut, format, hashtag et série, tri par date, modification, titre ou statut.
+- **Groupes** : « + Groupe » crée un groupe, qui est un vrai dossier de `instagram/projets`. Glissez une carte sur un groupe pour l'y ranger (son fichier y est déplacé), ou sur « Sans groupe » pour l'en sortir ; le menu « Groupe » de l'éditeur fait de même. Un groupe sélectionné peut être renommé (le dossier aussi) ou supprimé : ses projets reviennent alors sans groupe, rien n'est effacé. Un projet créé pendant qu'un groupe est affiché y est rangé, et une déclinaison suit le groupe de son original.
 - **Calendrier éditorial** : vue mois ou semaine à partir du champ « Date ». Glissez un post sur un autre jour pour le replanifier, ou dans « Sans date ». Chaque semaine affiche le nombre de posts prévus face à l'objectif (2 par semaine par défaut, réglable) ; les semaines en dessous et les longues périodes sans publication sont signalées.
 - **Banque d'idées** : un sujet en une ligne, modifiable d'un clic, puis « Carrousel », « Plan » ou « Story » pour en faire un brouillon.
 
 ## Les modèles
 
-Couverture photo · Couverture signal · Fin / appel à l'action · Fiche · Liste en cartes · Chiffre clé · Étapes · Comparaison · Citation · Écran d'app · Notifications · Photo · Graphique (courbe, barres ou jauge, avec plage idéale) · Check-list · Mythe / réalité · Question-réponse · Sondage (story) · Annonce d'événement · Portrait d'équipe · Avant / après.
+Couverture photo · Couverture signal · Fin / appel à l'action · Fiche · Liste en cartes · Chiffre clé · Étapes · Comparaison · Citation · Écran d'app · Notifications · Photo · Graphique (courbe, barres ou jauge, avec plage idéale) · Check-list · Mythe / réalité · Question-réponse · Sondage (story) · Annonce d'événement · Portrait d'équipe · Avant / après. Le groupe **Fêtes** réunit les modèles de saison, avec flocons et branches : Couverture d'hiver · Carte de fêtes (sapin en points ou photo) · Vœux · Astuce d'hiver · Idées cadeaux · Calendrier de l'Avent · Fin / appel à l'action (hiver).
 
 Le modèle **Sondage** laisse une zone vide pour le sticker Sondage d'Instagram, à poser dans l'app : le studio la montre en pointillés (jamais à l'export) et les réponses à recopier sont rappelées dans `legende.md`.
 
 Chaque modèle a quatre fonds possibles (nuit marine, bleu profond, bleu vif, brume). Le logotype change tout seul de version selon le fond, comme le veut la charte (planche 08). Dans les textes, `*mot*` met le mot en vert pousse.
 
 Formats : post 4:5 (1080 × 1350), carré (1080 × 1080), story (1080 × 1920, avec les zones couvertes par Instagram laissées libres).
+
+**Décor « Hiver »** : le réglage « Décor », en haut de l'éditeur, ajoute neige, flocons, étoiles et branches de sapin à toutes les diapos du projet, dans les trois formats. Il reste dans les marges et garde les couleurs de la charte ; ses formes vont au-delà du seul point (planche 13), à réserver aux fêtes.
 
 ## Dans l'éditeur
 
@@ -59,6 +62,7 @@ L'enregistrement est automatique.
 | Fichier | Contenu |
 |---|---|
 | `instagram/projets/<projet>.json` | Le projet (diapos, légende, statut, date prévue). |
+| `instagram/projets/<groupe>/<projet>.json` | Un projet rangé dans un groupe : le dossier est le groupe. |
 | `instagram/exports/<projet>/1.png, 2.png…` | Les images exportées, dans l'ordre du carrousel. |
 | `instagram/exports/<projet>/legende.md` | La légende, les hashtags et les textes alternatifs, prêts à copier. |
 | `instagram/medias/` | Les photos importées. |

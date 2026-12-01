@@ -387,3 +387,22 @@ dialog.modale-telephone { width: auto; }
 .story-bas { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 14px; padding: 12px 14px 18px; background: linear-gradient(transparent, rgba(0,0,0,.4)); }
 .story-bas span { flex: 1; border: 1px solid rgba(255,255,255,.7); border-radius: 99px; padding: 9px 14px; font-size: 13px; }
 .story-bas svg { width: 24px; height: 24px; }
+
+/* Groupes de publications (GES-06) */
+.groupes-barre { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.puce.groupe { display: inline-flex; align-items: center; gap: 6px; }
+.puce.groupe .nb { font-size: 11px; color: var(--doux); font-weight: 500; }
+.puce.groupe[aria-pressed=true] .nb { color: inherit; opacity: .7; }
+.puce.groupe.ajout { border-style: dashed; color: var(--doux); }
+.puce.groupe.survol { background: rgba(91,227,168,.16); border-color: var(--vert); box-shadow: 0 0 0 3px rgba(91,227,168,.25); }
+.ic-dossier { width: 14px; height: 14px; flex: none; }
+.groupe-outils { display: inline-flex; gap: 4px; margin-left: 6px; }
+.groupe-aide { font-size: 12px; color: var(--doux); margin-left: auto; }
+.etiquette-groupe { display: inline-flex; align-items: center; gap: 4px; }
+.etiquette-groupe .ic-dossier { width: 12px; height: 12px; }
+.projet[draggable=true] { cursor: pointer; }
+.projet.glisse { opacity: .4; }
+.form-groupe { display: flex; flex-direction: column; gap: 12px; }
+.form-groupe label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.actions-modale { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+

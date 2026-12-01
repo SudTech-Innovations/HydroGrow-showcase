@@ -26,7 +26,7 @@ export async function api(chemin, options = {}) {
 }
 export const envoyer = (chemin, methode, corps) => api(chemin, { method: methode, headers: { "content-type": "application/json" }, body: JSON.stringify({ auteur: "humain", ...corps }) });
 
-export const ctxDiapo = (p, i) => ({ ...marque, format: p.format ?? "portrait", pied: p.pied ?? "pagination", site: p.site ?? "hydrogrow.fr", page: i + 1, total: p.diapos.length });
+export const ctxDiapo = (p, i) => ({ ...marque, format: p.format ?? "portrait", pied: p.pied ?? "pagination", site: p.site ?? "hydrogrow.fr", decor: p.decor ?? "", page: i + 1, total: p.diapos.length });
 
 // Vignette : la diapo à taille réelle, réduite par transform
 export function vignette(p, i, largeur) {

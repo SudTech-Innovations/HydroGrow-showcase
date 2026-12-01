@@ -1,6 +1,7 @@
 // Studio Instagram HydroGrow : serveur local, sans dépendance.
 //   node instagram/studio/serveur.mjs          → http://localhost:4400
-// Sert l'éditeur, les images du site, enregistre les projets (instagram/projets/*.json)
+// Sert l'éditeur, les images du site, enregistre les projets (instagram/projets/*.json,
+// ou instagram/projets/<groupe>/*.json pour les projets rangés dans un groupe)
 // et exporte les PNG avec Chrome sans interface (instagram/exports/<projet>/1.png, 2.png…).
 //
 // Plusieurs éditeurs peuvent travailler en même temps (vous dans le navigateur, une IA via
@@ -9,10 +10,10 @@
 // Voir IA.md pour l'API.
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, watch } from "node:fs";
-import { readFile, writeFile, unlink, readdir } from "node:fs/promises";
+import { readFile, writeFile, unlink, readdir, mkdir, rename, rmdir } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { dirname, extname, join, normalize, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { appliquer, assurerIds } from "./public/operations.js";
 import { altAuto, depuisArticle, depuisPlan, diapo, legendeDepuisDiapos, verifier } from "./public/auto.js";
@@ -86,7 +87,113 @@ function signaler(p) {
 
 // ---------- Projets : lecture, écriture, verrou par projet ----------
 
-const fichierProjet = (slug) => join(DOSSIERS.projets, `${slug}.json`);
+// ---------- Groupes de publications (GES-06) ----------
+// Un groupe est un vrai sous-dossier de instagram/projets ; un projet sans groupe reste à la
+// racine. L'emplacement d'un fichier fait foi : il n'est pas recopié dans le JSON.
+
+const RESERVES = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
+export function nomGroupe(brut) {
+  const n = String(brut ?? "").normalize("NFC").replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().replace(/^[.\s]+|[.\s]+$/g, "").slice(0, 60).trim();
+  if (!n) throw Object.assign(new Error("Donnez un nom au groupe."), { code: 400 });
+  if (RESERVES.test(n)) throw Object.assign(new Error(`« ${n} » est un nom réservé par Windows.`), { code: 400 });
+  return n;
+}
+const memeNom = (a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }) === 0;
+
+const emplacements = new Map(); // slug → groupe ("" = racine)
+function indexer() {
+  emplacements.clear();
+  const voir = (groupe) => {
+    for (const e of readdirSync(join(DOSSIERS.projets, groupe), { withFileTypes: true })) {
+      if (e.isFile() && e.name.endsWith(".json") && !emplacements.has(e.name.slice(0, -5))) emplacements.set(e.name.slice(0, -5), groupe);
+      else if (!groupe && e.isDirectory() && !e.name.startsWith(".")) voir(e.name);
+    }
+  };
+  voir("");
+  return emplacements;
+}
+export function groupeDe(slug) {
+  const g = emplacements.get(slug);
+  if (g !== undefined && existsSync(join(DOSSIERS.projets, g, `${slug}.json`))) return g;
+  return indexer().get(slug);
+}
+const fichierProjet = (slug, groupe = groupeDe(slug) ?? "") => join(DOSSIERS.projets, groupe, `${slug}.json`);
+
+export async function listeGroupes() {
+  const parGroupe = new Map();
+  for (const g of indexer().values()) parGroupe.set(g, (parGroupe.get(g) ?? 0) + 1);
+  const dossiers = readdirSync(DOSSIERS.projets, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".")).map((e) => e.name);
+  return {
+    groupes: dossiers.sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base", numeric: true })).map((nom) => ({ nom, projets: parGroupe.get(nom) ?? 0 })),
+    sansGroupe: parGroupe.get("") ?? 0,
+  };
+}
+function groupeExistant(nom) {
+  const n = nomGroupe(nom);
+  const trouve = readdirSync(DOSSIERS.projets, { withFileTypes: true }).find((e) => e.isDirectory() && memeNom(e.name, n));
+  if (!trouve) throw Object.assign(new Error(`Groupe « ${n} » introuvable.`), { code: 404 });
+  return trouve.name;
+}
+const diffuserGroupes = (meta, message) => diffuser({ type: "groupes", auteur: meta.auteur ?? "inconnu", message });
+
+export async function creerGroupe(nom, meta = {}) {
+  const n = nomGroupe(nom);
+  if (readdirSync(DOSSIERS.projets).some((x) => memeNom(x, n))) throw Object.assign(new Error(`Le groupe « ${n} » existe déjà.`), { code: 409 });
+  await mkdir(join(DOSSIERS.projets, n));
+  diffuserGroupes(meta, `Groupe « ${n} » créé`);
+  return { nom: n, projets: 0 };
+}
+
+export async function renommerGroupe(ancien, nouveau, meta = {}) {
+  const a = groupeExistant(ancien);
+  const n = nomGroupe(nouveau);
+  if (a === n) return { nom: n };
+  if (!memeNom(a, n) && readdirSync(DOSSIERS.projets).some((x) => memeNom(x, n))) throw Object.assign(new Error(`Le groupe « ${n} » existe déjà.`), { code: 409 });
+  const slugs = [...indexer()].filter(([, g]) => g === a).map(([s]) => s);
+  await Promise.all(slugs.map((s) => verrous.get(s))); // laisse finir les écritures en cours
+  await rename(join(DOSSIERS.projets, a), join(DOSSIERS.projets, n));
+  indexer();
+  diffuserGroupes(meta, `Groupe « ${a} » renommé en « ${n} »`);
+  return { nom: n, projets: slugs.length };
+}
+
+// Supprime le dossier ; ses projets reviennent à la racine (« Sans groupe »), rien n'est effacé
+export async function supprimerGroupe(nom, meta = {}) {
+  const a = groupeExistant(nom);
+  const slugs = [...indexer()].filter(([, g]) => g === a).map(([s]) => s);
+  if (slugs.length) await deplacerProjets(slugs, "", { ...meta, silencieux: true });
+  try { await rmdir(join(DOSSIERS.projets, a)); }
+  catch { throw Object.assign(new Error(`Les projets de « ${a} » sont revenus sans groupe, mais le dossier contient d'autres fichiers : il n'a pas été supprimé.`), { code: 409 }); }
+  indexer();
+  diffuserGroupes(meta, `Groupe « ${a} » supprimé`);
+  return { ok: true, deplaces: slugs };
+}
+
+// Range des projets dans un groupe ("" = sans groupe). Un groupe inconnu est créé.
+export async function deplacerProjets(slugs, groupe = "", meta = {}) {
+  if (!Array.isArray(slugs) || !slugs.length) throw Object.assign(new Error("Indiquez les projets à déplacer."), { code: 400 });
+  let cible = "";
+  if (groupe) {
+    const n = nomGroupe(groupe);
+    cible = readdirSync(DOSSIERS.projets, { withFileTypes: true }).find((e) => e.isDirectory() && memeNom(e.name, n))?.name ?? n;
+    await mkdir(join(DOSSIERS.projets, cible), { recursive: true });
+  }
+  const deplaces = [];
+  for (const slug of slugs) {
+    if (!SLUG.test(slug)) throw Object.assign(new Error(`Nom de projet invalide : ${slug}`), { code: 400 });
+    await sousVerrou(slug, async () => {
+      const avant = groupeDe(slug);
+      if (avant === undefined) throw Object.assign(new Error(`Projet « ${slug} » introuvable.`), { code: 404 });
+      if (avant === cible) return;
+      await rename(fichierProjet(slug, avant), fichierProjet(slug, cible));
+      emplacements.set(slug, cible);
+      deplaces.push(slug);
+      diffuser({ type: "deplace", slug, groupe: cible, avant, auteur: meta.auteur ?? "inconnu" });
+    });
+  }
+  if (!meta.silencieux) diffuserGroupes(meta, `${deplaces.length} projet${deplaces.length > 1 ? "s" : ""} ${cible ? `rangé${deplaces.length > 1 ? "s" : ""} dans « ${cible} »` : `sorti${deplaces.length > 1 ? "s" : ""} de leur groupe`}`);
+  return { groupe: cible, deplaces };
+}
 const derniersEcrits = new Map(); // slug → contenu écrit par le serveur (pour ignorer nos propres écritures)
 const verrous = new Map();
 function sousVerrou(slug, fn) {
@@ -106,12 +213,23 @@ export async function charger(slug) {
   return p;
 }
 
-async function ecrire(slug, p, { auteur = "inconnu", message = "", source = null, ops = null } = {}) {
+// Un nouveau projet va dans `groupe` s'il est donné ; un projet existant reste où il est
+async function ecrire(slug, p, { auteur = "inconnu", message = "", source = null, ops = null, groupe } = {}) {
   p.slug = slug;
+  delete p.groupe;
   p.modifie = new Date().toISOString();
   const texte = JSON.stringify(p, null, 2) + "\n";
   derniersEcrits.set(slug, texte);
-  await writeFile(fichierProjet(slug), texte);
+  let g = groupeDe(slug);
+  if (g === undefined) {
+    g = groupe ? nomGroupe(groupe) : "";
+    if (g) {
+      g = readdirSync(DOSSIERS.projets, { withFileTypes: true }).find((e) => e.isDirectory() && memeNom(e.name, g))?.name ?? g;
+      await mkdir(join(DOSSIERS.projets, g), { recursive: true });
+    }
+  }
+  await writeFile(fichierProjet(slug, g), texte);
+  emplacements.set(slug, g);
   diffuser({ type: "projet", slug, version: p.version, auteur, message, source, ops });
   return p;
 }
@@ -130,10 +248,10 @@ export function modifierProjet(slug, ops, meta = {}) {
 
 export async function listeProjets() {
   const liste = [];
-  for (const f of (await readdir(DOSSIERS.projets)).filter((f) => f.endsWith(".json"))) {
+  for (const [slug, groupe] of [...indexer()]) {
     try {
-      const p = JSON.parse(await readFile(join(DOSSIERS.projets, f), "utf8"));
-      liste.push(resumeListe(p, p.slug ?? f.slice(0, -5)));
+      const p = JSON.parse(await readFile(fichierProjet(slug, groupe), "utf8"));
+      liste.push({ ...resumeListe(p, slug), groupe });
     } catch {}
   }
   return liste;
@@ -148,7 +266,7 @@ export async function rechercherProjets(criteres = {}) {
 
 export const COLLECTIONS = {
   idees: "Banque d'idées (GES-05) : { id, texte, format?, note?, cree }",
-  series: "Séries récurrentes (CRE-05) : { id, nom, titre (avec {n}), format, pied, depart, diapos, legende }",
+  series: "Séries récurrentes (CRE-05) : { id, nom, titre (avec {n}), format, pied, decor, depart, diapos, legende }",
   blocs: "Blocs de légende favoris (LEG-02) : { id, nom, texte }",
   groupes: "Groupes de hashtags favoris (LEG-02) : { id, nom, hashtags: [] }",
 };
@@ -274,7 +392,7 @@ const slugifier = (s) =>
   String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(.{0,50})(-.*)?$/, "$1") || "post";
 
 // Crée un projet depuis un titre, un plan écrit, un article du blog ou une liste de diapos
-export async function creerProjet({ titre, format = "portrait", pied, plan, article, diapos, legende, statut = "brouillon", date = "", serie, numero, origine } = {}, meta = {}) {
+export async function creerProjet({ titre, format = "portrait", pied, plan, article, diapos, legende, statut = "brouillon", date = "", serie, numero, origine, decor, groupe } = {}, meta = {}) {
   let base = { titre: titre ?? "Nouveau post", diapos: [], legende: null };
   if (article) {
     const a = (await articles()).find((x) => x.slug === article);
@@ -291,13 +409,13 @@ export async function creerProjet({ titre, format = "portrait", pied, plan, arti
   while (liste.some((p) => p.slug === slug)) slug += "-2";
   const p = assurerIds({
     slug, version: 1, titre: base.titre, format, pied: pied ?? (base.diapos.length > 1 ? "pagination" : "site"), site: "hydrogrow.fr", statut, date,
-    ...(serie ? { serie, numero: numero ?? null } : {}), ...(origine ? { origine } : {}),
+    ...(serie ? { serie, numero: numero ?? null } : {}), ...(origine ? { origine } : {}), ...(decor ? { decor } : {}),
     legende: legende ?? base.legende ?? { texte: "", hashtags: ["hydroponie", "HydroGrow"] },
     diapos: base.diapos,
   });
   if (!p.legende.texte) p.legende.texte = legendeDepuisDiapos(p.diapos);
   for (const d of p.diapos) d.alt ||= altAuto(d);
-  await ecrire(slug, p, meta);
+  await ecrire(slug, p, { ...meta, groupe: groupe ?? (origine ? groupeDe(origine) : "") });
   diffuser({ type: "nouveau", slug, titre: p.titre, auteur: meta.auteur ?? "inconnu" });
   return p;
 }
@@ -307,9 +425,16 @@ export async function creerProjet({ titre, format = "portrait", pied, plan, arti
 function surveillerFichiers() {
   const delais = new Map();
   try {
-    watch(DOSSIERS.projets, (_, nom) => {
-      if (!nom?.endsWith(".json")) return;
-      const slug = nom.slice(0, -5);
+    let groupesPlusTard;
+    watch(DOSSIERS.projets, { recursive: true }, (_, nom) => {
+      if (!nom) return;
+      if (!nom.endsWith(".json")) {
+        // Dossier créé, renommé ou supprimé à la main : l'accueil recharge ses groupes
+        clearTimeout(groupesPlusTard);
+        groupesPlusTard = setTimeout(() => diffuser({ type: "groupes", auteur: "fichier", message: "" }), 300);
+        return;
+      }
+      const slug = basename(nom).slice(0, -5);
       clearTimeout(delais.get(slug));
       delais.set(slug, setTimeout(async () => {
         const texte = await readFile(fichierProjet(slug), "utf8").catch(() => null);
@@ -553,7 +678,7 @@ async function api(req, res, url) {
 
   if (route === "projets" && param) {
     if (!SLUG.test(param)) return json(res, 400, { erreur: "Nom de projet invalide." });
-    if (!sous && m === "GET") return json(res, 200, await charger(param));
+    if (!sous && m === "GET") return json(res, 200, { ...(await charger(param)), groupe: groupeDe(param) ?? "" });
     if (!sous && m === "PUT") {
       // Remplacement complet (création depuis le studio, scripts). Les éditeurs en cours
       // préfèrent /operations, qui ne peut pas écraser le travail des autres.
@@ -561,13 +686,14 @@ async function api(req, res, url) {
       const r = await sousVerrou(param, async () => {
         const ancien = await charger(param).catch(() => null);
         p.version = (ancien?.version ?? 0) + 1;
-        return ecrire(param, p, { auteur: String(req.headers["x-auteur"] ?? "inconnu"), source: req.headers["x-source"] ?? null, message: "Projet remplacé." });
+        return ecrire(param, p, { auteur: String(req.headers["x-auteur"] ?? "inconnu"), source: req.headers["x-source"] ?? null, message: "Projet remplacé.", groupe: decodeURIComponent(req.headers["x-groupe"] ?? "") });
       });
       return json(res, 200, { ok: true, version: r.version });
     }
     if (!sous && m === "DELETE") {
       // Le projet seul est retiré ; les PNG déjà exportés restent en place
       await unlink(fichierProjet(param)).catch(() => {});
+      emplacements.delete(param);
       diffuser({ type: "supprime", slug: param });
       return json(res, 200, { ok: true });
     }
@@ -589,6 +715,19 @@ async function api(req, res, url) {
     }
   }
 
+  if (route === "groupes") {
+    const c = m === "GET" || m === "DELETE" ? {} : await corpsJson(req);
+    const meta = { auteur: c.auteur ?? String(req.headers["x-auteur"] ?? "inconnu") };
+    const nom = param ? decodeURIComponent(param) : null;
+    if (!nom && m === "GET") return json(res, 200, await listeGroupes());
+    if (!nom && m === "POST") return json(res, 201, await creerGroupe(c.nom, meta));
+    if (nom && m === "PUT") return json(res, 200, await renommerGroupe(nom, c.nom, meta));
+    if (nom && m === "DELETE") return json(res, 200, await supprimerGroupe(nom, meta));
+  }
+  if (route === "deplacer" && m === "POST") {
+    const c = await corpsJson(req);
+    return json(res, 200, await deplacerProjets(c.projets, c.groupe ?? "", { auteur: c.auteur ?? "inconnu" }));
+  }
   if (route === "calendrier" && m === "GET") return json(res, 200, await calendrier(Object.fromEntries(url.searchParams)));
   if (route === "reglages") {
     if (m === "PUT") {

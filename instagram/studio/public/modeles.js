@@ -2,6 +2,7 @@
 // Chaque modèle décrit ses champs (pour l'éditeur) et produit le HTML d'une diapo
 // à la taille réelle. Le même code sert à l'aperçu du studio et à l'export PNG.
 import { graphiqueSvg } from "./graphiques.js";
+import { decorSvg, sapinSvg } from "./decor.js";
 
 export const FORMATS = {
   portrait: { l: 1080, h: 1350, nom: "Post 4:5 · 1080 × 1350" },
@@ -658,6 +659,36 @@ export const MODELES = {
     },
   },
 
+  fetes: {
+    nom: "Carte de fêtes",
+    groupe: "Fêtes",
+    description: "Sapin en points ou photo, flocons et branches. Vœux, astuces d'hiver, idées cadeaux.",
+    champs: [
+      C.fond,
+      C.cercles("haut-droite"),
+      { id: "logoHaut", label: "Logo en haut", type: "case", defaut: true },
+      C.sur("Édition de décembre"),
+      C.titre("L'hiver\nau *frais.*"),
+      { id: "visuel", label: "Visuel", type: "choix", options: { sapin: "Sapin en points", photo: "Photo" }, defaut: "sapin" },
+      C.image("/images/blog/hydroponie-ph.webp"),
+      C.posX,
+      C.posY,
+      C.zoom,
+      C.texte("Nos conseils simples pour cultiver pendant les fêtes."),
+      C.pastille("Le blog : hydrogrow.fr"),
+      { id: "ornements", label: "Flocons et branches", type: "case", defaut: true },
+    ],
+    rendu: (d, ctx) =>
+      cadre(d, ctx, {
+        fond: d.fond,
+        deco: cerclesSvg(d.cercles, ctx.f),
+        placement: "haut",
+        classe: "hg-fetes",
+        entete: d.logoHaut ? `<header class="hg-entete">${logo(ctx, d.fond)}</header>` : "",
+        corps: `${sur(d.sur)}<h2>${riche(d.titre)}</h2><div class="hg-fete-visuel">${d.visuel === "photo" ? photo(d) : sapinSvg()}</div>${texte(d.texte)}${pastille(d.pastille)}`,
+      }),
+  },
+
   fin: {
     nom: "Fin / appel à l'action",
     groupe: "Couvertures",
@@ -680,16 +711,82 @@ export const MODELES = {
   },
 };
 
+// ---------- Variantes d'hiver ----------
+// Un modèle existant, repris dans le groupe « Fêtes » avec ses propres textes et les ornements.
+
+const ORNEMENTS = { id: "ornements", label: "Flocons et branches", type: "case", defaut: true };
+
+function varianteHiver(base, nom, description, defauts) {
+  const m = MODELES[base];
+  return {
+    nom,
+    groupe: "Fêtes",
+    description,
+    champs: [...m.champs.map((c) => (c.id in defauts ? { ...c, defaut: defauts[c.id] } : c)), ORNEMENTS],
+    rendu: m.rendu,
+  };
+}
+
+Object.assign(MODELES, {
+  "fetes-couverture": varianteHiver("couverture-photo", "Couverture d'hiver", "Photo plein cadre, gros titre et ornements. Première diapo d'un carrousel de saison.", {
+    image: "/images/blog/hydroponie-balcon.webp",
+    voile: "fort",
+    sur: "Spécial hiver",
+    titre: "Cultiver\nquand il fait *froid*",
+    texte: "Quelques repères pour suivre vos plantes jusqu'au printemps.",
+  }),
+  "fetes-voeux": varianteHiver("couverture", "Vœux", "Message centré. Joyeuses fêtes, bonne année, remerciements.", {
+    cercles: "haut-droite",
+    alignement: "centre",
+    sur: "Meilleurs vœux",
+    titre: "Joyeuses\n*fêtes.*",
+    texte: "Toute l'équipe HydroGrow vous souhaite une belle fin d'année.",
+  }),
+  "fetes-astuce": varianteHiver("fiche", "Astuce d'hiver", "Icône, conseil et deux cartes. Un réflexe de saison par diapo.", {
+    sur: "Astuce d'hiver",
+    icone: "temperature",
+    titre: "Surveillez l'eau",
+    texte: "Près d'une fenêtre ou au sol, la solution nutritive peut se refroidir la nuit.",
+    cartes: "Le bon réflexe | Relever la température de l'eau le matin.\nSi elle baisse | Éloigner le bac de la fenêtre et l'isoler du sol.",
+  }),
+  "fetes-cadeaux": varianteHiver("etapes", "Idées cadeaux", "Une sélection numérotée. Cadeaux, envies, listes de fin d'année.", {
+    sur: "Idées cadeaux",
+    titre: "3 cadeaux\nà *cultiver*",
+    etapes: "Un kit de semis | Des graines d'aromatiques pour démarrer.\nUn testeur de pH | Pour suivre la solution nutritive.\nUne lampe horticole | Pour les journées courtes.",
+  }),
+  "fetes-avent": varianteHiver("evenement", "Calendrier de l'Avent", "La date en grand et le geste du jour. Un rendez-vous quotidien en décembre.", {
+    jour: "1",
+    mois: "déc.",
+    sur: "Calendrier de l'Avent",
+    titre: "Un geste\n*par jour*",
+    infos: "Aujourd'hui : vérifier le niveau d'eau\nCinq minutes suffisent\nRendez-vous demain",
+    pastille: "Suivez-nous pour la suite",
+  }),
+  "fetes-fin": varianteHiver("fin", "Fin / appel à l'action (hiver)", "Dernière diapo de saison : message, pastille et lien, cercles centrés.", {
+    titre: "Passez l'hiver\nau *vert.*",
+    texte: "Enregistrez ce post pour les mois froids.",
+    pastille: "Le blog : hydrogrow.fr",
+  }),
+});
+
 export function valeursParDefaut(modele) {
   return Object.fromEntries(MODELES[modele].champs.map((c) => [c.id, c.defaut]));
 }
 
-// Rend une diapo. ctx = { format, logos, icone, pied, site, page, total }
+// Marges hautes et basses de chaque format (mêmes valeurs que diapo.css), pour le décor
+const MARGES = { portrait: { haut: 96, bas: 72 }, carre: { haut: 80, bas: 64 }, story: { haut: 230, bas: 250 } };
+
+// Rend une diapo. ctx = { format, logos, icone, pied, site, page, total, decor }
 export function rendreDiapo(diapo, ctx) {
   const m = MODELES[diapo.modele] ?? MODELES.couverture;
   const f = FORMATS[ctx.format] ?? FORMATS.portrait;
   const d = { ...valeursParDefaut(diapo.modele in MODELES ? diapo.modele : "couverture"), ...diapo.champs };
-  return m.rendu(d, { ...ctx, f });
+  const html = m.rendu(d, { ...ctx, f });
+  // Le décor de saison se glisse entre le fond et le contenu
+  // Les modèles du groupe « Fêtes » portent leurs ornements même sans décor sur le projet (et jamais en double)
+  const saison = ctx.decor || (m.groupe === "Fêtes" && d.ornements ? "hiver" : "");
+  const decor = decorSvg(saison, f, { ...(MARGES[ctx.format] ?? MARGES.portrait), page: ctx.page });
+  return decor ? html.replace('<div class="hg-cadre">', () => `${decor}<div class="hg-cadre">`) : html;
 }
 
 // Variantes du logotype d'après la charte (planche 08) :

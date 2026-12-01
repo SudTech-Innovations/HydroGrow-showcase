@@ -33,6 +33,7 @@ export function resumeListe(p, slug = p.slug) {
     date: p.date ?? "",
     statut: p.statut ?? "brouillon",
     format: p.format ?? "portrait",
+    decor: p.decor ?? "",
     diapos: p.diapos?.length ?? 0,
     apercu: p.diapos?.[0] ?? null,
     modifie: p.modifie ?? "",
@@ -93,6 +94,9 @@ export function filtrerProjets(liste, c = {}) {
     if (c.statut && c.statut !== "tous" && p.statut !== c.statut) return false;
     if (c.format && c.format !== "tous" && p.format !== c.format) return false;
     if (c.serie && c.serie !== "toutes" && p.serie !== c.serie) return false;
+    // Groupes (GES-06) : un nom de dossier, ou sansGroupe pour les projets à la racine
+    if (c.groupe && c.groupe !== "tous" && normaliser(p.groupe ?? "") !== normaliser(c.groupe)) return false;
+    if (c.sansGroupe && c.sansGroupe !== "false" && p.groupe) return false;
     if (tag && !(p.hashtags ?? []).some((t) => normaliser(t) === tag)) return false;
     if (c.sansDate && p.date) return false;
     if (c.depuis && (!p.date || p.date < c.depuis)) return false;
@@ -174,6 +178,7 @@ export function projetEpisode(serie, n) {
     titre: p.titre,
     format: serie.format ?? "portrait",
     pied: serie.pied,
+    decor: serie.decor ?? "",
     legende: { texte: p.legende.texte ?? "", hashtags: p.legende.hashtags ?? [] },
     diapos: p.diapos.map((d) => ({ ...d, id: nouvelId() })),
     serie: serie.id,
@@ -191,6 +196,7 @@ export function serieDepuisProjet(p, { nom, titre } = {}) {
     titre: titre || (num ? gabarit(p.titre) : `${p.titre} n°{n}`),
     format: p.format ?? "portrait",
     pied: p.pied ?? "pagination",
+    decor: p.decor ?? "",
     diapos: gabarit(structuredClone(p.diapos ?? [])).map(({ id, ...d }) => d),
     legende: gabarit({ texte: p.legende?.texte ?? "", hashtags: p.legende?.hashtags ?? [] }),
   };
@@ -218,6 +224,7 @@ export function decliner(p, { format = "story", contenu = "tout" } = {}) {
     legende: structuredClone({ texte: p.legende?.texte ?? "", hashtags: p.legende?.hashtags ?? [] }),
     diapos,
     origine: p.slug,
+    decor: p.decor ?? "",
     serie: p.serie ?? null,
     numero: p.numero ?? null,
   };

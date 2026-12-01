@@ -225,7 +225,7 @@ export function altAuto(d) {
   const brut = (s) => String(s ?? "").replace(/\*/g, "").replace(/\n/g, " ").trim();
   const c = d.champs;
   const titre = brut(c.titre || c.citation || c.question || c.mythe || c.legende);
-  const fond = { "couverture-photo": "Photo de culture hydroponique", photo: "Photo", "avant-apres": `Deux photos avant / après (${brut(c.labelAvant)} et ${brut(c.labelApres)})`, equipe: `Portrait de ${brut(c.nom)}, ${brut(c.role)}`, graphique: `Graphique (${c.type ?? "courbe"}) des valeurs ${brut(c.unite)}`, app: "Carte de l'application HydroGrow", notifications: "Notifications de l'application HydroGrow", chiffre: `Chiffre clé ${brut(c.chiffre)} ${brut(c.unite)}` }[d.modele];
+  const fond = { "couverture-photo": "Photo de culture hydroponique", photo: "Photo", "fetes-couverture": "Photo de saison", fetes: c.visuel === "photo" ? "Photo dans une carte" : "Sapin dessiné en points", "avant-apres": `Deux photos avant / après (${brut(c.labelAvant)} et ${brut(c.labelApres)})`, equipe: `Portrait de ${brut(c.nom)}, ${brut(c.role)}`, graphique: `Graphique (${c.type ?? "courbe"}) des valeurs ${brut(c.unite)}`, app: "Carte de l'application HydroGrow", notifications: "Notifications de l'application HydroGrow", chiffre: `Chiffre clé ${brut(c.chiffre)} ${brut(c.unite)}` }[d.modele];
   return fond ? `${fond}${titre ? `, avec le texte « ${titre} »` : ""}.` : titre ? `${titre}.` : "";
 }
 
@@ -330,7 +330,7 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
     if (capitales.length) add("attention", `Mot en capitales (« ${capitales[0]} ») : on ne crie pas.`, k);
     if ((c.texte ?? "").length > 260) add("conseil", "Texte un peu long pour une diapo : gardez le détail pour la légende.", k);
     const champsModele = MODELES[d.modele]?.champs ?? [];
-    if (champsModele.some((f) => f.type === "image" && !f.facultatif && !c[f.id])) add("erreur", "Aucune photo choisie.", k);
+    if (!(d.modele === "fetes" && c.visuel !== "photo") && champsModele.some((f) => f.type === "image" && !f.facultatif && !c[f.id])) add("erreur", "Aucune photo choisie.", k);
     if (!d.alt) add("conseil", "Texte alternatif manquant (accessibilité).", k);
     // Chiffre sans source (LEG-04)
     if (d.modele === "chiffre" && String(c.chiffre ?? "").trim() && !String(c.source ?? "").trim())
@@ -354,7 +354,7 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
     if (petit?.car > 320) add("conseil", `Beaucoup de petit texte (${petit.car} caractères) : sur un téléphone, gardez le détail pour la légende.`, k);
   });
 
-  if (n > 1 && projet.diapos[n - 1]?.modele !== "fin") add("conseil", "Terminez le carrousel par une diapo « Fin » avec un appel à l'action.");
+  if (n > 1 && !["fin", "fetes-fin"].includes(projet.diapos[n - 1]?.modele)) add("conseil", "Terminez le carrousel par une diapo « Fin » avec un appel à l'action.");
 
   const leg = projet.legende ?? {};
   const tags = leg.hashtags ?? [];

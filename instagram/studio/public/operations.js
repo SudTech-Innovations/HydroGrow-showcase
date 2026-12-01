@@ -4,7 +4,7 @@
 //
 // Une diapo se désigne par son id (stable) ou par sa position (1 = première).
 //
-//   { op: "projet", champ: "titre" | "format" | "pied" | "statut" | "date" | "site", valeur }
+//   { op: "projet", champ: "titre" | "format" | "pied" | "statut" | "date" | "site" | "decor", valeur }   (decor : "" ou "hiver")
 //   { op: "legende", valeur: "texte de la légende" }
 //   { op: "hashtags", valeur: ["hydroponie", "HydroGrow"] }
 //   { op: "champ", diapo, champ: "titre", valeur: "…" }
@@ -23,7 +23,7 @@
 import { MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
 import { altAuto, depuisPlan } from "./auto.js";
 
-export const CHAMPS_PROJET = ["titre", "format", "pied", "statut", "date", "site", "serie", "numero", "origine"];
+export const CHAMPS_PROJET = ["titre", "format", "pied", "statut", "date", "site", "serie", "numero", "origine", "decor"];
 
 export function assurerIds(p) {
   const vus = new Set();

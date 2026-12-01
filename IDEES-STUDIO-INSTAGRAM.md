@@ -15,6 +15,7 @@ La colonne « Statut » indique ce qui a été développé (le 1er décembre 202
 | GES-03 | Dupliquer, archiver, supprimer un projet | Absent de l'accueil aujourd'hui, avec une corbeille récupérable | S | À faire |
 | GES-04 | Recherche et tri | Par texte, format, date ou hashtag, en plus du statut | S | Développé |
 | GES-05 | Banque d'idées | Noter un sujet en une ligne, puis le transformer en brouillon | S | Développé |
+| GES-06 | Groupes de publications | Classer les publications librement en créant, renommant et remplissant des groupes. Chaque groupe est un vrai dossier dans `instagram/projets`, où sont rangés les fichiers de ses projets | M | Développé |
 
 ## 2. Créer plus vite (CRE)
 
@@ -34,8 +35,7 @@ La colonne « Statut » indique ce qui a été développé (le 1er décembre 202
 | EDI-02 | Ajustement automatique du texte | Corriger un débordement en réduisant un peu le corps, dans les limites de la charte | M | À faire |
 | EDI-03 | Recadrage à la souris | Glisser et zoomer la photo au lieu d'utiliser les curseurs | S | À faire |
 | EDI-04 | Médiathèque | Étiquettes, recherche, photos déjà utilisées, alerte si la résolution est trop faible | M | À faire |
-| EDI-05 | Sélection multiple | Changer le fond de plusieurs diapos ou les copier vers un autre projet | M | À faire |
-| EDI-06 | Historique des versions | Revenir à un état d'hier, même après fermeture de la page | M | À faire |
+| EDI-05 | Historique des versions | Revenir à un état d'hier, même après fermeture de la page | M | À faire |
 
 ## 4. Légende et qualité (LEG)
 

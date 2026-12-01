@@ -258,3 +258,35 @@ b.hg-logo { font-family: "Cal Sans"; font-size: 44px; line-height: 52px; }
 .hg-aa-cadre .hg-texte { margin-top: 28px; }
 
 .hg-equipe .hg-corps, .hg-aa-cadre .hg-corps { padding-bottom: 40px; }
+
+/* ---------- Décor « Hiver » et modèle « Fêtes » ---------- */
+.hg { --neige: #eaf3ee; --trame: #2d5083; }
+.hg[data-fond="bleu"] { --trame: rgba(234,243,238,.45); }
+.hg[data-fond="brume"] { --neige: #12305a; --trame: rgba(45,80,131,.45); }
+.hg-hiver, .hg-sapin { pointer-events: none; }
+.hv-clair { fill: var(--neige); }
+.hv-trame { fill: var(--trame); }
+.hv-signal { fill: var(--point); }
+.hg { --sapin: #3dbe8a; }
+.hg[data-fond="bleu"] { --sapin: #eaf3ee; }
+.hv-branche, .hv-flocon { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.hv-branche { stroke: var(--sapin); stroke-width: 2.6; opacity: .8; }
+.hv-flocon { stroke: var(--neige); stroke-width: 2.6; opacity: .85; }
+.hv-doux { opacity: .45; }
+.hv-etoile { fill: var(--sapin); }
+.hv-etoile.hv-clair { fill: var(--neige); }
+.hg-fetes .hg-corps { padding-bottom: 40px; }
+.hg-fetes h2 { flex: none; }
+.hg-fete-visuel { position: relative; flex: 1 1 0; min-height: 220px; margin-top: 48px; border-radius: 40px; overflow: hidden; background: var(--carte); }
+/* Sur la carte (toujours sombre), le sapin garde ses couleurs quel que soit le fond */
+.hg-sapin { --neige: #eaf3ee; --trame: #2d5083; --point: #5be3a8; --sapin: #3dbe8a; position: absolute; left: 0; top: 12px; width: 100%; height: calc(100% - 24px); }
+.hv-onde { fill: none; stroke: #2d5083; stroke-width: 2; }
+.hg-fetes .hg-texte { flex: none; }
+.hg-fetes .hg-pastille { flex: none; margin-top: 32px; }
+.hg-fetes[data-format="carre"] .hg-texte { margin-top: 24px; font-size: 32px; }
+.hg-fetes[data-format="carre"] .hg-fete-visuel { margin-top: 28px; min-height: 180px; }
+
+/* Carré : la date est plus petite pour que l'annonce tienne en entier */
+.hg[data-format="carre"] .hg-date { width: 180px; margin-bottom: 28px; }
+.hg[data-format="carre"] .hg-date strong { font-size: 92px; padding: 20px 0 4px; }
+.hg[data-format="carre"] .hg-infos { margin-top: 24px; }

@@ -66,10 +66,12 @@ const resumeProjet = (p) => ({
   titre: p.titre,
   format: p.format,
   pied: p.pied,
+  decor: p.decor ?? "",
   statut: p.statut,
   date: p.date,
   ...(p.serie ? { serie: p.serie, numero: p.numero } : {}),
   ...(p.origine ? { declinaisonDe: p.origine } : {}),
+  ...(p.groupe ? { groupe: p.groupe } : {}),
   legende: p.legende,
   ...(p.demandes?.length ? { demandes: p.demandes } : {}),
   diapos: p.diapos.map((d, i) => ({ n: i + 1, id: d.id, modele: d.modele, champs: d.champs, alt: d.alt })),
@@ -84,7 +86,7 @@ async function humainSur(slug) {
 
 const OPERATIONS_DOC = `Liste d'opérations appliquées dans l'ordre, sur la dernière version (rien n'est écrasé chez l'humain).
 Une diapo se désigne par son id (stable, conseillé) ou par sa position (1 = première ; attention, les positions bougent après un ajout).
-- { "op": "projet", "champ": "titre"|"format"|"pied"|"statut"|"date"|"site", "valeur": … }   format : portrait|carre|story ; pied : pagination|site|logo|aucun ; statut : idee|brouillon|pret|publie ; date : AAAA-MM-JJ
+- { "op": "projet", "champ": "titre"|"format"|"pied"|"statut"|"date"|"site"|"decor", "valeur": … }   decor : \"\" (aucun) ou hiver (neige, flocons, étoiles et branches de sapin sur toutes les diapos) ; format : portrait|carre|story ; pied : pagination|site|logo|aucun ; statut : idee|brouillon|pret|publie ; date : AAAA-MM-JJ
 - { "op": "legende", "valeur": "texte de la légende, sans hashtags" }
 - { "op": "hashtags", "valeur": ["hydroponie", "HydroGrow"] }   (3 à 5 conseillés)
 - { "op": "champ", "diapo": id, "champ": "titre", "valeur": "…" }
@@ -119,7 +121,7 @@ const OUTILS = [
         autresIA: presences.filter((p) => p.ia && p.qui !== NOM).map((p) => ({ qui: p.qui, projet: p.projet, activite: p.activite })),
         ...(demandes.length ? { demandesEnAttente: demandes, aFaire: "La personne attend une réponse : voir l'outil demandes (accroches → proposer_accroches, relecture → relire puis demandes action traiter)." } : {}),
         idees: idees.length,
-        projets: projets.map(({ slug, titre, statut, date, format, diapos, serie, numero }) => ({ projet: slug, titre, statut, date, format, diapos, ...(serie ? { serie, numero } : {}) })),
+        projets: projets.map(({ slug, titre, statut, date, format, diapos, serie, numero, groupe }) => ({ projet: slug, titre, statut, date, format, diapos, ...(groupe ? { groupe } : {}), ...(serie ? { serie, numero } : {}) })),
       });
     },
   },
@@ -155,6 +157,7 @@ const OUTILS = [
         legende: { type: "object", properties: { texte: { type: "string" }, hashtags: { type: "array", items: { type: "string" } } } },
         date: { type: "string", description: "Date de publication prévue, AAAA-MM-JJ" },
         statut: { type: "string", enum: ["idee", "brouillon", "pret"] },
+        groupe: { type: "string", description: "Groupe (dossier) où ranger le projet ; créé s'il n'existe pas. Absent = sans groupe." },
         message: { type: "string", description: "Mot affiché à la personne" },
       },
     },
@@ -258,7 +261,7 @@ const OUTILS = [
   },
   {
     name: "rechercher_projets",
-    description: "Recherche et trie les projets (comme la barre de recherche de l'accueil) : texte libre dans les titres, diapos, légendes et hashtags, filtres par statut, format, hashtag, série ou période.",
+    description: "Recherche et trie les projets (comme la barre de recherche de l'accueil) : texte libre dans les titres, diapos, légendes et hashtags, filtres par statut, format, hashtag, série, groupe ou période.",
     inputSchema: {
       type: "object",
       properties: {
@@ -270,12 +273,45 @@ const OUTILS = [
         depuis: { type: "string", description: "Date prévue à partir de (AAAA-MM-JJ)" },
         jusqua: { type: "string", description: "Date prévue jusqu'au (AAAA-MM-JJ)" },
         sansDate: { type: "boolean", description: "Seulement les projets sans date prévue" },
+        groupe: { type: "string", description: "Nom du groupe (dossier), sans tenir compte des majuscules ni des accents" },
+        sansGroupe: { type: "boolean", description: "Seulement les projets rangés dans aucun groupe" },
         tri: { type: "string", enum: ["date", "date-asc", "modifie", "titre", "statut"] },
       },
     },
     async run(a = {}) {
-      const l = await api(`projets?${encoder({ ...a, tri: a.tri ?? "date", sansDate: a.sansDate ? "1" : "" })}`);
-      return texte(l.map(({ slug, titre, statut, date, format, diapos, hashtags, serie, numero, origine }) => ({ projet: slug, titre, statut, date, format, diapos, hashtags, ...(serie ? { serie, numero } : {}), ...(origine ? { declinaisonDe: origine } : {}) })));
+      const l = await api(`projets?${encoder({ ...a, tri: a.tri ?? "date", sansDate: a.sansDate ? "1" : "", sansGroupe: a.sansGroupe ? "1" : "" })}`);
+      return texte(l.map(({ slug, titre, statut, date, format, diapos, hashtags, serie, numero, origine, groupe }) => ({ projet: slug, titre, statut, date, format, diapos, hashtags, ...(groupe ? { groupe } : {}), ...(serie ? { serie, numero } : {}), ...(origine ? { declinaisonDe: origine } : {}) })));
+    },
+  },
+  {
+    name: "groupes",
+    description: "Groupes de publications : chaque groupe est un vrai dossier de instagram/projets où sont rangés les fichiers de ses projets (les projets sans groupe restent à la racine). Actions : lister (groupes, nombre de projets et projets de chacun) ; creer (nom) ; renommer (nom → nouveauNom) ; supprimer (nom : le dossier disparaît, ses projets reviennent sans groupe, rien n'est effacé) ; ranger (projets → groupe, créé s'il n'existe pas ; groupe vide = sortir du groupe).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["lister", "creer", "renommer", "supprimer", "ranger"] },
+        nom: { type: "string", description: "Nom du groupe (creer, renommer, supprimer)" },
+        nouveauNom: { type: "string", description: "renommer : nouveau nom" },
+        projets: { type: "array", items: { type: "string" }, description: "ranger : identifiants des projets" },
+        groupe: { type: "string", description: "ranger : groupe de destination, vide = sans groupe" },
+      },
+      required: ["action"],
+    },
+    async run({ action, nom, nouveauNom, projets, groupe = "" }) {
+      const g = (n) => `groupes/${encodeURIComponent(n ?? "")}`;
+      if (action === "lister") {
+        const [{ groupes, sansGroupe }, liste] = await Promise.all([api("groupes"), api("projets")]);
+        const de = (n) => liste.filter((p) => (p.groupe ?? "") === n).map((p) => ({ projet: p.slug, titre: p.titre, statut: p.statut, date: p.date }));
+        return texte({ groupes: groupes.map((x) => ({ ...x, liste: de(x.nom) })), sansGroupe: { projets: sansGroupe, liste: de("") } });
+      }
+      if (action === "creer") return texte(await api("groupes", { methode: "POST", corps: { nom, auteur: NOM } }));
+      if (action === "renommer") return texte(await api(g(nom), { methode: "PUT", corps: { nom: nouveauNom, auteur: NOM } }));
+      if (action === "supprimer") return texte(await api(g(nom), { methode: "DELETE" }));
+      if (action === "ranger") {
+        await signaler(groupe ? `range des projets dans « ${groupe} »` : "sort des projets de leur groupe", null, null);
+        return texte(await api("deplacer", { methode: "POST", corps: { projets, groupe, auteur: NOM } }));
+      }
+      throw new Error(`Action « ${action} » inconnue.`);
     },
   },
   {
@@ -474,7 +510,7 @@ const INSTRUCTIONS = `Ce serveur pilote le Studio Instagram HydroGrow, que la pe
 Pour assister : appelez etat_studio pour voir où elle en est, catalogue pour connaître les modèles, lire_projet avant de modifier, puis modifier_projet avec un message clair. Vérifiez votre travail avec apercu et verifier_projet.
 Travaillez à côté d'elle, pas à sa place : ne touchez pas au champ qu'elle est en train d'éditer, proposez par envoyer_message quand un changement est discutable, et n'exportez que si elle le demande.
 Si etat_studio signale des demandesEnAttente (accroches, relecture), traitez-les : proposer_accroches pour les accroches ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
-Gestion : rechercher_projets, calendrier et replanifier, idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags).
+Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags).
 ${CHARTE}`;
 
 // ---------- Protocole MCP (JSON-RPC sur stdio, un message par ligne) ----------
@@ -489,7 +525,7 @@ async function traiter(m) {
     return repondre(id, {
       protocolVersion: params?.protocolVersion ?? "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.1.0" },
+      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.2.0" },
       instructions: INSTRUCTIONS,
     });
   }
