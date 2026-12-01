@@ -1,6 +1,6 @@
 ---
 date: 2026-11-26
-updated: 2026-11-30
+updated: 2026-12-01
 title: "Algues en hydroponie : les comprendre et les éviter"
 tags: ["prévention", "maintenance", "eau"]
 author: "Équipe HydroGrow"
@@ -34,7 +34,7 @@ Un voile vert dans le réservoir, un dépôt sur les plaques ou au fond des cana
 - les trous vides des plaques de culture ;
 - les flaques sous les tables et autour des drains.
 
-## Ce qu'elles coûtent à la culture
+### Ce qu'elles coûtent à la culture
 
 Selon la même fiche d'Oklahoma State University, les algues peuvent boucher les circuits d'irrigation et les pompes, concurrencer la culture et attirer des ravageurs comme les mouches des rivages et les sciarides (de petits moucherons). Un circuit encrassé augmente le risque de [panne de pompe](/blog/panne-de-pompe-culture-en-danger/).
 
@@ -65,6 +65,19 @@ Notez chaque vidange et chaque nettoyage : vous verrez vite si les algues revien
 Les algicides, eux, ne sont pas la première réponse. D'après Oklahoma State University, la plupart des algicides sont peu testés en hydroponie et peuvent faire varier le [pH (acidité de la solution)](/blog/ph-en-hydroponie-pourquoi-quelques-dixiemes-changent-tout/). Plusieurs produits de nettoyage cités par UConn ne doivent pas être utilisés dans une serre qui produit des cultures alimentaires. La fiche d'Oklahoma State prévient aussi qu'une application directe peut abîmer certaines cultures.
 
 Si vous envisagez un produit, lisez son étiquette : usage autorisé, culture concernée, dose. Oklahoma State University et UConn le soulignent.
+
+## L'eau oxygénée en hydroponie : utile ou risqué ?
+
+Tout dépend de l'usage : désinfecter un circuit vide n'est pas la même chose que la verser dans une culture.
+
+**Entre deux cultures.** [L'University of Minnesota cite des désinfectants à base de peroxyde d'hydrogène et d'acide peracétique](https://extension.umn.edu/how/small-scale-hydroponics) pour le réservoir et les conduites déjà nettoyés. Le produit doit être autorisé pour les surfaces en contact avec les aliments ; suivez la dose, les protections, le temps de contact et le rinçage indiqués. UConn rappelle de ne pas le mélanger à des pesticides ou à des engrais, et signale un risque de dégâts sur les plantes.
+
+**Avec les plantes dans l'eau.** La prudence s'impose :
+
+- [en eau profonde, sur laitue (Lau et Mattson, 2021)](https://doi.org/10.3390/horticulturae7050106), de l'eau oxygénée ajoutée tous les trois jours, à 37,5 ou 75 mg/L, a freiné ou tué les plants nourris à l'engrais minéral classique. Avec un engrais organique, la dose la plus faible a au contraire amélioré les résultats ;
+- [en table à marées, sur laitue et basilic (Hendrickson et al., 2022)](https://doi.org/10.3390/horticulturae8070569), aucun traitement au peroxyde n'a contrôlé les algues de façon significative, et de fortes doses de produits concentrés ont limité la croissance de la laitue.
+
+Ces essais ne donnent pas de dose sûre à reprendre chez vous. Contre les algues, couper la lumière et nettoyer restent les premiers gestes.
 
 ## Ce qui varie d'une installation à l'autre
 

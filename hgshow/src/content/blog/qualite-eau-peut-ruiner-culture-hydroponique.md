@@ -1,6 +1,6 @@
 ---
 date: 2026-08-05
-updated: 2026-11-25
+updated: 2026-12-01
 title: "Qualité de l'eau en hydroponie : les points à analyser"
 tags: ["eau", "nutriments", "guide"]
 author: "Équipe HydroGrow"
@@ -32,7 +32,7 @@ Un milligramme par litre (mg/L) correspond ici à une partie par million (ppm).
 
 Le pH seul ne suffit pas. Deux eaux de même pH peuvent réagir très différemment : plus l'alcalinité est élevée, plus il faut d'acide pour abaisser le pH. Une eau très dure peut, elle, laisser des dépôts sur les feuilles, entartrer le matériel et boucher les conduites ou les goutteurs.
 
-## Les éléments qui demandent une analyse détaillée
+### Les éléments qui demandent une analyse détaillée
 
 Calcium, magnésium, sodium, chlorures et sulfates comptent aussi : certains sont des nutriments, d'autres deviennent problématiques lorsqu'ils s'accumulent. [Oregon State University liste les éléments à faire analyser dans une eau d'irrigation](https://extension.oregonstate.edu/sites/extd8/files/catalog/auto/EM9522.pdf), parmi lesquels le sodium, le chlorure, le bore, les carbonates, les formes d'azote, le fer et le manganèse.
 
@@ -43,11 +43,21 @@ Deux exemples montrent pourquoi :
 
 Pour l'hydroponie, [Oklahoma State University publie des valeurs acceptables dans l'eau de départ](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics), en parties par million (ppm) : moins de 50 pour le sodium, moins de 140 pour le chlorure, moins de 100 pour le sulfate et moins de 150 pour le calcium. La même fiche indique qu'au-delà de 75 ppm d'alcalinité, le pH de la solution tend à monter : un repère plus prudent que le plafond de Penn State pour les serres et pépinières.
 
-## Selon l'origine de votre eau
+## Eau du robinet, de forage ou de pluie
 
 La source oriente les points à surveiller. D'après Oregon State University, les eaux souterraines, comme celles d'un forage, peuvent poser des problèmes d'alcalinité, de bore, de carbonates ou de sodium. Les eaux de surface transportent davantage de particules, qui peuvent boucher les crépines et les goutteurs et user les pompes.
 
 Pour une eau de pluie récupérée ou une eau du réseau, ne supposez pas qu'elle convient : faites-la analyser, et recommencez si la saison, la cuve ou le traitement changent.
+
+### Utiliser l'eau du robinet
+
+C'est possible : [Oklahoma State University prévoit de remplir le bac avec de l'eau du robinet ou filtrée](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics), après analyse. En pratique :
+
+1. Demandez à votre distributeur son rapport d'analyse et le désinfectant utilisé.
+2. Mesurez le pH et l'EC avant tout ajout d'engrais.
+3. Comparez le sodium, le chlorure et l'alcalinité aux repères ci-dessus.
+
+Chlore et chloramine (du chlore associé à de l'ammoniac) ne se comportent pas pareil. D'après les [questions-réponses de l'agence américaine de l'environnement (EPA)](https://www.mawc.org/sites/default/files/chloramine_general_facts.pdf), la chloramine, contrairement au chlore, ne disparaît pas rapidement en laissant reposer l'eau ou en la faisant bouillir. L'agence la juge sûre pour le jardinage, mais toxique pour les poissons et les amphibiens aux teneurs de l'eau potable : en aquaponie, elle doit être neutralisée ou retirée.
 
 ## Préparer le prélèvement et lire le résultat
 
@@ -59,11 +69,25 @@ Pour une eau de pluie récupérée ou une eau du réseau, ne supposez pas qu'ell
 
 Quand une valeur sort des repères, plusieurs réponses existent : adapter la recette, injecter un acide pour réduire l'alcalinité, mélanger avec une autre eau ou la traiter, par exemple par osmose inverse (une filtration sous pression à travers une membrane). Le bon choix dépend des valeurs, du volume consommé et du coût. Un conseiller technique ou le laboratoire peut vous aider à trancher.
 
-## Ce que l'EC et l'analyse chimique ne disent pas
+### Ce que l'EC et l'analyse chimique ne disent pas
 
 L'EC ne permet pas à elle seule d'identifier les ions présents. Une même conductivité peut provenir de mélanges très différents.
 
 Pour les légumes-feuilles consommés crus, la qualité microbiologique compte aussi : il faut [surveiller l'eau et, si nécessaire, la traiter](https://doi.org/10.3390/ijerph120707457) pour limiter les [risques sanitaires](/blog/hydroponie-maladies-sans-terre-risques/). C'est une analyse distincte, à demander explicitement.
+
+## Combien de fois changer l'eau en hydroponie ?
+
+Il n'y a pas de rythme unique. L'appoint compense l'eau consommée ; la vidange remet les proportions à plat, car certains sels s'accumulent.
+
+| Situation | Repère |
+|---|---|
+| Hydroponie en général | Toutes les deux semaines (Oklahoma State) |
+| Solution recyclée en serre | [Solution neuve tous les 7 à 10 jours (Purdue)](https://www.extension.purdue.edu/extmedia/HO/HO-286-w.pdf) |
+| NFT, légumes-feuilles | [Rarement en cours de culture (University of Minnesota)](https://extension.umn.edu/how/small-scale-hydroponics) |
+| NFT, tomate | Une ou deux fois en cours de culture (University of Minnesota) |
+| Bac sans circulation (Kratky) | [Toutes les trois cultures au plus tard](https://www.ctahr.hawaii.edu/Hawaii/downloads/Three_Non-circulating_Hydroponic_Methods_for_Growing_lettuce.pdf) |
+
+Ces repères viennent de contextes différents. L'University of Minnesota conseille de changer plus souvent quand il fait chaud, de tester l'eau pour fixer le rythme, et de vider la solution d'un système NFT après chaque culture. Respectez les règles locales pour son rejet. La [consommation d'eau](/blog/economiser-de-leau-grace-a-lhydroponie/) dépend aussi de ces vidanges.
 
 ## L'analyse dit d'où vous partez, HydroGrow vise la suite
 

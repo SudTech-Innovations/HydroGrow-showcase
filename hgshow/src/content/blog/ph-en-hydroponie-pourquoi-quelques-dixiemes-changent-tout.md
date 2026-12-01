@@ -1,7 +1,7 @@
 ---
 date: 2026-08-13
-updated: 2026-11-30
-title: "pH en hydroponie : pourquoi quelques dixièmes changent tout"
+updated: 2026-12-01
+title: "pH en hydroponie : valeur idéale, tableau et réglage"
 tags: ["eau", "capteurs", "guide"]
 author: "Équipe HydroGrow"
 thumb_image:
@@ -11,7 +11,7 @@ featured_image:
   image: /images/blog/hydroponie-ph.webp
   image_alt: "Tube à essai contenant un liquide vert, dans un support en bois sur un rebord de fenêtre"
 seo:
-  page_description: "pH en hydroponie : valeurs repères, causes de la dérive, effet sur les nutriments et routine de mesure pour une solution stable."
+  page_description: "pH idéal en hydroponie : tableau par culture, comment baisser ou monter le pH, et mesurer pour garder une solution stable."
   canonical_url:
   featured_image: /images/blog/hydroponie-ph.webp
   featured_image_alt: "Tube à essai contenant un liquide vert, dans un support en bois sur un rebord de fenêtre"
@@ -21,22 +21,32 @@ seo:
 draft: false
 ---
 
-Le pH en hydroponie décrit l'acidité ou l'alcalinité de la solution nutritive, l'eau enrichie qui alimente les plantes. Il ne mesure pas la quantité d'engrais, mais il influence la disponibilité des éléments pour les racines. C'est pourquoi une solution apparemment « bien dosée » peut tout de même accompagner des carences.
+Quel est le bon pH en hydroponie ? Pour la solution nutritive (l'eau enrichie qui alimente les plantes), [Oklahoma State University recommande 5 à 6, souvent 5,5](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics), avec des repères qui changent selon la culture. Le pH décrit l'acidité de cette solution : il ne mesure pas la quantité d'engrais, mais il influence la disponibilité des éléments pour les racines.
 
-## Quel pH viser, et pourquoi quelques dixièmes comptent
+## pH idéal en hydroponie : les valeurs repères
 
 L'échelle va de 0 (très acide) à 14 (très alcalin), avec 7 pour le point neutre. Elle est [logarithmique, selon Penn State](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) : un écart d'une unité représente une concentration en ions hydrogène, responsables de l'acidité, dix fois plus élevée ou plus faible. Un écart de 0,3 unité correspond ainsi à un rapport d'environ deux.
 
-Les repères varient selon les sources :
+Les plages générales varient selon les sources : [University of Minnesota indique 5,4 à 7](https://extension.umn.edu/how/small-scale-hydroponics), Penn State donne 5 à 7 pour les légumes, et [University of Kentucky retient 5,5 à 6,5](https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf) dans son guide pour les serres.
 
-- [Oklahoma State University recommande 5 à 6, souvent 5,5](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ;
-- [University of Minnesota indique 5,4 à 7](https://extension.umn.edu/how/small-scale-hydroponics) ;
-- Penn State donne 5 à 7 pour les légumes ;
-- [University of Kentucky retient 5,5 à 6,5](https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf) dans son guide pour les serres.
+### Tableau du pH par culture
 
-Pour la laitue, le tableau de la fiche d'Oklahoma State indique pourtant 6 à 7. Le besoin peut aussi varier au sein d'une même espèce : [un essai sur sept variétés de laitue, en NFT sous climat subtropical](https://doi.org/10.56093/ijas.v96i2.169868), a relevé une interaction significative entre l'EC, le pH et la variété.
+| Culture | pH repère |
+|---|---|
+| Laitue | 6,0 à 7,0 |
+| Tomate | 6,0 à 6,5 |
+| Fraise | 6,0 |
+| Basilic | 5,5 à 6,0 |
+| Poivron et piment | 5,5 à 6,0 |
+| Concombre | 5,0 à 5,5 |
+| Épinard | 6,0 à 7,0 |
+| Persil | 6,0 à 6,5 |
+| Sauge | 5,5 à 6,5 |
+| Pak choï | 7,0 |
 
-La bonne plage dépend de la culture, de la variété et du système. Partez de la recommandation propre à votre espèce, ou de celle de votre fournisseur de plants, puis notez la fourchette retenue : toute l'équipe corrigera selon la même règle.
+Source : [tableau des cultures hydroponiques d'Oklahoma State University](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics). La même fiche donne 5 à 6 pour la solution en général : certaines lignes du tableau montent donc plus haut. Le besoin peut aussi varier au sein d'une espèce : [un essai sur sept variétés de laitue, en NFT sous climat subtropical](https://doi.org/10.56093/ijas.v96i2.169868), a relevé une interaction significative entre l'EC, le pH et la variété.
+
+Partez de la recommandation propre à votre culture ou à votre fournisseur de plants, puis notez la fourchette retenue : toute l'équipe corrigera selon la même règle.
 
 ## Ce que le pH change pour les plantes
 
@@ -50,28 +60,43 @@ La plante prélève des ions, l'eau d'appoint (celle qui compense le niveau perd
 
 L'alcalinité de l'eau joue un rôle central : c'est sa capacité à neutraliser les acides, liée principalement aux carbonates et aux bicarbonates. Elle ne se confond pas avec le pH. Une eau [peu alcaline voit son pH changer facilement](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) selon ce qu'on y ajoute. À l'inverse, une eau très alcaline demande davantage d'acide pour être corrigée. Une [analyse de l'eau de départ](/blog/qualite-eau-peut-ruiner-culture-hydroponique/) permet de l'anticiper.
 
-Les engrais jouent aussi. D'après [University of Minnesota](https://extension.umn.edu/how/small-scale-hydroponics), ceux à base d'ammonium ou d'urée (deux formes d'azote) peuvent acidifier l'eau, tandis que ceux à base de nitrate (une autre forme d'azote) peuvent la rendre plus basique. La même université et [Oklahoma State University](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) signalent une alcalinité élevée au-delà de 75 ppm (parties par million), à surveiller de près.
+Les engrais jouent aussi. D'après [University of Minnesota](https://extension.umn.edu/how/small-scale-hydroponics), ceux à base d'ammonium ou d'urée (deux formes d'azote) peuvent acidifier l'eau, tandis que ceux à base de nitrate (une autre forme d'azote) peuvent la rendre plus basique. La même université et Oklahoma State University signalent une alcalinité élevée au-delà de 75 ppm (parties par million), à surveiller de près.
 
-## Corriger sans créer un nouveau problème
+## Comment baisser ou monter le pH ?
 
-Pour relever un pH trop bas, Oklahoma State University cite l'hydroxyde de potassium, le carbonate de potassium ou un produit « pH plus », ajoutés lentement. Pour abaisser le pH, on ajoute un acide ; la quantité nécessaire dépend de l'alcalinité de l'eau. Il n'existe donc pas de dose valable partout. Une méthode prudente :
+Avant tout, réglez l'EC et vérifiez la mesure, surtout si elle surprend. La quantité de correcteur nécessaire dépend de l'alcalinité de votre eau : il n'existe pas de dose valable partout.
 
-1. Vérifiez la mesure avant d'agir, surtout si elle surprend.
-2. Utilisez un produit prévu pour la culture, avec les protections indiquées sur son étiquette.
-3. Ajoutez une petite quantité, laissez la solution se mélanger, puis mesurez de nouveau.
+### Baisser le pH
+
+Oklahoma State University cite l'acide phosphorique, l'acide citrique, le vinaigre ou un produit « pH moins », ajoutés lentement. Les serristes injectent aussi [de l'acide sulfurique ou nitrique pour réduire l'alcalinité (Purdue)](https://www.extension.purdue.edu/extmedia/HO/HO-242-W.pdf) : des produits à réserver aux personnes formées.
+
+Le vinaigre n'est pas le meilleur choix partout. Dans [un essai en table à marées (Singh et al., 2019)](https://doi.org/10.2478/johr-2019-0004) sur laitue, basilic et blette, il a réduit le rendement des trois cultures par rapport à un produit « pH moins » du commerce, qui donnait aussi le pH le plus stable.
+
+### Monter le pH
+
+La même fiche d'Oklahoma State cite l'hydroxyde de potassium, le carbonate de potassium ou un produit « pH plus », là encore ajoutés lentement.
+
+Dans les deux sens, procédez par petites doses :
+
+1. Utilisez un produit prévu pour la culture, avec les protections indiquées sur son étiquette.
+2. Ajoutez une petite quantité et laissez la solution se mélanger.
+3. Mesurez de nouveau, et recommencez jusqu'à votre plage.
 4. Notez la quantité ajoutée et le résultat obtenu.
 
-Ce carnet devient vite précieux : il montre ce que votre eau demande réellement, d'un appoint à l'autre.
+Ce carnet montre ce que votre eau demande réellement, d'un appoint à l'autre.
 
-## Une routine de mesure utile
+## Mesurer et réguler le pH
 
 - Mesurez après avoir réglé l'[EC, la concentration en nutriments](/blog/ec-en-hydroponie-plus-de-nutriments-ne-veut-pas-dire-plus-de-croissance/), chaque jour à la même heure, comme le conseille Oklahoma State University.
 - [Étalonnez le pH-mètre avec des solutions de référence](https://extension.psu.edu/a-water-quality-toolkit-for-greenhouse-and-nursery-production), dites « tampons », de pH connu (4, 7 ou 10, selon la valeur attendue).
 - Rincez la sonde à l'eau distillée après un tampon et conservez-la comme le demande la notice.
 - Surveillez son âge : Penn State donne aux électrodes une durée de vie limitée, d'un à deux ans.
-- Gardez une trace des valeurs, pas seulement de la dernière mesure.
 
 Cherchez surtout une tendance. Une hausse lente et répétée renseigne sur l'eau ou sur la culture. Un saut brutal invite d'abord à contrôler la sonde, puis à rechercher ce qui a changé : appoint, nouveau bac de solution ou dosage.
+
+### Régulateur de pH automatique : à quoi sert-il ?
+
+Un régulateur de pH automatique associe une sonde, un boîtier et des pompes qui injectent le correcteur. Pour les exploitations commerciales, Oklahoma State University note qu'un suivi automatisé du pH et de l'EC économise du travail et limite les erreurs. Il ne dispense ni d'étalonner la sonde ni de limiter les doses. La régulation du pH est prévue dans les [packs matériel](/pricing/) : découvrez les [fonctionnalités prévues d'HydroGrow](/features/), encore en développement.
 
 ## De la goutte à la courbe : le pH avec HydroGrow
 

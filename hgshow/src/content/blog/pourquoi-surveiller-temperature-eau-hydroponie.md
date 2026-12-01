@@ -1,6 +1,6 @@
 ---
 date: 2026-08-09
-updated: 2026-11-30
+updated: 2026-12-01
 title: "Température de l'eau en hydroponie : pourquoi la surveiller ?"
 tags: ["eau", "capteurs", "racines"]
 author: "Équipe HydroGrow"
@@ -30,14 +30,19 @@ La température de l'air de la serre ne dit pas tout. Un réservoir exposé au s
 
 Le type de système compte. Dans les canaux peu profonds du NFT (un mince film d'eau le long des racines), [la solution est sensible à la température ambiante (Oregon State University)](https://extension.oregonstate.edu/catalog/pub/em9457). La culture en eau profonde, ou DWC, [conserve mieux la chaleur que le NFT](https://extension.okstate.edu/fact-sheets/principles-of-small-scale-aquaponics). Cela peut aider en saison froide ; pendant les fortes chaleurs, surveillez l'eau de près.
 
-## Limiter les écarts
+## Comment baisser la température de l'eau ?
 
-Pour le NFT, Oregon State University propose d'augmenter la pente, de raccourcir les canaux et d'utiliser un réservoir plus grand. D'autres gestes se testent selon votre installation :
+Commencez par les gestes simples :
 
 - abriter le réservoir et les tuyaux du soleil direct ;
-- placer le bac dans l'endroit le plus stable du local ;
-- ventiler l'espace de culture ;
-- envisager un refroidisseur ou un chauffage d'eau si les écarts persistent.
+- poser un couvercle blanc ou le peindre en blanc : le [guide hydroponique de l'University of Hawaii](https://www.ctahr.hawaii.edu/oc/freepubs/pdf/vc-1.pdf) le recommande, car un couvercle sombre chauffe au soleil ;
+- placer le bac dans l'endroit le plus stable du local et ventiler l'espace de culture ;
+- en NFT, augmenter la pente, raccourcir les canaux et utiliser un réservoir plus grand, comme le propose Oregon State University.
+
+Si cela ne suffit pas, deux pistes ont été testées en NFT :
+
+- **un refroidisseur** (groupe froid pour l'eau). Dans [un essai d'été sur laitue, en serre près de Pékin](https://doi.org/10.3390/agronomy15122768), la solution non refroidie variait d'environ 24,7 à 31,7 °C. La consigne à 24,5 °C a donné le plus de masse sèche, 47 % de plus ; à 20,5 et 16,5 °C, le gain tombait à 16 et 12 %. Plus froid n'est donc pas toujours mieux ;
+- **l'évaporation.** Au Pakistan, en NFT à l'air libre, [envelopper les tuyaux de deux couches de toile de jute mouillée](https://doi.org/10.3389/fpls.2024.1340641) a abaissé la solution jusqu'à 5 °C par rapport à des tuyaux nus. Dans la même étude, des plants ont tout de même dépéri malgré un refroidissement par évaporation.
 
 Mesurez avant et après chaque changement, pour savoir ce qui agit réellement.
 

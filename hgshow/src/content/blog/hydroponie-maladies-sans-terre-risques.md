@@ -39,7 +39,7 @@ La [prévention recommandée par l'University of Minnesota](https://extension.um
 - laisser les racines accéder à l'oxygène ;
 - inspecter souvent et retirer les plants malades.
 
-Entre deux cultures, des biofilms (une couche visqueuse de microorganismes) peuvent rester dans les bacs et les tuyaux. Lavez, rincez, puis désinfectez avec un produit autorisé pour cet usage, en suivant son étiquette.
+Entre deux cultures, des biofilms (une couche visqueuse de microorganismes) peuvent rester dans les bacs et les tuyaux. Lavez, rincez, puis désinfectez avec un produit autorisé pour cet usage, en suivant son étiquette. Le cas de [l'eau oxygénée en hydroponie](/blog/algues-en-hydroponie/) demande une prudence particulière.
 
 ## Les conditions qui fragilisent les racines
 
