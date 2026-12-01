@@ -1,6 +1,6 @@
 {
   "slug": "6-defi-de-noel-jour-3-la-nuit-polaire",
-  "version": 6,
+  "version": 7,
   "titre": "Défi de Noël · Jour 3 : la nuit polaire",
   "format": "portrait",
   "pied": "pagination",
@@ -8,7 +8,7 @@
   "statut": "brouillon",
   "date": "2026-12-03",
   "legende": {
-    "texte": "Des légumes frais pendant la nuit polaire ? En 2018, une serre sans terre en a produit en Antarctique.\n\nC'était la serre EDEN-ISS, à la station allemande Neumayer III : tomates, concombres, salades et herbes, en complément des autres vivres. La vraie cantine des lutins ? Presque.\n\nJour 3 du défi de Noël. Demain, le focus plante : l'aneth.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "Des légumes frais pendant la nuit polaire ? En 2018, une serre sans terre en a produit en Antarctique.\n\nC'était la serre EDEN-ISS, à la station allemande Neumayer III : tomates, concombres, salades et herbes, en complément des autres vivres. La vraie cantine des lutins ? Presque.\n\nSource : DLR, le centre aérospatial allemand, qui a mené le projet EDEN ISS (dlr.de, rubrique EDEN ISS).\n\nJour 3 du défi de Noël. Demain, le focus plante : l'aneth.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -59,7 +59,7 @@
         "sur": "Pourquoi",
         "icone": "recolte",
         "titre": "Du frais, en complément",
-        "texte": "Ces récoltes s'ajoutent aux autres vivres de la station. Elles apportent du frais pendant des mois sans soleil.",
+        "texte": "Ces récoltes s'ajoutent aux autres vivres de la station. Elles apportent du frais pendant des mois sans soleil. Source : DLR, projet EDEN ISS.",
         "cartes": "Au menu | Tomates, concombres, salades et herbes.\nLe plus | Un repas frais pour la mi-hiver.",
         "ornements": true
       },
@@ -80,6 +80,6 @@
     }
   ],
   "demandes": [],
-  "modifie": "2026-12-01T19:24:30.194Z",
+  "modifie": "2026-12-01T20:18:27.813Z",
   "decor": "hiver"
 }
