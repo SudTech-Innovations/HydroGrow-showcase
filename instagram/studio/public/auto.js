@@ -1,5 +1,6 @@
 // Génération automatique et semi-automatique, légende et vérifications de charte.
 import { MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
+import { sujetsProches } from "./gestion.js";
 
 export const diapo = (modele, champs = {}, alt = "") => ({ id: nouvelId(), modele, champs: { ...valeursParDefaut(modele), ...champs }, alt });
 
@@ -223,18 +224,88 @@ export function legendeDepuisDiapos(diapos) {
 export function altAuto(d) {
   const brut = (s) => String(s ?? "").replace(/\*/g, "").replace(/\n/g, " ").trim();
   const c = d.champs;
-  const titre = brut(c.titre || c.citation || c.legende);
-  const fond = { "couverture-photo": "Photo de culture hydroponique", photo: "Photo", app: "Carte de l'application HydroGrow", notifications: "Notifications de l'application HydroGrow", chiffre: `Chiffre clé ${brut(c.chiffre)} ${brut(c.unite)}` }[d.modele];
+  const titre = brut(c.titre || c.citation || c.question || c.mythe || c.legende);
+  const fond = { "couverture-photo": "Photo de culture hydroponique", photo: "Photo", "avant-apres": `Deux photos avant / après (${brut(c.labelAvant)} et ${brut(c.labelApres)})`, equipe: `Portrait de ${brut(c.nom)}, ${brut(c.role)}`, graphique: `Graphique (${c.type ?? "courbe"}) des valeurs ${brut(c.unite)}`, app: "Carte de l'application HydroGrow", notifications: "Notifications de l'application HydroGrow", chiffre: `Chiffre clé ${brut(c.chiffre)} ${brut(c.unite)}` }[d.modele];
   return fond ? `${fond}${titre ? `, avec le texte « ${titre} »` : ""}.` : titre ? `${titre}.` : "";
+}
+
+// ---------- Accroche (LEG-01) ----------
+// L'accroche = le premier paragraphe de la légende (ce qui s'affiche avant « plus »).
+
+export const accroche = (texte) => String(texte ?? "").split(/\n\s*\n/)[0].trim();
+export function remplacerAccroche(texte, nouvelle) {
+  const t = String(texte ?? "");
+  if (!t.trim()) return String(nouvelle).trim();
+  const parts = t.split(/(\n\s*\n)/);
+  parts[0] = String(nouvelle).trim();
+  return parts.join("");
+}
+
+// ---------- Orthographe et typographie locales (LEG-03) ----------
+// Pas de dictionnaire complet : les fautes fréquentes, les doublons et l'espacement.
+// Le correcteur du navigateur souligne le reste, et l'IA connectée peut relire (demande « relecture »).
+
+const FAUTES = [
+  [/\bmalgré qu[e']/i, "« malgré que » → « bien que »"],
+  [/\bau jour d['’]aujourd['’]hui/i, "« au jour d'aujourd'hui » → « aujourd'hui »"],
+  [/\bpallier à\b/i, "« pallier à » → « pallier » (sans « à »)"],
+  [/\b(se|me|te|vous|nous) rappel\S* de\b/i, "« se rappeler de » → « se rappeler quelque chose »"],
+  [/\bquelques? soi(en)?t\b/i, "« quelque soit » → « quel que soit »"],
+  [/\bsensée?s? (être|faire|avoir)\b/i, "« sensé » → « censé » (qui doit)"],
+  [/\bvoir même\b/i, "« voir même » → « voire »"],
+  [/\ben terme de\b/i, "« en terme de » → « en termes de »"],
+  [/\bparmis\b/i, "« parmis » → « parmi »"],
+  [/\bapparament\b/i, "« apparament » → « apparemment »"],
+  [/\bacceuil/i, "« acceuil » → « accueil »"],
+  [/\b(re)?ceuill/i, "« ceuillir » → « cueillir »"],
+  [/\bconnection\b/i, "« connection » → « connexion »"],
+  [/\blanguage\b/i, "« language » → « langage »"],
+  [/\boccurence/i, "« occurence » → « occurrence »"],
+  [/\bprofessionel/i, "« professionel » → « professionnel »"],
+  [/\bpersonel\b/i, "« personel » → « personnel »"],
+  [/\baddresse/i, "« addresse » → « adresse »"],
+  [/\baggrandi/i, "« aggrandir » → « agrandir »"],
+  [/\binteressant/i, "« interessant » → « intéressant »"],
+  [/\bdévelopement|\bdévellop/i, "« dévelopement » → « développement »"],
+  [/\bsucceptible/i, "« succeptible » → « susceptible »"],
+  [/\bhydroponnie/i, "« hydroponnie » → « hydroponie »"],
+];
+const ABREGES = /(?:^|[^\p{L}])(?:etc|ex|env|cf|vs|janv|févr|avr|juil|sept|oct|nov|déc|min|max|réf|tél|art|av|apr|p|\d+)$/iu;
+const DOUBLES_PERMIS = new Set(["nous", "vous"]);
+
+export function fautes(texte) {
+  const t = String(texte ?? "").replace(/\*/g, "");
+  const out = [];
+  for (const [re, msg] of FAUTES) if (re.test(t)) out.push(msg);
+  for (const l of t.split("\n")) {
+    if (/\S {2,}\S/.test(l)) out.push("double espace");
+    if (/\s[,.](?!\.)(\s|$)/.test(l)) out.push("espace avant une virgule ou un point");
+    if (/\p{L},(?=\p{L})/u.test(l)) out.push("espace manquante après une virgule");
+    for (const m of l.matchAll(/(\S+?)[.!?…]+\s+(\p{Ll})/gu)) {
+      if (!ABREGES.test(m[1])) {
+        out.push(`majuscule après un point (« ${m[2]}… »)`);
+        break;
+      }
+    }
+    const d = l.match(/(?<!\p{L})(\p{L}{2,})\s+\1(?!\p{L})/iu);
+    if (d && !DOUBLES_PERMIS.has(d[1].toLowerCase())) out.push(`mot répété (« ${d[1]} ${d[1]} »)`);
+  }
+  return [...new Set(out)];
 }
 
 // ---------- Vérifications ----------
 // Renvoie [{ niveau: "erreur" | "attention" | "conseil", texte, diapo? }]
+// contexte = { autres: projets résumés (gestion.resumeListe), mesures: { contraste: { i: ratio }, petits: { i: { taille, car } } } }
 
 const MOTS_ALARME = /\b(attention|urgent|catastrophe|danger|mourir|incroyable|révolution\w*|miracle|meilleur au monde|jamais vu)\b/i;
 const SIGLES = new Set(["EC", "PH", "IOT", "CO2", "CO₂", "LED", "IA", "UV", "PPM", "DIY", "NFT", "DWC", "HG"]);
 
-export function verifier(projet, debordements = new Set()) {
+const MARQUE = new Set(["hydrogrow", "hydrogrowfr", "hydroponie"]);
+const CHAMPS_TEXTE = new Set(["texte", "zone"]);
+const virgule = (x) => String(x.toFixed(1)).replace(".", ",");
+
+export function verifier(projet, debordements = new Set(), contexte = {}) {
+  const { autres = [], mesures = {} } = contexte;
   const out = [];
   const add = (niveau, texte, diapo) => out.push({ niveau, texte, diapo });
   const n = projet.diapos.length;
@@ -258,8 +329,29 @@ export function verifier(projet, debordements = new Set()) {
     const capitales = (tout.match(/\b[A-ZÀ-Ý]{4,}\b/g) ?? []).filter((m) => !SIGLES.has(m));
     if (capitales.length) add("attention", `Mot en capitales (« ${capitales[0]} ») : on ne crie pas.`, k);
     if ((c.texte ?? "").length > 260) add("conseil", "Texte un peu long pour une diapo : gardez le détail pour la légende.", k);
-    if ("image" in (MODELES[d.modele]?.champs.reduce((o, f) => ((o[f.id] = 1), o), {}) ?? {}) && !c.image) add("erreur", "Aucune photo choisie.", k);
+    const champsModele = MODELES[d.modele]?.champs ?? [];
+    if (champsModele.some((f) => f.type === "image" && !f.facultatif && !c[f.id])) add("erreur", "Aucune photo choisie.", k);
     if (!d.alt) add("conseil", "Texte alternatif manquant (accessibilité).", k);
+    // Chiffre sans source (LEG-04)
+    if (d.modele === "chiffre" && String(c.chiffre ?? "").trim() && !String(c.source ?? "").trim())
+      add("attention", `Chiffre sans source : indiquez d'où vient « ${String(c.chiffre).replace(/\*/g, "")} » (relevés, étude, fiche technique).`, k);
+    if (d.modele === "graphique" && !String(c.source ?? "").trim()) add("conseil", "Graphique sans source : précisez d'où viennent les valeurs.", k);
+    if (d.modele === "mythe" && /\d/.test(String(c.realite ?? "")) && !String(c.source ?? "").trim()) add("conseil", "La réalité cite un chiffre : ajoutez une source.", k);
+    if (d.modele === "sondage") {
+      const nb = String(c.options ?? "").split("\n").filter((x) => x.trim()).length;
+      if (nb < 2 || nb > 4) add("attention", `Un sondage Instagram propose 2 à 4 réponses (${nb} ici).`, k);
+      if (projet.format !== "story" && c.affichage !== "boutons") add("conseil", "Le sticker Sondage n'existe qu'en story : passez en format story, ou choisissez « Réponses dessinées ».", k);
+    }
+    // Orthographe locale (LEG-03)
+    const ortho = champsModele.filter((f) => CHAMPS_TEXTE.has(f.type) && !["valeurs", "plage", "echelle", "unite"].includes(f.id)).flatMap((f) => fautes(c[f.id]));
+    if (ortho.length) add("conseil", `Orthographe ou typographie : ${[...new Set(ortho)].slice(0, 3).join(" ; ")}.`, k);
+    // Contraste sur photo et texte trop petit pour un téléphone (mesurés sur le rendu, LEG-03)
+    const ratio = mesures.contraste?.[i];
+    if (ratio != null && ratio < 3) add("attention", `Texte peu lisible sur la photo (contraste ${virgule(ratio)}:1) : voile plus fort, autre cadrage ou autre photo.`, k);
+    else if (ratio != null && ratio < 4.5) add("conseil", `Contraste juste sur la photo (${virgule(ratio)}:1, 4,5 conseillé) : essayez le voile « Fort » ou un autre cadrage.`, k);
+    const petit = mesures.petits?.[i];
+    if (petit?.taille && petit.taille < 24) add("attention", `Texte trop petit sur mobile : ${Math.round(petit.taille)} px, soit environ ${Math.round(petit.taille * 0.36)} px sur un téléphone.`, k);
+    if (petit?.car > 320) add("conseil", `Beaucoup de petit texte (${petit.car} caractères) : sur un téléphone, gardez le détail pour la légende.`, k);
   });
 
   if (n > 1 && projet.diapos[n - 1]?.modele !== "fin") add("conseil", "Terminez le carrousel par une diapo « Fin » avec un appel à l'action.");
@@ -276,5 +368,28 @@ export function verifier(projet, debordements = new Set()) {
   if (/#\w/.test(texte)) add("conseil", "Des hashtags sont écrits dans le texte : placez-les dans la liste dédiée.");
   if (/!{2,}/.test(texte)) add("attention", "Légende : ponctuation appuyée (« !! »), le ton HydroGrow reste calme.");
   if (MOTS_ALARME.test(texte)) add("attention", `Légende : mot à éviter (« ${texte.match(MOTS_ALARME)[0]} »).`);
+  const orthoLeg = fautes(texte);
+  if (orthoLeg.length) add("conseil", `Légende, orthographe ou typographie : ${orthoLeg.slice(0, 3).join(" ; ")}.`);
+  const acc = accroche(texte);
+  if (acc.length > 125) add("conseil", `L'accroche (premier paragraphe) fait ${acc.length} caractères : seuls 125 s'affichent avant « plus ».`);
+
+  // Hashtags répétés d'un post à l'autre (LEG-02)
+  const recents = autres
+    .filter((a) => a.slug !== projet.slug && a.origine !== projet.slug && projet.origine !== a.slug && (a.hashtags ?? []).length)
+    .sort((a, b) => (b.date || b.modifie || "").localeCompare(a.date || a.modifie || ""))
+    .slice(0, 5);
+  const cle = (l) => [...l].map((t) => t.toLowerCase()).sort().join(" ");
+  const identique = tags.length > 1 && recents.find((a) => cle(a.hashtags) === cle(tags));
+  if (identique) add("attention", `Mêmes hashtags que « ${identique.titre} » : variez-les d'un post à l'autre.`);
+  else if (recents.length >= 3) {
+    const uses = tags
+      .filter((t) => !MARQUE.has(t.toLowerCase()))
+      .map((t) => [t, recents.filter((a) => a.hashtags.some((h) => h.toLowerCase() === t.toLowerCase())).length])
+      .filter(([, nb]) => nb >= 3);
+    if (uses.length) add("conseil", `Hashtag${uses.length > 1 ? "s" : ""} déjà très utilisé${uses.length > 1 ? "s" : ""} : ${uses.map(([t, nb]) => `#${t} (${nb} des ${recents.length} derniers posts)`).join(", ")}.`);
+  }
+  // Sujet trop proche d'un autre post (LEG-03)
+  const proche = sujetsProches(projet, autres)[0];
+  if (proche) add("conseil", `Sujet proche de « ${proche.titre} »${proche.date ? ` (${proche.date})` : ""} : mots en commun ${proche.communs.slice(0, 4).join(", ")}. Changez d'angle ou espacez les publications.`);
   return out;
 }

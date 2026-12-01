@@ -1,59 +1,29 @@
-import { FORMATS, ICONES, MODELES, nouvelId, rendreDiapo, valeursParDefaut } from "./modeles.js";
-import { chargerMarque } from "./marque.js";
-import { APPELS, EXEMPLE_PLAN, HASHTAGS, altAuto, depuisArticle, depuisPlan, diapo, legendeDepuisDiapos, verifier } from "./auto.js";
+import { FORMATS, ICONES, MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
+import { APPELS, EXEMPLE_PLAN, HASHTAGS, accroche, altAuto, depuisArticle, depuisPlan, diapo, legendeDepuisDiapos, remplacerAccroche, verifier } from "./auto.js";
 import { appliquer, assurerIds, difference } from "./operations.js";
+import { CONTENUS, TRIS, ajouterJours, aujourdhui, decliner, episodeSuivant, filtrerProjets, lundi, planning, remplirNumero, trierProjets } from "./gestion.js";
+import { mesurer } from "./mesures.js";
+import { apercuInstagram } from "./apercu-ig.js";
+import { $, $$, api, dateCourte, envoyer, esc, fermerModale, marque, ouvrirModale, slugifier, svgIcone, toast, vignette } from "./outils.js";
 
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const svgIcone = (cle) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES[cle] ?? ""}</svg>`;
-
-const marque = await chargerMarque();
 let projet = null;
 let courant = 0;
 let debordements = new Set();
+let mesuresDiapos = {};
 let historique = [], futur = [], dernierInstantane = 0;
+let autresProjets = []; // résumés de tous les projets (hashtags récents, sujets proches, déclinaisons)
+let blocs = [], groupes = []; // favoris de légende (LEG-02)
 
-// ---------- Utilitaires ----------
-
-function toast(texte, action = null, duree = 2400) {
-  const t = $("#toast");
-  t.innerHTML = `<span>${esc(texte)}</span>${action ? `<button class="btn">${esc(action.libelle)}</button>` : ""}`;
-  if (action) $("button", t).onclick = () => ((t.hidden = true), action.fn());
-  t.hidden = false;
-  clearTimeout(toast.t);
-  toast.t = setTimeout(() => (t.hidden = true), duree);
-}
-
-async function api(chemin, options = {}) {
-  const r = await fetch(`/api/${chemin}`, { cache: "no-store", ...options });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.erreur ?? `Erreur ${r.status}`);
-  return data;
-}
-
-const ctxDiapo = (p, i) => ({ ...marque, format: p.format ?? "portrait", pied: p.pied ?? "pagination", site: p.site ?? "hydrogrow.fr", page: i + 1, total: p.diapos.length });
-
-// Vignette : la diapo à taille réelle, réduite par transform
-function vignette(p, i, largeur) {
-  const f = FORMATS[p.format ?? "portrait"];
-  const s = largeur / f.l;
-  return `<div class="vignette" style="width:${largeur}px;height:${Math.round(f.h * s)}px"><div class="echelle" style="transform:scale(${s})">${rendreDiapo(p.diapos[i], ctxDiapo(p, i))}</div></div>`;
-}
-
-function ouvrirModale(titre, html, { large = true } = {}) {
-  const m = $("#modale");
-  $("#modale-titre").textContent = titre;
-  $("#modale-corps").innerHTML = html;
-  m.style.width = large ? "" : "min(560px, calc(100vw - 48px))";
-  if (!m.open) m.showModal();
-  return $("#modale-corps");
-}
-const fermerModale = () => $("#modale").close();
 $("#modale").addEventListener("click", (e) => { if (e.target.id === "modale") fermerModale(); });
 
-function slugifier(s) {
-  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(.{0,50})(-.*)?$/, "$1") || "post";
+const lireLocal = (k, d) => { try { return localStorage.getItem(`studio-${k}`) ?? d; } catch { return d; } };
+const ecrireLocal = (k, v) => { try { localStorage.setItem(`studio-${k}`, v); } catch {} };
+
+async function chargerAutres() {
+  autresProjets = await api("projets").catch(() => autresProjets);
+}
+async function chargerFavoris() {
+  [blocs, groupes] = await Promise.all([api("collections/blocs"), api("collections/groupes")]).catch(() => [blocs, groupes]);
 }
 
 // ---------- Sauvegarde, synchronisation et historique ----------
@@ -187,6 +157,9 @@ const DESCRIPTION_OP = {
   supprimer: () => "suppression d'une diapo",
   deplacer: () => "déplacement d'une diapo",
   ordre: () => "nouvel ordre des diapos",
+  variantes: (o) => `${(o.valeur ?? []).length} accroche(s) proposée(s)`,
+  demander: (o) => `demande à l'IA (${o.type})`,
+  traiter: () => "demande traitée",
 };
 
 function rendreActivite() {
@@ -237,6 +210,8 @@ function ecouter() {
       journal({ auteur: e.auteur, texte: e.texte });
       return toast(`${nom(e.auteur)} : ${e.texte}`, e.projet && e.projet !== projet?.slug ? { libelle: "Ouvrir", fn: () => ouvrir(e.projet) } : null, 8000);
     }
+    if (e.type === "collection" && e.nom === "series") api("collections/series").then((l) => ((series = l), remplirLiens()), () => {});
+    if (e.type === "collection" && (e.nom === "blocs" || e.nom === "groupes")) chargerFavoris().then(() => projet && !$("#onglet-legende").hidden && rendreLegende());
     if (e.type === "nouveau" && e.auteur !== "humain") {
       journal({ auteur: e.auteur, texte: `a créé le projet « ${e.titre} »` });
       toast(`${nom(e.auteur)} a créé « ${e.titre} »`, { libelle: "Ouvrir", fn: () => ouvrir(e.slug) }, 8000);
@@ -247,7 +222,10 @@ function ecouter() {
       rafraichirAccueil = setTimeout(() => !projet && !$("#accueil").hidden && accueil(), 300);
       return;
     }
-    if (e.slug !== projet.slug) return;
+    if (e.slug !== projet.slug) {
+      if (e.type === "projet" || e.type === "nouveau" || e.type === "supprime") (clearTimeout(rafraichirAccueil), (rafraichirAccueil = setTimeout(() => chargerAutres().then(remplirLiens), 500)));
+      return;
+    }
     if (e.type === "supprime") {
       toast("Ce projet a été supprimé ailleurs.");
       projet = null;
@@ -268,10 +246,12 @@ function ecouter() {
   };
 }
 
-// ---------- Accueil ----------
+// ---------- Accueil : recherche, grille, calendrier, banque d'idées ----------
 
-let filtreStatut = "tous";
 const STATUTS = { idee: "Idée", brouillon: "Brouillon", pret: "Prêt", publie: "Publié" };
+const ABREV = { portrait: "4:5", carre: "1:1", story: "Story" };
+const vue = { mode: lireLocal("vue", "liste"), cal: lireLocal("cal", "mois"), ref: aujourdhui(), q: "", statut: "tous", format: "tous", hashtag: "", serie: "toutes", tri: lireLocal("tri", "date") };
+let listeAccueil = [], series = [], idees = [], reglagesStudio = { rythme: 2 };
 
 async function accueil() {
   if (projet) await sauver();
@@ -284,15 +264,22 @@ async function accueil() {
   $('[data-action="exporter"]').hidden = true;
   $("#etat").textContent = "";
   const el = $("#accueil");
-  if (el.hidden || !el.innerHTML.trim()) el.innerHTML = `<p class="charge">Chargement des projets…</p>`;
+  if (!$("#resultats", el)) el.innerHTML = `<p class="charge">Chargement des projets…</p>`;
   el.hidden = false;
   signalerPlusTard();
   rendrePresences();
-  const liste = await api("projets");
-  liste.sort((a, b) => (b.date || "9999").localeCompare(a.date || "9999") || a.slug.localeCompare(b.slug, "fr", { numeric: true }));
-  const visibles = liste.filter((p) => filtreStatut === "tous" || p.statut === filtreStatut);
+  [listeAccueil, series, idees, reglagesStudio] = await Promise.all([api("projets"), api("collections/series"), api("collections/idees"), api("reglages")]);
+  autresProjets = listeAccueil;
+  if (projet) return; // un projet a été ouvert entre-temps
+  if (!$("#resultats", el)) construireAccueil();
+  rendreFiltres();
+  rendreResultats();
+  rendreIdees();
+}
+
+function construireAccueil() {
   const ic = (k) => `<span class="ic">${svgIcone(k)}</span>`;
-  el.innerHTML = `
+  $("#accueil").innerHTML = `
     <div class="accueil-tete"><div><h1>Vos publications, <i>dans la charte</i>.</h1>
     <p>Choisissez un point de départ. Le studio applique les couleurs, les polices et les marges HydroGrow, vérifie le ton et exporte les images prêtes à publier.</p></div></div>
     <div class="creer">
@@ -301,29 +288,241 @@ async function accueil() {
       <button data-creer="carrousel">${ic("cube")}<b>Carrousel vierge</b><span>Couverture, une fiche et une fin, à remplir.</span></button>
       <button data-creer="unique">${ic("soleil")}<b>Post unique</b><span>Une seule image : annonce, photo, chiffre clé.</span></button>
       <button data-creer="story">${ic("wifi")}<b>Story</b><span>Format 1080 × 1920 avec les zones sûres d'Instagram.</span></button>
+      <button data-creer="serie">${ic("calendrier")}<b>Épisode de série</b><span>« Le chiffre de la semaine », « Coulisses »… numérotés tout seuls.</span></button>
     </div>
-    <div class="filtres"><h2>Projets (${liste.length})</h2>${["tous", ...Object.keys(STATUTS)]
-      .map((s) => `<button class="puce" data-filtre="${s}" aria-pressed="${s === filtreStatut}">${s === "tous" ? "Tous" : STATUTS[s]}</button>`)
-      .join("")}</div>
-    ${visibles.length ? `<div class="projets">${visibles
-      .map((p) => {
-        const mini = p.apercu ? vignette({ format: p.format, pied: "aucun", diapos: [p.apercu] }, 0, 200).replace('class="vignette"', 'class="vignette" style="width:100%"') : "";
-        return `<article class="projet" data-ouvrir="${p.slug}">${mini}<div class="projet-info"><b>${esc(p.titre)}</b><div class="projet-meta"><span class="statut statut-${p.statut}">${STATUTS[p.statut] ?? p.statut}</span><span>${p.diapos} diapo${p.diapos > 1 ? "s" : ""}</span>${p.date ? `<span>${new Date(p.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}</span>` : ""}</div></div></article>`;
-      })
-      .join("")}</div>` : `<p class="vide">Aucun projet${filtreStatut !== "tous" ? " avec ce statut" : ""}.</p>`}`;
-  // Les vignettes de l'accueil s'adaptent à la largeur de la carte
-  for (const v of $$(".projet .vignette", el)) {
+    <div class="accueil-corps">
+      <section class="accueil-principal">
+        <div class="filtres">
+          <h2>Projets <span id="nb-projets" class="compte"></span></h2>
+          <div class="vues"><button class="puce" data-vue="liste">Grille</button><button class="puce" data-vue="calendrier">Calendrier</button></div>
+        </div>
+        <div class="recherche">
+          <input id="recherche" type="search" placeholder="Rechercher un titre, un texte, un #hashtag…" value="${esc(vue.q)}" aria-label="Rechercher">
+          <select id="f-format" aria-label="Format"><option value="tous">Tous formats</option>${Object.entries(FORMATS).map(([k, f]) => `<option value="${k}">${f.nom.split(" · ")[0]}</option>`).join("")}</select>
+          <select id="f-hashtag" aria-label="Hashtag"></select>
+          <select id="f-serie" aria-label="Série"></select>
+          <select id="f-tri" aria-label="Tri">${Object.entries(TRIS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select>
+        </div>
+        <div class="filtres statuts">${["tous", ...Object.keys(STATUTS)].map((s) => `<button class="puce" data-filtre="${s}">${s === "tous" ? "Tous" : STATUTS[s]}</button>`).join("")}</div>
+        <div id="resultats"></div>
+      </section>
+      <aside id="idees" class="panneau-idees"></aside>
+    </div>`;
+  $("#f-format").value = vue.format;
+  $("#f-tri").value = vue.tri;
+}
+
+function rendreFiltres() {
+  const tags = [...new Set(listeAccueil.flatMap((p) => p.hashtags ?? []))].sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+  $("#f-hashtag").innerHTML = `<option value="">Tous hashtags</option>${tags.map((t) => `<option value="${esc(t)}">#${esc(t)}</option>`).join("")}`;
+  $("#f-hashtag").value = tags.includes(vue.hashtag) ? vue.hashtag : "";
+  $("#f-serie").innerHTML = `<option value="toutes">Toutes séries</option>${series.map((s) => `<option value="${esc(s.id)}">${esc(s.nom)}</option>`).join("")}`;
+  $("#f-serie").value = series.some((s) => s.id === vue.serie) ? vue.serie : "toutes";
+  $("#f-serie").hidden = !series.length;
+}
+
+function rendreResultats() {
+  const r = $("#resultats");
+  if (!r) return;
+  const visibles = trierProjets(filtrerProjets(listeAccueil, vue), vue.tri);
+  $("#nb-projets").textContent = visibles.length === listeAccueil.length ? `(${listeAccueil.length})` : `(${visibles.length} sur ${listeAccueil.length})`;
+  $$("[data-vue]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.vue === vue.mode));
+  $$("[data-filtre]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.filtre === vue.statut));
+  $("#f-tri").disabled = vue.mode === "calendrier";
+  r.innerHTML = vue.mode === "calendrier" ? calendrierHtml(visibles) : grilleHtml(visibles);
+  // Les vignettes de la grille s'adaptent à la largeur de la carte
+  for (const v of $$(".projet .vignette", r)) {
     const w = v.getBoundingClientRect().width;
-    const e = v.firstElementChild;
-    const f = FORMATS[liste.find((p) => p.slug === v.closest(".projet").dataset.ouvrir).format ?? "portrait"];
-    e.style.transform = `scale(${w / f.l})`;
+    const f = FORMATS[listeAccueil.find((p) => p.slug === v.closest(".projet").dataset.ouvrir)?.format ?? "portrait"];
+    v.firstElementChild.style.transform = `scale(${w / f.l})`;
     v.style.height = `${(w / f.l) * f.h}px`;
   }
 }
 
+const miniature = (p, larg) => (p.apercu ? vignette({ format: p.format, pied: "aucun", diapos: [p.apercu] }, 0, larg) : "");
+
+function grilleHtml(visibles) {
+  if (!visibles.length) return `<p class="vide">Aucun projet${listeAccueil.length ? " ne correspond à ces critères" : ""}.</p>`;
+  const nomSerie = (id) => series.find((s) => s.id === id)?.nom ?? id;
+  return `<div class="projets">${visibles
+    .map((p) => `<article class="projet" data-ouvrir="${p.slug}">${miniature(p, 200).replace('class="vignette"', 'class="vignette" style="width:100%"')}<div class="projet-info"><b>${esc(p.titre)}</b><div class="projet-meta"><span class="statut statut-${p.statut}">${STATUTS[p.statut] ?? p.statut}</span><span>${ABREV[p.format] ?? ""} · ${p.diapos} diapo${p.diapos > 1 ? "s" : ""}</span>${p.date ? `<span>${dateCourte(p.date)}</span>` : ""}</div>${p.serie || p.origine || p.demandes ? `<div class="projet-meta">${p.serie ? `<span class="etiquette-serie">${esc(nomSerie(p.serie))}${p.numero ? ` · n°${p.numero}` : ""}</span>` : ""}${p.origine ? `<span>Déclinaison</span>` : ""}${p.demandes ? `<span class="etiquette-ia">Demande à l'IA</span>` : ""}</div>` : ""}</div></article>`)
+    .join("")}</div>`;
+}
+
+// ---------- Calendrier éditorial (GES-01) ----------
+
+function bornesCalendrier() {
+  if (vue.cal === "semaine") {
+    const debut = lundi(vue.ref);
+    return { debut, fin: ajouterJours(debut, 6), titre: `Semaine du ${dateCourte(debut, { day: "numeric", month: "long" })} au ${dateCourte(ajouterJours(debut, 6), { day: "numeric", month: "long", year: "numeric" })}` };
+  }
+  const [y, m] = vue.ref.split("-").map(Number);
+  const premier = `${y}-${String(m).padStart(2, "0")}-01`;
+  const suivant = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`;
+  const titre = dateCourte(premier, { month: "long", year: "numeric" });
+  return { debut: lundi(premier), fin: ajouterJours(lundi(ajouterJours(suivant, -1)), 6), mois: premier.slice(0, 7), titre: titre.charAt(0).toUpperCase() + titre.slice(1) };
+}
+
+function calendrierHtml(visibles) {
+  const b = bornesCalendrier();
+  const rythme = reglagesStudio.rythme ?? 2;
+  const plan = planning(listeAccueil, { debut: b.debut, fin: b.fin, rythme });
+  const auj = aujourdhui();
+  const parJour = new Map();
+  for (const p of visibles.filter((x) => x.date)) parJour.set(p.date, [...(parJour.get(p.date) ?? []), p]);
+  const sansDate = visibles.filter((p) => !p.date);
+  const grand = vue.cal === "semaine";
+  const puce = (p) =>
+    `<div class="puce-cal statut-${p.statut}" draggable="true" data-ouvrir="${p.slug}" data-glisser="${p.slug}" title="${esc(p.titre)} · ${STATUTS[p.statut] ?? ""}">${grand ? miniature(p, 96) : ""}<span><i>${ABREV[p.format] ?? ""}</i>${esc(p.titre)}</span></div>`;
+  const silences = plan.silences.filter((x) => x.au >= auj);
+  return `
+    <div class="cal-tete">
+      <div class="cal-nav"><button class="btn icone" data-cal-nav="-1" title="Précédent">‹</button><button class="btn" data-cal-nav="0">Aujourd'hui</button><button class="btn icone" data-cal-nav="1" title="Suivant">›</button><h3>${esc(b.titre)}</h3></div>
+      <div class="cal-modes"><button class="puce" data-cal="mois" aria-pressed="${vue.cal === "mois"}">Mois</button><button class="puce" data-cal="semaine" aria-pressed="${vue.cal === "semaine"}">Semaine</button>
+        <label class="rythme">Objectif <input id="rythme" type="number" min="0" max="14" value="${rythme}"> post${rythme > 1 ? "s" : ""} par semaine</label></div>
+    </div>
+    ${silences.length ? `<p class="cal-alerte">${silences.map((x) => `Rien de prévu du ${dateCourte(x.du, { day: "numeric", month: "long" })} au ${dateCourte(x.au, { day: "numeric", month: "long" })} (${x.jours} jours).`).join(" ")}</p>` : ""}
+    <div class="cal cal-${vue.cal}">
+      <div class="cal-ligne cal-noms">${["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map((j) => `<span>${j}</span>`).join("")}<span>Semaine</span></div>
+      ${plan.semaines
+        .map((sm) => {
+          const trou = sm.n < rythme && sm.fin >= auj;
+          return `<div class="cal-ligne${trou ? " trou" : ""}">${[0, 1, 2, 3, 4, 5, 6]
+            .map((k) => {
+              const d = ajouterJours(sm.debut, k);
+              const cls = [b.mois && !d.startsWith(b.mois) ? "hors" : "", d === auj ? "auj" : "", d < auj ? "passe" : ""].filter(Boolean).join(" ");
+              return `<div class="jour ${cls}" data-date="${d}"><span class="jour-num">${Number(d.slice(8))}${d.endsWith("-01") || (grand && k === 0) ? ` ${dateCourte(d, { month: "short" })}` : ""}</span>${(parJour.get(d) ?? []).map(puce).join("")}</div>`;
+            })
+            .join("")}<div class="cal-bilan"><span><b>${sm.n}</b> / ${rythme}</span>${trou ? `<small>Il manque ${sm.n === 0 && rythme > 1 ? `${rythme} posts` : `${rythme - sm.n} post${rythme - sm.n > 1 ? "s" : ""}`}</small>` : ""}</div></div>`;
+        })
+        .join("")}
+    </div>
+    <div class="sans-date" data-date="">
+      <h3>Sans date <span class="compte">(${sansDate.length})</span></h3>
+      <p>Glissez un projet sur un jour pour le planifier, ou ici pour retirer sa date.</p>
+      <div class="puces">${sansDate.map(puce).join("")}</div>
+    </div>`;
+}
+
+async function replanifier(slug, date) {
+  const p = listeAccueil.find((x) => x.slug === slug);
+  if (!p || p.date === date) return;
+  const avant = p.date;
+  p.date = date;
+  rendreResultats();
+  try {
+    await envoyer(`projets/${slug}/operations`, "POST", { ops: [{ op: "projet", champ: "date", valeur: date }], source: CLIENT, message: date ? `Publication prévue le ${date}.` : "Date de publication retirée." });
+    toast(date ? `« ${p.titre} » prévu le ${dateCourte(date, { weekday: "long", day: "numeric", month: "long" })}` : `« ${p.titre} » n'a plus de date`);
+  } catch (e) {
+    p.date = avant;
+    rendreResultats();
+    toast(e.message);
+  }
+}
+
+// ---------- Banque d'idées (GES-05) ----------
+
+function rendreIdees() {
+  const el = $("#idees");
+  if (!el) return;
+  const focus = document.activeElement?.id === "idee-nouvelle" ? $("#idee-nouvelle").value : null;
+  el.innerHTML = `
+    <div class="idees-tete"><h2>Banque d'idées</h2><span class="compte">${idees.length || ""}</span></div>
+    <p class="aide-onglet">Notez un sujet en une ligne. Vous le transformerez en brouillon quand vous aurez le temps.</p>
+    <input id="idee-nouvelle" placeholder="Une idée de post, puis Entrée" maxlength="200" aria-label="Nouvelle idée">
+    ${idees.length ? `<ul class="liste-idees">${[...idees]
+      .reverse()
+      .map((i) => `<li data-idee="${esc(i.id)}"><p contenteditable="plaintext-only" spellcheck="true" data-idee-texte>${esc(i.texte)}</p>${i.note ? `<small class="note">${esc(i.note)}</small>` : ""}<div class="idee-pied"><small>${dateCourte(String(i.cree ?? "").slice(0, 10), { day: "numeric", month: "short" })}${i.par && i.par !== "humain" ? ` · ${esc(i.par)}` : ""}</small><span><button class="btn lien" data-transformer="carrousel" title="Créer un carrousel à partir de cette idée">Carrousel</button><button class="btn lien" data-transformer="plan" title="Écrire le plan de ce post">Plan</button><button class="btn lien" data-transformer="story" title="Créer une story">Story</button><button class="btn lien" data-supprimer-idee title="Supprimer l'idée">✕</button></span></div></li>`)
+      .join("")}</ul>` : `<p class="vide petit">Aucune idée notée pour l'instant.</p>`}`;
+  if (focus != null) {
+    $("#idee-nouvelle").value = focus;
+    $("#idee-nouvelle").focus();
+  }
+}
+
+async function transformerIdee(id, mode) {
+  const idee = idees.find((x) => x.id === id);
+  if (!idee) return;
+  if (mode === "plan")
+    return editerPlan(null, {
+      texte: `# ${idee.texte}\n${idee.note ? `${idee.note}\n` : ""}---\n## Premier point\nCe qu'il faut retenir, en une phrase.\n---\n! À retenir\n[hydrogrow.fr]`,
+      titre: idee.texte,
+      apres: () => api(`collections/idees/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    });
+  try {
+    const p = await envoyer("transformer-idee", "POST", { id, mode: mode === "story" ? "vierge" : "carrousel", format: mode === "story" ? "story" : undefined, source: CLIENT });
+    await ouvrir(p.slug);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+// ---------- Séries (CRE-05) ----------
+
+async function fenetreSeries() {
+  const corps = ouvrirModale("Épisode de série", `<p class="charge">Chargement…</p>`, { large: false });
+  const afficher = async () => {
+    const [ss, liste] = await Promise.all([api("collections/series"), api("projets")]);
+    corps.innerHTML = `${ss.length ? `<p class="aide-plan">Chaque épisode reprend le modèle de la série ; « {n} » y devient son numéro.</p><ul class="liste-series">${ss
+      .map((sr) => {
+        const n = episodeSuivant(sr, liste);
+        const nb = liste.filter((p) => p.serie === sr.id).length;
+        return `<li><div><b>${esc(sr.nom)}</b><small>${nb} épisode${nb > 1 ? "s" : ""} · prochain : « ${esc(remplirNumero(sr.titre, n))} »</small></div><button class="btn principal" data-episode="${esc(sr.id)}">Créer le n°${n}</button><button class="btn lien" data-supprimer-serie="${esc(sr.id)}" title="Supprimer la série (les épisodes restent)">✕</button></li>`;
+      })
+      .join("")}</ul>` : `<p class="vide">Aucune série pour l'instant.</p>`}
+      <p class="aide-plan">Pour créer une série, ouvrez un post réussi et cliquez sur « Série… » au-dessus de l'aperçu : il devient le modèle et l'épisode n°1.</p>`;
+  };
+  corps.onclick = async (e) => {
+    const ep = e.target.closest("[data-episode]")?.dataset.episode;
+    const sup = e.target.closest("[data-supprimer-serie]")?.dataset.supprimerSerie;
+    try {
+      if (ep) {
+        corps.onclick = null;
+        const p = await envoyer("episode", "POST", { serie: ep, source: CLIENT });
+        fermerModale();
+        await ouvrir(p.slug);
+      }
+      if (sup && confirm("Supprimer cette série ? Les épisodes déjà créés restent.")) {
+        await api(`collections/series/${encodeURIComponent(sup)}`, { method: "DELETE" });
+        await afficher();
+      }
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+  await afficher();
+}
+
+// ---------- Événements de l'accueil ----------
+
 $("#accueil").addEventListener("click", async (e) => {
   const f = e.target.closest("[data-filtre]");
-  if (f) return (filtreStatut = f.dataset.filtre), accueil();
+  if (f) return (vue.statut = f.dataset.filtre), rendreResultats();
+  const v = e.target.closest("[data-vue]");
+  if (v) return (vue.mode = v.dataset.vue), ecrireLocal("vue", vue.mode), rendreResultats();
+  const cm = e.target.closest("[data-cal]");
+  if (cm) return (vue.cal = cm.dataset.cal), ecrireLocal("cal", vue.cal), rendreResultats();
+  const nav = e.target.closest("[data-cal-nav]");
+  if (nav) {
+    const d = Number(nav.dataset.calNav);
+    if (!d) vue.ref = aujourdhui();
+    else if (vue.cal === "semaine") vue.ref = ajouterJours(vue.ref, 7 * d);
+    else {
+      const [y, m] = vue.ref.split("-").map(Number);
+      const k = y * 12 + (m - 1) + d;
+      vue.ref = `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, "0")}-01`;
+    }
+    return rendreResultats();
+  }
+  const idee = e.target.closest("[data-idee]")?.dataset.idee;
+  const tr = e.target.closest("[data-transformer]")?.dataset.transformer;
+  if (idee && tr) return transformerIdee(idee, tr);
+  if (idee && e.target.closest("[data-supprimer-idee]")) {
+    const ancienne = idees.find((x) => x.id === idee);
+    await api(`collections/idees/${encodeURIComponent(idee)}`, { method: "DELETE" });
+    return toast("Idée supprimée", { libelle: "Annuler", fn: () => envoyer("collections/idees", "POST", ancienne) }, 6000);
+  }
+  if (e.target.closest("[data-idee-texte]")) return;
   const o = e.target.closest("[data-ouvrir]");
   if (o) return ouvrir(o.dataset.ouvrir);
   const c = e.target.closest("[data-creer]");
@@ -331,12 +530,71 @@ $("#accueil").addEventListener("click", async (e) => {
   const type = c.dataset.creer;
   if (type === "article") return choisirArticle();
   if (type === "plan") return editerPlan(null);
+  if (type === "serie") return fenetreSeries();
   if (type === "carrousel")
     return creer({ titre: "Nouveau carrousel", diapos: [diapo("couverture-photo"), diapo("fiche"), diapo("fin")] });
   if (type === "unique") return creer({ titre: "Nouveau post", pied: "site", diapos: [diapo("couverture", { sur: "", logoHaut: false })] });
   if (type === "story")
     return creer({ titre: "Nouvelle story", format: "story", pied: "logo", diapos: [diapo("couverture", { alignement: "centre", cercles: "centre", logoHaut: false })] });
 });
+
+$("#accueil").addEventListener("input", (e) => {
+  if (e.target.id === "recherche") (vue.q = e.target.value), rendreResultats();
+});
+$("#accueil").addEventListener("change", async (e) => {
+  const t = e.target;
+  if (t.id === "f-format") vue.format = t.value;
+  if (t.id === "f-hashtag") vue.hashtag = t.value;
+  if (t.id === "f-serie") vue.serie = t.value;
+  if (t.id === "f-tri") (vue.tri = t.value), ecrireLocal("tri", t.value);
+  if (t.id === "rythme") reglagesStudio = await envoyer("reglages", "PUT", { rythme: Number(t.value) }).catch(() => reglagesStudio);
+  if (["f-format", "f-hashtag", "f-serie", "f-tri", "rythme"].includes(t.id)) rendreResultats();
+});
+$("#accueil").addEventListener("keydown", async (e) => {
+  if (e.target.id === "idee-nouvelle" && e.key === "Enter") {
+    const texte = e.target.value.trim();
+    if (!texte) return;
+    e.target.value = "";
+    idees.push({ id: "_", texte, cree: new Date().toISOString() });
+    rendreIdees();
+    await envoyer("collections/idees", "POST", { texte }).catch((err) => toast(err.message));
+  }
+  if (e.target.matches("[data-idee-texte]") && e.key === "Enter") (e.preventDefault(), e.target.blur());
+});
+$("#accueil").addEventListener("focusout", (e) => {
+  if (!e.target.matches("[data-idee-texte]")) return;
+  const id = e.target.closest("[data-idee]").dataset.idee;
+  const texte = e.target.textContent.replace(/\s+/g, " ").trim();
+  const i = idees.find((x) => x.id === id);
+  if (!i || !texte || texte === i.texte) return (e.target.textContent = i?.texte ?? "");
+  i.texte = texte;
+  envoyer(`collections/idees/${encodeURIComponent(id)}`, "PUT", { texte }).catch((err) => toast(err.message));
+});
+// Glisser un projet sur un jour du calendrier pour le replanifier
+$("#accueil").addEventListener("dragstart", (e) => {
+  const g = e.target.closest?.("[data-glisser]");
+  if (!g) return;
+  e.dataTransfer.setData("text/x-projet", g.dataset.glisser);
+  e.dataTransfer.effectAllowed = "move";
+  g.classList.add("glisse");
+});
+$("#accueil").addEventListener("dragover", (e) => {
+  const j = e.target.closest("[data-date]");
+  if (!j || !e.dataTransfer.types.includes("text/x-projet")) return;
+  e.preventDefault();
+  $$(".survol", $("#accueil")).forEach((x) => x !== j && x.classList.remove("survol"));
+  j.classList.add("survol");
+});
+$("#accueil").addEventListener("dragleave", (e) => e.target.closest?.("[data-date]")?.classList.remove("survol"));
+$("#accueil").addEventListener("drop", (e) => {
+  const j = e.target.closest("[data-date]");
+  const slug = e.dataTransfer.getData("text/x-projet");
+  if (!j || !slug) return;
+  e.preventDefault();
+  j.classList.remove("survol");
+  replanifier(slug, j.dataset.date);
+});
+$("#accueil").addEventListener("dragend", () => $$(".glisse, .survol", $("#accueil")).forEach((x) => x.classList.remove("glisse", "survol")));
 
 async function creer(base) {
   const liste = await api("projets");
@@ -379,10 +637,10 @@ async function choisirArticle() {
 
 // ---------- Plan écrit ----------
 
-function editerPlan(cible) {
+function editerPlan(cible, { texte = EXEMPLE_PLAN, titre = "", apres = null } = {}) {
   const corps = ouvrirModale(cible ? "Ajouter des diapos depuis un plan" : "Créer depuis un plan écrit", `
     <div class="plan">
-      <div class="champ"><span>Votre plan <em>un bloc par diapo, séparés par ---</em></span><textarea id="plan-texte" spellcheck="true">${esc(EXEMPLE_PLAN)}</textarea></div>
+      <div class="champ"><span>Votre plan <em>un bloc par diapo, séparés par ---</em></span><textarea id="plan-texte" spellcheck="true">${esc(texte)}</textarea></div>
       <div class="aide-plan">
         <p>Écrivez le fond, le studio choisit le modèle de chaque diapo selon ces repères :</p>
         <dl>
@@ -400,7 +658,7 @@ function editerPlan(cible) {
       </div>
     </div>
     <div class="champ"><span>Aperçu <em id="plan-nb"></em></span><div class="apercu-plan" id="plan-apercu"></div></div>
-    <div class="pied-modale">${cible ? "" : `<input id="plan-titre" placeholder="Titre du projet" style="max-width:320px">`}<button class="btn principal" id="plan-ok">${cible ? "Ajouter ces diapos" : "Créer le projet"}</button></div>`);
+    <div class="pied-modale">${cible ? "" : `<input id="plan-titre" placeholder="Titre du projet" style="max-width:320px" value="${esc(titre)}">`}<button class="btn principal" id="plan-ok">${cible ? "Ajouter ces diapos" : "Créer le projet"}</button></div>`);
   const zone = $("#plan-texte", corps);
   const maj = () => {
     const diapos = depuisPlan(zone.value);
@@ -422,7 +680,7 @@ function editerPlan(cible) {
       rafraichir({ inspecteur: true });
     } else {
       const titre = $("#plan-titre", corps).value.trim() || String(diapos[0].champs.titre ?? "Nouveau post").replace(/[*\n]/g, " ").replace(/\s+/g, " ").trim();
-      creer({ titre, diapos });
+      creer({ titre, diapos }).then(() => apres?.());
     }
   };
 }
@@ -433,6 +691,8 @@ async function ouvrir(slug) {
   if (projet) await sauver();
   projet = assurerIds(await api(`projets/${slug}`));
   base = structuredClone(projet);
+  mesuresDiapos = {};
+  chargerAutres().then(() => projet && (rendreVerifications(), remplirLiens()));
   courant = 0;
   historique = [];
   futur = [];
@@ -455,6 +715,19 @@ function remplirEntete() {
   $("#statut").value = projet.statut ?? "brouillon";
   $("#date").value = projet.date ?? "";
   document.title = `${projet.titre} · Studio Instagram`;
+  remplirLiens();
+}
+
+// Série et projet d'origine, au-dessus de l'aperçu
+function remplirLiens() {
+  if (!projet) return;
+  const origine = projet.origine && autresProjets.find((a) => a.slug === projet.origine);
+  const declinaisons = autresProjets.filter((a) => a.origine === projet.slug);
+  $("#liens-projet").innerHTML = [
+    projet.serie ? `<button class="puce" data-action="serie" title="Série">${esc(series.find((x) => x.id === projet.serie)?.nom ?? "Série")}${projet.numero ? ` · n°${projet.numero}` : ""}</button>` : "",
+    projet.origine ? `<button class="puce" data-ouvrir-projet="${esc(projet.origine)}" title="Ouvrir le post d'origine">Déclinaison de « ${esc(origine?.titre ?? projet.origine)} »</button>` : "",
+    ...declinaisons.map((a) => `<button class="puce" data-ouvrir-projet="${esc(a.slug)}" title="Ouvrir la déclinaison">${esc(ABREV[a.format] ?? a.format)} : ${esc(a.titre)}</button>`),
+  ].join("");
 }
 for (const id of ["titre", "format", "pied", "statut", "date"]) {
   $(`#${id}`).addEventListener(id === "titre" ? "input" : "change", (e) => modifier(() => (projet[id] = e.target.value)));
@@ -498,10 +771,25 @@ function rafraichir({ inspecteur = false, entete = false, garderFocus = false } 
   rendreApercu();
   if (inspecteur) rendreInspecteur();
   rendreVerifications();
+  planifierMesures();
   if (!$("#onglet-legende").hidden) (garderFocus ? rendreLegende() : majApercuLegende());
   rendrePresences();
   restaurerFocus(focus);
   signalerPlusTard();
+}
+
+// Contraste sur photo et texte trop petit : mesurés sur les vignettes, un peu après la saisie
+let minuterieMesures;
+function planifierMesures() {
+  clearTimeout(minuterieMesures);
+  minuterieMesures = setTimeout(async () => {
+    if (!projet) return;
+    const slug = projet.slug;
+    const m = await mesurer($$("#liste .hg")).catch(() => null);
+    if (!m || projet?.slug !== slug) return;
+    mesuresDiapos = m;
+    rendreVerifications();
+  }, 700);
 }
 
 function rendreApercu() {
@@ -747,24 +1035,67 @@ async function choisirImage(actuelle, choisir) {
 
 // ---------- Légende ----------
 
+// Nombre d'utilisations de chaque hashtag dans les 5 derniers autres posts
+function usagesHashtags() {
+  const recents = autresProjets
+    .filter((a) => a.slug !== projet.slug && a.origine !== projet.slug && projet.origine !== a.slug && (a.hashtags ?? []).length)
+    .sort((a, b) => (b.date || b.modifie || "").localeCompare(a.date || a.modifie || ""))
+    .slice(0, 5);
+  const n = new Map();
+  for (const a of recents) for (const t of a.hashtags) n.set(t.toLowerCase(), (n.get(t.toLowerCase()) ?? 0) + 1);
+  return { n, total: recents.length };
+}
+
 function rendreLegende() {
   const l = projet.legende;
   const tous = new Set(Object.values(HASHTAGS).flat());
   const perso = l.hashtags.filter((t) => !tous.has(t));
+  const acc = accroche(l.texte);
+  const demande = projet.demandes?.find((d) => d.type === "accroches");
+  const iaLa = presences.some((p) => p.ia);
+  const usages = usagesHashtags();
+  const tag = (t, presse, croix = false) => {
+    const u = usages.n.get(t.toLowerCase());
+    return `<button class="puce" data-tag="${esc(t)}" aria-pressed="${presse}">#${esc(t)}${u ? `<sup title="Utilisé dans ${u} des ${usages.total} derniers posts">${u}</sup>` : ""}${croix ? " ✕" : ""}</button>`;
+  };
   $("#onglet-legende").innerHTML = `
     <div class="ligne-actions"><button class="btn" data-action="legende-auto">Rédiger depuis les diapos</button><button class="btn principal" data-action="copier">Copier la légende</button></div>
-    <label class="champ"><span>Légende <em class="compteurs" id="compteurs"></em></span><textarea id="legende" rows="12">${esc(l.texte)}</textarea>
+    <label class="champ"><span>Légende <em class="compteurs" id="compteurs"></em></span><textarea id="legende" rows="12" spellcheck="true">${esc(l.texte)}</textarea>
     <small>Les 125 premiers caractères s'affichent avant « plus » : l'accroche doit tenir dedans.</small></label>
-    <div class="champ"><span>Appels à l'action</span><div class="puces">${APPELS.map((a, i) => `<button class="puce" data-appel="${i}">${esc(a)}</button>`).join("")}</div></div>
-    <div class="champ"><span>Hashtags <em id="nbtags"></em></span>
-      ${Object.entries(HASHTAGS)
-        .map(([g, ts]) => `<div class="groupe-tags"><h4>${g}</h4><div class="puces">${ts.map((t) => `<button class="puce" data-tag="${t}" aria-pressed="${l.hashtags.includes(t)}">#${t}</button>`).join("")}</div></div>`)
-        .join("")}
-      ${perso.length ? `<div class="groupe-tags"><h4>Ajoutés</h4><div class="puces">${perso.map((t) => `<button class="puce" data-tag="${esc(t)}" aria-pressed="true">#${esc(t)} ✕</button>`).join("")}</div></div>` : ""}
-      <input id="tag-perso" placeholder="Ajouter un hashtag puis Entrée">
+    <div class="champ accroches"><span>Accroches <em class="${acc.length > 125 ? "trop" : ""}">actuelle : ${acc.length} / 125</em></span>
+      ${l.variantes?.length ? `<ul class="variantes">${l.variantes
+        .map((v, i) => `<li class="${v === acc ? "choisie" : ""}"><p>${esc(v)}</p><div><small class="${v.length > 125 ? "trop" : ""}">${v.length} caractères</small>${v === acc ? `<span class="ok">Utilisée</span>` : `<button class="btn lien" data-variante="${i}">Utiliser</button>`}</div></li>`)
+        .join("")}</ul><button class="btn lien" data-action="effacer-variantes">Effacer ces propositions</button>` : ""}
+      ${demande
+        ? `<p class="attente"><span class="charge"></span><span>Demande envoyée à l'IA${demande.consigne ? ` : « ${esc(demande.consigne)} »` : ""}. ${iaLa ? "Elle y répondra à sa prochaine action." : "Aucune IA connectée : demandez à Claude de « traiter les demandes du studio »."}</span><button class="btn lien" data-annuler-demande="${esc(demande.id)}">Annuler</button></p>`
+        : `<div class="demande"><input id="consigne-accroches" placeholder="Consigne facultative : ton, angle, chiffre à mettre en avant…"><button class="btn" data-action="demander-accroches">Demander des accroches à l'IA</button></div>`}
+      <small>L'IA connectée au studio rédige plusieurs débuts de légende ; vous comparez et choisissez. « Utiliser » remplace le premier paragraphe.</small>
     </div>
-    <div class="champ"><span>Aperçu</span><div class="ig" id="ig"></div></div>`;
+    <div class="champ"><span>Appels à l'action</span><div class="puces">${APPELS.map((a, i) => `<button class="puce" data-appel="${i}">${esc(a)}</button>`).join("")}</div></div>
+    <div class="champ"><span>Mes blocs <em><button class="btn lien" data-action="enregistrer-bloc">+ Enregistrer la sélection</button></em></span>
+      ${blocs.length ? `<div class="puces">${blocs.map((b) => `<span class="puce-fav"><button class="puce" data-bloc="${esc(b.id)}" title="${esc(b.texte)}">${esc(b.nom)}</button><button class="suppr" data-suppr-fav="blocs:${esc(b.id)}" title="Supprimer ce bloc">✕</button></span>`).join("")}</div>` : ""}
+      <small>Sélectionnez un passage de la légende (signature, appel à l'action, mention…) puis « Enregistrer la sélection ». Un clic sur un bloc l'insère au curseur.</small>
+    </div>
+    <div class="champ"><span>Hashtags <em id="nbtags"></em></span>
+      <div class="groupe-tags"><h4>Mes groupes <button class="btn lien" data-action="enregistrer-groupe">+ Enregistrer ces hashtags</button></h4>
+        ${groupes.length ? `<div class="puces">${groupes.map((g) => `<span class="puce-fav"><button class="puce" data-groupe="${esc(g.id)}" title="${esc(g.hashtags.map((t) => `#${t}`).join(" "))}">${esc(g.nom)}</button><button class="suppr" data-suppr-fav="groupes:${esc(g.id)}" title="Supprimer ce groupe">✕</button></span>`).join("")}</div>` : `<small>Aucun groupe : choisissez des hashtags puis « Enregistrer ces hashtags ».</small>`}
+      </div>
+      ${Object.entries(HASHTAGS)
+        .map(([g, ts]) => `<div class="groupe-tags"><h4>${g}</h4><div class="puces">${ts.map((t) => tag(t, l.hashtags.includes(t))).join("")}</div></div>`)
+        .join("")}
+      ${perso.length ? `<div class="groupe-tags"><h4>Ajoutés</h4><div class="puces">${perso.map((t) => tag(t, true, true)).join("")}</div></div>` : ""}
+      <input id="tag-perso" placeholder="Ajouter un hashtag puis Entrée">
+      ${usages.total ? `<small>Le petit chiffre indique dans combien des ${usages.total} derniers posts le hashtag a servi : variez-les.</small>` : ""}
+    </div>
+    <div class="champ"><span>Aperçu <em><button class="btn lien" data-action="apercu-ig">Voir comme sur Instagram</button></em></span><div class="ig" id="ig"></div></div>`;
   majApercuLegende();
+}
+
+function insererDansLegende(texte) {
+  const zone = $("#legende");
+  const pos = zone.selectionStart ?? zone.value.length;
+  modifier(() => (projet.legende.texte = `${zone.value.slice(0, pos)}${pos && zone.value[pos - 1] !== "\n" ? "\n" : ""}${texte}\n${zone.value.slice(pos)}`));
+  rendreLegende();
 }
 
 function majApercuLegende() {
@@ -798,14 +1129,38 @@ $("#onglet-legende").addEventListener("click", async (e) => {
     return rendreLegende();
   }
   const appel = e.target.closest("[data-appel]")?.dataset.appel;
-  if (appel != null) {
-    const zone = $("#legende");
-    const pos = zone.selectionStart ?? zone.value.length;
-    const a = APPELS[appel];
-    modifier(() => (projet.legende.texte = `${zone.value.slice(0, pos)}${pos && zone.value[pos - 1] !== "\n" ? "\n" : ""}${a}\n${zone.value.slice(pos)}`));
+  if (appel != null) return insererDansLegende(APPELS[appel]);
+  const bloc = e.target.closest("[data-bloc]")?.dataset.bloc;
+  if (bloc) return insererDansLegende(blocs.find((b) => b.id === bloc)?.texte ?? "");
+  const groupe = groupes.find((g) => g.id === e.target.closest("[data-groupe]")?.dataset.groupe);
+  if (groupe) {
+    modifier(() => (projet.legende.hashtags = [...groupe.hashtags]));
+    toast(`Hashtags du groupe « ${groupe.nom} » appliqués`);
+    return rendreLegende();
+  }
+  const fav = e.target.closest("[data-suppr-fav]")?.dataset.supprFav;
+  if (fav) {
+    const [nom, id] = fav.split(":");
+    if (confirm("Supprimer ce favori ?")) await api(`collections/${nom}/${encodeURIComponent(id)}`, { method: "DELETE" }).catch((err) => toast(err.message));
+    return;
+  }
+  const v = e.target.closest("[data-variante]")?.dataset.variante;
+  if (v != null) {
+    modifier(() => (projet.legende.texte = remplacerAccroche(projet.legende.texte, projet.legende.variantes[v])));
+    return rendreLegende();
+  }
+  const annuler = e.target.closest("[data-annuler-demande]")?.dataset.annulerDemande;
+  if (annuler) {
+    modifier(() => (projet.demandes = projet.demandes.filter((d) => d.id !== annuler)));
     return rendreLegende();
   }
 });
+
+function demanderIA(type, consigne = "") {
+  modifier(() => projet.demandes.push({ id: nouvelId(), type, consigne, quand: new Date().toISOString() }));
+  const ia = presences.find((p) => p.ia);
+  toast(ia ? `Demande envoyée à ${ia.qui}` : "Demande enregistrée : demandez à Claude de « traiter les demandes du studio ».", null, 5000);
+}
 
 async function copierLegende() {
   const l = projet.legende;
@@ -817,20 +1172,26 @@ async function copierLegende() {
 // ---------- Vérifications ----------
 
 function rendreVerifications() {
-  const liste = verifier(projet, debordements);
+  const liste = verifier(projet, debordements, { autres: autresProjets, mesures: mesuresDiapos });
+  const relecture = projet.demandes?.find((d) => d.type === "relecture");
   const graves = liste.filter((v) => v.niveau !== "conseil").length;
   const nb = $("#nbverif");
   nb.textContent = liste.length ? String(liste.length) : "✓";
   nb.className = `pastille-nb ${graves ? "" : "ok"}`;
   const noms = { erreur: "À corriger", attention: "À revoir", conseil: "Conseil" };
-  $("#onglet-verifier").innerHTML = liste.length
+  const tete = relecture
+    ? `<p class="attente"><span class="charge"></span><span>Relecture demandée à l'IA${presences.some((p) => p.ia) ? "" : " (aucune IA connectée pour l'instant)"}.</span><button class="btn lien" data-annuler-demande="${esc(relecture.id)}">Annuler</button></p>`
+    : `<div class="ligne-actions"><button class="btn" data-action="demander-relecture" title="L'IA connectée relit l'orthographe et le ton de toutes les diapos et de la légende">Demander une relecture à l'IA</button></div>`;
+  $("#onglet-verifier").innerHTML = tete + (liste.length
     ? `<ul class="verifs">${liste
         .sort((a, b) => ["erreur", "attention", "conseil"].indexOf(a.niveau) - ["erreur", "attention", "conseil"].indexOf(b.niveau))
         .map((v) => `<li class="${v.niveau}" ${v.diapo ? `data-diapo="${v.diapo - 1}"` : ""}><b>${noms[v.niveau]}${v.diapo ? ` · diapo ${v.diapo}` : ""}</b>${esc(v.texte)}</li>`)
         .join("")}</ul>`
-    : `<div class="tout-va-bien"><strong>Tout est dans la charte.</strong>Le post est prêt à être exporté.</div>`;
+    : `<div class="tout-va-bien"><strong>Tout est dans la charte.</strong>Le post est prêt à être exporté.</div>`);
 }
 $("#onglet-verifier").addEventListener("click", (e) => {
+  const annuler = e.target.closest("[data-annuler-demande]")?.dataset.annulerDemande;
+  if (annuler) return modifier(() => (projet.demandes = projet.demandes.filter((d) => d.id !== annuler)));
   const li = e.target.closest("[data-diapo]");
   if (!li) return;
   courant = Number(li.dataset.diapo);
@@ -840,7 +1201,7 @@ $("#onglet-verifier").addEventListener("click", (e) => {
 // ---------- Export ----------
 
 async function exporterPng() {
-  const graves = verifier(projet, debordements).filter((v) => v.niveau === "erreur");
+  const graves = verifier(projet, debordements, { autres: autresProjets, mesures: mesuresDiapos }).filter((v) => v.niveau === "erreur");
   const corps = ouvrirModale("Export des images", `<p class="charge">Rendu de ${projet.diapos.length} image${projet.diapos.length > 1 ? "s" : ""} avec Chrome…</p>`, { large: false });
   await sauver();
   try {
@@ -856,9 +1217,116 @@ async function exporterPng() {
   }
 }
 
+// ---------- Déclinaison (CRE-04) ----------
+
+function fenetreDecliner() {
+  const formats = Object.keys(FORMATS).filter((f) => f !== (projet.format ?? "portrait"));
+  let format = formats.includes("story") ? "story" : formats[0];
+  let contenu = projet.diapos.length > 1 ? "tout" : "couverture";
+  const corps = ouvrirModale("Décliner ce post", `
+    <div class="champ"><span>Nouveau format</span><div class="puces">${formats.map((f) => `<button class="puce" data-decl-format="${f}">${FORMATS[f].nom}</button>`).join("")}</div></div>
+    <div class="champ"><span>Contenu</span><div class="puces">${Object.entries(CONTENUS).map(([k, n]) => `<button class="puce" data-decl-contenu="${k}">${n}</button>`).join("")}</div></div>
+    <div class="champ"><span>Aperçu <em id="decl-nb"></em></span><div class="apercu-plan" id="decl-apercu"></div></div>
+    <p class="aide-plan">Un nouveau projet est créé, lié à celui-ci : même légende, même date. Le format change la place disponible : vérifiez les débordements avant d'exporter.</p>
+    <div class="pied-modale"><button class="btn principal" id="decl-ok">Créer la déclinaison</button></div>`);
+  const maj = () => {
+    $$("[data-decl-format]", corps).forEach((b) => b.setAttribute("aria-pressed", b.dataset.declFormat === format));
+    $$("[data-decl-contenu]", corps).forEach((b) => b.setAttribute("aria-pressed", b.dataset.declContenu === contenu));
+    const d = decliner(projet, { format, contenu });
+    const zone = $("#decl-apercu", corps);
+    zone.innerHTML = d.diapos.map((_, i) => vignette(d, i, format === "story" ? 120 : 150)).join("");
+    let n = 0;
+    for (const c of $$(".hg-corps", zone))
+      if (c.scrollHeight > c.clientHeight + 2) (n++, c.closest(".vignette").classList.add("deborde-apercu"));
+    $("#decl-nb", corps).textContent = `${d.diapos.length} diapo${d.diapos.length > 1 ? "s" : ""}${n ? ` · ${n} à raccourcir` : ""}`;
+  };
+  corps.onclick = async (e) => {
+    const f = e.target.closest("[data-decl-format]")?.dataset.declFormat;
+    const c = e.target.closest("[data-decl-contenu]")?.dataset.declContenu;
+    if (f) (format = f), maj();
+    if (c) (contenu = c), maj();
+    if (e.target.id === "decl-ok") {
+      e.target.disabled = true;
+      try {
+        await sauver();
+        const p = await envoyer(`projets/${projet.slug}/decliner`, "POST", { format, contenu, source: CLIENT });
+        fermerModale();
+        await ouvrir(p.slug);
+        toast(`Déclinaison créée : ${FORMATS[format].nom.split(" · ")[0]}`);
+      } catch (err) {
+        e.target.disabled = false;
+        toast(err.message);
+      }
+    }
+  };
+  maj();
+}
+
+// ---------- Série depuis l'éditeur (CRE-05) ----------
+
+async function fenetreSerie() {
+  series = await api("collections/series").catch(() => series);
+  const sr = projet.serie && series.find((x) => x.id === projet.serie);
+  if (sr) {
+    const n = episodeSuivant(sr, await api("projets"));
+    const corps = ouvrirModale(`Série « ${sr.nom} »`, `
+      <p>Ce post est l'épisode <b>n°${projet.numero ?? "?"}</b>. Les épisodes reprennent le modèle de la série, avec « {n} » remplacé par leur numéro.</p>
+      <p class="chemin">Titre des épisodes : ${esc(sr.titre)}</p>
+      <div class="pied-modale"><button class="btn lien" data-serie="detacher">Détacher de la série</button><button class="btn" data-serie="modele" title="Les prochains épisodes partiront de ce post">Utiliser ce post comme modèle</button><button class="btn principal" data-serie="suivant">Créer l'épisode n°${n}</button></div>`, { large: false });
+    corps.onclick = async (e) => {
+      const a = e.target.closest("[data-serie]")?.dataset.serie;
+      try {
+        if (a === "suivant") {
+          await sauver();
+          const p = await envoyer("episode", "POST", { serie: sr.id, source: CLIENT });
+          fermerModale();
+          await ouvrir(p.slug);
+        }
+        if (a === "detacher") {
+          modifier(() => ((projet.serie = null), (projet.numero = null)));
+          fermerModale();
+          remplirLiens();
+        }
+        if (a === "modele") {
+          const { serieDepuisProjet } = await import("./gestion.js");
+          const m = serieDepuisProjet(projet, { nom: sr.nom, titre: sr.titre });
+          await envoyer(`collections/series/${encodeURIComponent(sr.id)}`, "PUT", { diapos: m.diapos, legende: m.legende, format: m.format, pied: m.pied });
+          fermerModale();
+          toast("Modèle de la série mis à jour");
+        }
+      } catch (err) {
+        toast(err.message);
+      }
+    };
+    return;
+  }
+  const corps = ouvrirModale("Créer une série à partir de ce post", `
+    <p class="aide-plan">Ce post devient le modèle et l'épisode n°1 d'une série récurrente (« Le chiffre de la semaine », « Coulisses »…). Dans les textes, écrivez <code>{n}</code> là où le numéro doit apparaître ; « n°1 » est reconnu tout seul.</p>
+    <label class="champ"><span>Nom de la série</span><input id="serie-nom" value="${esc(projet.titre)}"></label>
+    <label class="champ"><span>Titre des épisodes</span><input id="serie-titre" value="${esc(`${projet.titre.replace(/\s*n°\s?\d+$/i, "")} n°{n}`)}"><small>Exemple : « Le chiffre de la semaine n°{n} ».</small></label>
+    <label class="champ"><span>Numéro de ce post</span><input id="serie-depart" type="number" min="1" value="1" style="max-width:120px"></label>
+    <div class="pied-modale"><button class="btn principal" id="serie-ok">Créer la série</button></div>`, { large: false });
+  $("#serie-ok", corps).onclick = async () => {
+    try {
+      await sauver();
+      const depart = Number($("#serie-depart", corps).value) || 1;
+      modifier(() => (projet.numero = depart));
+      await sauver();
+      const s = await envoyer("collections/series", "POST", { depuis: projet.slug, nom: $("#serie-nom", corps).value.trim(), titre: $("#serie-titre", corps).value.trim(), depart });
+      series = await api("collections/series");
+      fermerModale();
+      toast(`Série « ${s.nom} » créée : ce post est l'épisode n°${depart}`);
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+}
+
 // ---------- Actions globales ----------
 
 document.addEventListener("click", (e) => {
+  const autre = e.target.closest("[data-ouvrir-projet]")?.dataset.ouvrirProjet;
+  if (autre) return fermerModale(), ouvrir(autre);
   const a = e.target.closest("[data-action]")?.dataset.action;
   const o = e.target.closest("[data-onglet]")?.dataset.onglet;
   if (o) {
@@ -883,6 +1351,31 @@ document.addEventListener("click", (e) => {
     annuler,
     retablir,
     copier: copierLegende,
+    "apercu-ig": () => apercuInstagram(projet),
+    decliner: fenetreDecliner,
+    serie: fenetreSerie,
+    "demander-accroches": () => {
+      demanderIA("accroches", $("#consigne-accroches")?.value.trim() ?? "");
+      rendreLegende();
+    },
+    "demander-relecture": () => demanderIA("relecture", "Orthographe, typographie et ton de toutes les diapos, des textes alternatifs et de la légende."),
+    "effacer-variantes": () => {
+      modifier(() => (projet.legende.variantes = []));
+      rendreLegende();
+    },
+    "enregistrer-bloc": async () => {
+      const z = $("#legende");
+      const texte = z.value.slice(z.selectionStart, z.selectionEnd).trim();
+      if (!texte) return toast("Sélectionnez d'abord un passage de la légende.");
+      const nom = prompt("Nom du bloc :", texte.replace(/\s+/g, " ").slice(0, 32));
+      if (nom) await envoyer("collections/blocs", "POST", { nom: nom.trim(), texte }).then(() => toast("Bloc enregistré"), (err) => toast(err.message));
+    },
+    "enregistrer-groupe": async () => {
+      const tags = projet.legende.hashtags;
+      if (!tags.length) return toast("Choisissez d'abord des hashtags.");
+      const nom = prompt("Nom du groupe de hashtags :", tags.slice(0, 3).map((t) => `#${t}`).join(" "));
+      if (nom) await envoyer("collections/groupes", "POST", { nom: nom.trim(), hashtags: [...tags] }).then(() => toast("Groupe enregistré"), (err) => toast(err.message));
+    },
     "legende-auto": () => {
       modifier(() => (projet.legende.texte = legendeDepuisDiapos(projet.diapos)));
       rendreLegende();
@@ -922,6 +1415,8 @@ ecouter();
 
 // Démarrage : polices chargées avant de mesurer les débordements
 await document.fonts.ready;
+chargerFavoris();
+api("collections/series").then((l) => (series = l), () => {});
 const depart = new URLSearchParams(location.search).get("projet");
 depart ? ouvrir(depart).catch(accueil) : accueil();
 

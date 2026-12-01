@@ -58,6 +58,17 @@ Outils disponibles :
 | `envoyer_message` | Un message affiché dans le studio. |
 | `signaler` | Ce que l'IA est en train de faire. |
 | `lister_articles`, `lister_images` | Articles du blog et images disponibles. |
+| `rechercher_projets` | Recherche et tri des projets (texte, statut, format, hashtag, série, période). |
+| `calendrier` | Posts prévus semaine par semaine, semaines sous le rythme visé et longues périodes sans post. |
+| `replanifier` | Change la date de publication prévue d'un projet. |
+| `idees` | Banque d'idées : lister, ajouter, modifier, supprimer, transformer en projet. |
+| `series` | Séries récurrentes : lister, créer (depuis un projet), modifier, supprimer, créer l'épisode suivant. |
+| `decliner_projet` | Story ou carré à partir d'un post, dans un nouveau projet lié. |
+| `favoris` | Blocs de légende et groupes de hashtags favoris. |
+| `demandes` | Les demandes faites à l'IA depuis le studio (accroches, relecture) : lister, traiter. |
+| `proposer_accroches` | Plusieurs accroches de légende, affichées dans l'onglet Légende pour que la personne choisisse. |
+
+Quand la personne clique sur « Demander des accroches à l'IA » ou « Demander une relecture à l'IA », la demande est enregistrée dans le projet et `etat_studio` la signale (`demandesEnAttente`). L'IA ne la voit qu'à sa prochaine action : dites-lui par exemple « traite les demandes du studio ».
 
 ### N'importe quel programme : l'API HTTP
 
@@ -77,6 +88,15 @@ Le studio tourne sur `http://127.0.0.1:4400`.
 | GET | `/api/evenements` | Flux en direct (Server-Sent Events) de tous les changements. |
 | POST | `/api/evenements` | `{ auteur, texte, projet? }` : affiche un message dans le studio. |
 | GET | `/api/blog`, `/api/images` | Articles du blog et images disponibles. |
+| GET | `/api/projets?q=&statut=&format=&hashtag=&serie=&depuis=&jusqua=&tri=` | Recherche et tri. |
+| GET | `/api/calendrier?debut=&fin=&rythme=` | Semaines, trous et silences. |
+| GET / PUT | `/api/reglages` | `{ rythme }` : posts visés par semaine. |
+| POST | `/api/projets/<projet>/decliner` | `{ format, contenu: tout \| couverture \| couverture-fin, auteur }`. |
+| GET / POST | `/api/collections/<idees\|series\|blocs\|groupes>` | Liste ou ajout. Une série se crée avec `{ depuis: <projet>, nom, titre }`. |
+| PUT / DELETE | `/api/collections/<collection>/<id>` | Modifie ou retire un élément. |
+| POST | `/api/episode` | `{ serie, date?, numero?, auteur }` : épisode suivant d'une série. |
+| POST | `/api/transformer-idee` | `{ id, mode: carrousel \| vierge \| plan \| serie, format?, date?, plan?, serie? }`. |
+| GET | `/api/demandes` | Demandes à l'IA en attente, tous projets. |
 
 Les opérations sont décrites en tête de [`public/operations.js`](public/operations.js). En voici un exemple :
 
@@ -93,6 +113,8 @@ Les opérations sont décrites en tête de [`public/operations.js`](public/opera
 ```
 
 Les diapos se désignent par leur `id`, qui ne change pas quand on les réordonne, plutôt que par leur position.
+
+Opérations ajoutées : `variantes` (accroches proposées), `demander` et `traiter` (demandes à l'IA), et les champs de projet `serie`, `numero` et `origine` (projet décliné) dans l'opération `projet`.
 
 ### Modifier directement les fichiers
 

@@ -1,6 +1,7 @@
 // Modèles de diapositives HydroGrow, d'après la charte graphique v2.
 // Chaque modèle décrit ses champs (pour l'éditeur) et produit le HTML d'une diapo
 // à la taille réelle. Le même code sert à l'aperçu du studio et à l'export PNG.
+import { graphiqueSvg } from "./graphiques.js";
 
 export const FORMATS = {
   portrait: { l: 1080, h: 1350, nom: "Post 4:5 · 1080 × 1350" },
@@ -368,7 +369,7 @@ export const MODELES = {
       { id: "citation", label: "Citation", type: "zone", defaut: "Une valeur affichée n'est utile que si l'on peut lui faire *confiance*." },
       { id: "auteur", label: "Auteur", type: "texte", defaut: "Équipe HydroGrow" },
       { id: "role", label: "Rôle", type: "texte", defaut: "Projet Ydays" },
-      { id: "portrait", label: "Portrait (facultatif)", type: "image", defaut: "" },
+      { id: "portrait", label: "Portrait (facultatif)", type: "image", defaut: "", facultatif: true },
     ],
     rendu: (d, ctx) =>
       cadre(d, ctx, {
@@ -450,6 +451,211 @@ export const MODELES = {
     champs: [C.image("/images/blog/hydroponie-ph.webp"), C.posX, C.posY, C.zoom, { id: "legende", label: "Légende", type: "texte", defaut: "Basilic, jour 21." }, { id: "logo", label: "Logo en bas", type: "case", defaut: true }],
     rendu: (d, ctx) =>
       `<div class="hg hg-plein" data-fond="photo" data-format="${ctx.format}" style="width:${ctx.f.l}px;height:${ctx.f.h}px">${photo(d)}<div class="hg-voile-bas"></div><div class="hg-cadre"><div class="hg-corps hg-bas">${d.legende ? `<p class="hg-etiquette">${riche(d.legende)}</p>` : ""}</div>${d.logo ? pied(ctx, "photo") : ""}</div></div>`,
+  },
+
+  graphique: {
+    nom: "Graphique",
+    groupe: "Contenu",
+    description: "Courbe, barres ou jauge à partir de quelques valeurs (pH, EC, température).",
+    champs: [
+      C.fond,
+      C.cercles("aucun"),
+      C.sur("Suivi de la semaine"),
+      C.titre("Le pH reste\ndans la *plage*."),
+      { id: "type", label: "Type", type: "choix", options: { courbe: "Courbe", barres: "Barres", jauge: "Jauge (première valeur)" }, defaut: "courbe" },
+      { id: "valeurs", label: "Valeurs", type: "zone", defaut: "Lun | 6,1\nMar | 6,0\nMer | 5,8\nJeu | 6,2\nVen | 6,0", aide: "Une valeur par ligne : libellé | valeur. La jauge n'utilise que la première." },
+      { id: "unite", label: "Unité", type: "texte", defaut: "pH" },
+      { id: "plage", label: "Plage idéale", type: "texte", defaut: "5,5 | 6,5", aide: "min | max, dessinée en bande verte. Facultatif." },
+      { id: "echelle", label: "Échelle", type: "texte", defaut: "", aide: "min | max de l'axe. Vide = automatique." },
+      C.texte(""),
+      { id: "source", label: "Source", type: "texte", defaut: "", aide: "D'où viennent les valeurs (ex. relevés de la parcelle test)." },
+    ],
+    rendu: (d, ctx) =>
+      cadre(d, ctx, {
+        fond: d.fond,
+        deco: cerclesSvg(d.cercles, ctx.f),
+        placement: "haut",
+        corps: `${sur(d.sur)}<h2>${riche(d.titre)}</h2><div class="hg-graphe">${graphiqueSvg(d, ctx.format)}</div>${texte(d.texte)}${d.source ? `<p class="hg-source">Source : ${riche(d.source)}</p>` : ""}`,
+      }),
+  },
+
+  checklist: {
+    nom: "Check-list",
+    groupe: "Contenu",
+    description: "Des cases à cocher. Préparatifs, vérifications, à ne pas oublier.",
+    champs: [
+      C.fond,
+      C.cercles("haut-droite"),
+      C.sur("Avant de partir"),
+      C.titre("La check-list\n*vacances*"),
+      { id: "points", label: "Points", type: "zone", defaut: "x Remplir le réservoir\nx Vérifier la pompe\nProgrammer l'éclairage\nPrévenir un voisin", aide: "Un point par ligne. « x » au début = case cochée." },
+      C.texte(""),
+    ],
+    rendu: (d, ctx) =>
+      cadre(d, ctx, {
+        fond: d.fond,
+        deco: cerclesSvg(d.cercles, ctx.f),
+        placement: "haut",
+        corps: `${sur(d.sur)}<h2>${riche(d.titre)}</h2><ul class="hg-check">${lignes(d.points)
+          .map((l) => {
+            const ok = /^x\s+/i.test(l);
+            return `<li class="${ok ? "hg-ok" : ""}"><span class="hg-case">${ok ? icone("valide") : ""}</span><span>${riche(l.replace(/^x\s+/i, ""))}</span></li>`;
+          })
+          .join("")}</ul>${texte(d.texte)}`,
+      }),
+  },
+
+  mythe: {
+    nom: "Mythe / réalité",
+    groupe: "Engagement",
+    description: "Une idée reçue, puis ce qu'il en est vraiment.",
+    champs: [
+      C.fond,
+      C.cercles("haut-droite"),
+      C.sur("Idée reçue"),
+      { id: "labelMythe", label: "Étiquette du mythe", type: "texte", defaut: "On entend" },
+      { id: "mythe", label: "Mythe", type: "zone", defaut: "« L'hydroponie, c'est trop *compliqué*. »" },
+      { id: "labelRealite", label: "Étiquette de la réalité", type: "texte", defaut: "En réalité" },
+      { id: "realite", label: "Réalité", type: "zone", defaut: "Trois mesures suivies chaque jour suffisent : pH, EC et niveau d'eau." },
+      C.texte(""),
+      { id: "source", label: "Source", type: "texte", defaut: "" },
+    ],
+    rendu: (d, ctx) =>
+      cadre(d, ctx, {
+        fond: d.fond,
+        deco: cerclesSvg(d.cercles, ctx.f),
+        placement: "haut",
+        corps: `${sur(d.sur)}<div class="hg-mythe"><b>${riche(d.labelMythe)}</b><p>${riche(d.mythe)}</p></div><div class="hg-mythe hg-realite"><b>${icone("valide")}${riche(d.labelRealite)}</b><p>${riche(d.realite)}</p></div>${texte(d.texte)}${d.source ? `<p class="hg-source">Source : ${riche(d.source)}</p>` : ""}`,
+      }),
+  },
+
+  question: {
+    nom: "Question-réponse",
+    groupe: "Engagement",
+    description: "Une question d'abonné en bulle, puis la réponse de l'équipe.",
+    champs: [
+      C.fond,
+      C.cercles("aucun"),
+      C.sur("Vos questions"),
+      { id: "question", label: "Question", type: "zone", defaut: "Faut-il changer toute l'eau chaque semaine ?" },
+      { id: "qui", label: "Posée par", type: "texte", defaut: "", aide: "Facultatif, ex. @prenom (avec son accord)." },
+      { id: "reponse", label: "Réponse", type: "zone", defaut: "Pas forcément. On complète le réservoir au fil des jours, et on le renouvelle quand l'EC ne revient plus dans sa plage." },
+    ],
+    rendu: (d, ctx) =>
+      cadre(d, ctx, {
+        fond: d.fond,
+        deco: cerclesSvg(d.cercles, ctx.f),
+        placement: "haut",
+        corps: `${sur(d.sur)}<div class="hg-bulle"><p>${riche(d.question)}</p>${d.qui ? `<small>${riche(d.qui)}</small>` : ""}</div><div class="hg-reponse"><span class="hg-reponse-ic">${ctx.icone ? `<img src="${ctx.icone}" alt="">` : ""}</span><p>${riche(d.reponse)}</p></div>`,
+      }),
+  },
+
+  sondage: {
+    nom: "Sondage (story)",
+    groupe: "Engagement",
+    description: "Une question et la place du sticker Sondage d'Instagram, à poser dans l'app.",
+    champs: [
+      C.fond,
+      C.cercles("bas-droite"),
+      C.sur("À vous de jouer"),
+      C.titre("Vous cultivez\nplutôt *quoi* ?"),
+      { id: "options", label: "Réponses", type: "zone", defaut: "Des aromatiques\nDes salades", aide: "2 à 4 réponses, à recopier dans le sticker. Elles sont rappelées dans legende.md à l'export." },
+      { id: "affichage", label: "Affichage", type: "choix", options: { sticker: "Zone vide pour le sticker", boutons: "Réponses dessinées" }, defaut: "sticker" },
+      C.texte(""),
+    ],
+    rendu: (d, ctx) =>
+      cadre(d, ctx, {
+        fond: d.fond,
+        deco: cerclesSvg(d.cercles, ctx.f),
+        placement: "centre",
+        classe: "hg-centre-texte",
+        corps: `${sur(d.sur)}<h2>${riche(d.titre)}</h2>${
+          d.affichage === "boutons"
+            ? `<div class="hg-sondage">${lignes(d.options).slice(0, 4).map((o) => `<span>${riche(o)}</span>`).join("")}</div>`
+            : `<div class="hg-sticker" data-sticker="Sondage : ${echapper(lignes(d.options).slice(0, 4).join(" / "))}"></div>`
+        }${texte(d.texte)}`,
+      }),
+  },
+
+  evenement: {
+    nom: "Annonce d'événement",
+    groupe: "Annonces",
+    description: "Date en grand, lieu et horaires. Atelier, salon, portes ouvertes.",
+    champs: [
+      C.fond,
+      C.cercles("haut-droite"),
+      { id: "jour", label: "Jour", type: "texte", defaut: "14" },
+      { id: "mois", label: "Mois", type: "texte", defaut: "déc." },
+      C.sur("Rendez-vous"),
+      C.titre("Atelier *semis*\nen hydroponie"),
+      { id: "infos", label: "Infos pratiques", type: "zone", defaut: "Samedi, de 10 h à 12 h\nCampus Ynov, Lyon\nGratuit, sur inscription", aide: "Une info par ligne : date, lieu, prix…" },
+      C.pastille("Inscription : lien en bio"),
+    ],
+    rendu: (d, ctx) =>
+      cadre(d, ctx, {
+        fond: d.fond,
+        deco: cerclesSvg(d.cercles, ctx.f),
+        placement: "bas",
+        corps: `<div class="hg-date"><strong>${riche(d.jour)}</strong><span>${riche(d.mois)}</span></div>${sur(d.sur)}<h2>${riche(d.titre)}</h2><ul class="hg-infos">${lignes(d.infos)
+          .map((l) => `<li>${riche(l)}</li>`)
+          .join("")}</ul>${pastille(d.pastille)}`,
+      }),
+  },
+
+  equipe: {
+    nom: "Portrait d'équipe",
+    groupe: "Annonces",
+    description: "Une photo, un nom, un rôle et quelques mots. Présenter l'équipe.",
+    champs: [
+      C.fond,
+      { ...C.image("/images/video/video-thum.webp"), label: "Portrait" },
+      C.posX,
+      C.posY,
+      C.zoom,
+      C.sur("L'équipe"),
+      { id: "nom", label: "Nom", type: "texte", defaut: "Prénom Nom" },
+      { id: "role", label: "Rôle", type: "texte", defaut: "Capteurs et électronique" },
+      { id: "mots", label: "En quelques mots", type: "zone", defaut: "« Ce que j'aime : voir une mesure devenir un *geste utile*. »" },
+      { id: "faits", label: "Repères", type: "zone", defaut: "Cultive | Du basilic thaï\nDans le projet depuis | 2024", aide: "Une ligne par repère : étiquette | valeur. Facultatif." },
+    ],
+    rendu: (d, ctx) =>
+      cadre(d, ctx, {
+        fond: d.fond,
+        placement: "haut",
+        classe: "hg-equipe",
+        corps: `<div class="hg-portrait-photo">${photo(d)}</div>${sur(d.sur)}<h2>${riche(d.nom)}</h2>${d.role ? `<p class="hg-role">${riche(d.role)}</p>` : ""}${texte(d.mots)}${lignes(d.faits).length ? `<ul class="hg-faits">${lignes(d.faits)
+          .map(paire)
+          .map(([a, b]) => `<li><span>${riche(a)}</span><b>${riche(b)}</b></li>`)
+          .join("")}</ul>` : ""}`,
+      }),
+  },
+
+  "avant-apres": {
+    nom: "Avant / après",
+    groupe: "Photo",
+    description: "Deux photos côte à côte : semis et récolte, montage, évolution.",
+    champs: [
+      C.fond,
+      C.sur("En 21 jours"),
+      C.titre("Du semis\nà la *récolte*"),
+      { id: "imageAvant", label: "Photo « avant »", type: "image", defaut: "/images/blog/hydroponie-ph.webp" },
+      { id: "posAvant", label: "Cadrage « avant »", type: "curseur", defaut: 50 },
+      { id: "labelAvant", label: "Étiquette « avant »", type: "texte", defaut: "Jour 1" },
+      { id: "imageApres", label: "Photo « après »", type: "image", defaut: "/images/video/video-thum.webp" },
+      { id: "posApres", label: "Cadrage « après »", type: "curseur", defaut: 50 },
+      { id: "labelApres", label: "Étiquette « après »", type: "texte", defaut: "Jour 21" },
+      C.texte(""),
+    ],
+    rendu: (d, ctx) => {
+      const pan = (img, pos, label, cls) =>
+        `<div class="hg-aa-pan ${cls}"><div class="hg-photo" style="background-image:url('${encodeURI(img ?? "")}');background-position:${pos ?? 50}% 50%"></div>${label ? `<span>${riche(label)}</span>` : ""}</div>`;
+      return cadre(d, ctx, {
+        fond: d.fond,
+        placement: "haut",
+        classe: "hg-aa-cadre",
+        corps: `${sur(d.sur)}<h2>${riche(d.titre)}</h2><div class="hg-aa">${pan(d.imageAvant, d.posAvant, d.labelAvant, "")}${pan(d.imageApres, d.posApres, d.labelApres, "hg-aa-apres")}</div>${texte(d.texte)}`,
+      });
+    },
   },
 
   fin: {

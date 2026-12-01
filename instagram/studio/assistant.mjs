@@ -11,6 +11,11 @@
 //   node instagram/studio/assistant.mjs verifier <projet>
 //   node instagram/studio/assistant.mjs message <texte | @fichier.txt> [projet]
 //   node instagram/studio/assistant.mjs signaler <activite> [projet] [diapo]
+//   node instagram/studio/assistant.mjs demandes            demandes en attente (accroches, relecture) sur tous les projets
+//   node instagram/studio/assistant.mjs calendrier [debut] [fin]        posts prévus par semaine et trous
+//   node instagram/studio/assistant.mjs chercher <mots> [tri]           recherche dans les projets
+//   node instagram/studio/assistant.mjs api <GET|POST|PUT|DELETE> <chemin> [fichier.json]
+//                                                           toute autre route (idées, séries, favoris, déclinaison… voir IA.md)
 //   node instagram/studio/assistant.mjs quitter             retire la pastille et arrête la veille
 //
 // Les textes passent par des fichiers JSON en UTF-8 : sous Windows, les accents tapés
@@ -101,9 +106,10 @@ const commandes = {
   },
 
   async etat() {
-    const [presences, projets] = await Promise.all([api("presence"), api("projets")]);
+    const [presences, projets, demandes] = await Promise.all([api("presence"), api("projets"), api("demandes")]);
     afficher({
       personne: await etatPersonne(),
+      ...(demandes.length ? { demandesEnAttente: demandes } : {}),
       autresIA: presences.filter((p) => p.ia && p.qui !== NOM).map(({ qui, projet, activite }) => ({ qui, projet, activite })),
       projets: projets.map(({ slug, titre, statut, date, format, diapos }) => ({ projet: slug, titre, statut, date, format, diapos })),
     });
@@ -156,6 +162,26 @@ const commandes = {
     const t = texte?.startsWith("@") ? readFileSync(texte.slice(1), "utf8").trim() : texte;
     await api("evenements", { methode: "POST", corps: { auteur: NOM, texte: t, projet: projet ?? null } });
     console.log("Message affiché dans le studio.");
+  },
+
+  async demandes() {
+    afficher(await api("demandes"));
+  },
+
+  async calendrier([debut, fin]) {
+    afficher(await api(`calendrier?${new URLSearchParams(Object.entries({ debut, fin }).filter(([, v]) => v))}`));
+  },
+
+  async chercher([q = "", tri = "date"]) {
+    const l = await api(`projets?${new URLSearchParams({ q, tri })}`);
+    afficher(l.map(({ slug, titre, statut, date, format, hashtags }) => ({ projet: slug, titre, statut, date, format, hashtags })));
+  },
+
+  // Accès direct à l'API HTTP (corps lu dans un fichier JSON UTF-8, l'auteur est ajouté)
+  async api([methode = "GET", chemin, fichier]) {
+    const corps = fichier ? { auteur: NOM, ...lireJson(fichier) } : methode === "GET" || methode === "DELETE" ? undefined : { auteur: NOM };
+    await signaler(`${methode} ${chemin}`);
+    afficher(await api(String(chemin).replace(/^\/?(api\/)?/, ""), { methode, corps }));
   },
 
   async signaler([activite, projet, diapo]) {

@@ -68,7 +68,10 @@ const resumeProjet = (p) => ({
   pied: p.pied,
   statut: p.statut,
   date: p.date,
+  ...(p.serie ? { serie: p.serie, numero: p.numero } : {}),
+  ...(p.origine ? { declinaisonDe: p.origine } : {}),
   legende: p.legende,
+  ...(p.demandes?.length ? { demandes: p.demandes } : {}),
   diapos: p.diapos.map((d, i) => ({ n: i + 1, id: d.id, modele: d.modele, champs: d.champs, alt: d.alt })),
 });
 
@@ -92,10 +95,15 @@ Une diapo se désigne par son id (stable, conseillé) ou par sa position (1 = pr
 - { "op": "plan", "apres": id | 0, "texte": "plan écrit" }   (même syntaxe que creer_projet.plan)
 - { "op": "supprimer", "diapo": id }
 - { "op": "deplacer", "diapo": id, "apres": id | 0 }
-- { "op": "ordre", "ids": [id, id, …] }`;
+- { "op": "ordre", "ids": [id, id, …] }
+- { "op": "variantes", "valeur": ["accroche 1", "accroche 2", …] }   accroches proposées à la personne (onglet Légende), voir aussi proposer_accroches
+- { "op": "demander", "type": "accroches"|"relecture"|"autre", "consigne": "…" } / { "op": "traiter", "id": "…" }   demandes adressées à l'IA
+- Champs de projet en plus (op "projet") : serie, numero (épisode d'une série), origine (projet décliné).`;
 
 const PLAN_DOC = `Plan écrit : un bloc par diapo, blocs séparés par une ligne « --- ».
 # Titre → couverture (photo si une ligne « @ /images/… » est présente) · ## Titre → fiche (cartes : « - Étiquette | texte », icône : « icone: ph ») · > Texte → sur-titre · = 82 | % → chiffre clé (ligne suivante = titre) · 1. Titre | détail → étapes · " Citation puis — Auteur → citation · ! Titre → diapo de fin · [Texte] → pastille verte · *mot* → accent vert pousse.`;
+
+const encoder = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v != null && v !== "")).toString();
 
 const OUTILS = [
   {
@@ -103,13 +111,15 @@ const OUTILS = [
     description: "Ce que la personne fait dans le studio (projet ouvert, diapo, champ en cours d'édition) et la liste des projets. À appeler en premier pour savoir où aider.",
     inputSchema: { type: "object", properties: {} },
     async run() {
-      const [presences, projets] = await Promise.all([api("presence"), api("projets")]);
+      const [presences, projets, demandes, idees] = await Promise.all([api("presence"), api("projets"), api("demandes"), api("collections/idees")]);
       const h = presences.find((p) => p.qui === "humain");
       return texte({
         studio: URL_STUDIO,
         personne: h ? { projet: h.projet, diapo: h.numero, diapoId: h.diapo, onglet: h.onglet, champ: h.champ } : "studio fermé dans le navigateur",
         autresIA: presences.filter((p) => p.ia && p.qui !== NOM).map((p) => ({ qui: p.qui, projet: p.projet, activite: p.activite })),
-        projets: projets.map(({ slug, titre, statut, date, format, diapos }) => ({ projet: slug, titre, statut, date, format, diapos })),
+        ...(demandes.length ? { demandesEnAttente: demandes, aFaire: "La personne attend une réponse : voir l'outil demandes (accroches → proposer_accroches, relecture → relire puis demandes action traiter)." } : {}),
+        idees: idees.length,
+        projets: projets.map(({ slug, titre, statut, date, format, diapos, serie, numero }) => ({ projet: slug, titre, statut, date, format, diapos, ...(serie ? { serie, numero } : {}) })),
       });
     },
   },
@@ -246,6 +256,209 @@ const OUTILS = [
       return texte(await api("images"));
     },
   },
+  {
+    name: "rechercher_projets",
+    description: "Recherche et trie les projets (comme la barre de recherche de l'accueil) : texte libre dans les titres, diapos, légendes et hashtags, filtres par statut, format, hashtag, série ou période.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        q: { type: "string", description: "Mots à chercher (tous doivent apparaître)" },
+        statut: { type: "string", enum: ["idee", "brouillon", "pret", "publie"] },
+        format: { type: "string", enum: ["portrait", "carre", "story"] },
+        hashtag: { type: "string" },
+        serie: { type: "string", description: "id de série" },
+        depuis: { type: "string", description: "Date prévue à partir de (AAAA-MM-JJ)" },
+        jusqua: { type: "string", description: "Date prévue jusqu'au (AAAA-MM-JJ)" },
+        sansDate: { type: "boolean", description: "Seulement les projets sans date prévue" },
+        tri: { type: "string", enum: ["date", "date-asc", "modifie", "titre", "statut"] },
+      },
+    },
+    async run(a = {}) {
+      const l = await api(`projets?${encoder({ ...a, tri: a.tri ?? "date", sansDate: a.sansDate ? "1" : "" })}`);
+      return texte(l.map(({ slug, titre, statut, date, format, diapos, hashtags, serie, numero, origine }) => ({ projet: slug, titre, statut, date, format, diapos, hashtags, ...(serie ? { serie, numero } : {}), ...(origine ? { declinaisonDe: origine } : {}) })));
+    },
+  },
+  {
+    name: "calendrier",
+    description: "Calendrier éditorial : posts prévus semaine par semaine entre deux dates, semaines sous le rythme visé (les trous) et longues périodes sans publication. Pour replanifier un post, utilisez replanifier. « rythme » + « enregistrer » change le rythme visé du studio.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        debut: { type: "string", description: "AAAA-MM-JJ, par défaut le lundi de cette semaine" },
+        fin: { type: "string", description: "AAAA-MM-JJ, par défaut 4 semaines plus tard" },
+        rythme: { type: "integer", description: "Posts visés par semaine (2 par défaut)" },
+        enregistrer: { type: "boolean", description: "Enregistrer ce rythme comme réglage du studio" },
+      },
+    },
+    async run({ debut, fin, rythme, enregistrer } = {}) {
+      if (enregistrer && rythme != null) await api("reglages", { methode: "PUT", corps: { rythme, auteur: NOM } });
+      return texte(await api(`calendrier?${encoder({ debut, fin, rythme })}`));
+    },
+  },
+  {
+    name: "replanifier",
+    description: "Change la date de publication prévue d'un projet (comme un glisser-déposer dans le calendrier). date vide = retirer du calendrier.",
+    inputSchema: { type: "object", properties: { projet: { type: "string" }, date: { type: "string", description: "AAAA-MM-JJ ou vide" }, message: { type: "string" } }, required: ["projet", "date"] },
+    async run({ projet, date, message }) {
+      const msg = message ?? (date ? `Publication prévue le ${date}.` : "Date de publication retirée.");
+      await signaler(msg, projet, null);
+      const r = await api(`projets/${projet}/operations`, { methode: "POST", corps: { ops: [{ op: "projet", champ: "date", valeur: date }], auteur: NOM, message: msg, source: `mcp-${NOM}` } });
+      return texte({ projet, titre: r.projet.titre, date: r.projet.date });
+    },
+  },
+  {
+    name: "idees",
+    description: "Banque d'idées du studio : noter un sujet en une ligne, la lister, la modifier, la supprimer, ou la transformer en projet (mode carrousel, vierge, plan ou serie).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["lister", "ajouter", "modifier", "supprimer", "transformer"] },
+        id: { type: "string", description: "id de l'idée (modifier, supprimer, transformer)" },
+        texte: { type: "string", description: "Le sujet, en une ligne" },
+        note: { type: "string", description: "Détail facultatif" },
+        format: { type: "string", enum: ["portrait", "carre", "story"] },
+        mode: { type: "string", enum: ["carrousel", "vierge", "plan", "serie"], description: "transformer : type de projet créé" },
+        plan: { type: "string", description: "transformer en mode plan : le plan écrit" },
+        serie: { type: "string", description: "transformer en mode serie : id de la série" },
+        date: { type: "string", description: "transformer : date prévue AAAA-MM-JJ" },
+      },
+      required: ["action"],
+    },
+    async run({ action, id, texte: t, note, format, mode, plan, serie, date }) {
+      if (action === "lister") return texte(await api("collections/idees"));
+      if (action === "ajouter") return texte(await api("collections/idees", { methode: "POST", corps: { texte: t, note, format, auteur: NOM } }));
+      if (action === "modifier") return texte(await api(`collections/idees/${id}`, { methode: "PUT", corps: { ...(t ? { texte: t } : {}), ...(note != null ? { note } : {}), ...(format ? { format } : {}), auteur: NOM } }));
+      if (action === "supprimer") return texte(await api(`collections/idees/${id}`, { methode: "DELETE" }));
+      if (action === "transformer") {
+        await signaler("transforme une idée en projet", null, null);
+        const p = await api("transformer-idee", { methode: "POST", corps: { id, mode, plan, serie, format, date, auteur: NOM } });
+        presence = { projet: p.slug, diapo: null };
+        return texte({ cree: p.slug, ...resumeProjet(p) });
+      }
+      throw new Error(`Action « ${action} » inconnue.`);
+    },
+  },
+  {
+    name: "series",
+    description: "Séries récurrentes (« Le chiffre de la semaine », « Coulisses »…) : un modèle de projet dont « {n} » devient le numéro de l'épisode. Actions : lister ; creer (depuis un projet existant avec « depuis », ou vide) ; modifier ; supprimer ; episode (crée l'épisode suivant, numéroté automatiquement).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["lister", "creer", "modifier", "supprimer", "episode"] },
+        id: { type: "string", description: "id de la série" },
+        nom: { type: "string" },
+        titre: { type: "string", description: "Titre des épisodes, avec {n}, ex. « Le chiffre de la semaine n°{n} »" },
+        depuis: { type: "string", description: "creer : projet servant de modèle" },
+        depart: { type: "integer", description: "Premier numéro (1 par défaut)" },
+        diapos: { type: "array", items: { type: "object" }, description: "modifier : diapos du modèle ({ modele, champs, alt }), {n} autorisé" },
+        legende: { type: "object", properties: { texte: { type: "string" }, hashtags: { type: "array", items: { type: "string" } } } },
+        format: { type: "string", enum: ["portrait", "carre", "story"] },
+        date: { type: "string", description: "episode : date prévue AAAA-MM-JJ" },
+        numero: { type: "integer", description: "episode : forcer un numéro" },
+      },
+      required: ["action"],
+    },
+    async run({ action, id, date, numero, ...a }) {
+      if (action === "lister") {
+        const [series, projets] = await Promise.all([api("collections/series"), api("projets")]);
+        return texte(series.map((s) => ({ ...s, episodes: projets.filter((p) => p.serie === s.id).map((p) => ({ projet: p.slug, numero: p.numero, date: p.date, statut: p.statut })) })));
+      }
+      if (action === "creer") return texte(await api("collections/series", { methode: "POST", corps: { ...a, auteur: NOM } }));
+      if (action === "modifier") return texte(await api(`collections/series/${id}`, { methode: "PUT", corps: { ...a, auteur: NOM } }));
+      if (action === "supprimer") return texte(await api(`collections/series/${id}`, { methode: "DELETE" }));
+      if (action === "episode") {
+        await signaler("crée un épisode de série", null, null);
+        const p = await api("episode", { methode: "POST", corps: { serie: id, date, numero, auteur: NOM } });
+        presence = { projet: p.slug, diapo: null };
+        return texte({ cree: p.slug, ...resumeProjet(p) });
+      }
+      throw new Error(`Action « ${action} » inconnue.`);
+    },
+  },
+  {
+    name: "decliner_projet",
+    description: "Décline un post dans un autre format (story ou carré à partir d'un 4:5, par exemple) : crée un nouveau projet lié à l'original, avec toutes les diapos, la couverture seule, ou la couverture et la fin. Vérifiez ensuite le rendu avec apercu.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projet: { type: "string" },
+        format: { type: "string", enum: ["portrait", "carre", "story"] },
+        contenu: { type: "string", enum: ["tout", "couverture", "couverture-fin"] },
+      },
+      required: ["projet", "format"],
+    },
+    async run({ projet, format, contenu = "tout" }) {
+      await signaler(`décline en ${format}`, projet, null);
+      const p = await api(`projets/${projet}/decliner`, { methode: "POST", corps: { format, contenu, auteur: NOM } });
+      presence = { projet: p.slug, diapo: null };
+      return texte({ cree: p.slug, ...resumeProjet(p) });
+    },
+  },
+  {
+    name: "favoris",
+    description: "Blocs de légende et groupes de hashtags favoris (onglet Légende du studio). type : blocs ({ nom, texte }) ou groupes ({ nom, hashtags }). Actions : lister, ajouter, modifier, supprimer.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["lister", "ajouter", "modifier", "supprimer"] },
+        type: { type: "string", enum: ["blocs", "groupes"] },
+        id: { type: "string" },
+        nom: { type: "string" },
+        texte: { type: "string" },
+        hashtags: { type: "array", items: { type: "string" } },
+      },
+      required: ["action"],
+    },
+    async run({ action, type, id, nom, texte: t, hashtags }) {
+      if (action === "lister") {
+        const [blocs, groupes] = await Promise.all([api("collections/blocs"), api("collections/groupes")]);
+        return texte(type === "blocs" ? blocs : type === "groupes" ? groupes : { blocs, groupes });
+      }
+      if (!type) throw new Error("Précisez type : blocs ou groupes.");
+      const corps = { ...(nom ? { nom } : {}), ...(t != null ? { texte: t } : {}), ...(hashtags ? { hashtags: hashtags.map((h) => h.replace(/^#/, "")) } : {}), auteur: NOM };
+      if (action === "ajouter") return texte(await api(`collections/${type}`, { methode: "POST", corps }));
+      if (action === "modifier") return texte(await api(`collections/${type}/${id}`, { methode: "PUT", corps }));
+      if (action === "supprimer") return texte(await api(`collections/${type}/${id}`, { methode: "DELETE" }));
+      throw new Error(`Action « ${action} » inconnue.`);
+    },
+  },
+  {
+    name: "demandes",
+    description: "Demandes que la personne adresse à l'IA depuis le studio (bouton « Demander à l'IA ») : accroches de légende (répondre avec proposer_accroches), relecture des textes (corriger avec modifier_projet ou proposer par envoyer_message), ou autre. Actions : lister (tous projets) ; traiter (retire la demande, avec une réponse affichée à la personne).",
+    inputSchema: {
+      type: "object",
+      properties: { action: { type: "string", enum: ["lister", "traiter"] }, projet: { type: "string" }, id: { type: "string" }, reponse: { type: "string", description: "traiter : message affiché à la personne" } },
+      required: ["action"],
+    },
+    async run({ action, projet, id, reponse }) {
+      if (action === "lister") return texte((await api("demandes")).filter((d) => !projet || d.projet === projet));
+      if (action === "traiter") {
+        const msg = reponse ?? "Demande traitée.";
+        await api(`projets/${projet}/operations`, { methode: "POST", corps: { ops: [{ op: "traiter", id }], auteur: NOM, message: msg, source: `mcp-${NOM}` } });
+        if (reponse) await api("evenements", { methode: "POST", corps: { auteur: NOM, texte: reponse, projet } });
+        return texte("Demande traitée.");
+      }
+      throw new Error(`Action « ${action} » inconnue.`);
+    },
+  },
+  {
+    name: "proposer_accroches",
+    description: "Propose plusieurs accroches de légende (le premier paragraphe, visible avant « plus », 125 caractères au plus) : elles s'affichent dans l'onglet Légende, où la personne compare et choisit. Les demandes « accroches » en attente sur ce projet sont marquées traitées. Variez les angles (question, chiffre, bénéfice, coulisses), ton calme et expert.",
+    inputSchema: {
+      type: "object",
+      properties: { projet: { type: "string" }, accroches: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 8 }, message: { type: "string" } },
+      required: ["projet", "accroches"],
+    },
+    async run({ projet, accroches, message }) {
+      const p = await api(`projets/${projet}`);
+      const ops = [{ op: "variantes", valeur: accroches }, ...(p.demandes ?? []).filter((d) => d.type === "accroches").map((d) => ({ op: "traiter", id: d.id }))];
+      const msg = message ?? `${accroches.length} accroches proposées dans l'onglet Légende.`;
+      await signaler(msg, projet, null);
+      await api(`projets/${projet}/operations`, { methode: "POST", corps: { ops, auteur: NOM, message: msg, source: `mcp-${NOM}` } });
+      const trop = accroches.filter((a) => a.length > 125);
+      return texte({ ok: true, ...(trop.length ? { attention: `${trop.length} accroche(s) dépassent 125 caractères.` } : {}) });
+    },
+  },
 ];
 
 const CHARTE = `Charte HydroGrow (résumé) :
@@ -260,6 +473,8 @@ const CHARTE = `Charte HydroGrow (résumé) :
 const INSTRUCTIONS = `Ce serveur pilote le Studio Instagram HydroGrow, que la personne utilise en même temps dans son navigateur (${URL_STUDIO}).
 Pour assister : appelez etat_studio pour voir où elle en est, catalogue pour connaître les modèles, lire_projet avant de modifier, puis modifier_projet avec un message clair. Vérifiez votre travail avec apercu et verifier_projet.
 Travaillez à côté d'elle, pas à sa place : ne touchez pas au champ qu'elle est en train d'éditer, proposez par envoyer_message quand un changement est discutable, et n'exportez que si elle le demande.
+Si etat_studio signale des demandesEnAttente (accroches, relecture), traitez-les : proposer_accroches pour les accroches ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
+Gestion : rechercher_projets, calendrier et replanifier, idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags).
 ${CHARTE}`;
 
 // ---------- Protocole MCP (JSON-RPC sur stdio, un message par ligne) ----------
@@ -274,7 +489,7 @@ async function traiter(m) {
     return repondre(id, {
       protocolVersion: params?.protocolVersion ?? "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.0.0" },
+      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.1.0" },
       instructions: INSTRUCTIONS,
     });
   }

@@ -16,7 +16,8 @@ import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { appliquer, assurerIds } from "./public/operations.js";
 import { altAuto, depuisArticle, depuisPlan, diapo, legendeDepuisDiapos, verifier } from "./public/auto.js";
-import { FONDS, FORMATS, ICONES, MODELES } from "./public/modeles.js";
+import { FONDS, FORMATS, ICONES, MODELES, nouvelId } from "./public/modeles.js";
+import { decliner, episodeSuivant, filtrerProjets, planning, projetEpisode, resumeListe, serieDepuisProjet, trierProjets } from "./public/gestion.js";
 
 const ici = dirname(fileURLToPath(import.meta.url));
 export const DOSSIERS = {
@@ -28,8 +29,9 @@ export const DOSSIERS = {
   images: resolve(ici, "../../hgshow/src/assets/images"), // photos optimisées par le site
   imagesPubliques: resolve(ici, "../../hgshow/public/images"), // logos, SVG, favicons
   blog: resolve(ici, "../../hgshow/src/content/blog"),
+  bibliotheque: resolve(ici, "../bibliotheque"), // idées, séries, blocs et groupes de hashtags favoris, réglages
 };
-for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports]) mkdirSync(d, { recursive: true });
+for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports, DOSSIERS.bibliotheque]) mkdirSync(d, { recursive: true });
 
 export const PORT = Number(process.env.PORT ?? 4400);
 let portActif = PORT;
@@ -126,22 +128,153 @@ export function modifierProjet(slug, ops, meta = {}) {
   });
 }
 
-async function listeProjets() {
+export async function listeProjets() {
   const liste = [];
   for (const f of (await readdir(DOSSIERS.projets)).filter((f) => f.endsWith(".json"))) {
     try {
       const p = JSON.parse(await readFile(join(DOSSIERS.projets, f), "utf8"));
-      liste.push({ slug: p.slug ?? f.slice(0, -5), titre: p.titre, date: p.date ?? "", statut: p.statut ?? "brouillon", format: p.format, diapos: p.diapos?.length ?? 0, apercu: p.diapos?.[0] ?? null, modifie: p.modifie ?? "" });
+      liste.push(resumeListe(p, p.slug ?? f.slice(0, -5)));
     } catch {}
   }
   return liste;
+}
+
+// Recherche et tri (GES-04) : { q, statut, format, hashtag, serie, depuis, jusqua, sansDate, tri }
+export async function rechercherProjets(criteres = {}) {
+  return trierProjets(filtrerProjets(await listeProjets(), criteres), criteres.tri ?? "date");
+}
+
+// ---------- Bibliothèque : idées, séries, blocs et groupes de hashtags (instagram/bibliotheque) ----------
+
+export const COLLECTIONS = {
+  idees: "Banque d'idées (GES-05) : { id, texte, format?, note?, cree }",
+  series: "Séries récurrentes (CRE-05) : { id, nom, titre (avec {n}), format, pied, depart, diapos, legende }",
+  blocs: "Blocs de légende favoris (LEG-02) : { id, nom, texte }",
+  groupes: "Groupes de hashtags favoris (LEG-02) : { id, nom, hashtags: [] }",
+};
+const fichierCollection = (nom) => join(DOSSIERS.bibliotheque, `${nom}.json`);
+function verifierCollection(nom) {
+  if (!COLLECTIONS[nom]) throw Object.assign(new Error(`Collection « ${nom} » inconnue (${Object.keys(COLLECTIONS).join(", ")}).`), { code: 404 });
+}
+export async function lireCollection(nom) {
+  verifierCollection(nom);
+  try { return JSON.parse(await readFile(fichierCollection(nom), "utf8")); } catch { return []; }
+}
+// fn reçoit la liste et la modifie (ou en renvoie une nouvelle) ; écrit sous verrou
+export function modifierCollection(nom, fn, meta = {}) {
+  verifierCollection(nom);
+  return sousVerrou(`c:${nom}`, async () => {
+    const liste = await lireCollection(nom);
+    const res = (await fn(liste)) ?? liste;
+    await writeFile(fichierCollection(nom), JSON.stringify(res, null, 2) + "\n");
+    diffuser({ type: "collection", nom, auteur: meta.auteur ?? "inconnu", message: meta.message ?? "" });
+    return res;
+  });
+}
+export async function ajouterElement(nom, el, meta) {
+  let cree;
+  await modifierCollection(nom, (l) => {
+    let id = el.id ?? (nom === "series" ? slugifier(el.nom ?? "serie") : nouvelId());
+    while (l.some((x) => x.id === id)) id = `${id}-2`;
+    cree = { ...el, id, cree: el.cree ?? new Date().toISOString() };
+    l.push(cree);
+  }, meta);
+  return cree;
+}
+export async function majElement(nom, id, valeurs, meta) {
+  let maj;
+  await modifierCollection(nom, (l) => {
+    const i = l.findIndex((x) => x.id === id);
+    if (i < 0) throw Object.assign(new Error(`« ${id} » introuvable dans ${nom}.`), { code: 404 });
+    maj = l[i] = { ...l[i], ...valeurs, id };
+  }, meta);
+  return maj;
+}
+export const retirerElement = (nom, id, meta) => modifierCollection(nom, (l) => l.filter((x) => x.id !== id), meta);
+
+const REGLAGES = join(DOSSIERS.bibliotheque, "reglages.json");
+export async function reglages() {
+  try { return { rythme: 2, ...JSON.parse(await readFile(REGLAGES, "utf8")) }; } catch { return { rythme: 2 }; }
+}
+export async function changerReglages(v, meta = {}) {
+  const r = { ...(await reglages()), ...v };
+  r.rythme = Math.max(0, Math.min(14, Number(r.rythme) || 0));
+  await writeFile(REGLAGES, JSON.stringify(r, null, 2) + "\n");
+  diffuser({ type: "collection", nom: "reglages", auteur: meta.auteur ?? "inconnu" });
+  return r;
+}
+
+// Calendrier (GES-01) : posts prévus par semaine et semaines sous le rythme visé
+export async function calendrier({ debut, fin, rythme } = {}) {
+  const r = await reglages();
+  return planning(await listeProjets(), { debut: debut || undefined, fin: fin || undefined, rythme: rythme ?? r.rythme });
+}
+
+// Idée → projet (GES-05). mode : "vierge" (couverture + fin) | "carrousel" | "plan" (avec plan) | "serie" (avec serie)
+export async function transformerIdee(id, { mode = "carrousel", plan, format, date, serie } = {}, meta = {}) {
+  const idee = (await lireCollection("idees")).find((x) => x.id === id);
+  if (!idee) throw Object.assign(new Error(`Idée « ${id} » introuvable.`), { code: 404 });
+  const titre = idee.texte.replace(/\s+/g, " ").trim().slice(0, 90);
+  let p;
+  if (mode === "serie") p = await nouvelEpisode(serie, { date }, meta);
+  else
+    p = await creerProjet(
+      {
+        titre,
+        format: format ?? idee.format ?? "portrait",
+        date: date ?? "",
+        ...(mode === "plan" ? { plan: plan || `# ${titre}\n---\n## Premier point\n---\n! À retenir` } : mode === "carrousel" ? { diapos: [{ modele: "couverture", champs: { titre } }, { modele: "fiche", champs: { titre: "Premier point" } }, { modele: "fin" }] } : { pied: (format ?? idee.format) === "story" ? "logo" : "site", diapos: [{ modele: "couverture", champs: { titre, ...((format ?? idee.format) === "story" ? { alignement: "centre", cercles: "centre", logoHaut: false } : { sur: "", logoHaut: false }) } }] }),
+        legende: { texte: idee.note ? `${titre}\n\n${idee.note}` : "", hashtags: ["hydroponie", "HydroGrow"] },
+      },
+      meta,
+    );
+  await retirerElement("idees", id, { ...meta, message: `Idée transformée en « ${p.titre} »` });
+  return p;
+}
+
+// Épisode suivant d'une série (CRE-05)
+export async function nouvelEpisode(serieId, { date = "", numero } = {}, meta = {}) {
+  const serie = (await lireCollection("series")).find((x) => x.id === serieId);
+  if (!serie) throw Object.assign(new Error(`Série « ${serieId} » introuvable.`), { code: 404 });
+  const n = Number(numero) || episodeSuivant(serie, await listeProjets());
+  const e = projetEpisode(serie, n);
+  return creerProjet({ ...e, date }, meta);
+}
+
+export async function creerSerie({ depuis, nom, titre, depart, ...reste } = {}, meta = {}) {
+  const base = depuis ? serieDepuisProjet(await charger(depuis), { nom, titre }) : { nom, titre: titre ?? `${nom} n°{n}`, format: "portrait", pied: "pagination", diapos: [], legende: { texte: "", hashtags: [] } };
+  if (!base.nom) throw Object.assign(new Error("Donnez un nom à la série."), { code: 400 });
+  const serie = await ajouterElement("series", { ...base, ...reste, depart: Number(depart) || 1 }, meta);
+  // Le projet d'origine devient le premier épisode s'il n'a pas encore de numéro
+  if (depuis) {
+    const p = await charger(depuis);
+    if (!p.serie) await modifierProjet(depuis, [{ op: "projet", champ: "serie", valeur: serie.id }, { op: "projet", champ: "numero", valeur: p.numero ?? serie.depart }], { ...meta, message: `Projet rattaché à la série « ${serie.nom} »` });
+  }
+  return serie;
+}
+
+// Déclinaison d'un post dans un autre format (CRE-04)
+export async function declinerProjet(slug, options = {}, meta = {}) {
+  const p = await charger(slug);
+  if (options.format === (p.format ?? "portrait")) throw Object.assign(new Error("Choisissez un autre format que celui du projet."), { code: 400 });
+  return creerProjet(decliner(p, options), meta);
+}
+
+// Demandes en attente pour l'IA (accroches, relecture…), tous projets confondus
+export async function demandesEnAttente() {
+  const out = [];
+  for (const r of (await listeProjets()).filter((x) => x.demandes)) {
+    const p = await charger(r.slug).catch(() => null);
+    for (const d of p?.demandes ?? []) out.push({ projet: r.slug, titre: p.titre, ...d });
+  }
+  return out;
 }
 
 const slugifier = (s) =>
   String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(.{0,50})(-.*)?$/, "$1") || "post";
 
 // Crée un projet depuis un titre, un plan écrit, un article du blog ou une liste de diapos
-export async function creerProjet({ titre, format = "portrait", pied, plan, article, diapos, legende, statut = "brouillon", date = "" } = {}, meta = {}) {
+export async function creerProjet({ titre, format = "portrait", pied, plan, article, diapos, legende, statut = "brouillon", date = "", serie, numero, origine } = {}, meta = {}) {
   let base = { titre: titre ?? "Nouveau post", diapos: [], legende: null };
   if (article) {
     const a = (await articles()).find((x) => x.slug === article);
@@ -158,6 +291,7 @@ export async function creerProjet({ titre, format = "portrait", pied, plan, arti
   while (liste.some((p) => p.slug === slug)) slug += "-2";
   const p = assurerIds({
     slug, version: 1, titre: base.titre, format, pied: pied ?? (base.diapos.length > 1 ? "pagination" : "site"), site: "hydrogrow.fr", statut, date,
+    ...(serie ? { serie, numero: numero ?? null } : {}), ...(origine ? { origine } : {}),
     legende: legende ?? base.legende ?? { texte: "", hashtags: ["hydroponie", "HydroGrow"] },
     diapos: base.diapos,
   });
@@ -291,9 +425,9 @@ export async function apercu(slug, quoi = "planche", echelle = 1) {
 export async function verifierProjet(slug) {
   const p = await charger(slug);
   const dom = await avecProfil((tmp) => lancer(chrome(), [...argsChrome(tmp, 1200, 1000), "--dump-dom", `http://127.0.0.1:${portActif}/rendu.html?projet=${slug}&mesure=1`]));
-  let deborde = [];
-  try { deborde = JSON.parse(dom.match(/<pre id="mesure">([\s\S]*?)<\/pre>/)[1]); } catch {}
-  return verifier(p, new Set(deborde));
+  let m = { deborde: [] };
+  try { m = JSON.parse(dom.match(/<pre id="mesure">([\s\S]*?)<\/pre>/)[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&")); } catch {}
+  return verifier(p, new Set(m.deborde ?? []), { autres: await listeProjets(), mesures: m });
 }
 
 // Exporte toutes les diapos d'un projet en PNG, plus sa légende en Markdown
@@ -327,7 +461,11 @@ export function legendeMarkdown(p) {
     .map((d, i) => (d.alt ? `- Image ${i + 1} : ${d.alt}` : ""))
     .filter(Boolean)
     .join("\n");
-  return `# ${p.titre}\n\n${p.date ? `Publication prévue : ${p.date}\n\n` : ""}Fichiers : ${p.diapos.length > 1 ? `\`1.png\` à \`${p.diapos.length}.png\`, dans l'ordre (carrousel)` : "`1.png`"}\n\n## Légende\n\n\`\`\`\n${(p.legende?.texte ?? "").trim()}${tags ? `\n\n${tags}` : ""}\n\`\`\`\n${alts ? `\n## Textes alternatifs\n\n${alts}\n` : ""}`;
+  const sondages = p.diapos
+    .map((d, i) => (d.modele === "sondage" ? `- Image ${i + 1} : ${String(d.champs.options ?? "").split("\n").map((x) => x.trim()).filter(Boolean).join(" / ")}` : ""))
+    .filter(Boolean)
+    .join("\n");
+  return `# ${p.titre}\n\n${p.date ? `Publication prévue : ${p.date}\n\n` : ""}${sondages ? `## Stickers Sondage à ajouter dans Instagram\n\n${sondages}\n\n` : ""}Fichiers : ${p.diapos.length > 1 ? `\`1.png\` à \`${p.diapos.length}.png\`, dans l'ordre (carrousel)` : "`1.png`"}\n\n## Légende\n\n\`\`\`\n${(p.legende?.texte ?? "").trim()}${tags ? `\n\n${tags}` : ""}\n\`\`\`\n${alts ? `\n## Textes alternatifs\n\n${alts}\n` : ""}`;
 }
 
 // Description des modèles pour une IA (champs, types, options, valeurs par défaut)
@@ -403,7 +541,10 @@ async function api(req, res, url) {
   if (route === "modeles" && m === "GET") return json(res, 200, catalogue());
 
   if (route === "projets" && !param) {
-    if (m === "GET") return json(res, 200, await listeProjets());
+    if (m === "GET") {
+      const q = Object.fromEntries(url.searchParams);
+      return json(res, 200, Object.keys(q).length ? await rechercherProjets(q) : await listeProjets());
+    }
     if (m === "POST") {
       const corps = await corpsJson(req);
       return json(res, 201, await creerProjet(corps, { auteur: corps.auteur ?? "inconnu", source: corps.source ?? null }));
@@ -442,6 +583,46 @@ async function api(req, res, url) {
     }
     if (sous === "verifier" && m === "GET") return json(res, 200, await verifierProjet(param));
     if (sous === "legende" && m === "GET") return servirTexte(res, legendeMarkdown(await charger(param)));
+    if (sous === "decliner" && m === "POST") {
+      const c = await corpsJson(req);
+      return json(res, 201, await declinerProjet(param, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+    }
+  }
+
+  if (route === "calendrier" && m === "GET") return json(res, 200, await calendrier(Object.fromEntries(url.searchParams)));
+  if (route === "reglages") {
+    if (m === "PUT") {
+      const c = await corpsJson(req);
+      return json(res, 200, await changerReglages(c, { auteur: c.auteur }));
+    }
+    return json(res, 200, await reglages());
+  }
+  if (route === "demandes" && m === "GET") return json(res, 200, await demandesEnAttente());
+  if (route === "collections" && param) {
+    const nom = param;
+    const meta = { auteur: String(req.headers["x-auteur"] ?? "inconnu") };
+    if (!sous && m === "GET") return json(res, 200, await lireCollection(nom));
+    if (!sous && m === "POST") {
+      const c = await corpsJson(req);
+      meta.auteur = c.auteur ?? meta.auteur;
+      delete c.auteur;
+      return json(res, 201, nom === "series" ? await creerSerie(c, meta) : await ajouterElement(nom, nom === "idees" ? { ...c, par: meta.auteur } : c, meta));
+    }
+    if (sous && m === "PUT") {
+      const c = await corpsJson(req);
+      meta.auteur = c.auteur ?? meta.auteur;
+      delete c.auteur;
+      return json(res, 200, await majElement(nom, decodeURIComponent(sous), c, meta));
+    }
+    if (sous && m === "DELETE") return json(res, 200, { ok: true, reste: (await retirerElement(nom, decodeURIComponent(sous), meta)).length });
+  }
+  if (route === "episode" && m === "POST") {
+    const c = await corpsJson(req);
+    return json(res, 201, await nouvelEpisode(c.serie, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+  }
+  if (route === "transformer-idee" && m === "POST") {
+    const c = await corpsJson(req);
+    return json(res, 201, await transformerIdee(c.id, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
   }
 
   if (route === "exporter" && param && m === "POST") {

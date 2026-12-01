@@ -16,10 +16,14 @@
 //   { op: "supprimer", diapo }
 //   { op: "deplacer", diapo, apres: diapo | 0 }
 //   { op: "ordre", ids: [id, id, …] }
+//   { op: "variantes", valeur: ["accroche 1", "accroche 2"] }           (accroches proposées, LEG-01)
+//   { op: "demander", id?, type: "accroches" | "relecture" | "autre", consigne? }   (demande à l'IA)
+//   { op: "traiter", id, reponse? }                                    (demande traitée : retirée de la liste)
+// Champs de projet en plus : serie, numero (CRE-05), origine (projet décliné, CRE-04).
 import { MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
 import { altAuto, depuisPlan } from "./auto.js";
 
-export const CHAMPS_PROJET = ["titre", "format", "pied", "statut", "date", "site"];
+export const CHAMPS_PROJET = ["titre", "format", "pied", "statut", "date", "site", "serie", "numero", "origine"];
 
 export function assurerIds(p) {
   const vus = new Set();
@@ -29,6 +33,8 @@ export function assurerIds(p) {
   }
   p.legende ??= { texte: "", hashtags: [] };
   p.legende.hashtags ??= [];
+  p.legende.variantes ??= [];
+  p.demandes ??= [];
   return p;
 }
 
@@ -132,6 +138,16 @@ export function appliquer(projet, ops, { erreurs = [] } = {}) {
         p.diapos = res;
         break;
       }
+      case "variantes":
+        p.legende.variantes = (Array.isArray(o.valeur) ? o.valeur : [o.valeur]).map((v) => String(v ?? "").trim()).filter(Boolean).slice(0, 10);
+        break;
+      case "demander":
+        if (!p.demandes.some((x) => x.id === o.id))
+          p.demandes.push({ id: o.id ?? nouvelId(), type: o.type ?? "autre", consigne: String(o.consigne ?? "").slice(0, 500), quand: o.quand ?? new Date().toISOString() });
+        break;
+      case "traiter":
+        p.demandes = p.demandes.filter((x) => x.id !== o.id);
+        break;
       default:
         erreurs.push(`opération « ${o.op} » inconnue`);
     }
@@ -145,6 +161,10 @@ export function difference(a, b) {
   for (const c of CHAMPS_PROJET) if (!egal(a[c], b[c])) ops.push({ op: "projet", champ: c, valeur: b[c] });
   if ((a.legende?.texte ?? "") !== (b.legende?.texte ?? "")) ops.push({ op: "legende", valeur: b.legende?.texte ?? "" });
   if (!egal(a.legende?.hashtags ?? [], b.legende?.hashtags ?? [])) ops.push({ op: "hashtags", valeur: b.legende?.hashtags ?? [] });
+  if (!egal(a.legende?.variantes ?? [], b.legende?.variantes ?? [])) ops.push({ op: "variantes", valeur: b.legende?.variantes ?? [] });
+  const demandesA = new Set((a.demandes ?? []).map((x) => x.id)), demandesB = new Set((b.demandes ?? []).map((x) => x.id));
+  for (const x of b.demandes ?? []) if (!demandesA.has(x.id)) ops.push({ op: "demander", ...x });
+  for (const x of a.demandes ?? []) if (!demandesB.has(x.id)) ops.push({ op: "traiter", id: x.id });
 
   const avant = new Map(a.diapos.map((d) => [d.id, d]));
   const apres = new Set(b.diapos.map((d) => d.id));

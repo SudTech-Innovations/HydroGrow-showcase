@@ -184,3 +184,77 @@ b.hg-logo { font-family: "Cal Sans"; font-size: 44px; line-height: 52px; }
 .hg h1.hg-long { font-size: calc(108px * var(--e)); }
 .hg h1.hg-tres-long { font-size: calc(84px * var(--e)); line-height: 1.06; }
 .hg-chiffre.hg-long { font-size: calc(168px * var(--e)); }
+
+/* ---------- Graphique (CRE-02) ---------- */
+.hg { --graph: #5be3a8; --graph-hors: #f2b94b; --graph-plage: rgba(91,227,168,.12); --graph-plage-fort: rgba(91,227,168,.38); --graph-piste: var(--carte); }
+.hg[data-fond="brume"] { --graph: #1f6feb; --graph-plage: rgba(31,111,235,.1); --graph-plage-fort: rgba(31,111,235,.3); --graph-piste: rgba(45,80,131,.16); }
+.hg[data-fond="bleu"] { --graph: #eaf3ee; --graph-plage: rgba(234,243,238,.14); --graph-plage-fort: rgba(234,243,238,.4); }
+.hg-graphe { margin-top: 48px; flex: none; }
+.hg-graphique { display: block; width: 100%; height: auto; overflow: visible; color: var(--texte); }
+.hg-g-val { font: 400 34px "Cal Sans", Inter, sans-serif; fill: currentColor; }
+.hg-g-lib { font: 500 28px Inter, sans-serif; fill: currentColor; opacity: .7; }
+.hg-g-plage { font: 600 24px Inter, sans-serif; fill: var(--graph); letter-spacing: .04em; }
+.hg-g-grand { font: 400 150px "Cal Sans", Inter, sans-serif; fill: currentColor; }
+.hg-g-unite { font-size: 56px; }
+
+/* ---------- Check-list ---------- */
+.hg-check { margin-top: 48px; display: flex; flex-direction: column; gap: 28px; }
+.hg-check li { display: flex; align-items: center; gap: 32px; font-size: 44px; line-height: 1.2; }
+.hg-case { flex: none; width: 72px; height: 72px; border-radius: 22px; border: 4px solid var(--cercle); display: grid; place-items: center; color: #08172b; }
+.hg-check .hg-ok .hg-case { background: #5be3a8; border-color: #5be3a8; }
+.hg-case svg { width: 60px; height: 60px; }
+.hg-case svg circle { display: none; }
+.hg-check .hg-ok > span:last-child { opacity: .7; }
+
+/* ---------- Mythe / réalité ---------- */
+.hg-mythe { border-radius: 40px; padding: 40px 48px; margin-top: 32px; border: 3px solid var(--carte); flex: none; }
+.hg-mythe b { display: flex; align-items: center; gap: 14px; font-size: 28px; letter-spacing: .1em; text-transform: uppercase; opacity: .7; margin-bottom: 16px; }
+.hg-mythe p { font-family: "Cal Sans", Inter, sans-serif; font-size: calc(58px * var(--e)); line-height: 1.12; opacity: .75; }
+.hg-realite { background: var(--carte); border-color: #5be3a8; color: #eaf3ee; }
+.hg-realite b { color: #5be3a8; opacity: 1; }
+.hg-realite b svg { width: 40px; height: 40px; }
+.hg-realite p { opacity: 1; font-size: calc(54px * var(--e)); }
+.hg-realite i { color: #5be3a8; }
+
+/* ---------- Question-réponse ---------- */
+.hg-bulle { margin-top: 24px; background: var(--carte); color: #eaf3ee; border-radius: 48px 48px 48px 12px; padding: 48px 56px; flex: none; }
+.hg-bulle p { font-family: "Cal Sans", Inter, sans-serif; font-size: calc(70px * var(--e)); line-height: 1.1; }
+.hg-bulle small { display: block; margin-top: 20px; font-size: 28px; font-weight: 600; opacity: .65; }
+.hg-bulle i { color: #5be3a8; }
+.hg-reponse { display: flex; gap: 32px; align-items: flex-start; margin-top: 56px; }
+.hg-reponse-ic { flex: none; width: 96px; height: 96px; border-radius: 26px; overflow: hidden; background: #12305a; }
+.hg-reponse-ic img { width: 100%; height: 100%; display: block; }
+.hg-reponse p { font-size: 40px; line-height: 1.45; }
+
+/* ---------- Sondage ---------- */
+.hg-sticker { width: 760px; height: 360px; margin: 64px auto 0; flex: none; }
+.hg-sondage { margin-top: 64px; display: flex; flex-direction: column; gap: 20px; width: 760px; }
+.hg-sondage span { background: #eaf3ee; color: #08172b; border-radius: 28px; padding: 30px 40px; font-weight: 600; font-size: 40px; }
+.hg[data-fond="brume"] .hg-sondage span { background: #12305a; color: #eaf3ee; }
+
+/* ---------- Événement ---------- */
+.hg-date { width: 220px; border-radius: 40px; overflow: hidden; background: var(--carte); text-align: center; margin-bottom: 48px; flex: none; color: #eaf3ee; }
+.hg-date strong { display: block; font: 400 128px/1 "Cal Sans", Inter, sans-serif; color: #5be3a8; padding: 32px 0 8px; }
+.hg-date span { display: block; background: #5be3a8; color: #08172b; font-weight: 600; font-size: 32px; padding: 10px 0; text-transform: uppercase; letter-spacing: .08em; }
+.hg-infos { margin-top: 36px; display: flex; flex-direction: column; gap: 10px; }
+.hg-infos li { font-size: 36px; padding-left: 40px; position: relative; }
+.hg-infos li::before { content: ""; position: absolute; left: 0; top: 20px; width: 16px; height: 16px; border-radius: 50%; background: var(--point); }
+
+/* ---------- Portrait d'équipe ---------- */
+.hg-portrait-photo { position: relative; flex: 1 1 0; min-height: 280px; border-radius: 40px; overflow: hidden; margin-bottom: 48px; }
+.hg-equipe h2 { font-size: calc(84px * var(--e)); }
+.hg-role { margin-top: 12px; font-size: 32px; font-weight: 600; color: var(--sur); }
+.hg-equipe .hg-texte { margin-top: 24px; }
+.hg-faits { margin-top: 28px; display: flex; gap: 16px; flex: none; }
+.hg-faits li { flex: 1; background: var(--carte); color: #eaf3ee; border-radius: 28px; padding: 20px 28px; }
+.hg-faits span { display: block; font-size: 24px; opacity: .7; }
+.hg-faits b { display: block; font-size: 32px; }
+
+/* ---------- Avant / après ---------- */
+.hg-aa { flex: 1 1 0; min-height: 300px; margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.hg-aa-pan { position: relative; border-radius: 40px; overflow: hidden; background: var(--carte); }
+.hg-aa-pan span { position: absolute; left: 24px; bottom: 24px; background: rgba(8,23,43,.78); color: #eaf3ee; font-weight: 600; font-size: 30px; padding: 12px 28px; border-radius: 99px; }
+.hg-aa-apres span { background: #5be3a8; color: #08172b; }
+.hg-aa-cadre .hg-texte { margin-top: 28px; }
+
+.hg-equipe .hg-corps, .hg-aa-cadre .hg-corps { padding-bottom: 40px; }

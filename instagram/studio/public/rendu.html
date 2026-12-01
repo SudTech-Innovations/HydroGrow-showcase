@@ -14,12 +14,15 @@ html,body{margin:0;background:#08172b;overflow:hidden}
 .planche .boite{overflow:hidden;position:relative}
 .planche .boite>div{transform-origin:0 0}
 .planche .deborde{outline:4px solid #ff7a6b}
+/* Planche (aperçu pour une IA) : la place réservée au sticker est montrée ; jamais à l'export */
+.planche .hg-sticker{outline:6px dashed rgba(242,185,75,.9);outline-offset:-6px;position:relative}
 </style>
 </head>
 <body>
 <script type="module">
 import { FORMATS, rendreDiapo } from "./modeles.js";
 import { chargerMarque } from "./marque.js";
+import { mesurer } from "./mesures.js";
 
 const q = new URLSearchParams(location.search);
 const [projet, marque] = await Promise.all([
@@ -54,15 +57,11 @@ await Promise.all([...document.images].map((im) => (im.complete ? 0 : new Promis
 const fonds = [...document.querySelectorAll(".hg-photo,.hg-portrait")].map((el) => el.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]).filter(Boolean);
 await Promise.all(fonds.map((src) => new Promise((r) => { const im = new Image(); im.onload = im.onerror = r; im.src = src; })));
 
-// Débordements : mesurés à taille réelle (la mise à l'échelle ne change pas scrollHeight)
-const deborde = [];
-document.querySelectorAll(".hg-corps").forEach((c, i) => {
-  if (c.scrollHeight > c.clientHeight + 2 || c.scrollWidth > c.clientWidth + 2) {
-    deborde.push(i);
-    c.closest(".boite")?.classList.add("deborde");
-  }
-});
-if (mesure) document.body.insertAdjacentHTML("beforeend", `<pre id="mesure">${JSON.stringify(deborde)}</pre>`);
+// Débordements, contraste sur photo et texte trop petit : mesurés à taille réelle
+const m = await mesurer(document.querySelectorAll(".hg"));
+const boites = document.querySelectorAll(".boite");
+for (const i of m.deborde) boites[i]?.classList.add("deborde");
+if (mesure) document.body.insertAdjacentHTML("beforeend", `<pre id="mesure">${JSON.stringify(m)}</pre>`);
 document.body.dataset.pret = "1";
 </script>
 </body>

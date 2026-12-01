@@ -38,6 +38,10 @@ Si la personne lance elle-même le studio alors qu'il tourne déjà, dites-lui q
 
 Nouveau post : `creer_projet`, ou `assistant.mjs creer <fichier.json>` avec `{ "titre", "format": "portrait" | "carre" | "story", "plan": "…" , "message": "…" }` (ou `"article": "<slug>"` pour partir d'un article du blog). Le plan écrit est le plus rapide : sa syntaxe est dans `EXEMPLE_PLAN` de `instagram/studio/public/auto.js`.
 
+**Demandes en attente** : si `etat_studio` (ou `assistant.mjs etat`) montre des `demandesEnAttente`, traitez-les. Accroches : `proposer_accroches` (3 à 5 débuts de légende de moins de 125 caractères, angles variés). Relecture : lisez le projet, corrigez l'orthographe sûre avec `modifier_projet`, proposez le reste par `envoyer_message`, puis `demandes` action `traiter`.
+
+**Gestion** : `rechercher_projets`, `calendrier` et `replanifier`, `idees` (banque d'idées), `series` (épisodes numérotés), `decliner_projet` (story ou carré depuis un post), `favoris` (blocs de légende, groupes de hashtags). En ligne de commande : `assistant.mjs demandes`, `calendrier`, `chercher`, et `assistant.mjs api <méthode> <chemin> [fichier.json]` pour les autres routes (voir `instagram/studio/IA.md`).
+
 N'exportez les PNG (`exporter_projet`, ou le bouton du studio) que si la personne le demande. Quand elle a fini : `node instagram/studio/assistant.mjs quitter` retire la pastille (le studio reste lancé).
 
 ## Pièges
