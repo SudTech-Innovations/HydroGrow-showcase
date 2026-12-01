@@ -5,7 +5,7 @@
   "pied": "pagination",
   "site": "hydrogrow.fr",
   "statut": "publie",
-  "date": "",
+  "date": "2026-11-27",
   "legende": {
     "texte": "pH, EC, température de l'eau, niveau, climat : les 5 données à suivre en hydroponie 💧\n\nUne mesure seule en dit peu. C'est en les croisant qu'on comprend ce qui se passe dans le bac.\n\n📌 Enregistrez ce post pour votre prochain relevé.\n💬 Laquelle suivez-vous déjà ?\n\nGuide complet sur hydrogrow.fr (lien en bio)",
     "hashtags": [
@@ -14,7 +14,8 @@
       "cultureshorssol",
       "agtech",
       "capteurs"
-    ]
+    ],
+    "variantes": []
   },
   "diapos": [
     {
@@ -31,7 +32,8 @@
         "texte": "Pour garder un œil sur les racines et sur le climat autour de la plante.",
         "pastille": ""
       },
-      "alt": "Culture hydroponique et capteurs, avec le titre « 5 données à surveiller »."
+      "alt": "Culture hydroponique et capteurs, avec le titre « 5 données à surveiller ».",
+      "id": "xw4f22bm"
     },
     {
       "modele": "fiche",
@@ -44,7 +46,8 @@
         "texte": "L'acidité de la solution nutritive. Il influence la disponibilité des nutriments.",
         "cartes": "La question | Les éléments restent-ils accessibles à la plante ?\nEn cas d'écart, vérifiez | L'étalonnage de la sonde et l'eau ajoutée."
       },
-      "alt": "Le pH : L'acidité de la solution nutritive. Il influence la disponibilité des nutriments."
+      "alt": "Le pH : L'acidité de la solution nutritive. Il influence la disponibilité des nutriments.",
+      "id": "joey8gyn"
     },
     {
       "modele": "fiche",
@@ -57,7 +60,8 @@
         "texte": "La conductivité électrique : une estimation de la quantité d'engrais dissous dans l'eau.",
         "cartes": "La question | La solution devient-elle plus ou moins concentrée ?\nEn cas d'écart, vérifiez | Le niveau du bac et le dernier dosage."
       },
-      "alt": "L'EC : La conductivité électrique : une estimation de la quantité d'engrais dissous dans l'eau."
+      "alt": "L'EC : La conductivité électrique : une estimation de la quantité d'engrais dissous dans l'eau.",
+      "id": "mxkzs92o"
     },
     {
       "modele": "fiche",
@@ -70,7 +74,8 @@
         "texte": "Elle agit sur les racines et sur l'oxygène dissous.",
         "cartes": "La question | Les racines sont-elles exposées au chaud ou au froid ?\nEn cas d'écart, vérifiez | Le soleil sur le réservoir, la pompe et le local."
       },
-      "alt": "La température de l'eau : Elle agit sur les racines et sur l'oxygène dissous."
+      "alt": "La température de l'eau : Elle agit sur les racines et sur l'oxygène dissous.",
+      "id": "kia02hh7"
     },
     {
       "modele": "fiche",
@@ -83,7 +88,8 @@
         "texte": "Suivre le réservoir aide à repérer un manque d'eau, une fuite ou une panne de pompe.",
         "cartes": "La question | La culture consomme-t-elle comme d'habitude ?\nEn cas d'écart, vérifiez | Les fuites, l'appoint et la circulation."
       },
-      "alt": "Le niveau d'eau : Suivre le réservoir aide à repérer un manque d'eau, une fuite ou une panne de pompe."
+      "alt": "Le niveau d'eau : Suivre le réservoir aide à repérer un manque d'eau, une fuite ou une panne de pompe.",
+      "id": "k48zdq7f"
     },
     {
       "modele": "fiche",
@@ -96,7 +102,8 @@
         "texte": "Température de l'air, humidité et lumière donnent leur contexte aux autres valeurs.",
         "cartes": "La question | Qu'est-ce qui explique les autres variations ?\nEn cas d'écart, vérifiez | L'aération, l'éclairage et la météo."
       },
-      "alt": "Le climat : Température de l'air, humidité et lumière donnent leur contexte aux autres valeurs."
+      "alt": "Le climat : Température de l'air, humidité et lumière donnent leur contexte aux autres valeurs.",
+      "id": "bybz318b"
     },
     {
       "modele": "fin",
@@ -107,8 +114,11 @@
         "texte": "Enregistrez ce post pour votre prochain relevé.",
         "pastille": "Le guide complet : hydrogrow.fr"
       },
-      "alt": "La valeur vient des liens entre les mesures. Le guide complet est sur hydrogrow.fr."
+      "alt": "La valeur vient des liens entre les mesures. Le guide complet est sur hydrogrow.fr.",
+      "id": "l24140tp"
     }
   ],
-  "modifie": "2026-11-26T20:21:19.960Z"
+  "modifie": "2026-12-01T12:07:40.094Z",
+  "demandes": [],
+  "version": 2
 }
