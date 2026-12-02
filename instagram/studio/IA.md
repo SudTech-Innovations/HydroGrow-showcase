@@ -74,10 +74,11 @@ Outils disponibles :
 | `series` | Séries récurrentes : lister, créer (depuis un projet), modifier, supprimer, créer l'épisode suivant. |
 | `decliner_projet` | Story ou carré à partir d'un post, dans un nouveau projet lié. |
 | `favoris` | Blocs de légende et groupes de hashtags favoris. |
-| `demandes` | Les demandes faites à l'IA depuis le studio (accroches, relecture) : lister, traiter. |
+| `images_ia` | Prompts d'image pour Gemini (onglet Images IA) : lire le contexte d'une diapo, proposer un prompt, lister, retirer ; poser une image de la médiathèque sur une diapo, ou l'enlever. |
+| `demandes` | Les demandes faites à l'IA depuis le studio (accroches, relecture, prompt d'image) : lister, traiter. |
 | `proposer_accroches` | Plusieurs accroches de légende, affichées dans l'onglet Légende pour que la personne choisisse. |
 
-Quand la personne clique sur « Demander des accroches à l'IA » ou « Demander une relecture à l'IA », la demande est enregistrée dans le projet et `etat_studio` la signale (`demandesEnAttente`). L'IA ne la voit qu'à sa prochaine action : dites-lui par exemple « traite les demandes du studio ».
+Quand la personne clique sur « Demander des accroches à l'IA » « Demander une relecture à l'IA » ou « Rédiger le prompt avec l'IA » (onglet Images IA), la demande est enregistrée dans le projet et `etat_studio` la signale (`demandesEnAttente`). L'IA ne la voit qu'à sa prochaine action : dites-lui par exemple « traite les demandes du studio ».
 
 ### N'importe quel programme : l'API HTTP
 
@@ -122,6 +123,9 @@ Le studio tourne sur `http://127.0.0.1:4400` et ne répond qu'à cet ordinateur.
 | POST | `/api/transformer-idee` | `{ id, mode: carrousel \| vierge \| plan \| serie, format?, date?, plan?, serie? }`. |
 | GET | `/api/demandes` | Demandes à l'IA en attente, tous projets. |
 | POST | `/api/projets/<projet>/ajuster` | `{ diapos?, auteur }` : réduit le texte des diapos qui débordent. Renvoie `{ ajustees, impossibles }`. |
+| GET | `/api/projets/<projet>/prompt-image?diapo=2` | Contexte pour rédiger le prompt d'image d'une diapo (id ou numéro) : contenu, choix de la personne, contraintes par position, charte, prompt de base. |
+| POST | `/api/projets/<projet>/prompt-image` | `{ diapo, texte, position?, auteur }` : affiche un prompt et clôt la demande en attente. |
+| POST | `/api/projets/<projet>/decor-image` | `{ diapo, url, position?, auteur }` : pose une image de la médiathèque sur la diapo ; `url` vide la retire. |
 | GET | `/api/projets/<projet>/versions` | Versions gardées, de la plus récente à la plus ancienne. |
 | GET | `/api/projets/<projet>/versions/<id>` | Une version : `{ quand, auteurs, messages, projet }`. |
 | POST | `/api/projets/<projet>/restaurer` | `{ version, auteur }` : remet le projet dans cet état, par des opérations. |
@@ -144,9 +148,11 @@ Les opérations sont décrites en tête de [`public/operations.js`](public/opera
 
 Les diapos se désignent par leur `id`, qui ne change pas quand on les réordonne, plutôt que par leur position.
 
-Opérations ajoutées : `variantes` (accroches proposées), `demander` et `traiter` (demandes à l'IA), et les champs de projet `serie`, `numero`, `origine` (projet décliné) et `archive` dans l'opération `projet`.
+Opérations ajoutées : `variantes` (accroches proposées), `demander` et `traiter` (demandes à l'IA), `prompt` et `retirer-prompt` (prompts d'image), et les champs de projet `serie`, `numero`, `origine` (projet décliné) et `archive` dans l'opération `projet`.
 
 Chaque modèle a un champ `taille` (de 85 à 100, 100 par défaut) qui réduit d'un bloc le texte de la diapo. Pour un modèle avec photo, `zoom` (de 100 à 200) agrandit la photo autour du point cadré par `posX` et `posY`.
+
+Toutes les diapos acceptent une image de décor derrière le texte : `decorImage`, `decorPosition` (`fond`, `haut`, `bas`, `haut-droite`, `haut-gauche`, `bas-droite`, `bas-gauche`), `decorTaille` (15 à 100), `decorOpacite` (10 à 100) et `decorFusion` (`net`, `fondu`, `detoure`).
 
 ### Modifier directement les fichiers
 

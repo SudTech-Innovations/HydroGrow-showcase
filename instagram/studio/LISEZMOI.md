@@ -55,6 +55,7 @@ Formats : post 4:5 (1080 × 1350), carré (1080 × 1080), story (1080 × 1920, a
 - **Historique** : l'état du projet est gardé toutes les 10 minutes d'édition pendant 2 jours, puis un par jour pendant 90 jours. Vous pouvez revoir une version et la restaurer, même après avoir fermé la page. Une restauration est réversible : bouton « Annuler », ou l'état d'avant, qui reste dans l'historique.
 - **Diapo** : les champs du modèle, le choix de photo dans la médiathèque (images du site ou vos propres photos, rangées dans `instagram/medias`) et le texte alternatif.
 - **Légende** : rédaction automatique depuis les diapos, appels à l'action, hashtags par thème, compteur de caractères et aperçu de l'accroche. « Demander des accroches à l'IA » : l'IA connectée propose plusieurs débuts de légende, « Utiliser » remplace le premier paragraphe. **Mes blocs** (passages réutilisables) et **Mes groupes** de hashtags ; le petit chiffre sur un hashtag dit dans combien des 5 derniers posts il a servi.
+- **Images IA** : un prompt à coller dans Gemini pour illustrer la diapo affichée, puis l'image à poser dessus. Voir « Images IA » plus bas.
 - **Activité** : ce qu'une IA ou un autre onglet a changé, diapo par diapo.
 - **Vérifier** : texte qui déborde (avec « Ajuster » quand une réduction suffit), photo en basse résolution (agrandie au-delà de sa définition), titre trop long, trop de vert, mots en capitales ou alarmistes, « !! », texte alternatif manquant, plus de 20 diapos, légende trop longue, trop de hashtags. Et aussi : fautes fréquentes et typographie (espaces, majuscules, mots répétés), contraste du texte sur la photo, texte trop petit pour un téléphone, chiffre clé ou graphique sans source, accroche de plus de 125 caractères, mêmes hashtags que les derniers posts, sujet trop proche d'un autre post. « Demander une relecture à l'IA » confie le reste à l'IA connectée.
 - **Aperçu Instagram** : le carrousel à faire défiler dans un cadre de téléphone, avec la légende coupée à « … plus », ou la story avec ses barres de progression.
@@ -90,6 +91,19 @@ node instagram/studio/exporter.mjs --tous
 ```
 
 `--prets` exporte les projets au statut « Prêt ». Ajoutez `--jpg` pour avoir aussi des JPG et `--zip` pour une archive avec la légende. Les projets archivés sont ignorés par `--prets` et `--tous`. Si Chrome n'est pas trouvé, indiquez son chemin dans la variable d'environnement `CHROME`.
+
+## Images IA
+
+Le studio ne crée pas d'images : il fournit le **prompt**, vous le collez dans Gemini, puis vous rapportez l'image.
+
+1. Choisissez la diapo, puis l'onglet **Images IA**. Un **prompt de base** s'affiche tout de suite, composé d'après la diapo et la charte, avec un bouton « Copier ».
+2. Pour un prompt plus précis :
+   - **Automatique** : « Rédiger le prompt avec l'IA ». L'IA connectée lit le post et rédige ; son prompt remplace celui de base. Elle voit la demande à sa prochaine action : dites-lui « traite les demandes du studio ».
+   - **Je choisis** : sujet, position, style, ambiance, couleurs, éléments à éviter, format. Envoyez la demande à l'IA, ou copiez la « Demande pour Claude Code ». Les champs vides sont complétés par l'IA.
+3. Déposez l'image obtenue dans « Poser l'image obtenue ». Elle est rangée dans la médiathèque (étiquette « image ia ») et posée sur la diapo, derrière le texte : en fond, en haut, en bas ou dans un coin. « Photo de la diapo » remplace la photo des modèles qui en ont une.
+4. Réglez position, taille, opacité et intégration. **Fond uni effacé** fait disparaître un fond noir (ou blanc sur une diapo brume) : c'est ce que demande le prompt pour un coin. **Bords fondus** estompe les bords.
+
+L'onglet Vérifier signale un texte ou un logo devenu peu lisible sur le décor. Les prompts de l'IA restent enregistrés avec le projet.
 
 ## Envoi vers le téléphone
 

@@ -17,11 +17,14 @@
 //   { op: "deplacer", diapo, apres: diapo | 0 }
 //   { op: "ordre", ids: [id, id, …] }
 //   { op: "variantes", valeur: ["accroche 1", "accroche 2"] }           (accroches proposées, LEG-01)
-//   { op: "demander", id?, type: "accroches" | "relecture" | "autre", consigne? }   (demande à l'IA)
+//   { op: "demander", id?, type: "accroches" | "relecture" | "image" | "autre", consigne?, diapo?, mode?, choix? }   (demande à l'IA ; image : prompt pour une diapo, CRE-07)
+//   { op: "prompt", id?, diapo, texte, position?, auteur? }             (prompt d'image proposé, CRE-07 ; même id = remplacé)
+//   { op: "retirer-prompt", id }
 //   { op: "traiter", id, reponse? }                                    (demande traitée : retirée de la liste)
 // Champs de projet en plus : serie, numero (CRE-05), origine (projet décliné, CRE-04), archive (GES-03).
 import { MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
 import { altAuto, depuisPlan } from "./auto.js";
+import { POSITIONS, nettoyerChoix } from "./images-ia.js";
 
 export const CHAMPS_PROJET = ["titre", "format", "pied", "statut", "date", "site", "serie", "numero", "origine", "decor", "archive"];
 
@@ -35,6 +38,7 @@ export function assurerIds(p) {
   p.legende.hashtags ??= [];
   p.legende.variantes ??= [];
   p.demandes ??= [];
+  p.prompts ??= [];
   return p;
 }
 
@@ -117,7 +121,10 @@ export function appliquer(projet, ops, { erreurs = [] } = {}) {
         break;
       }
       case "supprimer":
-        if (d) p.diapos.splice(i, 1);
+        if (d) {
+          p.diapos.splice(i, 1);
+          p.demandes = p.demandes.filter((x) => x.type !== "image" || x.diapo !== d.id);
+        }
         break;
       case "deplacer":
         if (!d) manque();
@@ -142,11 +149,30 @@ export function appliquer(projet, ops, { erreurs = [] } = {}) {
         p.legende.variantes = (Array.isArray(o.valeur) ? o.valeur : [o.valeur]).map((v) => String(v ?? "").trim()).filter(Boolean).slice(0, 10);
         break;
       case "demander":
-        if (!p.demandes.some((x) => x.id === o.id))
-          p.demandes.push({ id: o.id ?? nouvelId(), type: o.type ?? "autre", consigne: String(o.consigne ?? "").slice(0, 500), quand: o.quand ?? new Date().toISOString() });
+        if (o.type === "image" && !d) manque();
+        else if (!p.demandes.some((x) => x.id === o.id))
+          p.demandes.push({
+            id: o.id ?? nouvelId(), type: o.type ?? "autre", consigne: String(o.consigne ?? "").slice(0, 500), quand: o.quand ?? new Date().toISOString(),
+            ...(o.type === "image" ? { diapo: d.id, mode: o.mode === "manuel" ? "manuel" : "auto", choix: nettoyerChoix(o.choix) } : {}),
+          });
         break;
       case "traiter":
         p.demandes = p.demandes.filter((x) => x.id !== o.id);
+        break;
+      case "prompt": {
+        const t = String(o.texte ?? "").trim().slice(0, 4000);
+        if (!d) manque();
+        else if (!t) erreurs.push("prompt : texte vide");
+        else {
+          const x = { id: o.id ?? nouvelId(), diapo: d.id, texte: t, position: Object.hasOwn(POSITIONS, o.position ?? "") ? o.position : "", auteur: String(o.auteur ?? "IA").slice(0, 60), quand: o.quand ?? new Date().toISOString() };
+          const k = p.prompts.findIndex((y) => y.id === x.id);
+          k >= 0 ? (p.prompts[k] = x) : p.prompts.push(x);
+          p.prompts = p.prompts.slice(-40);
+        }
+        break;
+      }
+      case "retirer-prompt":
+        p.prompts = p.prompts.filter((x) => x.id !== o.id);
         break;
       default:
         erreurs.push(`opération « ${o.op} » inconnue`);
@@ -163,8 +189,9 @@ export function difference(a, b) {
   if (!egal(a.legende?.hashtags ?? [], b.legende?.hashtags ?? [])) ops.push({ op: "hashtags", valeur: b.legende?.hashtags ?? [] });
   if (!egal(a.legende?.variantes ?? [], b.legende?.variantes ?? [])) ops.push({ op: "variantes", valeur: b.legende?.variantes ?? [] });
   const demandesA = new Set((a.demandes ?? []).map((x) => x.id)), demandesB = new Set((b.demandes ?? []).map((x) => x.id));
-  for (const x of b.demandes ?? []) if (!demandesA.has(x.id)) ops.push({ op: "demander", ...x });
   for (const x of a.demandes ?? []) if (!demandesB.has(x.id)) ops.push({ op: "traiter", id: x.id });
+  const promptsA = new Map((a.prompts ?? []).map((x) => [x.id, x])), promptsB = new Set((b.prompts ?? []).map((x) => x.id));
+  for (const x of a.prompts ?? []) if (!promptsB.has(x.id)) ops.push({ op: "retirer-prompt", id: x.id });
 
   const avant = new Map(a.diapos.map((d) => [d.id, d]));
   const apres = new Set(b.diapos.map((d) => d.id));
@@ -184,5 +211,8 @@ export function difference(a, b) {
   const communsA = a.diapos.map((d) => d.id).filter((id) => apres.has(id));
   const communsB = b.diapos.map((d) => d.id).filter((id) => avant.has(id));
   if (!egal(communsA, communsB)) ops.push({ op: "ordre", ids: b.diapos.map((d) => d.id) });
+  // Après les diapos : une demande ou un prompt peut viser une diapo tout juste ajoutée
+  for (const x of b.demandes ?? []) if (!demandesA.has(x.id)) ops.push({ op: "demander", ...x });
+  for (const x of b.prompts ?? []) if (apres.has(x.diapo) && !egal(promptsA.get(x.id), x)) ops.push({ op: "prompt", ...x });
   return ops;
 }

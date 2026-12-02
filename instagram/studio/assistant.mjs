@@ -12,6 +12,8 @@
 //   node instagram/studio/assistant.mjs message <texte | @fichier.txt> [projet]
 //   node instagram/studio/assistant.mjs signaler <activite> [projet] [diapo]
 //   node instagram/studio/assistant.mjs demandes            demandes en attente (accroches, relecture) sur tous les projets
+//   node instagram/studio/assistant.mjs prompt-image <projet> <diapo> [fichier.json]   sans fichier : contexte pour rédiger le prompt (CRE-07) ;
+//                                                           avec { "texte", "position" } : l'enregistre dans l'onglet Images IA
 //   node instagram/studio/assistant.mjs calendrier [debut] [fin]        posts prévus par semaine et trous
 //   node instagram/studio/assistant.mjs chercher <mots> [tri]           recherche dans les projets
 //   node instagram/studio/assistant.mjs api <GET|POST|PUT|DELETE> <chemin> [fichier.json]
@@ -166,6 +168,13 @@ const commandes = {
 
   async demandes() {
     afficher(await api("demandes"));
+  },
+
+  async "prompt-image"([projet, diapo, fichier]) {
+    await signaler("rédige un prompt d'image", projet, diapo);
+    if (!fichier) return afficher(await api(`projets/${projet}/prompt-image?diapo=${encodeURIComponent(diapo)}`));
+    await api(`projets/${projet}/prompt-image`, { methode: "POST", corps: { ...lireJson(fichier), diapo, auteur: NOM } });
+    console.log("Prompt affiché dans l'onglet Images IA.");
   },
 
   async calendrier([debut, fin]) {

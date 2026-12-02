@@ -218,7 +218,7 @@ dialog[open] { display: flex; flex-direction: column; }
 #liste li.ia-ici::after { content: attr(data-qui); position: absolute; left: 30px; top: 12px; background: var(--vert); color: var(--nuit); font-size: 10px; font-weight: 700; border-radius: 99px; padding: 1px 7px; }
 #liste li.ia-modif .vignette { animation: eclat 2.4s ease-out; }
 @keyframes eclat { 0%, 30% { box-shadow: 0 0 0 3px var(--vert); } 100% { box-shadow: 0 0 0 3px transparent; } }
-.onglets button { padding: 8px 4px; font-size: 13px; }
+.onglets button { flex: 1 1 auto; padding: 8px 4px; font-size: 12.5px; white-space: nowrap; }
 .aide-onglet { color: var(--doux); font-size: 13px; margin: 0; }
 .aide-onglet code, .vide code { color: var(--vert); }
 .journal { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -521,3 +521,21 @@ a.btn { text-decoration: none; display: inline-block; }
 .etat { overflow: hidden; text-overflow: ellipsis; }
 .zones .cote { top: 0; bottom: 0; border-width: 0 1px; }
 .scene-outils { flex-wrap: wrap; }
+
+/* Onglet Images IA (CRE-07) */
+.encadre { background: var(--nuit); border: 1.5px solid var(--vert); border-radius: 14px; overflow: hidden; }
+.encadre.discret { border-color: var(--trait); }
+.encadre-tete { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--trait); }
+.encadre-tete b { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; }
+.encadre-tete .doux { color: var(--doux); font-weight: 400; }
+.encadre pre { margin: 0; padding: 10px 12px; max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 12.5px/1.5 Inter, system-ui, sans-serif; }
+.encadre.discret pre { max-height: 130px; color: var(--doux); }
+.anciens { display: flex; flex-direction: column; }
+.anciens summary { cursor: pointer; color: var(--doux); font-size: 12px; }
+.anciens .encadre { margin-top: 8px; border-color: var(--trait); }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.deux > * { min-width: 0; }
+.pastille-couleur { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; border: 1px solid rgba(234,243,238,.4); }
+.titre-bloc { font-size: 17px; }
+a.btn { text-decoration: none; color: inherit; text-align: center; }
+#ia-depot { cursor: pointer; font-size: 13px; }

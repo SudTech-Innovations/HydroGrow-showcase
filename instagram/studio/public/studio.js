@@ -4,6 +4,7 @@ import { appliquer, assurerIds, difference } from "./operations.js";
 import { CONTENUS, TRIS, ajouterJours, aujourdhui, decliner, diaposDuModele, episodeSuivant, filtrerProjets, grilleProfil, lundi, planning, remplirNumero, trierProjets } from "./gestion.js";
 import { mesurer, tailleIdeale } from "./mesures.js";
 import { apercuInstagram } from "./apercu-ig.js";
+import { ongletImages } from "./onglet-images.js";
 import { fenetreExport, fenetreTelephone, surPartage } from "./publier.js";
 import { $, $$, api, dateCourte, envoyer, esc, fermerModale, marque, ouvrirModale, svgIcone, toast, vignette } from "./outils.js";
 
@@ -163,6 +164,8 @@ const DESCRIPTION_OP = {
   variantes: (o) => `${(o.valeur ?? []).length} accroche(s) proposée(s)`,
   demander: (o) => `demande à l'IA (${o.type})`,
   traiter: () => "demande traitée",
+  prompt: () => "prompt d'image",
+  "retirer-prompt": () => "prompt d'image supprimé",
 };
 
 function rendreActivite() {
@@ -1189,6 +1192,7 @@ function rafraichir({ inspecteur = false, entete = false, garderFocus = false } 
   });
   rendreApercu();
   if (inspecteur) rendreInspecteur();
+  if (inspecteur && !$("#onglet-images").hidden) rendreImages();
   rendreVerifications();
   planifierMesures();
   if (!$("#onglet-legende").hidden) (garderFocus ? rendreLegende() : majApercuLegende());
@@ -1537,6 +1541,7 @@ function rendreInspecteur() {
   if (!d) return (el.innerHTML = "");
   const m = MODELES[d.modele];
   const champs = m.champs
+    .filter((c) => !c.decor) // l'image de décor se règle dans l'onglet Images IA
     .map((c) => {
       const v = d.champs[c.id] ?? c.defaut ?? "";
       const aide = c.aide ? `<small>${esc(c.aide)}</small>` : "";
@@ -1567,6 +1572,7 @@ function rendreInspecteur() {
   el.innerHTML = `
     <div class="modele-actuel"><div><b>${m.nom}</b><span>${m.description}</span></div><button class="btn" data-action="changer-modele">Changer</button></div>
     ${champs}
+    <div class="champ"><span>Image de décor <em>${d.champs.decorImage ? "posée" : "aucune"} <button class="btn lien" data-onglet="images">${d.champs.decorImage ? "Régler" : "Ajouter"}</button></em></span></div>
     <hr class="separateur">
     <label class="champ"><span>Texte alternatif <em><button class="btn lien" data-action="alt-auto">Proposer</button></em></span><textarea data-alt rows="2" placeholder="Décrivez l'image pour les personnes qui ne la voient pas.">${esc(d.alt ?? "")}</textarea></label>`;
 }
@@ -2001,11 +2007,20 @@ $("#onglet-legende").addEventListener("click", async (e) => {
   }
 });
 
-function demanderIA(type, consigne = "") {
-  modifier(() => projet.demandes.push({ id: nouvelId(), type, consigne, quand: new Date().toISOString() }));
+function demanderIA(type, consigne = "", plus = {}) {
+  modifier(() => projet.demandes.push({ id: nouvelId(), type, consigne, quand: new Date().toISOString(), ...plus }));
   const ia = presences.find((p) => p.ia);
   toast(ia ? `Demande envoyée à ${ia.qui}` : "Demande enregistrée : demandez à Claude de « traiter les demandes du studio ».", null, 5000);
 }
+
+const rendreImages = ongletImages({
+  projet: () => projet,
+  diapo: () => projet?.diapos[courant],
+  modifier,
+  demander: demanderIA,
+  choisirImage: (actuelle, fn) => choisirImage(actuelle, fn),
+  ia: () => presences.find((p) => p.ia),
+});
 
 async function copierLegende() {
   const l = projet.legende;
@@ -2158,9 +2173,10 @@ document.addEventListener("click", (e) => {
   const a = e.target.closest("[data-action]")?.dataset.action;
   const o = e.target.closest("[data-onglet]")?.dataset.onglet;
   if (o) {
-    $$("[data-onglet]").forEach((b) => b.setAttribute("aria-selected", b.dataset.onglet === o));
-    for (const n of ["diapo", "legende", "verifier", "activite"]) $(`#onglet-${n}`).hidden = n !== o;
+    $$(".onglets [data-onglet]").forEach((b) => b.setAttribute("aria-selected", b.dataset.onglet === o));
+    for (const n of ["diapo", "legende", "images", "verifier", "activite"]) $(`#onglet-${n}`).hidden = n !== o;
     if (o === "legende") rendreLegende();
+    if (o === "images") rendreImages();
     if (o === "activite") rendreActivite();
     ongletActif = o;
     signalerPlusTard();

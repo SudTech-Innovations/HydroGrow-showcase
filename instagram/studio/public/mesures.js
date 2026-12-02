@@ -46,13 +46,51 @@ function opaciteVoile(el) {
   };
 }
 
-// Plus faible contraste entre le texte et la photo voilée en dessous (null si pas de photo)
+const imageDe = async (el) => {
+  const src = el?.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
+  const im = src && (await chargerImage(src));
+  return im?.naturalWidth ? im : null;
+};
+
+// Dessine l'image de décor (CRE-07) comme le navigateur : cover ou contain, bords fondus (mêmes
+// dégradés que diapo.css), opacité et effacement du fond uni
+function dessinerDecor(g, el, im, r) {
+  const l = Math.round(el.offsetWidth * r), h = Math.round(el.offsetHeight * r);
+  if (!l || !h) return;
+  const cs = getComputedStyle(el);
+  const cv = document.createElement("canvas");
+  cv.width = l;
+  cv.height = h;
+  const d = cv.getContext("2d");
+  const s = Math[cs.backgroundSize === "contain" ? "min" : "max"](l / im.naturalWidth, h / im.naturalHeight);
+  const il = im.naturalWidth * s, ih = im.naturalHeight * s;
+  d.drawImage(im, (l - il) / 2, (h - ih) / 2, il, ih);
+  if (el.dataset.fusion === "fondu") {
+    const p = el.dataset.position;
+    const bandeau = p === "haut" || p === "bas";
+    if (!bandeau) d.setTransform(l / Math.SQRT2, 0, 0, h / Math.SQRT2, l / 2, h / 2); // ellipse jusqu'aux coins
+    const m = bandeau ? d.createLinearGradient(0, p === "haut" ? 0 : h, 0, p === "haut" ? h : 0) : d.createRadialGradient(0, 0, 0, 0, 0, 1);
+    m.addColorStop(bandeau ? 0.5 : 0.45, "#000");
+    m.addColorStop(bandeau ? 1 : 0.72, "transparent");
+    d.globalCompositeOperation = "destination-in";
+    d.fillStyle = m;
+    bandeau ? d.fillRect(0, 0, l, h) : d.fillRect(-1, -1, 2, 2);
+  }
+  g.save();
+  g.globalAlpha = Number(cs.opacity);
+  g.globalCompositeOperation = cs.mixBlendMode === "normal" ? "source-over" : cs.mixBlendMode;
+  g.drawImage(cv, el.offsetLeft * r, el.offsetTop * r);
+  g.restore();
+}
+
+// Plus faible contraste entre le texte et l'image en dessous : { photo } (photo voilée, avec son
+// décor éventuel) ou { decor } (image de décor sur un fond uni, si elle gêne), null sans image
 async function contraste(hg) {
   const photo = hg.querySelector(":scope > .hg-photo");
-  if (!photo) return null;
-  const src = photo.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
-  const im = src && (await chargerImage(src));
-  if (!im?.naturalWidth) return null;
+  const elDecor = hg.querySelector(":scope > .hg-decor-image");
+  if (!photo && !elDecor) return null;
+  const [im, imDecor] = await Promise.all([imageDe(photo), imageDe(elDecor)]);
+  if (!im && !imDecor) return null;
   const W = parseFloat(hg.style.width), H = parseFloat(hg.style.height);
   const boite = hg.getBoundingClientRect();
   const k = boite.width / W || 1;
@@ -61,29 +99,38 @@ async function contraste(hg) {
   cv.width = Math.round(W * r);
   cv.height = Math.round(H * r);
   const g = cv.getContext("2d", { willReadFrequently: true });
-  // Même calcul que background-size: cover et background-position, puis le zoom (scale autour du point cadré)
-  const [px, py] = photo.style.backgroundPosition.split(" ").map((v) => (v ? parseFloat(v) / 100 : 0.5));
-  const z = zoomPhoto(photo);
-  const s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
-  const sw = im.naturalWidth * s, sh = im.naturalHeight * s;
-  const ox = px * W, oy = py * H;
-  g.drawImage(im, (ox + z * ((W - sw) * px - ox)) * r, (oy + z * ((H - sh) * py - oy)) * r, sw * z * r, sh * z * r);
+  const uni = rgb(getComputedStyle(hg).backgroundColor);
+  g.fillStyle = `rgb(${uni.slice(0, 3).join(",")})`;
+  g.fillRect(0, 0, cv.width, cv.height);
+  if (im) dessinerPhoto();
+  if (imDecor) dessinerDecor(g, elDecor, imDecor, r);
+  function dessinerPhoto() {
+    // Même calcul que background-size: cover et background-position, puis le zoom (scale autour du point cadré)
+    const [px, py] = photo.style.backgroundPosition.split(" ").map((v) => (v ? parseFloat(v) / 100 : 0.5));
+    const z = zoomPhoto(photo);
+    const s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+    const sw = im.naturalWidth * s, sh = im.naturalHeight * s;
+    const ox = px * W, oy = py * H;
+    g.drawImage(im, (ox + z * ((W - sw) * px - ox)) * r, (oy + z * ((H - sh) * py - oy)) * r, sw * z * r, sh * z * r);
+    const voile = opaciteVoile(hg.querySelector(":scope > .hg-voile, :scope > .hg-voile-bas"));
+    for (let y = 0; y < cv.height; y++) {
+      g.fillStyle = `rgba(8,23,43,${voile(y / cv.height)})`;
+      g.fillRect(0, y, cv.width, 1);
+    }
+  }
   let pixels;
   try { pixels = g.getImageData(0, 0, cv.width, cv.height).data; } catch { return null; }
-  const voile = opaciteVoile(hg.querySelector(":scope > .hg-voile, :scope > .hg-voile-bas"));
-  const nuit = [8, 23, 43];
   let pire = Infinity;
-  for (const el of hg.querySelectorAll(".hg-corps h1, .hg-corps h2, .hg-corps .hg-sur, .hg-corps .hg-texte")) {
+  for (const el of hg.querySelectorAll(`.hg-corps h1, .hg-corps h2, .hg-corps .hg-sur, .hg-corps .hg-texte${imDecor ? ", .hg-corps .hg-chiffre, .hg-corps blockquote, .hg-logo, .hg-pied > span" : ""}`)) {
     const b = el.getBoundingClientRect();
     if (!b.width) continue;
     const x0 = Math.max(0, Math.floor(((b.left - boite.left) / k) * r)), x1 = Math.min(cv.width, Math.ceil(((b.right - boite.left) / k) * r));
     const y0 = Math.max(0, Math.floor(((b.top - boite.top) / k) * r)), y1 = Math.min(cv.height, Math.ceil(((b.bottom - boite.top) / k) * r));
     const lums = [];
     for (let y = y0; y < y1; y++) {
-      const a = voile(y / cv.height);
       for (let x = x0; x < x1; x++) {
         const o = (y * cv.width + x) * 4;
-        lums.push(luminance(...[0, 1, 2].map((c) => pixels[o + c] * (1 - a) + nuit[c] * a)));
+        lums.push(luminance(...[0, 1, 2].map((c) => pixels[o + c])));
       }
     }
     if (!lums.length) continue;
@@ -91,9 +138,12 @@ async function contraste(hg) {
     const texte = luminance(...rgb(getComputedStyle(el).color));
     // Le fond le plus défavorable au texte (le plus clair pour un texte clair), sans les pixels isolés
     const fond = texte > 0.5 ? lums[Math.floor(lums.length * 0.92)] : lums[Math.floor(lums.length * 0.08)];
-    pire = Math.min(pire, rapport(texte, fond));
+    const t = rapport(texte, fond);
+    // Sur un fond uni, seule la part due au décor compte : les couleurs de la charte sont déjà choisies
+    if (!im && t > rapport(texte, luminance(...uni)) * 0.9) continue;
+    pire = Math.min(pire, t);
   }
-  return pire === Infinity ? null : Math.round(pire * 10) / 10;
+  return pire === Infinity ? null : { [im ? "photo" : "decor"]: Math.round(pire * 10) / 10 };
 }
 
 // Plus petite taille de texte visible (px à 1080 de large) et nombre de caractères en petit (≤ 32 px)
@@ -149,7 +199,7 @@ async function resolution(hg) {
 
 // racines : les éléments .hg dans l'ordre des diapos
 export async function mesurer(racines) {
-  const out = { deborde: [], contraste: {}, petits: {}, ajustements: {}, resolution: {} };
+  const out = { deborde: [], contraste: {}, contrasteDecor: {}, petits: {}, ajustements: {}, resolution: {} };
   await Promise.all(
     [...racines].map(async (hg, i) => {
       const c = hg.querySelector(".hg-corps");
@@ -160,7 +210,8 @@ export async function mesurer(racines) {
       const res = await resolution(hg).catch(() => null);
       if (res) out.resolution[i] = res;
       const r = await contraste(hg).catch(() => null);
-      if (r != null) out.contraste[i] = r;
+      if (r?.photo != null) out.contraste[i] = r.photo;
+      if (r?.decor != null) out.contrasteDecor[i] = r.decor;
       const p = petits(hg);
       if (p) out.petits[i] = p;
     }),

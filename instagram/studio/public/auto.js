@@ -357,6 +357,8 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
     const ratio = mesures.contraste?.[i];
     if (ratio != null && ratio < 3) add("attention", `Texte peu lisible sur la photo (contraste ${virgule(ratio)}:1) : voile plus fort, autre cadrage ou autre photo.`, k);
     else if (ratio != null && ratio < 4.5) add("conseil", `Contraste juste sur la photo (${virgule(ratio)}:1, 4,5 conseillé) : essayez le voile « Fort » ou un autre cadrage.`, k);
+    const surDecor = mesures.contrasteDecor?.[i];
+    if (surDecor < 4.5) add(surDecor < 3 ? "attention" : "conseil", `${surDecor < 3 ? "Texte ou logo peu lisible" : "Contraste juste"} sur l'image de décor (${virgule(surDecor)}:1, 4,5 conseillé) : baissez son opacité ou sa taille, ou changez sa position (onglet Images IA).`, k);
     // Photo agrandie au-delà de sa définition (EDI-04)
     const res = mesures.resolution?.[i];
     if (res?.facteur > 1.25) add("attention", `Photo en basse résolution (${res.l} × ${res.h} px) : agrandie ${virgule(res.facteur)} fois, elle sera floue. Choisissez une image plus grande ou dézoomez.`, k);

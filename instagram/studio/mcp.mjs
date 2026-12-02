@@ -75,6 +75,7 @@ const resumeProjet = (p) => ({
   ...(p.archive ? { archive: true } : {}),
   legende: p.legende,
   ...(p.demandes?.length ? { demandes: p.demandes } : {}),
+  ...(p.prompts?.length ? { promptsImage: p.prompts.length } : {}),
   diapos: p.diapos.map((d, i) => ({ n: i + 1, id: d.id, modele: d.modele, champs: d.champs, alt: d.alt })),
 });
 
@@ -100,6 +101,7 @@ Une diapo se désigne par son id (stable, conseillé) ou par sa position (1 = pr
 - { "op": "deplacer", "diapo": id, "apres": id | 0 }
 - { "op": "ordre", "ids": [id, id, …] }
 - { "op": "variantes", "valeur": ["accroche 1", "accroche 2", …] }   accroches proposées à la personne (onglet Légende), voir aussi proposer_accroches
+- { "op": "prompt", "diapo": id, "texte": "…", "position": "fond" } / { "op": "retirer-prompt", "id": "…" }   prompts d'image ; préférez images_ia
 - { "op": "demander", "type": "accroches"|"relecture"|"autre", "consigne": "…" } / { "op": "traiter", "id": "…" }   demandes adressées à l'IA
 - Champs de projet en plus (op "projet") : serie, numero (épisode d'une série), origine (projet décliné).`;
 
@@ -120,7 +122,7 @@ const OUTILS = [
         studio: URL_STUDIO,
         personne: h ? { projet: h.projet, diapo: h.numero, diapoId: h.diapo, onglet: h.onglet, champ: h.champ } : "studio fermé dans le navigateur",
         autresIA: presences.filter((p) => p.ia && p.qui !== NOM).map((p) => ({ qui: p.qui, projet: p.projet, activite: p.activite })),
-        ...(demandes.length ? { demandesEnAttente: demandes, aFaire: "La personne attend une réponse : voir l'outil demandes (accroches → proposer_accroches, relecture → relire puis demandes action traiter)." } : {}),
+        ...(demandes.length ? { demandesEnAttente: demandes, aFaire: "La personne attend une réponse : voir l'outil demandes (accroches → proposer_accroches, relecture → relire puis demandes action traiter, image → images_ia contexte puis proposer)." } : {}),
         idees: idees.length,
         ...(projets.some((p) => p.archive) ? { projetsArchives: projets.filter((p) => p.archive).length } : {}),
         projets: projets.filter((p) => !p.archive).map(({ slug, titre, statut, date, format, diapos, serie, numero, groupe }) => ({ projet: slug, titre, statut, date, format, diapos, ...(groupe ? { groupe } : {}), ...(serie ? { serie, numero } : {}) })),
@@ -611,7 +613,7 @@ const OUTILS = [
   },
   {
     name: "demandes",
-    description: "Demandes que la personne adresse à l'IA depuis le studio (bouton « Demander à l'IA ») : accroches de légende (répondre avec proposer_accroches), relecture des textes (corriger avec modifier_projet ou proposer par envoyer_message), ou autre. Actions : lister (tous projets) ; traiter (retire la demande, avec une réponse affichée à la personne).",
+    description: "Demandes que la personne adresse à l'IA depuis le studio (bouton « Demander à l'IA ») : accroches de légende (répondre avec proposer_accroches), relecture des textes (corriger avec modifier_projet ou proposer par envoyer_message), image (prompt pour une diapo : images_ia contexte puis proposer), ou autre. Actions : lister (tous projets) ; traiter (retire la demande, avec une réponse affichée à la personne).",
     inputSchema: {
       type: "object",
       properties: { action: { type: "string", enum: ["lister", "traiter"] }, projet: { type: "string" }, id: { type: "string" }, reponse: { type: "string", description: "traiter : message affiché à la personne" } },
@@ -646,6 +648,51 @@ const OUTILS = [
       return texte({ ok: true, ...(trop.length ? { attention: `${trop.length} accroche(s) dépassent 125 caractères.` } : {}) });
     },
   },
+  {
+    name: "images_ia",
+    description: "Prompts d'image (onglet « Images IA ») : la personne les colle dans Gemini pour créer le décor ou la photo d'une diapo. Actions : contexte (contenu du post et de la diapo, choix de la personne, contraintes de chaque position, charte, prompt de base : à lire avant de rédiger) ; proposer (texte du prompt en français, et position retenue : il s'affiche dans l'encadré et clôt la demande « image » en attente) ; lister (prompts déjà proposés) ; retirer (id) ; poser (url d'une image de la médiathèque et position : la met sur la diapo, derrière le texte ; seulement si la personne le demande) ; enlever (retire l'image de décor). Une diapo se désigne par son id ou son numéro. Réglages fins du décor : modifier_projet, champs decorPosition, decorTaille, decorOpacite et decorFusion (voir catalogue, champsCommuns).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["contexte", "proposer", "lister", "retirer", "poser", "enlever"] },
+        projet: { type: "string" },
+        diapo: { type: ["string", "integer"], description: "Id ou numéro de la diapo (inutile pour lister et retirer)" },
+        texte: { type: "string", description: "proposer : le prompt complet, 60 à 150 mots" },
+        position: { type: "string", enum: ["photo", "fond", "haut", "bas", "haut-droite", "haut-gauche", "bas-droite", "bas-gauche"], description: "photo = remplit la photo du modèle (s'il en a une)" },
+        url: { type: "string", description: "poser : adresse de l'image, ex. /medias/racines.png (voir mediatheque)" },
+        id: { type: "string", description: "retirer : id du prompt" },
+        message: { type: "string", description: "proposer : mot affiché à la personne" },
+      },
+      required: ["action", "projet"],
+    },
+    async run({ action, projet, diapo, texte: t, position, url, id, message }) {
+      const corps = { auteur: NOM, source: `mcp-${NOM}` };
+      if (action === "lister") {
+        const p = await api(`projets/${projet}`);
+        return texte((p.prompts ?? []).map((x) => ({ ...x, diapo: { id: x.diapo, n: p.diapos.findIndex((d) => d.id === x.diapo) + 1 || "supprimée" } })));
+      }
+      if (action === "retirer") {
+        if (!id) throw new Error("Précisez l'id du prompt (voir lister).");
+        await api(`projets/${projet}/operations`, { methode: "POST", corps: { ...corps, ops: [{ op: "retirer-prompt", id }], message: "Prompt d'image retiré" } });
+        return texte("Prompt retiré.");
+      }
+      if (diapo == null) throw new Error("Précisez la diapo (id ou numéro).");
+      if (action === "contexte") {
+        await signaler("prépare un prompt d'image", projet, typeof diapo === "string" ? diapo : null);
+        return texte(await api(`projets/${projet}/prompt-image?diapo=${encodeURIComponent(diapo)}`));
+      }
+      if (action === "proposer") {
+        await api(`projets/${projet}/prompt-image`, { methode: "POST", corps: { ...corps, diapo, texte: t, position, message } });
+        return texte("Prompt affiché dans l'onglet Images IA.");
+      }
+      if (action === "poser" && !url) throw new Error("Précisez l'url de l'image (voir mediatheque).");
+      if (action === "poser" || action === "enlever") {
+        await api(`projets/${projet}/decor-image`, { methode: "POST", corps: { ...corps, diapo, url: action === "poser" ? url : "", position } });
+        return texte(action === "poser" ? "Image posée. Regardez le résultat avec apercu et verifier_projet (lisibilité du texte)." : "Image de décor retirée.");
+      }
+      throw new Error(`Action « ${action} » inconnue.`);
+    },
+  },
 ];
 
 const CHARTE = `Charte HydroGrow (résumé) :
@@ -660,7 +707,7 @@ const CHARTE = `Charte HydroGrow (résumé) :
 const INSTRUCTIONS = `Ce serveur pilote le Studio Instagram HydroGrow, que la personne utilise en même temps dans son navigateur (${URL_STUDIO}).
 Pour assister : appelez etat_studio pour voir où elle en est, catalogue pour connaître les modèles, lire_projet avant de modifier, puis modifier_projet avec un message clair. Vérifiez votre travail avec apercu et verifier_projet.
 Travaillez à côté d'elle, pas à sa place : ne touchez pas au champ qu'elle est en train d'éditer, proposez par envoyer_message quand un changement est discutable, et n'exportez que si elle le demande.
-Si etat_studio signale des demandesEnAttente (accroches, relecture), traitez-les : proposer_accroches pour les accroches ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
+Si etat_studio signale des demandesEnAttente (accroches, relecture, image), traitez-les : proposer_accroches pour les accroches ; images_ia (contexte puis proposer) pour un prompt d'image ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
 Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags), organiser_projet (dupliquer, archiver, mettre à la corbeille) et corbeille, modeles (diapos et carrousels enregistrés par la personne), grille_profil (alternance des fonds sur le profil).
 Sortie : exporter_projet (PNG, JPG, ZIP) et envoyer_telephone (QR code), seulement si la personne le demande.
 Édition : ajuster_texte corrige un débordement en réduisant un peu le texte (85 % au plus bas) ; mediatheque trouve une photo (étiquettes, déjà utilisées, basse résolution) ; versions revient à un état antérieur du projet, seulement si la personne le demande.
@@ -678,7 +725,7 @@ async function traiter(m) {
     return repondre(id, {
       protocolVersion: params?.protocolVersion ?? "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.4.0" },
+      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.5.0" },
       instructions: INSTRUCTIONS,
     });
   }

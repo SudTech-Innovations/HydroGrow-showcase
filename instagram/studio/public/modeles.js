@@ -777,6 +777,37 @@ Object.assign(MODELES, {
 export const CHAMP_TAILLE = { id: "taille", label: "Taille du texte", type: "curseur", min: 85, max: 100, defaut: 100, aide: "Réduit tout le texte de la diapo (85 % au plus bas). « Ajuster » trouve la bonne valeur quand le contenu déborde." };
 for (const m of Object.values(MODELES)) if (!m.champs.some((c) => c.id === "taille")) m.champs.push(CHAMP_TAILLE);
 
+// Image de décor (CRE-07) : sur toutes les diapos, posée derrière le texte. Réglée dans l'onglet « Images IA ».
+export const POSITIONS_DECOR = {
+  fond: "Fond",
+  haut: "Haut",
+  bas: "Bas",
+  "haut-droite": "Coin haut droit",
+  "haut-gauche": "Coin haut gauche",
+  "bas-droite": "Coin bas droit",
+  "bas-gauche": "Coin bas gauche",
+};
+export const FUSIONS = { net: "Image telle quelle", fondu: "Bords fondus", detoure: "Fond uni effacé" };
+export const CHAMPS_DECOR = [
+  { id: "decorImage", label: "Image de décor", type: "image", defaut: "", facultatif: true, aide: "Image posée derrière le texte." },
+  { id: "decorPosition", label: "Position", type: "choix", options: POSITIONS_DECOR, defaut: "fond" },
+  { id: "decorTaille", label: "Taille", type: "curseur", min: 15, max: 100, defaut: 40, aide: "Part de la hauteur (haut, bas) ou de la largeur (coins). Sans effet en fond." },
+  { id: "decorOpacite", label: "Opacité", type: "curseur", min: 10, max: 100, defaut: 100 },
+  { id: "decorFusion", label: "Intégration", type: "choix", options: FUSIONS, defaut: "net", aide: "detoure efface un fond noir (diapo sombre) ou blanc (diapo brume) ; fondu estompe les bords." },
+].map((c) => ({ ...c, decor: true }));
+for (const m of Object.values(MODELES)) m.champs.push(...CHAMPS_DECOR);
+
+function decorImage(d) {
+  if (!d.decorImage) return "";
+  const position = d.decorPosition in POSITIONS_DECOR ? d.decorPosition : "fond";
+  const borne = (v, min, max, defaut) => Math.max(min, Math.min(max, Number(v) || defaut));
+  const taille = borne(d.decorTaille, 15, 100, 40);
+  const [v, h] = position.split("-");
+  const boite = position === "fond" ? "inset:0" : h ? `${v === "haut" ? "top" : "bottom"}:0;${h === "droite" ? "right" : "left"}:0;width:${taille}%;aspect-ratio:1` : `left:0;right:0;${v === "haut" ? "top" : "bottom"}:0;height:${taille}%`;
+  const fusion = d.decorFusion in FUSIONS ? d.decorFusion : "net";
+  return `<div class="hg-decor-image" data-position="${position}" data-fusion="${fusion}" style="background-image:url('${encodeURI(d.decorImage).replace(/'/g, "%27")}');${boite};opacity:${borne(d.decorOpacite, 10, 100, 100) / 100}"></div>`;
+}
+
 export function valeursParDefaut(modele) {
   return Object.fromEntries(MODELES[modele].champs.map((c) => [c.id, c.defaut]));
 }
@@ -796,7 +827,8 @@ export function rendreDiapo(diapo, ctx) {
   // Les modèles du groupe « Fêtes » portent leurs ornements même sans décor sur le projet (et jamais en double)
   const saison = ctx.decor || (m.groupe === "Fêtes" && d.ornements ? "hiver" : "");
   const decor = decorSvg(saison, f, { ...(MARGES[ctx.format] ?? MARGES.portrait), page: ctx.page });
-  return decor ? html.replace('<div class="hg-cadre">', () => `${decor}<div class="hg-cadre">`) : html;
+  const avant = decorImage(d) + decor;
+  return avant ? html.replace('<div class="hg-cadre">', () => `${avant}<div class="hg-cadre">`) : html;
 }
 
 // Variantes du logotype d'après la charte (planche 08) :

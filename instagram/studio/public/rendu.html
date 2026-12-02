@@ -55,7 +55,7 @@ if (planche) {
 // Attendre les polices et les images avant la capture
 await document.fonts.ready;
 await Promise.all([...document.images].map((im) => (im.complete ? 0 : new Promise((r) => (im.onload = im.onerror = r)))));
-const fonds = [...document.querySelectorAll(".hg-photo,.hg-portrait")].map((el) => el.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]).filter(Boolean);
+const fonds = [...document.querySelectorAll(".hg-photo,.hg-portrait,.hg-decor-image")].map((el) => el.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]).filter(Boolean);
 await Promise.all(fonds.map((src) => new Promise((r) => { const im = new Image(); im.onload = im.onerror = r; im.src = src; })));
 
 // Débordements, contraste sur photo et texte trop petit : mesurés à taille réelle

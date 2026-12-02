@@ -17,8 +17,9 @@ import { basename, dirname, extname, join, normalize, resolve, sep } from "node:
 import { fileURLToPath } from "node:url";
 import { appliquer, assurerIds, difference } from "./public/operations.js";
 import { altAuto, depuisArticle, depuisPlan, diapo, legendeDepuisDiapos, verifier } from "./public/auto.js";
-import { FONDS, FORMATS, ICONES, MODELES, nouvelId } from "./public/modeles.js";
+import { CHAMPS_DECOR, FONDS, FORMATS, ICONES, MODELES, nouvelId } from "./public/modeles.js";
 import { copieProjet, decliner, diaposDuModele, episodeSuivant, filtrerProjets, grilleProfil, modeleDepuisProjet, planning, projetDepuisModele, projetEpisode, resumeListe, serieDepuisProjet, trierProjets } from "./public/gestion.js";
+import { champsDecor, contextePrompt, positionConseillee } from "./public/images-ia.js";
 import { arreterPartage, partageDe, partager, zip } from "./transfert.mjs";
 
 const ici = dirname(fileURLToPath(import.meta.url));
@@ -291,6 +292,7 @@ export async function restaurerVersion(slug, id, meta = {}) {
     const courant = await charger(slug);
     const ancien = assurerIds(structuredClone(v.projet));
     ancien.demandes = courant.demandes; // les demandes à l'IA en cours ne reviennent pas en arrière
+    ancien.prompts = courant.prompts; // ni les prompts d'image déjà rédigés
     const ops = difference(courant, ancien);
     if (!ops.length) return { projet: courant, ops: 0 };
     const nouveau = appliquer(courant, ops);
@@ -585,6 +587,34 @@ export async function demandesEnAttente() {
     for (const d of p?.demandes ?? []) out.push({ projet: r.slug, titre: p.titre, ...d });
   }
   return out;
+}
+
+// Prompts d'image (CRE-07). Une diapo se désigne par son id ou son numéro.
+const trouverDiapo = (p, ref) => {
+  const d = p.diapos.find((x) => x.id === ref) ?? (/^\d+$/.test(String(ref)) ? p.diapos[Number(ref) - 1] : null);
+  if (!d) throw Object.assign(new Error(`Diapo « ${ref ?? ""} » introuvable.`), { code: 404 });
+  return d;
+};
+export async function contexteImage(slug, ref) {
+  const p = await charger(slug);
+  return contextePrompt(p, trouverDiapo(p, ref));
+}
+// Enregistre un prompt et clôt la demande en attente pour cette diapo
+export async function proposerPrompt(slug, { diapo: ref, texte, position } = {}, meta = {}) {
+  if (!String(texte ?? "").trim()) throw Object.assign(new Error("Le texte du prompt est vide."), { code: 400 });
+  const p = await charger(slug);
+  const d = trouverDiapo(p, ref);
+  const demandes = p.demandes.filter((x) => x.type === "image" && x.diapo === d.id);
+  const ops = [{ op: "prompt", id: nouvelId(), diapo: d.id, texte, position: position || demandes.at(-1)?.choix?.position || positionConseillee(d), auteur: meta.auteur }, ...demandes.map((x) => ({ op: "traiter", id: x.id }))];
+  return modifierProjet(slug, ops, { ...meta, message: meta.message || `Prompt d'image proposé pour la diapo ${p.diapos.indexOf(d) + 1} (onglet Images IA)` });
+}
+export async function poserDecor(slug, { diapo: ref, url, position } = {}, meta = {}) {
+  const p = await charger(slug);
+  const d = trouverDiapo(p, ref);
+  if (url && !(await mediatheque({})).some((m) => m.url === url)) throw Object.assign(new Error(`Image « ${url} » introuvable dans la médiathèque.`), { code: 404 });
+  let valeurs;
+  try { valeurs = url ? champsDecor(d, url, position || positionConseillee(d)) : { decorImage: "" }; } catch (e) { throw Object.assign(e, { code: 400 }); }
+  return modifierProjet(slug, [{ op: "champs", diapo: d.id, valeurs }], { ...meta, message: `${url ? "Image posée sur" : "Image de décor retirée de"} la diapo ${p.diapos.indexOf(d) + 1}` });
 }
 
 const slugifier = (s) =>
@@ -1025,8 +1055,9 @@ export function catalogue() {
     formats: FORMATS,
     fonds: FONDS,
     icones: Object.keys(ICONES),
+    champsCommuns: CHAMPS_DECOR.map(({ decor, facultatif, options, ...c }) => ({ ...c, ...(options ? { options: Object.keys(options) } : {}) })), // image de décor, sur toutes les diapos
     modeles: Object.fromEntries(
-      Object.entries(MODELES).map(([k, m]) => [k, { nom: m.nom, groupe: m.groupe, description: m.description, champs: m.champs.map(({ id, label, type, options, defaut, aide, min, max }) => ({ id, label, type, ...(options ? { options: Object.keys(options) } : {}), defaut, ...(aide ? { aide } : {}), ...(min != null ? { min, max } : {}) })) }]),
+      Object.entries(MODELES).map(([k, m]) => [k, { nom: m.nom, groupe: m.groupe, description: m.description, champs: m.champs.filter((c) => !c.decor).map(({ id, label, type, options, defaut, aide, min, max }) => ({ id, label, type, ...(options ? { options: Object.keys(options) } : {}), defaut, ...(aide ? { aide } : {}), ...(min != null ? { min, max } : {}) })) }]),
     ),
   };
 }
@@ -1149,6 +1180,17 @@ async function api(req, res, url) {
       return res.end(png);
     }
     if (sous === "verifier" && m === "GET") return json(res, 200, await verifierProjet(param));
+    if (sous === "prompt-image") {
+      if (m === "GET") return json(res, 200, await contexteImage(param, url.searchParams.get("diapo")));
+      if (m === "POST") {
+        const c = await corpsJson(req);
+        return json(res, 200, await proposerPrompt(param, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null, message: c.message }));
+      }
+    }
+    if (sous === "decor-image" && m === "POST") {
+      const c = await corpsJson(req);
+      return json(res, 200, await poserDecor(param, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+    }
     if (sous === "ajuster" && m === "POST") {
       const c = await corpsJson(req);
       return json(res, 200, await ajusterTexte(param, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
