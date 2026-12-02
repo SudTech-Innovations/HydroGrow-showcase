@@ -14,6 +14,10 @@
 //   node instagram/studio/assistant.mjs demandes            demandes en attente (accroches, relecture) sur tous les projets
 //   node instagram/studio/assistant.mjs prompt-image <projet> <diapo> [fichier.json]   sans fichier : contexte pour rédiger le prompt (CRE-07) ;
 //                                                           avec { "texte", "position" } : l'enregistre dans l'onglet Images IA
+//   node instagram/studio/assistant.mjs reperes <projet> <diapo> [fichier.json | sortie.png]   pastilles et loupes d'une photo (CRE-06). Sans fichier : liste,
+//                                                           et photo avec une grille de 10 % ; avec { "action", "reperes" | "id" + "valeurs", "legendes" } : modifie
+//   node instagram/studio/assistant.mjs lecture <projet>    temps de lecture de chaque diapo (LEG-05)
+//   node instagram/studio/assistant.mjs mots-cles <projet> [fichier.json]     présence des mots-clés (LEG-06) ; avec { "motsCles": [ … ] } : les choisit
 //   node instagram/studio/assistant.mjs calendrier [debut] [fin]        posts prévus par semaine et trous
 //   node instagram/studio/assistant.mjs chercher <mots> [tri]           recherche dans les projets
 //   node instagram/studio/assistant.mjs api <GET|POST|PUT|DELETE> <chemin> [fichier.json]
@@ -175,6 +179,24 @@ const commandes = {
     if (!fichier) return afficher(await api(`projets/${projet}/prompt-image?diapo=${encodeURIComponent(diapo)}`));
     await api(`projets/${projet}/prompt-image`, { methode: "POST", corps: { ...lireJson(fichier), diapo, auteur: NOM } });
     console.log("Prompt affiché dans l'onglet Images IA.");
+  },
+
+  async reperes([projet, diapo, fichier]) {
+    const q = `projets/${projet}/reperes?diapo=${encodeURIComponent(diapo)}`;
+    await signaler("annote la photo", projet);
+    if (fichier?.endsWith(".json")) return afficher(await api(`projets/${projet}/reperes`, { methode: "POST", corps: { ...lireJson(fichier), diapo, auteur: NOM } }));
+    afficher(await api(q));
+    const f = resolve(fichier ?? join(tmpdir(), `grille-${projet}-${diapo}.png`));
+    writeFileSync(f, await api(`${q}&grille=1`, { brut: true }));
+    console.log(f);
+  },
+
+  async lecture([projet]) {
+    afficher(await api(`projets/${projet}/lecture`));
+  },
+
+  async "mots-cles"([projet, fichier]) {
+    afficher(await api(`projets/${projet}/mots-cles`, fichier ? { methode: "PUT", corps: { ...lireJson(fichier), auteur: NOM } } : {}));
   },
 
   async calendrier([debut, fin]) {

@@ -3,6 +3,7 @@
 // séries numérotées (CRE-05), déclinaison d'un post dans un autre format (CRE-04), grille du
 // profil (GES-02), copie et archivage (GES-03), modèles enregistrés (CRE-03).
 import { FONDS, MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
+import { textesReperes } from "./reperes.js";
 
 // ---------- Texte ----------
 
@@ -16,7 +17,7 @@ const brut = (s) => String(s ?? "").replace(/\*/g, "").replace(/\s+/g, " ").trim
 
 // Tout le texte d'un projet (pour la recherche)
 export function texteProjet(p) {
-  const champs = (p.diapos ?? []).flatMap((d) => Object.values(d.champs ?? {}).filter((v) => typeof v === "string" && !v.startsWith("/")));
+  const champs = (p.diapos ?? []).flatMap((d) => [...Object.values(d.champs ?? {}).filter((v) => typeof v === "string" && !v.startsWith("/")), ...textesReperes(d.champs)]);
   return brut([p.titre, ...champs, p.legende?.texte, ...(p.legende?.hashtags ?? []).map((t) => `#${t}`)].join(" \n "));
 }
 
@@ -204,6 +205,7 @@ export function copieProjet(p) {
     format: p.format ?? "portrait",
     pied: p.pied,
     decor: p.decor ?? "",
+    motsCles: [...(p.motsCles ?? [])],
     legende: structuredClone({ texte: p.legende?.texte ?? "", hashtags: p.legende?.hashtags ?? [] }),
     diapos: structuredClone(p.diapos ?? []).map((d) => ({ ...d, id: nouvelId() })),
   };
@@ -299,6 +301,7 @@ export function decliner(p, { format = "story", contenu = "tout" } = {}) {
     legende: structuredClone({ texte: p.legende?.texte ?? "", hashtags: p.legende?.hashtags ?? [] }),
     diapos,
     origine: p.slug,
+    motsCles: [...(p.motsCles ?? [])],
     decor: p.decor ?? "",
     serie: p.serie ?? null,
     numero: p.numero ?? null,

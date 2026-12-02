@@ -26,7 +26,7 @@ La colonne « Statut » indique ce qui a été développé (les 1er et 2 décemb
 | CRE-03 | Mes modèles | Enregistrer une diapo ou un carrousel réussi pour le réutiliser | M | Développé |
 | CRE-04 | Déclinaison en un clic | Créer la story ou le carré à partir d'un post 4:5 | S à M | Développé |
 | CRE-05 | Séries récurrentes | « Le chiffre de la semaine », « Coulisses », avec une numérotation automatique | S | Développé |
-| CRE-06 | Annotateur de photo technique (loupe et légendes) | Ajouter des pastilles numérotées (1), (2), (3) ou un cercle de zoom agrandi sur un détail précis d'une photo (soudure, racine, capteur) | M | À faire |
+| CRE-06 | Annotateur de photo technique (loupe et légendes) | Ajouter des pastilles numérotées (1), (2), (3) ou un cercle de zoom agrandi sur un détail précis d'une photo (soudure, racine, capteur) | M | Développé |
 | CRE-07 | Prompts d'image pour décorer le post | Nouveau menu « Images IA » qui fournit un prompt prêt à coller dans un générateur d'images, pour créer le décor ou le visuel d'une diapo, puis à importer dans la médiathèque. Deux modes, détaillés ci-dessous | M | Développé |
 
 ### Détail de CRE-07 : prompts d'image
@@ -58,8 +58,8 @@ Pistes : rappeler automatiquement les contraintes de la charte dans chaque promp
 | LEG-02 | Blocs et hashtags favoris | Réutiliser ses formules, éviter de répéter les mêmes hashtags d'un post à l'autre | S | Développé |
 | LEG-03 | Vérifications en plus | Orthographe, contraste sur photo, texte trop petit sur mobile, sujet trop proche d'un post précédent | M | Développé |
 | LEG-04 | Chiffre sans source | Avertissement quand une diapo « Chiffre clé » n'a pas de source | S | Développé |
-| LEG-05 | Simulateur de densité de lecture | Estimer le temps de lecture par diapo (en secondes) et signaler les diapos trop denses, qui risquent de faire décrocher le lecteur avant la fin du carrousel | S à M | À faire |
-| LEG-06 | Détecteur de mots-clés SEO Instagram | Vérifier que les mots-clés principaux du sujet apparaissent bien dans les 2 premières phrases de la légende et sur la diapo de couverture | S à M | À faire |
+| LEG-05 | Simulateur de densité de lecture | Estimer le temps de lecture par diapo (en secondes) et signaler les diapos trop denses, qui risquent de faire décrocher le lecteur avant la fin du carrousel | S à M | Développé |
+| LEG-06 | Détecteur de mots-clés SEO Instagram | Vérifier que les mots-clés principaux du sujet apparaissent bien dans les 2 premières phrases de la légende et sur la diapo de couverture | S à M | Développé |
 
 ## 5. Exporter et publier (PUB)
 

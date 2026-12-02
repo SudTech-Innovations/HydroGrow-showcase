@@ -1,6 +1,8 @@
 // Génération automatique et semi-automatique, légende et vérifications de charte.
 import { MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
 import { sujetsProches } from "./gestion.js";
+import { analyserLecture, analyserMotsCles, dureeLisible } from "./analyse.js";
+import { nettoyerReperes, numeros, textesReperes } from "./reperes.js";
 
 export const diapo = (modele, champs = {}, alt = "") => ({ id: nouvelId(), modele, champs: { ...valeursParDefaut(modele), ...champs }, alt });
 
@@ -225,8 +227,11 @@ export function altAuto(d) {
   const brut = (s) => String(s ?? "").replace(/\*/g, "").replace(/\n/g, " ").trim();
   const c = d.champs;
   const titre = brut(c.titre || c.citation || c.question || c.mythe || c.legende);
-  const fond = { "couverture-photo": "Photo de culture hydroponique", photo: "Photo", "fetes-couverture": "Photo de saison", fetes: c.visuel === "photo" ? "Photo dans une carte" : "Sapin dessiné en points", "avant-apres": `Deux photos avant / après (${brut(c.labelAvant)} et ${brut(c.labelApres)})`, equipe: `Portrait de ${brut(c.nom)}, ${brut(c.role)}`, graphique: `Graphique (${c.type ?? "courbe"}) des valeurs ${brut(c.unite)}`, app: "Carte de l'application HydroGrow", notifications: "Notifications de l'application HydroGrow", chiffre: `Chiffre clé ${brut(c.chiffre)} ${brut(c.unite)}` }[d.modele];
-  return fond ? `${fond}${titre ? `, avec le texte « ${titre} »` : ""}.` : titre ? `${titre}.` : "";
+  const fond = { "couverture-photo": "Photo de culture hydroponique", photo: "Photo", "photo-annotee": "Photo annotée", "fetes-couverture": "Photo de saison", fetes: c.visuel === "photo" ? "Photo dans une carte" : "Sapin dessiné en points", "avant-apres": `Deux photos avant / après (${brut(c.labelAvant)} et ${brut(c.labelApres)})`, equipe: `Portrait de ${brut(c.nom)}, ${brut(c.role)}`, graphique: `Graphique (${c.type ?? "courbe"}) des valeurs ${brut(c.unite)}`, app: "Carte de l'application HydroGrow", notifications: "Notifications de l'application HydroGrow", chiffre: `Chiffre clé ${brut(c.chiffre)} ${brut(c.unite)}` }[d.modele];
+  // Légendes des pastilles et des loupes (CRE-06)
+  const reperes = c.image && !(d.modele === "fetes" && c.visuel !== "photo") ? textesReperes(c).map((t) => brut(t).replace(/[.]$/, "")) : [];
+  const detail = reperes.length ? ` Détails repérés : ${reperes.join(" ; ")}.` : "";
+  return (fond ? `${fond}${titre ? `, avec le texte « ${titre} »` : ""}.` : titre ? `${titre}.` : "") + detail;
 }
 
 // ---------- Accroche (LEG-01) ----------
@@ -295,7 +300,7 @@ export function fautes(texte) {
 
 // ---------- Vérifications ----------
 // Renvoie [{ niveau: "erreur" | "attention" | "conseil", texte, diapo? }]
-// contexte = { autres: projets résumés (gestion.resumeListe), mesures: { contraste: { i: ratio }, petits: { i: { taille, car } } } }
+// contexte = { autres: projets résumés (gestion.resumeListe), mesures: { contraste: { i: ratio }, petits: { i: { taille, car } }, reperes: { i: { hors, masques, flous } } } }
 
 const MOTS_ALARME = /\b(attention|urgent|catastrophe|danger|mourir|incroyable|révolution\w*|miracle|meilleur au monde|jamais vu)\b/i;
 const EN_CAPITALES = new Set(["sur", "labelMythe", "labelRealite", "mois"]); // text-transform: uppercase dans diapo.css
@@ -313,6 +318,7 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
 
   if (!n) add("erreur", "Le projet n'a aucune diapo.");
   if (n > 20) add("erreur", `Instagram accepte 20 images au plus par carrousel (${n} ici).`);
+  const lecture = analyserLecture(projet);
   if (projet.format === "story" && n > 1) add("conseil", "En story, chaque image est publiée séparément : pensez la pagination en conséquence.");
 
   projet.diapos.forEach((d, i) => {
@@ -329,17 +335,34 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
     if (brut.length > 70) add("attention", `Titre long (${brut.length} caractères) : visez moins de 50 pour une lecture en un coup d'œil.`, k);
     const accents = (titre.match(/\*[^*]+\*/g) ?? []).join("").replace(/\*/g, "");
     if (accents.length > 24) add("attention", "Beaucoup de vert dans le titre : la charte garde le vert pousse rare (environ 7 %).", k);
-    const tout = Object.values(c).filter((v) => typeof v === "string").join(" ");
+    const tout = [...Object.values(c).filter((v) => typeof v === "string"), ...textesReperes(c)].join(" ");
     if (/!{2,}/.test(tout)) add("attention", "Ponctuation appuyée (« !! ») : le ton HydroGrow reste calme.", k);
     if (MOTS_ALARME.test(tout)) add("attention", `Mot à éviter (« ${tout.match(MOTS_ALARME)[0]} ») : expert, calme, rassurant, jamais de grandes promesses.`, k);
     // Les champs que la charte affiche de toute façon en capitales (sur-titre, étiquettes, mois) ne comptent pas
     const casse = Object.entries(c).filter(([id, v]) => typeof v === "string" && !EN_CAPITALES.has(id)).map(([, v]) => v).join(" ");
     const capitales = (casse.match(/\b[A-ZÀ-Ý]{4,}\b/g) ?? []).filter((m) => !SIGLES.has(m));
     if (capitales.length) add("attention", `Mot en capitales (« ${capitales[0]} ») : on ne crie pas.`, k);
-    if ((c.texte ?? "").length > 260) add("conseil", "Texte un peu long pour une diapo : gardez le détail pour la légende.", k);
+    // Densité de lecture (LEG-05)
+    const l = lecture.diapos[i];
+    if (l.niveau !== "ok") add(l.niveau, `${l.couverture ? "Couverture longue à lire" : "Diapo dense"} : environ ${dureeLisible(l.secondes)} de lecture (${l.mots} mots). ${l.niveau === "attention" ? "Le lecteur risque de décrocher : r" : "R"}etirez ${l.motsEnTrop > 1 ? `${l.motsEnTrop} mots` : "un mot"} pour passer sous ${lecture.seuils[l.couverture ? "couverture" : "contenu"].conseil} s${l.couverture || n >= 20 ? "" : ", ou répartissez sur deux diapos"}.`, k);
+    else if ((c.texte ?? "").length > 260) add("conseil", "Texte un peu long pour une diapo : gardez le détail pour la légende.", k);
     const champsModele = MODELES[d.modele]?.champs ?? [];
     if (!(d.modele === "fetes" && c.visuel !== "photo") && champsModele.some((f) => f.type === "image" && !f.facultatif && !c[f.id])) add("erreur", "Aucune photo choisie.", k);
     if (!d.alt) add("conseil", "Texte alternatif manquant (accessibilité).", k);
+    // Repères sur la photo (CRE-06)
+    const reperes = c.image && !(d.modele === "fetes" && c.visuel !== "photo") && champsModele.some((f) => f.id === "reperes") ? nettoyerReperes(c.reperes) : [];
+    if (reperes.length) {
+      const nums = numeros(reperes);
+      const nom = (id) => { const j = reperes.findIndex((r) => r.id === id); return nums[j] ? `${nums[j]}` : "loupe"; };
+      const liste = (ids) => (ids.length > 1 ? `Repères ${ids.map(nom).join(", ")}` : `Repère ${nom(ids[0])}`);
+      const muets = reperes.filter((r) => r.type === "pastille" && !r.texte.trim()).map((r) => r.id);
+      if (muets.length && c.reperesLegendes !== "aucune") add("attention", `${liste(muets)} sans légende : écrivez ce que montre chaque numéro.`, k);
+      if (reperes.length > 5) add("conseil", `${reperes.length} repères sur la photo : 3 à 5 se lisent mieux, sinon faites deux diapos.`, k);
+      const m = mesures.reperes?.[i] ?? {};
+      if (m.hors?.length) add("attention", `${liste(m.hors)} hors du cadre : déplacez-le${m.hors.length > 1 ? "s" : ""} ou recadrez la photo.`, k);
+      if (m.masques?.length) add("attention", `${liste(m.masques)} sous un texte de la diapo : déplacez-le${m.masques.length > 1 ? "s" : ""} ou recadrez la photo.`, k);
+      if (m.flous?.length) add("conseil", `${liste(m.flous)} : détail trop agrandi pour cette photo, il sera flou. Baissez le grossissement ou prenez une image plus grande.`, k);
+    }
     // Chiffre sans source (LEG-04)
     if (d.modele === "chiffre" && String(c.chiffre ?? "").trim() && !String(c.source ?? "").trim())
       add("attention", `Chiffre sans source : indiquez d'où vient « ${String(c.chiffre).replace(/\*/g, "")} » (relevés, étude, fiche technique).`, k);
@@ -351,7 +374,7 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
       if (projet.format !== "story" && c.affichage !== "boutons") add("conseil", "Le sticker Sondage n'existe qu'en story : passez en format story, ou choisissez « Réponses dessinées ».", k);
     }
     // Orthographe locale (LEG-03)
-    const ortho = champsModele.filter((f) => CHAMPS_TEXTE.has(f.type) && !["valeurs", "plage", "echelle", "unite"].includes(f.id)).flatMap((f) => fautes(c[f.id]));
+    const ortho = champsModele.filter((f) => CHAMPS_TEXTE.has(f.type) && !["valeurs", "plage", "echelle", "unite"].includes(f.id)).flatMap((f) => fautes(c[f.id])).concat(reperes.flatMap((r) => fautes(r.texte)));
     if (ortho.length) add("conseil", `Orthographe ou typographie : ${[...new Set(ortho)].slice(0, 3).join(" ; ")}.`, k);
     // Contraste sur photo et texte trop petit pour un téléphone (mesurés sur le rendu, LEG-03)
     const ratio = mesures.contraste?.[i];
@@ -386,6 +409,20 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
   if (orthoLeg.length) add("conseil", `Légende, orthographe ou typographie : ${orthoLeg.slice(0, 3).join(" ; ")}.`);
   const acc = accroche(texte);
   if (acc.length > 125) add("conseil", `L'accroche (premier paragraphe) fait ${acc.length} caractères : seuls 125 s'affichent avant « plus ».`);
+
+  // Mots-clés du sujet dans les 2 premières phrases et sur la couverture (LEG-06)
+  const mc = analyserMotsCles(projet);
+  if (!mc.sansObjet && n && mc.motsCles.length) {
+    const absents = (ou) => mc.motsCles.filter((m) => !m[ou]).map((m) => `« ${m.mot} »`);
+    const signaler = (liste, ou) => {
+      if (!liste.length) return;
+      // Des mots déduits automatiquement ne donnent qu'un conseil
+      const niveau = !mc.auto && liste.length === mc.motsCles.length ? "attention" : "conseil";
+      add(niveau, `Mot${liste.length > 1 ? "s" : ""}-clé${liste.length > 1 ? "s" : ""} ${liste.join(", ")} absent${liste.length > 1 ? "s" : ""} ${ou} : Instagram s'en sert pour classer le post${mc.auto ? " (mots déduits du sujet, à ajuster dans l'onglet Légende)" : ""}.`);
+    };
+    if (!mc.legendeVide) signaler(absents("legende"), "des 2 premières phrases de la légende");
+    signaler(absents("couverture"), "de la couverture");
+  }
 
   // Hashtags répétés d'un post à l'autre (LEG-02)
   const recents = autres

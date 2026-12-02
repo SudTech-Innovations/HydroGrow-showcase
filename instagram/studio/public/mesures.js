@@ -197,9 +197,39 @@ async function resolution(hg) {
   return { src, l: im.naturalWidth, h: im.naturalHeight, facteur: Math.round(e * 100) / 100 };
 }
 
+// Repères d'une photo (CRE-06) : ids hors du cadre, cachés par un texte, ou trop agrandis (flous)
+async function reperes(hg) {
+  const calque = hg.querySelector(".hg-calque");
+  if (!calque) return null;
+  const c = calque.getBoundingClientRect();
+  if (!c.width) return null;
+  const k = c.width / calque.offsetWidth;
+  const im = await imageDe(hg.querySelector(".hg-photo"));
+  const textes = [...hg.querySelectorAll(".hg-corps > :not(.hg-photo-cadre, .hg-portrait-photo, .hg-fete-visuel), .hg-pied > *, .hg-entete > *")].map((e) => e.getBoundingClientRect()).filter((b) => b.width && b.height);
+  const out = { hors: [], masques: [], flous: [] };
+  for (const el of calque.querySelectorAll("[data-repere]")) {
+    const id = el.dataset.repere;
+    const vise = (el.querySelector('[data-prise="cible"]') ?? el.querySelector("b") ?? el).getBoundingClientRect();
+    const bulle = el.querySelector('[data-prise="bulle"]');
+    const zones = [vise, bulle?.getBoundingClientRect()].filter(Boolean);
+    const centre = (b) => [(b.left + b.right) / 2, (b.top + b.bottom) / 2];
+    // Le point visé doit être visible, et le cercle agrandi presque entier (un dixième de marge)
+    const dehors = zones.some((b, i) => {
+      const [x, y] = centre(b);
+      const m = i ? b.width * 0.4 : 0;
+      return x - m < c.left || x + m > c.right || y - m < c.top || y + m > c.bottom;
+    });
+    if (dehors) out.hors.push(id);
+    else if (zones.some((b, i) => { const [x, y] = centre(b), m = i ? b.width * 0.3 : 12 * k; return textes.some((t) => x + m > t.left && x - m < t.right && y + m > t.top && y - m < t.bottom); })) out.masques.push(id);
+    const large = bulle && parseFloat(getComputedStyle(bulle).backgroundSize);
+    if (im && large && !/\.svg$/i.test(im.src) && large / im.naturalWidth > 4) out.flous.push(id);
+  }
+  return out.hors.length || out.masques.length || out.flous.length ? out : null;
+}
+
 // racines : les éléments .hg dans l'ordre des diapos
 export async function mesurer(racines) {
-  const out = { deborde: [], contraste: {}, contrasteDecor: {}, petits: {}, ajustements: {}, resolution: {} };
+  const out = { deborde: [], contraste: {}, contrasteDecor: {}, petits: {}, ajustements: {}, resolution: {}, reperes: {} };
   await Promise.all(
     [...racines].map(async (hg, i) => {
       const c = hg.querySelector(".hg-corps");
@@ -212,6 +242,8 @@ export async function mesurer(racines) {
       const r = await contraste(hg).catch(() => null);
       if (r?.photo != null) out.contraste[i] = r.photo;
       if (r?.decor != null) out.contrasteDecor[i] = r.decor;
+      const rep = await reperes(hg).catch(() => null);
+      if (rep) out.reperes[i] = rep;
       const p = petits(hg);
       if (p) out.petits[i] = p;
     }),

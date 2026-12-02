@@ -67,6 +67,7 @@ const resumeProjet = (p) => ({
   format: p.format,
   pied: p.pied,
   decor: p.decor ?? "",
+  ...(p.motsCles?.length ? { motsCles: p.motsCles } : {}),
   statut: p.statut,
   date: p.date,
   ...(p.serie ? { serie: p.serie, numero: p.numero } : {}),
@@ -88,11 +89,12 @@ async function humainSur(slug) {
 
 const OPERATIONS_DOC = `Liste d'opérations appliquées dans l'ordre, sur la dernière version (rien n'est écrasé chez l'humain).
 Une diapo se désigne par son id (stable, conseillé) ou par sa position (1 = première ; attention, les positions bougent après un ajout).
-- { "op": "projet", "champ": "titre"|"format"|"pied"|"statut"|"date"|"site"|"decor", "valeur": … }   decor : \"\" (aucun) ou hiver (neige, flocons, étoiles et branches de sapin sur toutes les diapos) ; format : portrait|carre|story ; pied : pagination|site|logo|aucun ; statut : idee|brouillon|pret|publie ; date : AAAA-MM-JJ
+- { "op": "projet", "champ": "titre"|"format"|"pied"|"statut"|"date"|"site"|"decor"|"motsCles", "valeur": … }   decor : \"\" (aucun) ou hiver (neige, flocons, étoiles et branches de sapin sur toutes les diapos) ; format : portrait|carre|story ; pied : pagination|site|logo|aucun ; statut : idee|brouillon|pret|publie ; date : AAAA-MM-JJ ; motsCles : liste de 5 au plus, vide = déduits du post (voir mots_cles)
 - { "op": "legende", "valeur": "texte de la légende, sans hashtags" }
 - { "op": "hashtags", "valeur": ["hydroponie", "HydroGrow"] }   (3 à 5 conseillés)
 - { "op": "champ", "diapo": id, "champ": "titre", "valeur": "…" }
 - { "op": "champs", "diapo": id, "valeurs": { "titre": "…", "texte": "…" } }
+- { "op": "champ", "diapo": id, "champ": "reperes", "valeur": [ { "type": "pastille"|"loupe", "x", "y", "texte" } ] }   repères d'une photo ; préférez annoter_photo, qui montre la photo avec une grille
 - { "op": "alt", "diapo": id, "valeur": "texte alternatif" }
 - { "op": "modele", "diapo": id, "modele": "fiche", "champs": {…} }   (les champs communs sont gardés)
 - { "op": "ajouter", "apres": id | 0, "modele": "fiche", "champs": {…}, "alt": "…" }   (apres absent = à la fin, 0 = en tête)
@@ -109,6 +111,22 @@ const PLAN_DOC = `Plan écrit : un bloc par diapo, blocs séparés par une ligne
 # Titre → couverture (photo si une ligne « @ /images/… » est présente) · ## Titre → fiche (cartes : « - Étiquette | texte », icône : « icone: ph ») · > Texte → sur-titre · = 82 | % → chiffre clé (ligne suivante = titre) · 1. Titre | détail → étapes · " Citation puis — Auteur → citation · ! Titre → diapo de fin · [Texte] → pastille verte · *mot* → accent vert pousse.`;
 
 const encoder = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v != null && v !== "")).toString();
+
+const REPERE = {
+  type: "object",
+  properties: {
+    type: { type: "string", enum: ["pastille", "loupe"], description: "pastille par défaut" },
+    x: { type: "number", description: "Point visé, % de la largeur de l'image entière (0 = gauche)" },
+    y: { type: "number", description: "Point visé, % de la hauteur de l'image entière (0 = haut)" },
+    texte: { type: "string", description: "Légende courte (moins de 30 caractères conseillés). Une loupe sans texte n'a pas de numéro." },
+    cote: { type: "string", enum: ["", "gauche", "droite"], description: "Côté de l'étiquette (vide = automatique)" },
+    bx: { type: "number", description: "Loupe : centre du cercle, % de la largeur du cadre visible" },
+    by: { type: "number", description: "Loupe : centre du cercle, % de la hauteur du cadre visible" },
+    taille: { type: "number", description: "Loupe : diamètre, % de la largeur du cadre (15 à 70, 38 par défaut)" },
+    grossissement: { type: "number", description: "Loupe : 1,5 à 6 (2,5 par défaut)" },
+  },
+  required: ["x", "y"],
+};
 
 const OUTILS = [
   {
@@ -210,7 +228,7 @@ const OUTILS = [
   },
   {
     name: "verifier_projet",
-    description: "Vérifie le projet comme l'onglet Vérifier du studio : débordements mesurés sur le rendu réel (avec la taille qui les corrigerait, voir ajuster_texte), ton de voix, longueur des titres, part de vert, contraste, texte trop petit, photos en basse résolution, textes alternatifs, légende et hashtags.",
+    description: "Vérifie le projet comme l'onglet Vérifier du studio : débordements mesurés sur le rendu réel (avec la taille qui les corrigerait, voir ajuster_texte), ton de voix, longueur des titres, part de vert, contraste, texte trop petit, photos en basse résolution, repères de photo mal placés, diapos trop denses (temps de lecture), textes alternatifs, légende, mots-clés et hashtags.",
     inputSchema: { type: "object", properties: { projet: { type: "string" } }, required: ["projet"] },
     async run({ projet }) {
       await signaler("vérifie le projet", projet, null);
@@ -693,6 +711,61 @@ const OUTILS = [
       throw new Error(`Action « ${action} » inconnue.`);
     },
   },
+  {
+    name: "annoter_photo",
+    description: "Annotateur de photo : pastilles numérotées et loupes (cercle agrandi relié au détail) sur la photo d'une diapo. Modèle dédié : photo-annotee ; marche aussi sur photo, couverture-photo, equipe, fetes (visuel photo) et fetes-couverture. Actions : voir (image de la photo entière avec une grille de 10 % et les repères posés, plus leur liste : à appeler en premier pour viser juste) ; ajouter (reperes) ; modifier (id, valeurs) ; retirer (id) ; remplacer (reperes : toute la liste) ; vider ; legendes (affichage des textes). Les numéros suivent l'ordre de la liste. 3 à 5 repères se lisent bien, 8 au plus. Les points visés suivent l'image si elle est recadrée. Contrôlez ensuite avec apercu et verifier_projet (repère hors du cadre, sous un texte, détail flou).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["voir", "ajouter", "modifier", "retirer", "remplacer", "vider", "legendes"] },
+        projet: { type: "string" },
+        diapo: { type: ["string", "integer"], description: "Id ou numéro de la diapo" },
+        reperes: { type: "array", items: REPERE, description: "ajouter, remplacer" },
+        id: { type: "string", description: "modifier, retirer : id du repère (voir action voir)" },
+        valeurs: { ...REPERE, required: [], description: "modifier : seulement ce qui change" },
+        legendes: { type: "string", enum: ["liste", "etiquettes", "aucune"], description: "liste numérotée sous la photo (ou en bas de la diapo), étiquettes à côté des repères, ou numéros seuls. Possible avec toute action qui modifie." },
+      },
+      required: ["action", "projet", "diapo"],
+    },
+    async run({ action, projet, diapo, reperes, id, valeurs, legendes }) {
+      const q = `diapo=${encodeURIComponent(diapo)}`;
+      if (action === "voir") {
+        const etat = await api(`projets/${projet}/reperes?${q}`);
+        await signaler("regarde la photo à annoter", projet, etat.id);
+        const png = await api(`projets/${projet}/reperes?${q}&grille=1`, { brut: true });
+        return { content: [{ type: "text", text: JSON.stringify(etat, null, 2) }, { type: "image", data: png.toString("base64"), mimeType: "image/png" }] };
+      }
+      if (action === "legendes" && !legendes) throw new Error("Précisez legendes : liste, etiquettes ou aucune.");
+      const etat = await api(`projets/${projet}/reperes`, { methode: "POST", corps: { diapo, action: action === "legendes" ? undefined : action, reperes, id, valeurs, legendes, auteur: NOM, source: `mcp-${NOM}` } });
+      await signaler("annote la photo", projet, etat.id);
+      return texte(etat);
+    },
+  },
+  {
+    name: "densite_lecture",
+    description: "Simulateur de densité de lecture : temps de lecture estimé de chaque diapo (3,5 mots par seconde, d'après le texte affiché), temps total, et diapos trop denses où le lecteur risque de décrocher. Seuils : conseil au-delà de 7 s, alerte au-delà de 10 s ; 4 s et 6 s pour la couverture d'un carrousel. motsEnTrop = mots à retirer pour repasser sous le premier seuil. Aussi compris dans verifier_projet.",
+    inputSchema: { type: "object", properties: { projet: { type: "string" } }, required: ["projet"] },
+    async run({ projet }) {
+      await signaler("mesure le temps de lecture", projet, null);
+      return texte(await api(`projets/${projet}/lecture`));
+    },
+  },
+  {
+    name: "mots_cles",
+    description: "Mots-clés du post pour la recherche Instagram : vérifie qu'ils sont dans les 2 premières phrases de la légende et sur la couverture (au pluriel près, et par famille : hydroponie, hydroponique). Actions : verifier (mots-clés retenus, présence de chacun, texte examiné ; auto = déduits du post) ; definir (1 à 5 termes que les gens chercheraient vraiment, ex. « engrais hydroponique », du plus important au moins important) ; automatique (revient aux mots déduits). Pour corriger, réécrivez le début de la légende ou le titre avec modifier_projet, sans empiler les mots : la phrase reste naturelle.",
+    inputSchema: {
+      type: "object",
+      properties: { action: { type: "string", enum: ["verifier", "definir", "automatique"] }, projet: { type: "string" }, motsCles: { type: "array", items: { type: "string" }, maxItems: 5, description: "definir" } },
+      required: ["action", "projet"],
+    },
+    async run({ action, projet, motsCles }) {
+      if (action === "verifier") return texte(await api(`projets/${projet}/mots-cles`));
+      if (action === "definir" && !motsCles?.length) throw new Error("Donnez au moins un mot-clé.");
+      if (action !== "definir" && action !== "automatique") throw new Error(`Action « ${action} » inconnue.`);
+      await signaler("choisit les mots-clés", projet, null);
+      return texte(await api(`projets/${projet}/mots-cles`, { methode: "PUT", corps: { motsCles: action === "definir" ? motsCles : [], auteur: NOM, source: `mcp-${NOM}` } }));
+    },
+  },
 ];
 
 const CHARTE = `Charte HydroGrow (résumé) :
@@ -710,7 +783,8 @@ Travaillez à côté d'elle, pas à sa place : ne touchez pas au champ qu'elle e
 Si etat_studio signale des demandesEnAttente (accroches, relecture, image), traitez-les : proposer_accroches pour les accroches ; images_ia (contexte puis proposer) pour un prompt d'image ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
 Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags), organiser_projet (dupliquer, archiver, mettre à la corbeille) et corbeille, modeles (diapos et carrousels enregistrés par la personne), grille_profil (alternance des fonds sur le profil).
 Sortie : exporter_projet (PNG, JPG, ZIP) et envoyer_telephone (QR code), seulement si la personne le demande.
-Édition : ajuster_texte corrige un débordement en réduisant un peu le texte (85 % au plus bas) ; mediatheque trouve une photo (étiquettes, déjà utilisées, basse résolution) ; versions revient à un état antérieur du projet, seulement si la personne le demande.
+Édition : ajuster_texte corrige un débordement en réduisant un peu le texte (85 % au plus bas) ; mediatheque trouve une photo (étiquettes, déjà utilisées, basse résolution) ; annoter_photo pose des pastilles numérotées et des loupes sur une photo technique ; versions revient à un état antérieur du projet, seulement si la personne le demande.
+Qualité : densite_lecture estime le temps de lecture de chaque diapo ; mots_cles vérifie les termes de recherche au début de la légende et sur la couverture.
 ${CHARTE}`;
 
 // ---------- Protocole MCP (JSON-RPC sur stdio, un message par ligne) ----------
@@ -725,7 +799,7 @@ async function traiter(m) {
     return repondre(id, {
       protocolVersion: params?.protocolVersion ?? "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.5.0" },
+      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.6.0" },
       instructions: INSTRUCTIONS,
     });
   }

@@ -5,6 +5,8 @@ import { CONTENUS, TRIS, ajouterJours, aujourdhui, decliner, diaposDuModele, epi
 import { mesurer, tailleIdeale } from "./mesures.js";
 import { apercuInstagram } from "./apercu-ig.js";
 import { ongletImages } from "./onglet-images.js";
+import { annotateur } from "./annotateur.js";
+import { MOTS_CLES_MAX, analyserLecture, analyserMotsCles, dureeLisible, nettoyerMotsCles } from "./analyse.js";
 import { fenetreExport, fenetreTelephone, surPartage } from "./publier.js";
 import { $, $$, api, dateCourte, envoyer, esc, fermerModale, marque, ouvrirModale, svgIcone, toast, vignette } from "./outils.js";
 
@@ -199,7 +201,7 @@ function rendrePresences() {
     })
     .join("");
   // Repère sur la vignette où travaille une IA
-  $$("#liste li").forEach((li) => {
+  $$("#liste > li").forEach((li) => {
     const p = ia.find((x) => x.projet === projet?.slug && x.diapo === li.dataset.id);
     li.classList.toggle("ia-ici", !!p);
     if (p) li.dataset.qui = p.qui;
@@ -257,7 +259,7 @@ function ecouter() {
         const distantes = integrer(serveur, base);
         if (!distantes.length) return;
         const touchees = new Set(distantes.map((o) => o.diapo ?? o.id).filter(Boolean));
-        $$("#liste li").forEach((li) => touchees.has(li.dataset.id) && li.classList.add("ia-modif"));
+        $$("#liste > li").forEach((li) => touchees.has(li.dataset.id) && li.classList.add("ia-modif"));
         journal({ auteur: e.auteur, texte: e.message || "a modifié le projet.", ops: distantes });
         if (e.auteur !== "humain") toast(`${nom(e.auteur)} : ${e.message || "projet modifié"}`, null, 4000);
       });
@@ -1177,13 +1179,14 @@ function rafraichir({ inspecteur = false, entete = false, garderFocus = false } 
   if (entete) remplirEntete();
   // Liste des diapos
   const liste = $("#liste");
+  const lecture = analyserLecture(projet);
   liste.innerHTML = projet.diapos
-    .map((d, i) => `<li draggable="true" data-i="${i}" data-id="${d.id}" class="${i === courant ? "actif" : ""}"><span class="num">${i + 1}</span>${vignette(projet, i, 176)}<div class="actions"><button data-act="haut" title="Monter">↑</button><button data-act="bas" title="Descendre">↓</button><button data-act="dupliquer" title="Dupliquer (Ctrl+D)">⧉</button><button data-act="supprimer" title="Supprimer">✕</button></div></li>`)
+    .map((d, i) => `<li draggable="true" data-i="${i}" data-id="${d.id}" class="${i === courant ? "actif" : ""}"><span class="num">${i + 1}</span>${vignette(projet, i, 176)}<span class="duree ${lecture.diapos[i].niveau}" title="Temps de lecture estimé : ${lecture.diapos[i].mots} mots">${dureeLisible(lecture.diapos[i].secondes)}</span><div class="actions"><button data-act="haut" title="Monter">↑</button><button data-act="bas" title="Descendre">↓</button><button data-act="dupliquer" title="Dupliquer (Ctrl+D)">⧉</button><button data-act="supprimer" title="Supprimer">✕</button></div></li>`)
     .join("");
   $("#nb").textContent = `${projet.diapos.length} / 20`;
   // Débordements mesurés sur les vignettes (rendu à taille réelle)
   debordements = new Set();
-  $$("#liste li").forEach((li, i) => {
+  $$("#liste > li").forEach((li, i) => {
     const c = $(".hg-corps", li);
     if (c && (c.scrollHeight > c.clientHeight + 2 || c.scrollWidth > c.clientWidth + 2)) {
       debordements.add(i);
@@ -1216,7 +1219,7 @@ function planifierMesures() {
 }
 
 function rendreApercu() {
-  if (editionApercu) return; // un texte est en cours de saisie sur l'aperçu : on ne le remplace pas
+  if (editionApercu || annotation.enDeplacement()) return; // un texte est en cours de saisie (ou un repère en déplacement) sur l'aperçu : on ne le remplace pas
   const zone = $("#apercu");
   const f = FORMATS[projet.format ?? "portrait"];
   const r = zone.getBoundingClientRect();
@@ -1275,7 +1278,7 @@ $("#liste").addEventListener("dragstart", (e) => {
 });
 $("#liste").addEventListener("dragover", (e) => {
   e.preventDefault();
-  $$("#liste li").forEach((l) => l.classList.remove("cible"));
+  $$("#liste > li").forEach((l) => l.classList.remove("cible"));
   e.target.closest("li")?.classList.add("cible");
 });
 $("#liste").addEventListener("drop", (e) => {
@@ -1291,7 +1294,7 @@ $("#liste").addEventListener("drop", (e) => {
     { inspecteur: true },
   );
 });
-$("#liste").addEventListener("dragend", () => ((glisse = null), $$("#liste li").forEach((l) => l.classList.remove("glisse", "cible"))));
+$("#liste").addEventListener("dragend", () => ((glisse = null), $$("#liste > li").forEach((l) => l.classList.remove("glisse", "cible"))));
 
 // ---------- Édition directe sur l'aperçu (EDI-01) et recadrage à la souris (EDI-03) ----------
 // Un clic sur un texte de la grande diapo le rend modifiable sur place (on y voit la syntaxe
@@ -1353,7 +1356,7 @@ function preparerApercu(echelle) {
 
 function majAideApercu(d, hg) {
   const aide = $("#aide-apercu");
-  if (!aide) return;
+  if (!aide || annotation.aide()) return;
   const morceaux = [];
   if (ciblesApercu.length) morceaux.push("Cliquez un texte pour le modifier sur place");
   if (hg && cadrages(d, hg).length) morceaux.push(MODELES[d.modele]?.champs.some((c) => c.id === "zoom") ? "glissez la photo pour la recadrer, molette pour zoomer" : "glissez la photo pour la recadrer");
@@ -1443,6 +1446,9 @@ function tailleImage(src) {
   return imagesChargees.get(src);
 }
 
+// Pastilles et loupes sur la photo (CRE-06) : avant les écouteurs du recadrage, pour passer devant eux
+const annotation = annotateur({ diapo: () => projet?.diapos[courant], modifier, edition: () => !!editionApercu, tailleImage });
+
 let recadrage = null;
 $("#apercu").addEventListener("pointerdown", async (e) => {
   if (e.button !== 0 || editionApercu || e.target.closest("[data-edit]")) return;
@@ -1481,6 +1487,10 @@ $("#apercu").addEventListener("pointermove", (e) => {
   r.ny = r.c.y && r.marge.y > 0.5 ? borne(r.py - (dy / r.marge.y) * 100) : r.py;
   r.c.el.style.backgroundPosition = `${r.nx}% ${r.c.y ? r.ny : 50}%`;
   if (r.c.el.style.transform) r.c.el.style.transformOrigin = r.c.el.style.backgroundPosition;
+  // Les repères suivent le détail qu'ils montrent
+  const calque = $("#apercu .hg-calque");
+  calque?.style.setProperty("--px", r.nx / 100);
+  if (r.c.y) calque?.style.setProperty("--py", r.ny / 100);
 });
 function finirRecadrage() {
   const r = recadrage;
@@ -1541,7 +1551,7 @@ function rendreInspecteur() {
   if (!d) return (el.innerHTML = "");
   const m = MODELES[d.modele];
   const champs = m.champs
-    .filter((c) => !c.decor) // l'image de décor se règle dans l'onglet Images IA
+    .filter((c) => !c.decor && !c.reperes) // réglés à part : onglet Images IA, bloc « Repères »
     .map((c) => {
       const v = d.champs[c.id] ?? c.defaut ?? "";
       const aide = c.aide ? `<small>${esc(c.aide)}</small>` : "";
@@ -1572,6 +1582,7 @@ function rendreInspecteur() {
   el.innerHTML = `
     <div class="modele-actuel"><div><b>${m.nom}</b><span>${m.description}</span></div><button class="btn" data-action="changer-modele">Changer</button></div>
     ${champs}
+    ${annotation.html(d)}
     <div class="champ"><span>Image de décor <em>${d.champs.decorImage ? "posée" : "aucune"} <button class="btn lien" data-onglet="images">${d.champs.decorImage ? "Régler" : "Ajouter"}</button></em></span></div>
     <hr class="separateur">
     <label class="champ"><span>Texte alternatif <em><button class="btn lien" data-action="alt-auto">Proposer</button></em></span><textarea data-alt rows="2" placeholder="Décrivez l'image pour les personnes qui ne la voient pas.">${esc(d.alt ?? "")}</textarea></label>`;
@@ -1913,6 +1924,7 @@ function rendreLegende() {
     <div class="ligne-actions"><button class="btn" data-action="legende-auto">Rédiger depuis les diapos</button><button class="btn principal" data-action="copier">Copier la légende</button></div>
     <label class="champ"><span>Légende <em class="compteurs" id="compteurs"></em></span><textarea id="legende" rows="12" spellcheck="true">${esc(l.texte)}</textarea>
     <small>Les 125 premiers caractères s'affichent avant « plus » : l'accroche doit tenir dedans.</small></label>
+    <div class="champ" id="mots-cles"></div>
     <div class="champ accroches"><span>Accroches <em class="${acc.length > 125 ? "trop" : ""}">actuelle : ${acc.length} / 125</em></span>
       ${l.variantes?.length ? `<ul class="variantes">${l.variantes
         .map((v, i) => `<li class="${v === acc ? "choisie" : ""}"><p>${esc(v)}</p><div><small class="${v.length > 125 ? "trop" : ""}">${v.length} caractères</small>${v === acc ? `<span class="ok">Utilisée</span>` : `<button class="btn lien" data-variante="${i}">Utiliser</button>`}</div></li>`)
@@ -1942,6 +1954,25 @@ function rendreLegende() {
   majApercuLegende();
 }
 
+// Mots-clés du sujet (LEG-06) : présents au début de la légende et sur la couverture ?
+function majMotsCles() {
+  const el = $("#mots-cles");
+  if (!el) return;
+  const a = analyserMotsCles(projet);
+  const saisie = $("#mot-cle")?.value ?? "", focus = document.activeElement?.id === "mot-cle";
+  const ou = (ok, nom) => `<i class="${ok ? "ok" : "non"}" title="${ok ? "Présent" : "Absent"}">${ok ? "✓" : "✕"} ${nom}</i>`;
+  el.innerHTML = `<span>Mots-clés pour la recherche <em>${a.auto ? "proposés d'après le post" : `<button class="btn lien" data-mots-auto title="Revenir aux mots déduits du titre et des diapos">Revenir aux automatiques</button>`}</em></span>
+    ${a.sansObjet ? `<small>${esc(a.sansObjet)}</small>` : `${a.motsCles.length ? `<ul class="mots-cles">${a.motsCles.map((m, i) => `<li><b>${esc(m.mot)}</b>${ou(m.legende, "légende")}${ou(m.couverture, "couverture")}<button data-mot-retirer="${i}" title="Retirer ce mot-clé" aria-label="Retirer ${esc(m.mot)}">✕</button></li>`).join("")}</ul>` : `<small>Aucun mot-clé trouvé dans ce post.</small>`}
+    ${a.motsCles.length < MOTS_CLES_MAX ? `<input id="mot-cle" placeholder="Ajouter un mot-clé puis Entrée, ex. engrais hydroponique" value="${esc(saisie)}" maxlength="40">` : ""}
+    <small>À placer dans les 2 premières phrases de la légende et sur la couverture.${a.phrases ? ` Début pris en compte : « ${esc(a.phrases.length > 160 ? `${a.phrases.slice(0, 160)}…` : a.phrases)} »` : ""}</small>`}`;
+  if (focus) $("#mot-cle")?.focus();
+}
+function changerMotsCles(fn) {
+  const l = analyserMotsCles(projet).motsCles.map((m) => m.mot);
+  modifier(() => (projet.motsCles = nettoyerMotsCles(fn(l))));
+  majMotsCles();
+}
+
 function insererDansLegende(texte) {
   const zone = $("#legende");
   const pos = zone.selectionStart ?? zone.value.length;
@@ -1956,6 +1987,7 @@ function majApercuLegende() {
   if (!c) return;
   c.innerHTML = `<span class="${total > 2200 ? "trop" : ""}">${total} / 2 200</span>`;
   $("#nbtags").innerHTML = `<span class="${l.hashtags.length > 5 ? "trop" : ""}">${l.hashtags.length} choisis · 3 à 5 conseillés</span>`;
+  majMotsCles();
   const accroche = l.texte.slice(0, 125);
   $("#ig").innerHTML = `<div class="ig-tete"><img src="${marque.icone}" alt="">hydrogrow.fr</div><div><b>hydrogrow.fr</b> ${esc(accroche).replace(/\n/g, "<br>")}${l.texte.length > 125 ? `<span class="plus">… plus</span>` : ""}</div>`;
 }
@@ -1964,6 +1996,12 @@ $("#onglet-legende").addEventListener("input", (e) => {
   if (e.target.id === "legende") modifier(() => (projet.legende.texte = e.target.value));
 });
 $("#onglet-legende").addEventListener("keydown", (e) => {
+  if (e.target.id === "mot-cle" && e.key === "Enter" && e.target.value.trim()) {
+    const mot = e.target.value;
+    e.target.value = "";
+    changerMotsCles((l) => [...l, mot]);
+    return $("#mot-cle")?.focus();
+  }
   if (e.target.id !== "tag-perso" || e.key !== "Enter") return;
   const t = e.target.value.replace(/^#/, "").replace(/\s+/g, "").trim();
   if (t && !projet.legende.hashtags.includes(t)) modifier(() => projet.legende.hashtags.push(t));
@@ -1971,6 +2009,9 @@ $("#onglet-legende").addEventListener("keydown", (e) => {
   $("#tag-perso").focus();
 });
 $("#onglet-legende").addEventListener("click", async (e) => {
+  if (e.target.closest("[data-mots-auto]")) return changerMotsCles(() => []);
+  const retirer = e.target.closest("[data-mot-retirer]")?.dataset.motRetirer;
+  if (retirer != null) return changerMotsCles((l) => l.filter((_, i) => i !== Number(retirer)));
   const tag = e.target.closest("[data-tag]")?.dataset.tag;
   if (tag) {
     modifier(() => {
@@ -2031,6 +2072,21 @@ async function copierLegende() {
 
 // ---------- Vérifications ----------
 
+// Densité de lecture (LEG-05) : une barre par diapo, avec les deux seuils
+function lectureHtml() {
+  const a = analyserLecture(projet);
+  if (!a.diapos.length) return "";
+  const max = Math.max(a.seuils.contenu.attention * 1.2, ...a.diapos.map((d) => d.secondes));
+  return `<section class="lecture"><h3>Temps de lecture <em>${dureeLisible(a.total)} au total</em></h3>
+    <ol>${a.diapos
+      .map((d) => {
+        const s = a.seuils[d.couverture ? "couverture" : "contenu"];
+        return `<li><button data-diapo="${d.n - 1}" class="${d.niveau}" aria-current="${d.n - 1 === courant}" title="${d.mots} mots. Conseil : ${s.conseil} s au plus, alerte à ${s.attention} s."><span>${d.n}</span><span class="jauge"><i style="width:${(d.secondes / max) * 100}%"></i><u style="left:${(s.conseil / max) * 100}%"></u><u style="left:${(s.attention / max) * 100}%"></u></span><span>${dureeLisible(d.secondes)}</span></button></li>`;
+      })
+      .join("")}</ol>
+    <p>${a.risque ? `Le lecteur risque de décrocher dès la diapo ${a.risque}.` : "Aucune diapo trop dense."} Estimation à 3,5 mots par seconde.</p></section>`;
+}
+
 function rendreVerifications() {
   const liste = verifier(projet, debordements, { autres: autresProjets, mesures: mesuresDiapos });
   const relecture = projet.demandes?.find((d) => d.type === "relecture");
@@ -2042,7 +2098,7 @@ function rendreVerifications() {
   const tete = relecture
     ? `<p class="attente"><span class="charge"></span><span>Relecture demandée à l'IA${presences.some((p) => p.ia) ? "" : " (aucune IA connectée pour l'instant)"}.</span><button class="btn lien" data-annuler-demande="${esc(relecture.id)}">Annuler</button></p>`
     : `<div class="ligne-actions"><button class="btn" data-action="demander-relecture" title="L'IA connectée relit l'orthographe et le ton de toutes les diapos et de la légende">Demander une relecture à l'IA</button></div>`;
-  $("#onglet-verifier").innerHTML = tete + (liste.length
+  $("#onglet-verifier").innerHTML = tete + lectureHtml() + (liste.length
     ? `<ul class="verifs">${liste
         .sort((a, b) => ["erreur", "attention", "conseil"].indexOf(a.niveau) - ["erreur", "attention", "conseil"].indexOf(b.niveau))
         .map((v) => `<li class="${v.niveau}" ${v.diapo ? `data-diapo="${v.diapo - 1}"` : ""}><b>${noms[v.niveau]}${v.diapo ? ` · diapo ${v.diapo}` : ""}</b>${esc(v.texte)}${v.ajuster ? `<button class="btn petit" data-ajuster="${v.diapo - 1}">Ajuster à ${v.ajuster} %</button>` : ""}</li>`)

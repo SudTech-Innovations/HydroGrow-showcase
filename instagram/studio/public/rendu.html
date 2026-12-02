@@ -23,6 +23,7 @@ html,body{margin:0;background:#08172b;overflow:hidden}
 import { FORMATS, rendreDiapo } from "./modeles.js";
 import { chargerMarque } from "./marque.js";
 import { mesurer } from "./mesures.js";
+import { nettoyerReperes, numeros } from "./reperes.js";
 
 const q = new URLSearchParams(location.search);
 const [projet, marque] = await Promise.all([
@@ -42,7 +43,15 @@ const f = FORMATS[projet.format ?? "portrait"];
 const mesure = q.has("mesure");
 const planche = Number(q.get("planche")) || (mesure ? 120 : 0);
 
-if (planche) {
+if (q.has("grille")) {
+  // Photo entière avec une grille de 10 % et les repères posés (CRE-06) : pour lire des coordonnées
+  const d = projet.diapos[Number(q.get("grille"))];
+  const traits = Array.from({ length: 11 }, (_, i) => i * 10).map((v) => `<i style="left:${v}%;top:0;bottom:0;width:1px"></i><i style="top:${v}%;left:0;right:0;height:1px"></i>${v % 100 ? `<span style="left:${v}%;top:2px">${v}</span><span style="top:${v}%;left:2px">${v}</span>` : ""}`).join("");
+  document.body.innerHTML = `<style>.g{position:relative;width:100vw}.g img{display:block;width:100%}.g i{position:absolute;background:rgba(255,255,255,.55);box-shadow:0 0 2px #000}.g span{position:absolute;font:700 14px Inter,sans-serif;color:#fff;background:rgba(8,23,43,.85);padding:1px 5px;border-radius:5px}.g b{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#5be3a8;color:#08172b;font:700 16px Inter,sans-serif}</style><div class="g"><img src="${encodeURI(d.champs.image)}">${traits}</div>`;
+  const rs = nettoyerReperes(d.champs.reperes);
+  const nums = numeros(rs);
+  for (const [i, r] of rs.entries()) document.querySelector(".g").insertAdjacentHTML("beforeend", `<b style="left:${r.x}%;top:${r.y}%">${nums[i] ?? "L"}</b>`);
+} else if (planche) {
   const s = planche / f.l;
   document.body.innerHTML = `<div class="planche">${projet.diapos
     .map((d, i) => `<figure><figcaption>${i + 1} · ${d.modele}</figcaption><div class="boite" style="width:${planche}px;height:${Math.round(f.h * s)}px"><div style="transform:scale(${s})">${rendreDiapo(d, ctx(i))}</div></div></figure>`)

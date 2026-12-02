@@ -4,11 +4,12 @@
 //
 // Une diapo se désigne par son id (stable) ou par sa position (1 = première).
 //
-//   { op: "projet", champ: "titre" | "format" | "pied" | "statut" | "date" | "site" | "decor", valeur }   (decor : "" ou "hiver")
+//   { op: "projet", champ: "titre" | "format" | "pied" | "statut" | "date" | "site" | "decor" | "motsCles", valeur }   (decor : "" ou "hiver" ; motsCles : liste, vide = déduits du post, LEG-06)
 //   { op: "legende", valeur: "texte de la légende" }
 //   { op: "hashtags", valeur: ["hydroponie", "HydroGrow"] }
 //   { op: "champ", diapo, champ: "titre", valeur: "…" }
 //   { op: "champs", diapo, valeurs: { titre: "…", texte: "…" } }
+//   { op: "champ", diapo, champ: "reperes", valeur: [{ type, x, y, texte }, …] }   (pastilles et loupes d'une photo, CRE-06 : voir reperes.js)
 //   { op: "alt", diapo, valeur: "…" }
 //   { op: "modele", diapo, modele: "fiche", champs?: {…} }
 //   { op: "ajouter", apres?: diapo | 0, modele, champs?: {…}, alt? }   (apres: 0 = en tête ; absent = à la fin)
@@ -25,8 +26,12 @@
 import { MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
 import { altAuto, depuisPlan } from "./auto.js";
 import { POSITIONS, nettoyerChoix } from "./images-ia.js";
+import { nettoyerReperes } from "./reperes.js";
+import { nettoyerMotsCles } from "./analyse.js";
 
-export const CHAMPS_PROJET = ["titre", "format", "pied", "statut", "date", "site", "serie", "numero", "origine", "decor", "archive"];
+export const CHAMPS_PROJET = ["titre", "format", "pied", "statut", "date", "site", "serie", "numero", "origine", "decor", "archive", "motsCles"];
+
+const propres = (champs) => (champs && "reperes" in champs ? { ...champs, reperes: nettoyerReperes(champs.reperes) } : champs ?? {});
 
 export function assurerIds(p) {
   const vus = new Set();
@@ -72,7 +77,7 @@ export function appliquer(projet, ops, { erreurs = [] } = {}) {
     const manque = () => erreurs.push(`${o.op} : diapo « ${o.diapo} » introuvable`);
     switch (o.op) {
       case "projet":
-        if (CHAMPS_PROJET.includes(o.champ)) p[o.champ] = o.valeur;
+        if (CHAMPS_PROJET.includes(o.champ)) p[o.champ] = o.champ === "motsCles" ? nettoyerMotsCles(o.valeur ?? []) : o.valeur;
         else erreurs.push(`projet : champ « ${o.champ} » inconnu`);
         break;
       case "legende":
@@ -83,11 +88,11 @@ export function appliquer(projet, ops, { erreurs = [] } = {}) {
         break;
       case "champ":
         if (!d) manque();
-        else d.champs[o.champ] = o.valeur;
+        else d.champs[o.champ] = o.champ === "reperes" ? nettoyerReperes(o.valeur) : o.valeur;
         break;
       case "champs":
         if (!d) manque();
-        else Object.assign(d.champs, o.valeurs ?? {});
+        else Object.assign(d.champs, propres(o.valeurs));
         break;
       case "alt":
         if (!d) manque();
@@ -101,7 +106,7 @@ export function appliquer(projet, ops, { erreurs = [] } = {}) {
           const ids = new Set(MODELES[o.modele].champs.map((c) => c.id));
           const garde = Object.fromEntries(Object.entries(d.champs).filter(([k, v]) => ids.has(k) && v !== "" && v != null));
           d.modele = o.modele;
-          d.champs = { ...valeursParDefaut(o.modele), ...garde, ...(o.champs ?? {}) };
+          d.champs = { ...valeursParDefaut(o.modele), ...garde, ...propres(o.champs) };
         }
         break;
       case "ajouter": {
@@ -109,7 +114,7 @@ export function appliquer(projet, ops, { erreurs = [] } = {}) {
           erreurs.push(`modèle « ${o.modele} » inconnu`);
           break;
         }
-        const nd = { id: o.id ?? nouvelId(), modele: o.modele, champs: { ...valeursParDefaut(o.modele), ...(o.champs ?? {}) }, alt: o.alt ?? "" };
+        const nd = { id: o.id ?? nouvelId(), modele: o.modele, champs: { ...valeursParDefaut(o.modele), ...propres(o.champs) }, alt: o.alt ?? "" };
         if (!nd.alt) nd.alt = altAuto(nd);
         insererApres(p, o.apres, [nd]);
         break;
@@ -184,7 +189,7 @@ export function appliquer(projet, ops, { erreurs = [] } = {}) {
 // Opérations qui transforment a en b (sert au studio pour n'envoyer que ses changements)
 export function difference(a, b) {
   const ops = [];
-  for (const c of CHAMPS_PROJET) if (!egal(a[c], b[c])) ops.push({ op: "projet", champ: c, valeur: b[c] });
+  for (const c of CHAMPS_PROJET) if (!egal(a[c] ?? null, b[c] ?? null)) ops.push({ op: "projet", champ: c, valeur: b[c] });
   if ((a.legende?.texte ?? "") !== (b.legende?.texte ?? "")) ops.push({ op: "legende", valeur: b.legende?.texte ?? "" });
   if (!egal(a.legende?.hashtags ?? [], b.legende?.hashtags ?? [])) ops.push({ op: "hashtags", valeur: b.legende?.hashtags ?? [] });
   if (!egal(a.legende?.variantes ?? [], b.legende?.variantes ?? [])) ops.push({ op: "variantes", valeur: b.legende?.variantes ?? [] });

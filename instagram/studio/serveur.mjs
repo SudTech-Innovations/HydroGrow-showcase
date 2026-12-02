@@ -20,6 +20,8 @@ import { altAuto, depuisArticle, depuisPlan, diapo, legendeDepuisDiapos, verifie
 import { CHAMPS_DECOR, FONDS, FORMATS, ICONES, MODELES, nouvelId } from "./public/modeles.js";
 import { copieProjet, decliner, diaposDuModele, episodeSuivant, filtrerProjets, grilleProfil, modeleDepuisProjet, planning, projetDepuisModele, projetEpisode, resumeListe, serieDepuisProjet, trierProjets } from "./public/gestion.js";
 import { champsDecor, contextePrompt, positionConseillee } from "./public/images-ia.js";
+import { analyserLecture, analyserMotsCles, nettoyerMotsCles } from "./public/analyse.js";
+import { REPERES_MAX, nettoyerReperes, numeros } from "./public/reperes.js";
 import { arreterPartage, partageDe, partager, zip } from "./transfert.mjs";
 
 const ici = dirname(fileURLToPath(import.meta.url));
@@ -307,6 +309,7 @@ export async function restaurerVersion(slug, id, meta = {}) {
 async function ecrire(slug, p, { auteur = "inconnu", message = "", source = null, ops = null, groupe, jalon = false, avant = null } = {}) {
   p.slug = slug;
   delete p.groupe;
+  await completerRatios(p);
   p.modifie = new Date().toISOString();
   const texte = JSON.stringify(p, null, 2) + "\n";
   derniersEcrits.set(slug, texte);
@@ -617,11 +620,105 @@ export async function poserDecor(slug, { diapo: ref, url, position } = {}, meta 
   return modifierProjet(slug, [{ op: "champs", diapo: d.id, valeurs }], { ...meta, message: `${url ? "Image posée sur" : "Image de décor retirée de"} la diapo ${p.diapos.indexOf(d) + 1}` });
 }
 
+// ---------- Repères sur photo (CRE-06) ----------
+// Pastilles numérotées et loupes. Voir public/reperes.js pour leur forme.
+
+const refus = (texte, code = 400) => Object.assign(new Error(texte), { code });
+async function definition(url) {
+  const [, prefixe, rel] = String(url ?? "").match(/^\/(medias|images)\/(.+)$/) ?? [];
+  if (!rel) return null;
+  for (const base of prefixe === "medias" ? [DOSSIERS.medias] : [DOSSIERS.images, DOSSIERS.imagesPubliques]) {
+    const d = await dimensionsFichier(dans(base, rel)).catch(() => null);
+    if (d?.l && d?.h) return { l: d.l, h: d.h };
+  }
+  return null;
+}
+// La proportion de la photo suit l'image : sans elle, les repères seraient décalés
+async function completerRatios(p) {
+  for (const d of p.diapos ?? []) {
+    if (!d.champs?.reperes?.length || !d.champs.image) continue;
+    const t = await definition(d.champs.image).catch(() => null);
+    if (t) d.champs.photoRatio = Math.round((t.l / t.h) * 1000) / 1000;
+  }
+}
+const annotable = (d) => MODELES[d.modele]?.champs.some((c) => c.id === "reperes") && !(d.modele === "fetes" && d.champs.visuel !== "photo");
+function diapoAnnotable(p, ref) {
+  const d = trouverDiapo(p, ref);
+  if (!annotable(d)) throw refus(`Le modèle « ${d.modele} » n'a pas de photo à annoter. Modèles possibles : ${Object.keys(MODELES).filter((k) => MODELES[k].champs.some((c) => c.id === "reperes")).join(", ")}${d.modele === "fetes" ? " (fetes : avec visuel = photo)" : ""}.`);
+  if (!d.champs.image) throw refus("Choisissez d'abord la photo de la diapo.");
+  return d;
+}
+const etatReperes = async (p, d) => {
+  const reperes = nettoyerReperes(d.champs.reperes);
+  const n = numeros(reperes);
+  return { diapo: p.diapos.indexOf(d) + 1, id: d.id, modele: d.modele, image: d.champs.image, definition: await definition(d.champs.image), legendes: d.champs.reperesLegendes ?? "liste", reperes: reperes.map((r, i) => ({ numero: n[i], ...r })) };
+};
+export async function lireReperes(slug, ref) {
+  const p = await charger(slug);
+  return etatReperes(p, diapoAnnotable(p, ref));
+}
+// action : ajouter (reperes) | modifier (id, valeurs) | retirer (id) | remplacer (reperes) | vider ; legendes : règle l'affichage des textes
+export async function modifierReperes(slug, { diapo: ref, action, id, valeurs, reperes, legendes } = {}, meta = {}) {
+  const p = await charger(slug);
+  const d = diapoAnnotable(p, ref);
+  const actuels = nettoyerReperes(d.champs.reperes);
+  const recus = reperes == null ? [] : Array.isArray(reperes) ? reperes : [reperes];
+  const champ = MODELES[d.modele].champs.find((c) => c.id === "reperesLegendes");
+  if (legendes != null && !Object.hasOwn(champ.options, legendes)) throw refus(`Légendes : ${Object.keys(champ.options).join(", ")}.`);
+  for (const r of action === "modifier" ? [valeurs ?? {}] : recus) {
+    if (action !== "modifier" && !(Number.isFinite(r?.x) && Number.isFinite(r?.y))) throw refus("Chaque repère a besoin de x et y, en % de l'image (0 à 100).");
+    for (const k of ["x", "y", "bx", "by"]) if (r?.[k] != null && !(r[k] >= 0 && r[k] <= 100)) throw refus(`${k} doit être entre 0 et 100 (% de l'image pour x et y, du cadre pour bx et by).`);
+    if (r?.type != null && !["pastille", "loupe"].includes(r.type)) throw refus("type : pastille ou loupe.");
+  }
+  let liste = actuels, message;
+  const vise = () => {
+    const r = actuels.find((x) => x.id === id);
+    if (!r) throw refus(`Repère « ${id ?? ""} » introuvable.`, 404);
+    return r;
+  };
+  if (action === "ajouter") (liste = [...actuels, ...recus]), (message = `${recus.length > 1 ? `${recus.length} repères ajoutés` : "Repère ajouté"} sur la photo`);
+  else if (action === "remplacer") (liste = recus), (message = "Repères de la photo refaits");
+  else if (action === "vider") (liste = []), (message = "Repères retirés de la photo");
+  else if (action === "retirer") (liste = actuels.filter((x) => x !== vise())), (message = "Repère retiré de la photo");
+  else if (action === "modifier") {
+    const r = vise();
+    liste = actuels.map((x) => (x === r ? { ...r, ...valeurs, id: r.id } : x));
+    message = "Repère modifié sur la photo";
+  } else if (action) throw refus(`Action « ${action} » inconnue.`);
+  else if (legendes == null) throw refus("Précisez une action.");
+  if (["ajouter", "remplacer"].includes(action) && !recus.length) throw refus("Donnez au moins un repère.");
+  if (liste.length > REPERES_MAX) throw refus(`${REPERES_MAX} repères au plus par photo (${liste.length} demandés).`);
+  const ops = [{ op: "champs", diapo: d.id, valeurs: { ...(action ? { reperes: nettoyerReperes(liste) } : {}), ...(legendes != null ? { reperesLegendes: legendes } : {}) } }];
+  const { projet } = await modifierProjet(slug, ops, { ...meta, message: `${message ?? "Affichage des légendes changé"} (diapo ${p.diapos.indexOf(d) + 1})` });
+  return etatReperes(projet, projet.diapos.find((x) => x.id === d.id));
+}
+// PNG de la photo entière, avec une grille de 10 % et les repères : pour viser un détail
+export async function grillePhoto(slug, ref) {
+  const p = await charger(slug);
+  const d = diapoAnnotable(p, ref);
+  const t = (await definition(d.champs.image)) ?? { l: 3, h: 2 };
+  const l = t.l >= t.h ? 1200 : Math.round((1200 * t.l) / t.h);
+  return avecProfil(async (tmp) => {
+    const png = join(tmp, "grille.png");
+    await capturer(`http://127.0.0.1:${portActif}/rendu.html?projet=${slug}&grille=${p.diapos.indexOf(d)}`, l, Math.round((l * t.h) / t.l), png);
+    return readFile(png);
+  });
+}
+
+// ---------- Lecture et mots-clés (LEG-05, LEG-06) ----------
+
+export const lectureProjet = async (slug) => analyserLecture(await charger(slug));
+export const motsClesProjet = async (slug) => analyserMotsCles(await charger(slug));
+export async function definirMotsCles(slug, liste, meta = {}) {
+  const { projet } = await modifierProjet(slug, [{ op: "projet", champ: "motsCles", valeur: liste ?? [] }], { ...meta, message: liste?.length ? "Mots-clés du post choisis (onglet Légende)" : "Mots-clés du post de nouveau automatiques" });
+  return analyserMotsCles(projet);
+}
+
 const slugifier = (s) =>
   String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(.{0,50})(-.*)?$/, "$1") || "post";
 
 // Crée un projet depuis un titre, un plan écrit, un article du blog ou une liste de diapos
-export async function creerProjet({ titre, format = "portrait", pied, plan, article, diapos, legende, statut = "brouillon", date = "", serie, numero, origine, decor, groupe } = {}, meta = {}) {
+export async function creerProjet({ titre, format = "portrait", pied, plan, article, diapos, legende, statut = "brouillon", date = "", serie, numero, origine, decor, groupe, motsCles } = {}, meta = {}) {
   let base = { titre: titre ?? "Nouveau post", diapos: [], legende: null };
   if (article) {
     const a = (await articles()).find((x) => x.slug === article);
@@ -639,7 +736,7 @@ export async function creerProjet({ titre, format = "portrait", pied, plan, arti
   while (pris.includes(slug)) slug += "-2";
   const p = assurerIds({
     slug, version: 1, titre: base.titre, format, pied: pied ?? (base.diapos.length > 1 ? "pagination" : "site"), site: "hydrogrow.fr", statut, date,
-    ...(serie ? { serie, numero: numero ?? null } : {}), ...(origine ? { origine } : {}), ...(decor ? { decor } : {}),
+    ...(serie ? { serie, numero: numero ?? null } : {}), ...(origine ? { origine } : {}), ...(decor ? { decor } : {}), ...(motsCles?.length ? { motsCles: nettoyerMotsCles(motsCles) } : {}),
     legende: legende ?? base.legende ?? { texte: "", hashtags: ["hydroponie", "HydroGrow"] },
     diapos: base.diapos,
   });
@@ -1057,7 +1154,7 @@ export function catalogue() {
     icones: Object.keys(ICONES),
     champsCommuns: CHAMPS_DECOR.map(({ decor, facultatif, options, ...c }) => ({ ...c, ...(options ? { options: Object.keys(options) } : {}) })), // image de décor, sur toutes les diapos
     modeles: Object.fromEntries(
-      Object.entries(MODELES).map(([k, m]) => [k, { nom: m.nom, groupe: m.groupe, description: m.description, champs: m.champs.filter((c) => !c.decor).map(({ id, label, type, options, defaut, aide, min, max }) => ({ id, label, type, ...(options ? { options: Object.keys(options) } : {}), defaut, ...(aide ? { aide } : {}), ...(min != null ? { min, max } : {}) })) }]),
+      Object.entries(MODELES).map(([k, m]) => [k, { nom: m.nom, groupe: m.groupe, description: m.description, champs: m.champs.filter((c) => !c.decor && !c.interne).map(({ id, label, type, options, defaut, aide, min, max }) => ({ id, label, type, ...(options ? { options: Object.keys(options) } : {}), defaut, ...(aide ? { aide } : {}), ...(min != null ? { min, max } : {}) })) }]),
     ),
   };
 }
@@ -1190,6 +1287,27 @@ async function api(req, res, url) {
     if (sous === "decor-image" && m === "POST") {
       const c = await corpsJson(req);
       return json(res, 200, await poserDecor(param, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+    }
+    if (sous === "reperes") {
+      if (m === "GET" && url.searchParams.has("grille")) {
+        const png = await grillePhoto(param, url.searchParams.get("diapo"));
+        res.writeHead(200, { "content-type": "image/png", "cache-control": "no-store" });
+        return res.end(png);
+      }
+      if (m === "GET") return json(res, 200, await lireReperes(param, url.searchParams.get("diapo")));
+      if (m === "POST") {
+        const c = await corpsJson(req);
+        return json(res, 200, await modifierReperes(param, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+      }
+    }
+    if (sous === "lecture" && m === "GET") return json(res, 200, await lectureProjet(param));
+    if (sous === "mots-cles") {
+      if (m === "GET") return json(res, 200, await motsClesProjet(param));
+      if (m === "PUT") {
+        const c = await corpsJson(req);
+        if (!Array.isArray(c.motsCles)) return json(res, 400, { erreur: "« motsCles » doit être une liste (vide = automatiques)." });
+        return json(res, 200, await definirMotsCles(param, c.motsCles, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+      }
     }
     if (sous === "ajuster" && m === "POST") {
       const c = await corpsJson(req);

@@ -3,6 +3,7 @@
 // à la taille réelle. Le même code sert à l'aperçu du studio et à l'export PNG.
 import { graphiqueSvg } from "./graphiques.js";
 import { decorSvg, sapinSvg } from "./decor.js";
+import { LEGENDES, calqueReperes, listeReperes } from "./reperes.js";
 
 export const FORMATS = {
   portrait: { l: 1080, h: 1350, nom: "Post 4:5 · 1080 × 1350" },
@@ -156,6 +157,10 @@ const photo = (d) => {
   return `<div class="hg-photo" style="background-image:url('${encodeURI(d.image ?? "")}');background-position:${x}% ${y}%${z > 100 ? `;transform:scale(${z / 100});transform-origin:${x}% ${y}%` : ""}"></div>`;
 };
 
+// Photo dans un cadre, avec ses repères (CRE-06). Plein cadre, le calque est posé par rendreDiapo.
+const photoAnnotee = (d) => photo(d) + calqueReperes(d, { riche });
+const legendes = (d) => listeReperes(d, { riche });
+
 // ---------- Modèles ----------
 
 export const MODELES = {
@@ -181,7 +186,7 @@ export const MODELES = {
         classe: `hg-voile-${d.voile ?? "normal"}`,
         deco: `${photo(d)}<div class="hg-voile"></div>`,
         entete: d.logoHaut ? `<header class="hg-entete">${logo(ctx, "photo")}</header>` : "",
-        corps: `${sur(d.sur)}${grandTitre(d.titre)}${texte(d.texte)}${pastille(d.pastille)}`,
+        corps: `${sur(d.sur)}${grandTitre(d.titre)}${texte(d.texte)}${pastille(d.pastille)}${legendes(d)}`,
       }),
   },
 
@@ -454,7 +459,30 @@ export const MODELES = {
     description: "Une photo seule, une légende courte. Coulisses, culture, récolte.",
     champs: [C.image("/images/blog/hydroponie-ph.webp"), C.posX, C.posY, C.zoom, { id: "legende", label: "Légende", type: "texte", defaut: "Basilic, jour 21." }, { id: "logo", label: "Logo en bas", type: "case", defaut: true }],
     rendu: (d, ctx) =>
-      `<div class="hg hg-plein" data-fond="photo" data-format="${ctx.format}" style="width:${ctx.f.l}px;height:${ctx.f.h}px">${photo(d)}<div class="hg-voile-bas"></div><div class="hg-cadre"><div class="hg-corps hg-bas">${d.legende ? `<p class="hg-etiquette">${riche(d.legende)}</p>` : ""}</div>${d.logo ? pied(ctx, "photo") : ""}</div></div>`,
+      `<div class="hg hg-plein" data-fond="photo" data-format="${ctx.format}" style="width:${ctx.f.l}px;height:${ctx.f.h}px">${photo(d)}<div class="hg-voile-bas"></div><div class="hg-cadre"><div class="hg-corps hg-bas">${d.legende ? `<p class="hg-etiquette">${riche(d.legende)}</p>` : ""}${legendes(d)}</div>${d.logo ? pied(ctx, "photo") : ""}</div></div>`,
+  },
+
+  "photo-annotee": {
+    nom: "Photo annotée",
+    groupe: "Photo",
+    description: "Une photo technique avec pastilles numérotées, loupes et légendes. Montage, racines, capteurs.",
+    champs: [
+      C.fond,
+      C.sur("Vu de près"),
+      C.titre("Ce qu'il faut\n*regarder*"),
+      C.image("/images/blog/hydroponie-ph.webp"),
+      C.posX,
+      C.posY,
+      C.zoom,
+      C.texte(""),
+    ],
+    rendu: (d, ctx) =>
+      cadre(d, ctx, {
+        fond: d.fond,
+        placement: "haut",
+        classe: "hg-annotee",
+        corps: `${sur(d.sur)}<h2>${riche(d.titre)}</h2><div class="hg-photo-cadre">${photoAnnotee(d)}</div>${legendes(d)}${texte(d.texte)}`,
+      }),
   },
 
   graphique: {
@@ -627,7 +655,7 @@ export const MODELES = {
         fond: d.fond,
         placement: "haut",
         classe: "hg-equipe",
-        corps: `<div class="hg-portrait-photo">${photo(d)}</div>${sur(d.sur)}<h2>${riche(d.nom)}</h2>${d.role ? `<p class="hg-role">${riche(d.role)}</p>` : ""}${texte(d.mots)}${lignes(d.faits).length ? `<ul class="hg-faits">${lignes(d.faits)
+        corps: `<div class="hg-portrait-photo">${photoAnnotee(d)}</div>${legendes(d)}${sur(d.sur)}<h2>${riche(d.nom)}</h2>${d.role ? `<p class="hg-role">${riche(d.role)}</p>` : ""}${texte(d.mots)}${lignes(d.faits).length ? `<ul class="hg-faits">${lignes(d.faits)
           .map(paire)
           .map(([a, b]) => `<li><span>${riche(a)}</span><b>${riche(b)}</b></li>`)
           .join("")}</ul>` : ""}`,
@@ -688,7 +716,7 @@ export const MODELES = {
         placement: "haut",
         classe: "hg-fetes",
         entete: d.logoHaut ? `<header class="hg-entete">${logo(ctx, d.fond)}</header>` : "",
-        corps: `${sur(d.sur)}<h2>${riche(d.titre)}</h2><div class="hg-fete-visuel">${d.visuel === "photo" ? photo(d) : sapinSvg()}</div>${texte(d.texte)}${pastille(d.pastille)}`,
+        corps: `${sur(d.sur)}<h2>${riche(d.titre)}</h2><div class="hg-fete-visuel">${d.visuel === "photo" ? photoAnnotee(d) : sapinSvg()}</div>${d.visuel === "photo" ? legendes(d) : ""}${texte(d.texte)}${pastille(d.pastille)}`,
       }),
   },
 
@@ -777,6 +805,19 @@ Object.assign(MODELES, {
 export const CHAMP_TAILLE = { id: "taille", label: "Taille du texte", type: "curseur", min: 85, max: 100, defaut: 100, aide: "Réduit tout le texte de la diapo (85 % au plus bas). « Ajuster » trouve la bonne valeur quand le contenu déborde." };
 for (const m of Object.values(MODELES)) if (!m.champs.some((c) => c.id === "taille")) m.champs.push(CHAMP_TAILLE);
 
+// Repères sur la photo (CRE-06) : tous les modèles dont la photo se cadre (posX)
+const DEMO_REPERES = [
+  { id: "demo1", type: "loupe", x: 50, y: 48, texte: "Le niveau se lit à hauteur d'œil", cote: "", bx: 79, by: 34, taille: 36, grossissement: 2.5 },
+  { id: "demo2", type: "pastille", x: 43, y: 79, texte: "Un support stable", cote: "" },
+];
+for (const [k, m] of Object.entries(MODELES))
+  if (m.champs.some((c) => c.id === "posX"))
+    m.champs.push(
+      { id: "reperes", label: "Repères", type: "reperes", defaut: k === "photo-annotee" ? DEMO_REPERES : [], reperes: true, aide: "Liste de { type: pastille | loupe, x, y (% de l'image), texte } ; loupe : bx, by (% du cadre), taille, grossissement. 8 au plus." },
+      { id: "reperesLegendes", label: "Légendes", type: "choix", options: LEGENDES, defaut: "liste", reperes: true },
+      { id: "photoRatio", label: "Proportion de la photo", type: "nombre", defaut: k === "photo-annotee" ? 1.792 : "", reperes: true, interne: true },
+    );
+
 // Image de décor (CRE-07) : sur toutes les diapos, posée derrière le texte. Réglée dans l'onglet « Images IA ».
 export const POSITIONS_DECOR = {
   fond: "Fond",
@@ -809,7 +850,7 @@ function decorImage(d) {
 }
 
 export function valeursParDefaut(modele) {
-  return Object.fromEntries(MODELES[modele].champs.map((c) => [c.id, c.defaut]));
+  return Object.fromEntries(MODELES[modele].champs.map((c) => [c.id, Array.isArray(c.defaut) ? structuredClone(c.defaut) : c.defaut]));
 }
 
 // Marges hautes et basses de chaque format (mêmes valeurs que diapo.css), pour le décor
@@ -827,7 +868,9 @@ export function rendreDiapo(diapo, ctx) {
   // Les modèles du groupe « Fêtes » portent leurs ornements même sans décor sur le projet (et jamais en double)
   const saison = ctx.decor || (m.groupe === "Fêtes" && d.ornements ? "hiver" : "");
   const decor = decorSvg(saison, f, { ...(MARGES[ctx.format] ?? MARGES.portrait), page: ctx.page });
-  const avant = decorImage(d) + decor;
+  // Photo plein cadre : ses repères passent au-dessus du voile, sous les textes
+  const calque = html.includes('data-fond="photo"') ? calqueReperes(d, { riche, l: f.l, h: f.h }) : "";
+  const avant = decorImage(d) + decor + calque;
   return avant ? html.replace('<div class="hg-cadre">', () => `${avant}<div class="hg-cadre">`) : html;
 }
 

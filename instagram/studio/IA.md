@@ -75,6 +75,9 @@ Outils disponibles :
 | `decliner_projet` | Story ou carré à partir d'un post, dans un nouveau projet lié. |
 | `favoris` | Blocs de légende et groupes de hashtags favoris. |
 | `images_ia` | Prompts d'image pour Gemini (onglet Images IA) : lire le contexte d'une diapo, proposer un prompt, lister, retirer ; poser une image de la médiathèque sur une diapo, ou l'enlever. |
+| `annoter_photo` | Pastilles numérotées et loupes sur la photo d'une diapo : voir la photo avec une grille de 10 %, ajouter, modifier, retirer, remplacer, vider, choisir l'affichage des légendes. |
+| `densite_lecture` | Temps de lecture estimé de chaque diapo, total, et diapos trop denses. |
+| `mots_cles` | Mots-clés du post : présence dans les 2 premières phrases de la légende et sur la couverture ; les choisir, ou revenir aux mots déduits. |
 | `demandes` | Les demandes faites à l'IA depuis le studio (accroches, relecture, prompt d'image) : lister, traiter. |
 | `proposer_accroches` | Plusieurs accroches de légende, affichées dans l'onglet Légende pour que la personne choisisse. |
 
@@ -126,6 +129,10 @@ Le studio tourne sur `http://127.0.0.1:4400` et ne répond qu'à cet ordinateur.
 | GET | `/api/projets/<projet>/prompt-image?diapo=2` | Contexte pour rédiger le prompt d'image d'une diapo (id ou numéro) : contenu, choix de la personne, contraintes par position, charte, prompt de base. |
 | POST | `/api/projets/<projet>/prompt-image` | `{ diapo, texte, position?, auteur }` : affiche un prompt et clôt la demande en attente. |
 | POST | `/api/projets/<projet>/decor-image` | `{ diapo, url, position?, auteur }` : pose une image de la médiathèque sur la diapo ; `url` vide la retire. |
+| GET | `/api/projets/<projet>/reperes?diapo=2` | Repères de la photo d'une diapo, définition de l'image, affichage des légendes. Avec `&grille=1` : PNG de la photo entière avec une grille de 10 %. |
+| POST | `/api/projets/<projet>/reperes` | `{ diapo, action, reperes?, id?, valeurs?, legendes?, auteur }`. `action` : ajouter, modifier, retirer, remplacer, vider. Un repère : `{ type: "pastille" \| "loupe", x, y, texte }`, `x` et `y` en % de l'image ; loupe : `bx`, `by` (% du cadre), `taille`, `grossissement`. |
+| GET | `/api/projets/<projet>/lecture` | Temps de lecture par diapo et total. |
+| GET, PUT | `/api/projets/<projet>/mots-cles` | Analyse des mots-clés ; PUT `{ motsCles: [], auteur }` les choisit (liste vide = déduits du post). |
 | GET | `/api/projets/<projet>/versions` | Versions gardées, de la plus récente à la plus ancienne. |
 | GET | `/api/projets/<projet>/versions/<id>` | Une version : `{ quand, auteurs, messages, projet }`. |
 | POST | `/api/projets/<projet>/restaurer` | `{ version, auteur }` : remet le projet dans cet état, par des opérations. |
