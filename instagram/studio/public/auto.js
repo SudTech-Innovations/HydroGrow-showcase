@@ -311,7 +311,7 @@ const CHAMPS_TEXTE = new Set(["texte", "zone"]);
 const virgule = (x) => String(x.toFixed(1)).replace(".", ",");
 
 export function verifier(projet, debordements = new Set(), contexte = {}) {
-  const { autres = [], mesures = {} } = contexte;
+  const { autres = [], mesures = {}, absentes = [] } = contexte;
   const out = [];
   const add = (niveau, texte, diapo) => out.push({ niveau, texte, diapo });
   const n = projet.diapos.length;
@@ -330,6 +330,8 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
       add("erreur", t ? `Le contenu dépasse du cadre : « Ajuster » réduit le texte à ${t} % pour qu'il tienne.` : t === 0 ? "Le contenu dépasse du cadre, même avec le texte réduit au minimum de la charte : raccourcissez le texte ou retirez une carte." : "Le contenu dépasse du cadre : raccourcissez le texte ou retirez une carte.", k);
       if (t) out.at(-1).ajuster = t;
     }
+    const perdues = (MODELES[d.modele]?.champs ?? []).filter((x) => x.type === "image" && absentes.includes(c[x.id])).map((x) => `« ${c[x.id].split("/").pop()} »`);
+    if (perdues.length) add("erreur", `Photo introuvable : ${perdues.join(", ")}. Choisissez-en une autre, ou restaurez-la depuis la corbeille.`, k);
     const titre = String(c.titre ?? c.citation ?? "");
     const brut = titre.replace(/\*/g, "");
     if (brut.length > 70) add("attention", `Titre long (${brut.length} caractères) : visez moins de 50 pour une lecture en un coup d'œil.`, k);

@@ -14,7 +14,9 @@ Puis ouvrir http://localhost:4400. Il faut Node 22 ou plus et Chrome (ou Edge) p
 
 Une IA (Claude ou une autre) peut créer, relire et modifier les posts pendant que vous travaillez. Ses changements apparaissent en direct, et les vôtres ne sont jamais écrasés. Avec Claude Code dans ce dépôt, il suffit d'accepter le serveur `studio-instagram`. Tout est expliqué dans [IA.md](IA.md).
 
-## Trois façons de créer
+## Créer un post
+
+Le bouton vert « Créer », en haut de la barre latérale, réunit tous les points de départ.
 
 | Mode | Quoi | Pour |
 |---|---|---|
@@ -25,15 +27,47 @@ Une IA (Claude ou une autre) peut créer, relire et modifier les posts pendant q
 | **Depuis mes modèles** | Un nouveau projet à partir d'une diapo ou d'un carrousel que vous avez enregistré. | Réutiliser ce qui a bien marché. |
 | **Depuis une idée** | Une idée notée dans la banque d'idées devient un carrousel, un plan ou une story. | Ne rien perdre de ce qui vient en tête. |
 
-## L'accueil
+## Les pages du studio
+
+La barre latérale mène à six pages : Accueil, Projets, Idées, Médias, Modèles et Corbeille. Elle disparaît dans l'éditeur, qui vous ramène ensuite à la page d'où vous venez.
+
+### Accueil
+
+La prochaine publication (à envoyer au téléphone ou à ouvrir), les posts dont la date est passée (« Marquer comme publié »), les 7 prochains jours, les brouillons à terminer et un champ pour noter une idée.
+
+### Projets
+
+Trois vues : grille, calendrier et profil. Les groupes restent visibles, les autres filtres sont derrière le bouton « Filtres ».
 
 - **Recherche et tri** : texte libre (titres, diapos, légendes, `#hashtag`), filtres par statut, format, hashtag et série, tri par date, modification, titre ou statut.
 - **Groupes** : « + Groupe » crée un groupe, qui est un vrai dossier de `instagram/projets`. Glissez une carte sur un groupe pour l'y ranger (son fichier y est déplacé), ou sur « Sans groupe » pour l'en sortir ; le menu « Groupe » de l'éditeur fait de même. Un groupe sélectionné peut être renommé (le dossier aussi) ou supprimé : ses projets reviennent alors sans groupe, rien n'est effacé. Un projet créé pendant qu'un groupe est affiché y est rangé, et une déclinaison suit le groupe de son original.
 - **Calendrier éditorial** : vue mois ou semaine à partir du champ « Date ». Glissez un post sur un autre jour pour le replanifier, ou dans « Sans date ». Chaque semaine affiche le nombre de posts prévus face à l'objectif (2 par semaine par défaut, réglable) ; les semaines en dessous et les longues périodes sans publication sont signalées.
 - **Profil** : les couvertures côte à côte, comme sur le profil Instagram (trois par ligne, rognées en 3:4), une fois tous les posts datés publiés. Les voisines au même fond sont signalées. Glissez un post à venir sur un autre pour échanger leurs dates. Les stories et les idées n'y figurent pas.
 - **Menu « ⋯ » d'une carte** : dupliquer (une copie en brouillon, sans date), envoyer vers le téléphone, archiver ou supprimer. Un projet **archivé** sort des listes ; il se retrouve avec le filtre « Archivés ». S'il est publié, il reste compté dans le calendrier et la grille du profil. Un projet **supprimé** va dans la **Corbeille** : il est récupérable pendant 30 jours, avec son historique, puis effacé. Ses images exportées ne sont pas touchées.
-- **Banque d'idées** : un sujet en une ligne, modifiable d'un clic, puis « Carrousel », « Plan » ou « Story » pour en faire un brouillon.
-- **Médiathèque** : toutes les images, vos médias et celles du site. Recherche par nom, étiquette ou projet, filtres « Jamais utilisées », « Déjà utilisées » et « Basse résolution ». Chaque image affiche sa définition, ses étiquettes (à modifier dans sa fiche, bouton « i ») et les projets qui l'utilisent. Une image de moins de 1080 px de côté est signalée : en plein cadre, elle serait floue. Elle s'ouvre aussi au choix d'une photo dans l'éditeur.
+
+### Idées
+
+Un sujet en une ligne, modifiable d'un clic, puis « Carrousel », « Plan » ou « Story » pour en faire un brouillon.
+
+### Médias
+
+Toutes les images : vos photos et celles du site. Recherche par nom, étiquette ou projet, et filtres (mes médias, images du site, inutilisées, doublons, basse résolution). Cliquez une image pour ouvrir sa fiche : définition, étiquettes, projets et modèles qui l'utilisent. Une image de moins de 1080 px de côté est signalée : en plein cadre, elle serait floue.
+
+- **Importer** : avec le bouton ou en déposant des fichiers sur la page. Une photo déjà présente n'est pas copiée deux fois.
+- **Renommer** : les projets, les modèles, les séries, l'historique et la corbeille suivent, aucun lien ne casse. Pour un nom donné par un appareil ou une IA, le studio en propose un plus clair, tiré du projet.
+- **Remplacer partout** : met une autre photo à sa place dans tous les projets et modèles. L'ancienne reste dans la médiathèque. Vérifiez ensuite le cadrage.
+- **Doublons** : les copies identiques sont signalées et peuvent être fusionnées. La photo gardée prend leur place, les copies vont à la corbeille.
+- **Supprimer** : la photo va à la corbeille pour 30 jours. Si des projets l'utilisent, ils sont d'abord affichés ; l'onglet Vérifier y signale ensuite « Photo introuvable ».
+
+Les images du site s'utilisent et s'étiquettent, mais ne se renomment pas et ne se suppriment pas ici : le site en dépend.
+
+### Modèles
+
+Les diapos et carrousels que vous avez enregistrés. Cliquez un modèle pour en faire un nouveau projet.
+
+### Corbeille
+
+Les projets et les photos supprimés depuis moins de 30 jours. Un projet revient avec son historique, une photo reprend sa place dans les projets.
 
 ## Les modèles
 
@@ -64,7 +98,7 @@ Formats : post 4:5 (1080 × 1350), carré (1080 × 1080), story (1080 × 1920, a
 - **Aperçu Instagram** : le carrousel à faire défiler dans un cadre de téléphone, avec la légende coupée à « … plus », ou la story avec ses barres de progression.
 - **Décliner…** : crée la story ou le carré à partir du post (toutes les diapos, la couverture seule, ou la couverture et la fin), dans un nouveau projet lié à l'original.
 - **Série…** : fait de ce post le modèle d'une série numérotée (`{n}` dans les textes devient le numéro), ou crée l'épisode suivant.
-- **Modèle…** : enregistre la diapo affichée ou tout le post (diapos et légende) dans « Mes modèles ». Vous les retrouvez à l'accueil (« Depuis mes modèles ») et en tête de « + Ajouter une diapo ». Enregistrer sous un nom existant remplace le modèle.
+- **Modèle…** : enregistre la diapo affichée ou tout le post (diapos et légende) dans « Mes modèles ». Vous les retrouvez à la page « Modèles » et en tête de « + Ajouter une diapo ». Enregistrer sous un nom existant remplace le modèle.
 - **Exporter** : les images en PNG ou en JPG, une par une ou toutes dans un ZIP avec la légende et les textes alternatifs.
 - **Envoyer vers le téléphone** (icône de téléphone, en haut) : un QR code à viser avec le téléphone, connecté au même Wi-Fi. La page donne les images à enregistrer et la légende à copier. Voir « Envoi vers le téléphone » plus bas.
 - **Zones Instagram** : montre ce qui est rogné dans la grille du profil, ou couvert par l'interface en story.
@@ -85,10 +119,10 @@ Tout `instagram/exports/` est local et exclu de git : le studio le refait à la 
 
 | Fichier | Contenu |
 |---|---|
-| `instagram/medias/` | Les photos importées. |
+| `instagram/medias/` | Les photos importées. Renommez-les dans la page « Médias », pas dans l'explorateur : les projets ne suivraient pas. |
 | `instagram/bibliotheque/` | Banque d'idées, séries, blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`), mes modèles (`modeles.json`). |
 | `instagram/historique/<projet>/` | Les versions successives de chaque projet. Ce dossier est local : il est exclu de git. |
-| `instagram/corbeille/` | Les projets supprimés depuis moins de 30 jours. Ce dossier est local : il est exclu de git. |
+| `instagram/corbeille/` | Les projets et les photos (`medias/`) supprimés depuis moins de 30 jours. Ce dossier est local : il est exclu de git. |
 
 ## Export sans ouvrir le studio
 

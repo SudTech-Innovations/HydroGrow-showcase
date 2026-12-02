@@ -9,8 +9,9 @@
 // dernière version, et chaque changement est diffusé en direct (/api/evenements).
 // Voir IA.md pour l'API.
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, watch } from "node:fs";
-import { readFile, writeFile, unlink, readdir, mkdir, rename, rmdir, stat, utimes } from "node:fs/promises";
+import { copyFile, readFile, writeFile, unlink, readdir, mkdir, rename, rm, rmdir, stat, utimes } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, normalize, resolve, sep } from "node:path";
@@ -21,6 +22,7 @@ import { CHAMPS_DECOR, FONDS, FORMATS, ICONES, MODELES, nouvelId } from "./publi
 import { copieProjet, decliner, diaposDuModele, episodeSuivant, filtrerProjets, grilleProfil, modeleDepuisProjet, planning, projetDepuisModele, projetEpisode, resumeListe, serieDepuisProjet, trierProjets } from "./public/gestion.js";
 import { champsDecor, contextePrompt, positionConseillee } from "./public/images-ia.js";
 import { analyserLecture, analyserMotsCles, nettoyerMotsCles } from "./public/analyse.js";
+import { nomAutomatique, nomConseille, nomFichier } from "./public/medias.js";
 import { REPERES_MAX, nettoyerReperes, numeros } from "./public/reperes.js";
 import { arreterPartage, partageDe, partager, zip } from "./transfert.mjs";
 
@@ -36,7 +38,7 @@ export const DOSSIERS = {
   blog: resolve(ici, "../../hgshow/src/content/blog"),
   bibliotheque: resolve(ici, "../bibliotheque"), // idées, séries, blocs et groupes de hashtags favoris, réglages
   historique: resolve(ici, "../historique"), // versions successives des projets (EDI-05), hors git
-  corbeille: resolve(ici, "../corbeille"), // projets supprimés, récupérables 30 jours (GES-03), hors git
+  corbeille: resolve(ici, "../corbeille"), // projets et médias supprimés, récupérables 30 jours (GES-03, GES-07), hors git
 };
 for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports, DOSSIERS.bibliotheque, DOSSIERS.historique, DOSSIERS.corbeille]) mkdirSync(d, { recursive: true });
 
@@ -300,17 +302,18 @@ export async function restaurerVersion(slug, id, meta = {}) {
     const nouveau = appliquer(courant, ops);
     nouveau.version = courant.version + 1;
     const quand = new Date(v.quand ?? dateVersion(id)).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: process.env.TZ || undefined });
-    await ecrire(slug, nouveau, { auteur: meta.auteur ?? "inconnu", source: meta.source ?? null, message: `Version du ${quand} restaurée`, ops, jalon: true });
-    return { projet: nouveau, ops: ops.length };
+    const projet = await ecrire(slug, nouveau, { auteur: meta.auteur ?? "inconnu", source: meta.source ?? null, message: `Version du ${quand} restaurée`, ops, jalon: true });
+    return { projet, ops: ops.length };
   });
 }
 
 // Un nouveau projet va dans `groupe` s'il est donné ; un projet existant reste où il est
-async function ecrire(slug, p, { auteur = "inconnu", message = "", source = null, ops = null, groupe, jalon = false, avant = null } = {}) {
+async function ecrire(slug, p, { auteur = "inconnu", message = "", source = null, ops = null, groupe, jalon = false, avant = null, discret = false } = {}) {
   p.slug = slug;
   delete p.groupe;
+  p = suivreRenommages(p);
   await completerRatios(p);
-  p.modifie = new Date().toISOString();
+  if (!discret) p.modifie = new Date().toISOString(); // discret : une photo a changé de nom, pas le contenu
   const texte = JSON.stringify(p, null, 2) + "\n";
   derniersEcrits.set(slug, texte);
   let g = groupeDe(slug);
@@ -323,7 +326,7 @@ async function ecrire(slug, p, { auteur = "inconnu", message = "", source = null
   }
   await writeFile(fichierProjet(slug, g), texte);
   emplacements.set(slug, g);
-  await instantane(slug, p, { auteur, message, jalon, avant }).catch(() => {});
+  if (!discret) await instantane(slug, p, { auteur, message, jalon, avant }).catch(() => {});
   diffuser({ type: "projet", slug, version: p.version, auteur, message, source, ops });
   return p;
 }
@@ -335,8 +338,7 @@ export function modifierProjet(slug, ops, meta = {}) {
     const erreurs = [];
     const nouveau = appliquer(courant, ops, { erreurs });
     nouveau.version = courant.version + 1;
-    await ecrire(slug, nouveau, { ...meta, ops, avant: courant });
-    return { projet: nouveau, erreurs };
+    return { projet: await ecrire(slug, nouveau, { ...meta, ops, avant: courant }), erreurs };
   });
 }
 
@@ -430,8 +432,10 @@ export async function effacerDefinitivement(slug, { silencieux = false } = {}) {
 export async function viderCorbeille() {
   const slugs = slugsCorbeille();
   for (const s of slugs) await effacerDefinitivement(s, { silencieux: true });
+  const photos = await corbeilleMedias();
+  for (const x of photos) await effacerMedia(x.id, { silencieux: true });
   diffuser({ type: "corbeille" });
-  return { ok: true, effaces: slugs.length };
+  return { ok: true, effaces: slugs.length, medias: photos.length };
 }
 
 // ---------- Mes modèles (CRE-03) ----------
@@ -742,9 +746,9 @@ export async function creerProjet({ titre, format = "portrait", pied, plan, arti
   });
   if (!p.legende.texte) p.legende.texte = legendeDepuisDiapos(p.diapos);
   for (const d of p.diapos) d.alt ||= altAuto(d);
-  await ecrire(slug, p, { ...meta, groupe: groupe ?? (origine ? groupeDe(origine) : "") });
+  const ecrit = await ecrire(slug, p, { ...meta, groupe: groupe ?? (origine ? groupeDe(origine) : "") });
   diffuser({ type: "nouveau", slug, titre: p.titre, auteur: meta.auteur ?? "inconnu" });
-  return p;
+  return ecrit;
 }
 
 // Les modifications faites directement dans les fichiers JSON (par une IA, un éditeur de
@@ -881,14 +885,14 @@ async function usagesImages() {
   return usages;
 }
 
-// criteres : { q (nom ou étiquette), etiquette, filtre: "medias" | "site" | "utilisees" | "inutilisees" | "basses" }
+// criteres : { q (nom ou étiquette), etiquette, filtre: "medias" | "site" | "utilisees" | "inutilisees" | "doublons" | "automatiques" | "basses" }
 export async function mediatheque({ q = "", etiquette = "", filtre = "" } = {}) {
   const sources = [
     ["medias", DOSSIERS.medias, "/medias"],
     ["site", DOSSIERS.images, "/images"],
     ["site", DOSSIERS.imagesPubliques, "/images"],
   ];
-  const [etiq, usages] = await Promise.all([lireEtiquettes(), usagesImages()]);
+  const [etiq, usages, gardes, copies] = await Promise.all([lireEtiquettes(), usagesImages(), usagesModeles(), copiesIdentiques()]);
   const vus = new Set();
   const out = [];
   for (const [source, base, prefixe] of sources) {
@@ -897,15 +901,331 @@ export async function mediatheque({ q = "", etiquette = "", filtre = "" } = {}) 
       vus.add(url);
       const d = (await dimensionsFichier(dans(base, url.slice(prefixe.length + 1)))) ?? {};
       const basse = !d.vectoriel && d.l > 0 && Math.min(d.l, d.h) < DEFINITION_MIN;
-      out.push({ url, nom: url.split("/").pop(), source, ...(d.vectoriel ? { vectoriel: true } : { l: d.l ?? null, h: d.h ?? null }), poids: d.poids ?? null, basse, etiquettes: etiq[url] ?? [], usages: usages.get(url) ?? [] });
+      out.push({ url, nom: url.split("/").pop(), source, ...(d.vectoriel ? { vectoriel: true } : { l: d.l ?? null, h: d.h ?? null }), poids: d.poids ?? null, basse, etiquettes: etiq[url] ?? [], usages: usages.get(url) ?? [], modeles: gardes.get(url) ?? [], doublons: copies.get(url) ?? [] });
     }
+  }
+  // Nom conseillé pour les photos restées avec un nom d'appareil ou de générateur
+  const pris = new Set([...out.filter((m) => m.source === "medias").map((m) => m.nom.replace(/\.[^.]+$/, "")), ...(await nomsCorbeille())]);
+  for (const m of out) {
+    if (m.source !== "medias" || !nomAutomatique(m.nom)) continue;
+    m.nomAutomatique = true;
+    const base = nomConseille(m);
+    if (!base) continue;
+    let n = base, i = 1;
+    while (pris.has(n)) n = `${base}-${++i}`;
+    pris.add(n);
+    m.nomConseille = n;
   }
   const mots = normal(q).split(/\s+/).filter(Boolean);
   return out
     .filter((m) => !mots.length || mots.every((w) => normal(`${m.url} ${m.etiquettes.join(" ")} ${m.usages.map((u) => u.titre).join(" ")}`).includes(w)))
     .filter((m) => !etiquette || m.etiquettes.some((t) => normal(t) === normal(etiquette)))
-    .filter((m) => ({ medias: m.source === "medias", site: m.source === "site", utilisees: m.usages.length > 0, inutilisees: !m.usages.length, basses: m.basse })[filtre] ?? true)
+    .filter((m) => ({ medias: m.source === "medias", site: m.source === "site", utilisees: m.usages.length > 0, inutilisees: !m.usages.length && !m.modeles.length, doublons: m.doublons.length > 0, automatiques: !!m.nomAutomatique, basses: m.basse })[filtre] ?? true)
     .sort((a, b) => (a.source === b.source ? 0 : a.source === "medias" ? -1 : 1));
+}
+
+// ---------- Gestion des médias (GES-07) ----------
+// Renommer, remplacer, fusionner ou supprimer une photo sans casser ce qui l'utilise. Une photo
+// est citée par son adresse (« /medias/x.jpg ») dans les projets, les modèles et les séries, et
+// dans les copies locales : historique et corbeille.
+
+const meta30 = (iso) => Math.ceil((Date.parse(iso) + GARDE_CORBEILLE - Date.now()) / 864e5);
+const remplacerAdresse = (texte, ancien, nouveau) => texte.split(JSON.stringify(ancien)).join(JSON.stringify(nouveau));
+const cite = (texte, url) => texte.includes(JSON.stringify(url));
+
+// Adresses renommées depuis le démarrage : une page restée ouverte peut encore envoyer l'ancienne
+const renommages = new Map();
+function adresseActuelle(url) {
+  for (let i = 0; renommages.has(url) && i < 50; i++) url = renommages.get(url);
+  return url;
+}
+function suivreRenommages(p) {
+  if (!renommages.size) return p;
+  let t = JSON.stringify(p);
+  const avant = t;
+  for (const ancien of renommages.keys()) t = remplacerAdresse(t, ancien, adresseActuelle(ancien));
+  return t === avant ? p : JSON.parse(t);
+}
+
+function cheminMedia(url) {
+  const rel = String(url ?? "").match(/^\/medias\/(.+)$/)?.[1];
+  const p = rel && normalize(join(DOSSIERS.medias, rel));
+  if (!p?.startsWith(DOSSIERS.medias + sep) || !IMAGES.has(extname(p).toLowerCase())) throw refus("Indiquez une de vos photos (/medias/…). Les images du site ne se modifient pas ici : hydrogrow.fr les utilise aussi.");
+  if (!existsSync(p)) throw refus(`Photo « ${url} » introuvable.`, 404);
+  return p;
+}
+function imageExiste(url) {
+  const [, prefixe, rel] = String(url).match(/^\/(medias|images)\/(.+)$/) ?? [];
+  if (!rel) return true; // adresse extérieure : rien à vérifier ici
+  return (prefixe === "medias" ? [DOSSIERS.medias] : [DOSSIERS.images, DOSSIERS.imagesPubliques]).some((d) => existsSync(join(d, rel)));
+}
+// Photos citées par un projet mais absentes du disque
+export function imagesAbsentes(p) {
+  return [...new Set((p.diapos ?? []).flatMap((d) => (MODELES[d.modele]?.champs ?? []).filter((c) => c.type === "image").map((c) => d.champs?.[c.id]).filter((u) => u && !imageExiste(u))))];
+}
+
+// Mes modèles et séries qui utilisent chaque image
+async function usagesModeles() {
+  const out = new Map();
+  for (const [collection, type] of [["modeles", "modèle"], ["series", "série"]])
+    for (const el of await lireCollection(collection))
+      for (const url of new Set((el.diapos ?? []).flatMap((d) => (MODELES[d.modele]?.champs ?? []).filter((c) => c.type === "image").map((c) => d.champs?.[c.id]).filter(Boolean))))
+        out.set(url, [...(out.get(url) ?? []), { type, id: el.id, nom: el.nom }]);
+  return out;
+}
+
+// Photos au contenu identique. On ne lit que les fichiers de même poids.
+const cacheEmpreintes = new Map(); // chemin → { cle, empreinte }
+async function empreinte(chemin) {
+  const st = await stat(chemin);
+  const cle = `${st.size}:${st.mtimeMs}`;
+  const c = cacheEmpreintes.get(chemin);
+  if (c?.cle === cle) return c.empreinte;
+  const e = createHash("sha1").update(await readFile(chemin)).digest("hex");
+  cacheEmpreintes.set(chemin, { cle, empreinte: e });
+  return e;
+}
+const cheminBrut = (url) => join(DOSSIERS.medias, url.slice(8));
+async function parPoids() {
+  const poids = new Map();
+  for (const url of await fichiersImages(DOSSIERS.medias, "/medias")) {
+    const st = await stat(cheminBrut(url)).catch(() => null);
+    if (st) poids.set(st.size, [...(poids.get(st.size) ?? []), url]);
+  }
+  return poids;
+}
+async function copiesIdentiques() {
+  const out = new Map();
+  for (const urls of (await parPoids()).values()) {
+    if (urls.length < 2) continue;
+    const groupes = new Map();
+    for (const u of urls) {
+      const e = await empreinte(cheminBrut(u)).catch(() => u);
+      groupes.set(e, [...(groupes.get(e) ?? []), u]);
+    }
+    for (const g of groupes.values()) if (g.length > 1) for (const u of g) out.set(u, g.filter((x) => x !== u));
+  }
+  return out;
+}
+
+// Change une adresse partout. copies : aussi dans l'historique et la corbeille (même photo, autre
+// nom) ; sans elles, les anciennes versions gardent l'ancienne photo.
+async function changerAdresse(ancien, nouveau, { copies = true, discret = true, message } = {}, meta = {}) {
+  const projets = [], modeles = [];
+  for (const slug of [...indexer().keys()])
+    await sousVerrou(slug, async () => {
+      const courant = await charger(slug).catch(() => null);
+      const avant = JSON.stringify(courant);
+      if (!courant || !cite(avant, ancien)) return;
+      const p = JSON.parse(remplacerAdresse(avant, ancien, nouveau));
+      const ops = difference(courant, p);
+      p.version = courant.version + 1;
+      await ecrire(slug, p, { auteur: meta.auteur ?? "inconnu", source: meta.source ?? null, message, ops, discret, avant: courant });
+      projets.push({ projet: slug, titre: p.titre, statut: p.statut });
+    });
+  for (const nom of ["modeles", "series"]) {
+    if (!cite(JSON.stringify(await lireCollection(nom)), ancien)) continue;
+    await modifierCollection(nom, (l) => {
+      modeles.push(...l.filter((x) => cite(JSON.stringify(x), ancien)).map((x) => x.nom));
+      return JSON.parse(remplacerAdresse(JSON.stringify(l), ancien, nouveau));
+    }, meta);
+  }
+  if (copies) {
+    const reecrire = async (f) => {
+      const t = await readFile(f, "utf8").catch(() => null);
+      if (t && cite(t, ancien)) await writeFile(f, remplacerAdresse(t, ancien, nouveau));
+    };
+    for (const e of await readdir(DOSSIERS.historique, { withFileTypes: true }))
+      if (e.isDirectory()) await sousVerrou(e.name, async () => {
+        for (const f of await readdir(join(DOSSIERS.historique, e.name))) if (f.endsWith(".json")) await reecrire(join(DOSSIERS.historique, e.name, f));
+      });
+    for (const slug of slugsCorbeille()) await sousVerrou(slug, () => reecrire(fichierCorbeille(slug)));
+  }
+  return { projets, modeles };
+}
+
+// Toutes les opérations sur les fichiers passent l'une après l'autre
+const surMedias = (fn) => sousVerrou("c:medias", fn);
+const diffuserMedias = (meta, message = "") => diffuser({ type: "collection", nom: "medias", auteur: meta.auteur ?? "inconnu", message });
+const ecrireEtiquettes = (tout) => writeFile(ETIQUETTES, JSON.stringify(tout, null, 2) + "\n");
+
+async function nomLibre(base, ext, dossier = "") {
+  const reserves = new Set(await nomsCorbeille());
+  let nom = base, n = 1;
+  // Le nom compte sans son extension : serre.jpg et serre.png côte à côte se confondraient
+  const pris = new Set((await readdir(join(DOSSIERS.medias, dossier)).catch(() => [])).map((f) => f.replace(/\.[^.]+$/, "").toLowerCase()));
+  while (pris.has(nom) || reserves.has(nom)) nom = `${base}-${++n}`;
+  return `${nom}${ext}`;
+}
+
+export function importerMedia(brut, contenu, { projet = "" } = {}, meta = {}) {
+  const ext = extname(String(brut)).toLowerCase();
+  if (!IMAGES.has(ext) || ext === ".svg") throw refus("Formats acceptés : jpg, png, webp, avif.");
+  if (!contenu.length) throw refus("Le fichier est vide.");
+  return surMedias(async () => {
+    const e = createHash("sha1").update(contenu).digest("hex");
+    for (const url of (await parPoids()).get(contenu.length) ?? []) if ((await empreinte(cheminBrut(url)).catch(() => "")) === e) return { url, existante: true };
+    let base = nomFichier(brut) || "image";
+    // Photo importée depuis un projet avec un nom d'appareil : elle prend le nom du projet
+    if (projet && nomAutomatique(base)) base = nomConseille({ usages: [{ titre: (await charger(projet).catch(() => null))?.titre }] }) || base;
+    if (RESERVES.test(base)) base = `image-${base}`;
+    const nom = await nomLibre(base, ext);
+    await writeFile(join(DOSSIERS.medias, nom), contenu);
+    renommages.delete(`/medias/${nom}`);
+    diffuserMedias(meta, "Photo importée");
+    return { url: `/medias/${nom}` };
+  });
+}
+
+export function renommerMedia(url, brut, meta = {}) {
+  return surMedias(async () => {
+    const source = cheminMedia(url);
+    const base = nomFichier(brut);
+    if (!base) throw refus("Donnez un nom à la photo, avec au moins une lettre ou un chiffre.");
+    if (RESERVES.test(base)) throw refus(`« ${base} » est un nom réservé par Windows.`);
+    const dossier = dirname(url.slice(8)) === "." ? "" : dirname(url.slice(8));
+    const nom = `${base}${extname(source).toLowerCase()}`;
+    const nouvelle = `/medias/${dossier ? `${dossier}/` : ""}${nom}`;
+    if (nouvelle === url) return { url, ancienne: url, projets: [], modeles: [] };
+    const cible = cheminBrut(nouvelle);
+    const memeFichier = cible.toLowerCase() === source.toLowerCase(); // seule la casse change
+    if (!memeFichier && existsSync(cible)) throw refus(`Une photo s'appelle déjà « ${nom} ».`, 409);
+    if ((await nomsCorbeille()).includes(base)) throw refus(`« ${base} » est le nom d'une photo de la corbeille : choisissez-en un autre, ou effacez-la d'abord.`, 409);
+    // La copie existe avant que les projets changent d'adresse : aucun moment sans photo
+    if (memeFichier) await rename(source, cible);
+    else await copyFile(source, cible);
+    renommages.delete(nouvelle);
+    renommages.set(url, nouvelle);
+    const r = await changerAdresse(url, nouvelle, { message: `Photo renommée en « ${nom} »` }, meta);
+    const etiq = await lireEtiquettes();
+    if (etiq[url]) {
+      etiq[nouvelle] = etiq[url];
+      delete etiq[url];
+      await ecrireEtiquettes(etiq);
+    }
+    if (!memeFichier) await unlink(source);
+    diffuserMedias(meta, `Photo renommée en « ${nom} »`);
+    return { url: nouvelle, ancienne: url, ...r };
+  });
+}
+
+// Les projets et modèles qui utilisent `url` prennent l'image `par` ; l'ancienne photo reste dans la médiathèque
+export function remplacerMedia(url, par, meta = {}) {
+  return surMedias(async () => {
+    if (!/^\/(medias|images)\//.test(String(url ?? ""))) throw refus("Indiquez l'image à remplacer (/medias/… ou /images/…).");
+    if (!/^\/(medias|images)\//.test(String(par ?? "")) || !(await mediatheque({})).some((m) => m.url === par)) throw refus(`Image « ${par ?? ""} » introuvable dans la médiathèque.`, 404);
+    if (url === par) throw refus("Choisissez une autre image que celle à remplacer.");
+    const r = await changerAdresse(url, par, { copies: false, discret: false, message: `Photo « ${basename(url)} » remplacée par « ${basename(par)} »` }, meta);
+    diffuserMedias(meta, "Photo remplacée");
+    return { url, par, ...r };
+  });
+}
+
+async function versCorbeille(url, meta) {
+  const source = cheminMedia(url);
+  const id = `${Date.now().toString(36)}-${nouvelId()}`;
+  const dossier = join(CORBEILLE_MEDIAS, id);
+  await mkdir(dossier, { recursive: true });
+  const etiq = await lireEtiquettes();
+  await copyFile(source, join(dossier, basename(source)));
+  await writeFile(join(dossier, "infos.json"), JSON.stringify({ url, supprime: new Date().toISOString(), par: meta.auteur ?? "inconnu", etiquettes: etiq[url] ?? [] }, null, 2) + "\n");
+  await unlink(source);
+  if (etiq[url]) {
+    delete etiq[url];
+    await ecrireEtiquettes(etiq);
+  }
+  return id;
+}
+
+// Copies identiques : `url` est gardée, les autres lui cèdent leur place partout puis vont à la corbeille
+export function fusionnerDoublons(url, meta = {}) {
+  return surMedias(async () => {
+    cheminMedia(url);
+    const copies = (await copiesIdentiques()).get(url) ?? [];
+    if (!copies.length) throw refus("Cette photo n'a pas de copie identique.");
+    const projets = new Map(), modeles = new Set();
+    for (const c of copies) {
+      const r = await changerAdresse(c, url, { message: `Doublon de « ${basename(url)} » fusionné` }, meta);
+      r.projets.forEach((p) => projets.set(p.projet, p));
+      r.modeles.forEach((m) => modeles.add(m));
+      const etiq = await lireEtiquettes();
+      if (etiq[c]) {
+        etiq[url] = [...new Set([...(etiq[url] ?? []), ...etiq[c]])].slice(0, 20);
+        await ecrireEtiquettes(etiq);
+      }
+      await versCorbeille(c, meta);
+      renommages.set(c, url);
+    }
+    renommages.delete(url);
+    diffuserMedias(meta, "Doublons fusionnés");
+    return { url, fusionnees: copies, projets: [...projets.values()], modeles: [...modeles] };
+  });
+}
+
+// Une photo utilisée n'est supprimée qu'avec forcer : ses projets la signalent alors comme introuvable
+export function supprimerMedia(url, { forcer = false } = {}, meta = {}) {
+  return surMedias(async () => {
+    cheminMedia(url);
+    const m = (await mediatheque({ filtre: "medias" })).find((x) => x.url === url);
+    const usages = m?.usages ?? [], modeles = m?.modeles ?? [];
+    if ((usages.length || modeles.length) && !forcer) throw refus(`Photo utilisée par ${[...usages.map((u) => `« ${u.titre} »`), ...modeles.map((x) => `${x.type} « ${x.nom} »`)].join(", ")}. Remplacez-la d'abord, ou confirmez la suppression (forcer).`, 409);
+    const id = await versCorbeille(url, meta);
+    diffuserMedias(meta, "Photo mise à la corbeille");
+    return { ok: true, id, url, usages, modeles, jours: 30 };
+  });
+}
+
+const CORBEILLE_MEDIAS = join(DOSSIERS.corbeille, "medias");
+const ID_CORBEILLE = /^[a-z0-9]+-[a-z0-9-]+$/i;
+async function lireMediaSupprime(id) {
+  if (!ID_CORBEILLE.test(String(id ?? ""))) throw refus("Identifiant invalide.");
+  try { return { id, ...JSON.parse(await readFile(join(CORBEILLE_MEDIAS, id, "infos.json"), "utf8")) }; }
+  catch { throw refus("Cette photo n'est pas dans la corbeille.", 404); }
+}
+export async function corbeilleMedias() {
+  const out = [];
+  for (const id of await readdir(CORBEILLE_MEDIAS).catch(() => [])) {
+    const x = await lireMediaSupprime(id).catch(() => null);
+    if (!x) continue;
+    const joursRestants = meta30(x.supprime);
+    if (joursRestants <= 0) await effacerMedia(id, { silencieux: true });
+    else out.push({ ...x, nom: basename(x.url), apercu: `/api/medias/corbeille/${id}`, joursRestants });
+  }
+  return out.sort((a, b) => b.supprime.localeCompare(a.supprime));
+}
+// Le nom d'une photo supprimée reste réservé : restaurée, elle retrouve sa place dans les projets
+const nomsCorbeille = async () => (await corbeilleMedias()).map((x) => x.nom.replace(/\.[^.]+$/, "").toLowerCase());
+
+export function restaurerMedia(id, meta = {}) {
+  return surMedias(async () => {
+    const x = await lireMediaSupprime(id);
+    let url = x.url;
+    if (existsSync(cheminBrut(url))) url = `/medias/${await nomLibre(basename(url).replace(/\.[^.]+$/, ""), extname(url))}`;
+    await mkdir(dirname(cheminBrut(url)), { recursive: true });
+    await copyFile(join(CORBEILLE_MEDIAS, id, basename(x.url)), cheminBrut(url));
+    renommages.delete(url);
+    if (x.etiquettes?.length) await ecrireEtiquettes({ ...(await lireEtiquettes()), [url]: x.etiquettes });
+    await rm(join(CORBEILLE_MEDIAS, id), { recursive: true, force: true });
+    diffuserMedias(meta, "Photo restaurée");
+    return { ok: true, url, nom: basename(url) };
+  });
+}
+export async function effacerMedia(id, { silencieux = false } = {}) {
+  await lireMediaSupprime(id);
+  await rm(join(CORBEILLE_MEDIAS, id), { recursive: true, force: true });
+  if (!silencieux) diffuser({ type: "corbeille" });
+  return { ok: true };
+}
+// Photo réduite en PNG : pour qu'une IA voie ce qu'elle nomme
+export async function apercuMedia(url, largeur = 640) {
+  const t = await definition(url);
+  if (!t) throw refus(`Image « ${url ?? ""} » introuvable, ou vectorielle.`, 404);
+  const l = Math.min(1200, Math.max(200, Number(largeur) || 640), t.l);
+  return avecProfil(async (tmp) => {
+    const png = join(tmp, "media.png");
+    await capturer(`http://127.0.0.1:${portActif}/rendu.html?media=${encodeURIComponent(url)}`, l, Math.round((l * t.h) / t.l), png);
+    return readFile(png);
+  });
 }
 
 // Lecture volontairement simple du front matter des articles (une clé par ligne)
@@ -1000,7 +1320,7 @@ async function mesurerProjet(slug) {
 export async function verifierProjet(slug) {
   const p = await charger(slug);
   const m = await mesurerProjet(slug);
-  return verifier(p, new Set(m.deborde ?? []), { autres: await listeProjets(), mesures: m });
+  return verifier(p, new Set(m.deborde ?? []), { autres: await listeProjets(), mesures: m, absentes: imagesAbsentes(p) });
 }
 
 // Ajustement automatique du texte (EDI-02) : réduit la taille du corps des diapos qui débordent,
@@ -1300,6 +1620,7 @@ async function api(req, res, url) {
         return json(res, 200, await modifierReperes(param, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
       }
     }
+    if (sous === "images-absentes" && m === "GET") return json(res, 200, imagesAbsentes(await charger(param)));
     if (sous === "lecture" && m === "GET") return json(res, 200, await lectureProjet(param));
     if (sous === "mots-cles") {
       if (m === "GET") return json(res, 200, await motsClesProjet(param));
@@ -1413,21 +1734,38 @@ async function api(req, res, url) {
 
   if (route === "images" && m === "GET") return json(res, 200, await images());
 
-  if (route === "medias" && m === "GET") return json(res, 200, await mediatheque(Object.fromEntries(url.searchParams)));
+  if (route === "medias" && !param && m === "GET") return json(res, 200, await mediatheque(Object.fromEntries(url.searchParams)));
   if (route === "medias" && param === "etiquettes" && m === "PUT") {
     const c = await corpsJson(req);
     return json(res, 200, await etiqueterMedia(c.url, c.etiquettes, { auteur: c.auteur ?? "inconnu" }));
   }
-  if (route === "medias" && m === "POST") {
-    const nom = String(req.headers["x-nom"] ?? "image")
-      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "");
-    const ext = extname(nom);
-    if (!IMAGES.has(ext) || ext === ".svg") return json(res, 400, { erreur: "Formats acceptés : jpg, png, webp, avif." });
-    let final = nom, n = 1;
-    while (existsSync(join(DOSSIERS.medias, final))) final = nom.replace(ext, `-${++n}${ext}`);
-    await writeFile(join(DOSSIERS.medias, final), await corpsRequete(req));
-    return json(res, 200, { url: `/medias/${final}` });
+  if (route === "medias" && param === "apercu" && m === "GET") {
+    const png = await apercuMedia(url.searchParams.get("url"), url.searchParams.get("largeur"));
+    res.writeHead(200, { "content-type": "image/png", "cache-control": "no-store" });
+    return res.end(png);
+  }
+  if (route === "medias" && param === "corbeille") {
+    if (!sous && m === "GET") return json(res, 200, await corbeilleMedias());
+    if (sous && m === "GET") {
+      const x = await lireMediaSupprime(sous);
+      return servirFichier(res, join(CORBEILLE_MEDIAS, x.id, basename(x.url)));
+    }
+    if (sous && m === "DELETE") return json(res, 200, await effacerMedia(sous));
+  }
+  if (route === "medias" && param && m === "POST") {
+    const c = await corpsJson(req);
+    const meta = { auteur: c.auteur ?? "inconnu" };
+    if (param === "renommer") return json(res, 200, await renommerMedia(c.url, c.nom, meta));
+    if (param === "remplacer") return json(res, 200, await remplacerMedia(c.url, c.par, meta));
+    if (param === "fusionner") return json(res, 200, await fusionnerDoublons(c.url, meta));
+    if (param === "supprimer") return json(res, 200, await supprimerMedia(c.url, { forcer: c.forcer === true }, meta));
+    if (param === "restaurer") return json(res, 200, await restaurerMedia(c.id, meta));
+  }
+  if (route === "medias" && !param && m === "POST") {
+    // Le nom est encodé (accents) ; x-projet : projet depuis lequel la photo est importée
+    let nom = String(req.headers["x-nom"] ?? "image");
+    try { nom = decodeURIComponent(nom); } catch {}
+    return json(res, 200, await importerMedia(nom, await corpsRequete(req), { projet: String(req.headers["x-projet"] ?? "") }, { auteur: String(req.headers["x-auteur"] ?? "inconnu") }));
   }
 
   if (route === "blog" && m === "GET") return json(res, 200, await articles());
@@ -1456,6 +1794,9 @@ export function demarrer(port = PORT) {
       }
       if (url.pathname.startsWith("/medias/")) {
         const p = dans(DOSSIERS.medias, url.pathname.slice(8));
+        // Photo renommée pendant qu'une page était ouverte
+        const ancienne = p && !existsSync(p) ? decodeURIComponent(url.pathname) : null;
+        if (ancienne && adresseActuelle(ancienne) !== ancienne) return res.writeHead(302, { location: encodeURI(adresseActuelle(ancienne)), "cache-control": "no-store" }).end();
         return p ? servirFichier(res, p) : res.writeHead(403).end();
       }
       if (url.pathname.startsWith("/exports/")) {
@@ -1469,7 +1810,8 @@ export function demarrer(port = PORT) {
     }
   });
   surveillerFichiers();
-  corbeille().catch(() => {}); // efface les projets supprimés depuis plus de 30 jours
+  corbeille().catch(() => {}); // efface les projets et photos supprimés depuis plus de 30 jours
+  corbeilleMedias().catch(() => {});
   return new Promise((ok, ko) => {
     serveur.once("error", ko);
     serveur.listen(port, "127.0.0.1", () => ok(serveur));

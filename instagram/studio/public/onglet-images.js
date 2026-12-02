@@ -1,5 +1,6 @@
 // Onglet « Images IA » (CRE-07) : un prompt à coller dans Gemini pour la diapo affichée, rédigé par
 // l'IA connectée ou composé sur place, puis l'image obtenue posée sur la diapo.
+import { importerFichiers } from "./page-medias.js";
 import { AMBIANCES, CHOIX_VIDES, COULEURS, EVITER, POSITIONS, RATIOS, STYLES, champPhoto, champsDecor, positionConseillee, positionsPossibles, promptBase, ratioConseille, texteDemande } from "./images-ia.js";
 import { CHAMPS_DECOR, valeursParDefaut } from "./modeles.js";
 import { $, api, envoyer, esc, toast } from "./outils.js";
@@ -96,8 +97,10 @@ export function ongletImages(studio) {
     if (!f) return;
     const slug = studio.projet().slug, id = studio.diapo().id, position = $("#ia-pose", el).value;
     try {
-      const { url } = await api("medias", { method: "POST", headers: { "x-nom": f.name.normalize("NFD").replace(/[^ -~]/g, "") }, body: f });
-      await envoyer("medias/etiquettes", "PUT", { url, etiquettes: ["image ia"] }).catch(() => {});
+      const [url] = await importerFichiers([f], { projet: slug });
+      if (!url) return;
+      const deja = (await api("medias").catch(() => [])).find((m) => m.url === url)?.etiquettes ?? [];
+      await envoyer("medias/etiquettes", "PUT", { url, etiquettes: [...deja, "image ia"] }).catch(() => {});
       // La personne a pu changer de diapo pendant l'envoi : l'image reste dans la médiathèque
       if (studio.projet()?.slug !== slug || studio.diapo()?.id !== id) return toast("Image rangée dans la médiathèque.");
       poser(url, position);

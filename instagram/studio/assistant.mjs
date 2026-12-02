@@ -18,6 +18,11 @@
 //                                                           et photo avec une grille de 10 % ; avec { "action", "reperes" | "id" + "valeurs", "legendes" } : modifie
 //   node instagram/studio/assistant.mjs lecture <projet>    temps de lecture de chaque diapo (LEG-05)
 //   node instagram/studio/assistant.mjs mots-cles <projet> [fichier.json]     présence des mots-clés (LEG-06) ; avec { "motsCles": [ … ] } : les choisit
+//   node instagram/studio/assistant.mjs medias [filtre]     photos : définition, étiquettes, usages, doublons, nom conseillé (GES-07)
+//                                                           filtre : medias, site, utilisees, inutilisees, doublons, automatiques, basses
+//   node instagram/studio/assistant.mjs media-voir <url> [sortie.png]   la photo en petit, pour la nommer d'après son contenu
+//   node instagram/studio/assistant.mjs media-importer <fichier> [nom]
+//   node instagram/studio/assistant.mjs media-renommer <url> <nom>      les projets qui l'utilisent suivent
 //   node instagram/studio/assistant.mjs calendrier [debut] [fin]        posts prévus par semaine et trous
 //   node instagram/studio/assistant.mjs chercher <mots> [tri]           recherche dans les projets
 //   node instagram/studio/assistant.mjs api <GET|POST|PUT|DELETE> <chemin> [fichier.json]
@@ -29,7 +34,7 @@
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ici = dirname(fileURLToPath(import.meta.url));
@@ -50,6 +55,8 @@ async function api(chemin, { methode = "GET", corps, brut = false } = {}) {
 const joignable = () => fetch(`${URL_STUDIO}/api/presence`).then(() => true, () => false);
 const afficher = (x) => console.log(typeof x === "string" ? x : JSON.stringify(x, null, 2));
 const lireJson = (f) => JSON.parse(readFileSync(resolve(f), "utf8").replace(/^﻿/, ""));
+// Git Bash transforme « /medias/x.jpg » en chemin Windows : on ne garde que la fin
+const adresse = (u) => `/${String(u ?? "").match(/(medias|images)\/.+$/)?.[0] ?? ""}`;
 const signaler = (activite, projet = null, diapo = null) => api("presence", { methode: "POST", corps: { qui: NOM, ia: true, activite, projet, diapo } });
 
 const resume = (p) => ({
@@ -197,6 +204,30 @@ const commandes = {
 
   async "mots-cles"([projet, fichier]) {
     afficher(await api(`projets/${projet}/mots-cles`, fichier ? { methode: "PUT", corps: { ...lireJson(fichier), auteur: NOM } } : {}));
+  },
+
+  async medias([filtre = "medias"]) {
+    afficher(await api(`medias?${new URLSearchParams({ filtre })}`));
+  },
+
+  async "media-voir"([url, sortie]) {
+    const png = await api(`medias/apercu?${new URLSearchParams({ url: adresse(url) })}`, { brut: true });
+    const f = resolve(sortie ?? join(tmpdir(), `media-${basename(url)}.png`));
+    writeFileSync(f, png);
+    console.log(f);
+  },
+
+  async "media-importer"([fichier, nom]) {
+    await signaler("importe une photo");
+    const r = await fetch(`${URL_STUDIO}/api/medias`, { method: "POST", headers: { "x-nom": encodeURIComponent(nom ? `${nom}${extname(fichier)}` : basename(fichier)), "x-auteur": encodeURIComponent(NOM) }, body: readFileSync(resolve(fichier)) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erreur);
+    afficher(d);
+  },
+
+  async "media-renommer"([url, nom]) {
+    await signaler("renomme une photo");
+    afficher(await api("medias/renommer", { methode: "POST", corps: { url: adresse(url), nom, auteur: NOM } }));
   },
 
   async calendrier([debut, fin]) {

@@ -59,13 +59,13 @@ Outils disponibles :
 | `exporter_projet` | Export des PNG et de la légende, avec des JPG (`format: jpg`) et une archive (`zip`) au besoin. |
 | `envoyer_telephone` | Ouvre pour 30 minutes la page à récupérer sur le téléphone ; le QR code s'affiche dans le studio. Arrêt possible. |
 | `organiser_projet` | Dupliquer, archiver, sortir des archives, mettre à la corbeille. |
-| `corbeille` | Lister et restaurer les projets supprimés. L'effacement définitif reste réservé à la personne, dans le studio. |
+| `corbeille` | Lister et restaurer les projets supprimés (pour les photos, voir `mediatheque`). L'effacement définitif reste réservé à la personne, dans le studio. |
 | `modeles` | Diapos et carrousels enregistrés (« Mes modèles ») : lister, lire, enregistrer, créer un projet, insérer, renommer, supprimer. |
 | `grille_profil` | Grille du profil une fois les posts datés publiés, et couvertures voisines au même fond. |
 | `envoyer_message` | Un message affiché dans le studio. |
 | `signaler` | Ce que l'IA est en train de faire. |
 | `lister_articles`, `lister_images` | Articles du blog et images disponibles. |
-| `mediatheque` | Images avec définition, alerte de basse résolution, étiquettes et projets qui les utilisent ; recherche, filtres et étiquetage. |
+| `mediatheque` | Lister les images (définition, étiquettes, projets et modèles qui les utilisent, doublons, nom conseillé), en voir une, importer, renommer sans casser les projets, étiqueter, remplacer partout, fusionner les doublons, supprimer (30 jours) et restaurer. L'effacement définitif reste réservé à la personne. |
 | `rechercher_projets` | Recherche et tri des projets (texte, statut, format, hashtag, série, groupe, période). |
 | `groupes` | Groupes de publications (dossiers de `instagram/projets`) : lister, créer, renommer, supprimer, ranger des projets. |
 | `calendrier` | Posts prévus semaine par semaine, semaines sous le rythme visé et longues périodes sans post. |
@@ -108,7 +108,7 @@ Le studio tourne sur `http://127.0.0.1:4400` et ne répond qu'à cet ordinateur.
 | DELETE | `/api/projets/<projet>` | Met le projet à la corbeille (30 jours). |
 | POST | `/api/projets/<projet>/dupliquer` | `{ auteur }` : copie en brouillon, sans date. |
 | POST | `/api/projets/<projet>/archiver` | `{ archive: true \| false, auteur }`. |
-| GET / DELETE | `/api/corbeille` | Liste des projets supprimés ; DELETE vide la corbeille, sans retour. |
+| GET / DELETE | `/api/corbeille` | Liste des projets supprimés ; DELETE vide la corbeille, photos comprises, sans retour. |
 | POST | `/api/corbeille/<projet>/restaurer` | `{ auteur }` : le projet revient dans son groupe. |
 | DELETE | `/api/corbeille/<projet>` | Efface définitivement un projet supprimé et son historique. |
 | GET | `/api/profil` | `{ cases, voisins, sansDate }` : grille du profil. |
@@ -136,8 +136,18 @@ Le studio tourne sur `http://127.0.0.1:4400` et ne répond qu'à cet ordinateur.
 | GET | `/api/projets/<projet>/versions` | Versions gardées, de la plus récente à la plus ancienne. |
 | GET | `/api/projets/<projet>/versions/<id>` | Une version : `{ quand, auteurs, messages, projet }`. |
 | POST | `/api/projets/<projet>/restaurer` | `{ version, auteur }` : remet le projet dans cet état, par des opérations. |
-| GET | `/api/medias?q=&etiquette=&filtre=` | Médiathèque. Le filtre vaut `medias`, `site`, `utilisees`, `inutilisees` ou `basses`. |
+| GET | `/api/medias?q=&etiquette=&filtre=` | Médiathèque. Le filtre vaut `medias`, `site`, `utilisees`, `inutilisees`, `doublons`, `automatiques` (noms donnés par un appareil ou une IA) ou `basses`. |
 | PUT | `/api/medias/etiquettes` | `{ url, etiquettes: [...] }` : remplace les étiquettes d'une image. |
+| POST | `/api/medias` | Importe une photo : le fichier en corps, son nom encodé dans l'en-tête `x-nom`, `x-projet` facultatif. `existante: true` si elle était déjà là. |
+| GET | `/api/medias/apercu?url=&largeur=` | La photo en petit, en PNG. |
+| POST | `/api/medias/renommer` | `{ url, nom, auteur }` : les projets, modèles, séries, versions et la corbeille suivent. |
+| POST | `/api/medias/remplacer` | `{ url, par, auteur }` : met l'image `par` à la place dans les projets, modèles et séries. |
+| POST | `/api/medias/fusionner` | `{ url, auteur }` : garde `url`, ses copies identiques vont à la corbeille. |
+| POST | `/api/medias/supprimer` | `{ url, forcer, auteur }` : corbeille, 30 jours. Refusé si la photo est utilisée, sauf `forcer`. |
+| GET | `/api/medias/corbeille` | Photos supprimées. |
+| POST | `/api/medias/restaurer` | `{ id, auteur }` : la photo reprend sa place. |
+| DELETE | `/api/medias/corbeille/<id>` | Efface définitivement une photo supprimée. |
+| GET | `/api/projets/<projet>/images-absentes` | Les images citées par le projet dont le fichier n'existe plus. |
 
 Les opérations sont décrites en tête de [`public/operations.js`](public/operations.js). En voici un exemple :
 

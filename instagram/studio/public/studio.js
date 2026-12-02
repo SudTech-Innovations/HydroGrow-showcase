@@ -7,6 +7,7 @@ import { apercuInstagram } from "./apercu-ig.js";
 import { ongletImages } from "./onglet-images.js";
 import { annotateur } from "./annotateur.js";
 import { MOTS_CLES_MAX, analyserLecture, analyserMotsCles, dureeLisible, nettoyerMotsCles } from "./analyse.js";
+import { correspond, definitionLisible, importerFichiers, pageMedias } from "./page-medias.js";
 import { fenetreExport, fenetreTelephone, surPartage } from "./publier.js";
 import { $, $$, api, dateCourte, envoyer, esc, fermerModale, marque, ouvrirModale, svgIcone, toast, vignette } from "./outils.js";
 
@@ -24,6 +25,15 @@ $("#modale").addEventListener("click", (e) => { if (e.target.id === "modale") fe
 const lireLocal = (k, d) => { try { return localStorage.getItem(`studio-${k}`) ?? d; } catch { return d; } };
 const ecrireLocal = (k, v) => { try { localStorage.setItem(`studio-${k}`, v); } catch {} };
 
+// Photos du projet ouvert qui n'existent plus : mises à la corbeille, ou retirées du dossier à la main
+let absentes = [];
+async function chargerAbsentes() {
+  const slug = projet?.slug;
+  const l = slug ? await api(`projets/${slug}/images-absentes`).catch(() => []) : [];
+  if (projet?.slug !== slug || l.join() === absentes.join()) return;
+  absentes = l;
+  rendreVerifications();
+}
 async function chargerAutres() {
   autresProjets = await api("projets").catch(() => autresProjets);
 }
@@ -126,7 +136,7 @@ function signaler() {
   const d = projet?.diapos[courant];
   fetch("/api/presence", {
     method: "POST",
-    body: JSON.stringify({ qui: "humain", ia: false, projet: projet?.slug ?? null, diapo: d?.id ?? null, numero: projet ? courant + 1 : null, onglet: projet ? ongletActif : "accueil", champ: champActif }),
+    body: JSON.stringify({ qui: "humain", ia: false, projet: projet?.slug ?? null, diapo: d?.id ?? null, numero: projet ? courant + 1 : null, onglet: projet ? ongletActif : page, champ: champActif }),
   }).catch(() => {});
 }
 let minuteriePresence;
@@ -221,9 +231,9 @@ function ecouter() {
     if (e.type === "collection" && e.nom === "series") api("collections/series").then((l) => ((series = l), remplirLiens()), () => {});
     if (e.type === "collection" && (e.nom === "blocs" || e.nom === "groupes")) chargerFavoris().then(() => projet && !$("#onglet-legende").hidden && rendreLegende());
     if (e.type === "partage") return surPartage(e);
-    if (e.type === "collection" && e.nom === "modeles") return chargerModeles().then(() => rechargerModeles?.());
+    if (e.type === "collection" && e.nom === "modeles" && projet) return chargerModeles().then(() => rechargerModeles?.());
     if (e.type === "groupes" && projet) chargerGroupes();
-    if (e.type === "collection" && e.nom === "medias") rechargerMediatheque?.();
+    if (e.type === "collection" && e.nom === "medias") rechargerMediatheque?.(), projet && chargerAbsentes();
     if (e.type === "deplace" && projet && e.slug === projet.slug) {
       projet.groupe = e.groupe;
       if (base) base.groupe = e.groupe;
@@ -273,72 +283,225 @@ const STATUTS = { idee: "Idée", brouillon: "Brouillon", pret: "Prêt", publie: 
 const ABREV = { portrait: "4:5", carre: "1:1", story: "Story" };
 const vue = { mode: lireLocal("vue", "liste"), cal: lireLocal("cal", "mois"), ref: aujourdhui(), q: "", statut: "tous", format: "tous", hashtag: "", serie: "toutes", tri: lireLocal("tri", "date"), groupe: lireLocal("groupe", "tous") };
 let listeAccueil = [], series = [], idees = [], reglagesStudio = { rythme: 2 };
-let nbCorbeille = 0;
+let nbCorbeille = 0, nbMedias = 0;
+let page = "accueil"; // page affichée hors de l'éditeur : voir PAGES
 let groupesStudio = []; // groupes de publications (GES-06) : les sous-dossiers de instagram/projets
 
-async function accueil() {
+// ---------- Pages du studio (GES-07) ----------
+// Une barre latérale, une page par usage. L'éditeur prend toute la fenêtre ; on en revient à la
+// page d'où l'on vient.
+
+const trait = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const PAGES = {
+  accueil: { nom: "Accueil", icone: trait('<path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M10 20.5v-6h4v6"/>'), construire: construireTableau, rendre: rendreTableau },
+  projets: { nom: "Projets", icone: trait('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'), nb: () => listeAccueil.filter((p) => !p.archive).length, construire: construireProjets, rendre: () => (rendreGroupes(), rendreFiltres(), rendreResultats()) },
+  idees: { nom: "Idées", icone: trait('<path d="M9 18h6M10 21h4"/><path d="M8.6 15.5a6.5 6.5 0 1 1 6.8 0V18H8.6z"/>'), nb: () => idees.length, construire: (el) => (el.innerHTML = `<div id="idees" class="page-idees"></div>`), rendre: rendreIdees },
+  medias: { nom: "Médias", icone: trait('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>'), nb: () => nbMedias, construire: (el) => medias.construire(el), rendre: () => medias.charger() },
+  modeles: { nom: "Modèles", icone: trait('<rect x="3.5" y="3.5" width="17" height="6" rx="1.5"/><rect x="3.5" y="13" width="7" height="7.5" rx="1.5"/><rect x="14" y="13" width="6.5" height="7.5" rx="1.5"/>'), nb: () => modeles.length, construire: construireModeles, rendre: rendreModeles },
+  corbeille: { nom: "Corbeille", icone: trait('<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'), nb: () => nbCorbeille, bas: true, construire: construireCorbeille, rendre: rendreCorbeille },
+};
+const CREATIONS = [
+  ["article", "idee", "Depuis un article", "Un article du blog devient un carrousel et sa légende."],
+  ["plan", "courbe", "Depuis un plan écrit", "Écrivez le fond, le studio met en page."],
+  ["carrousel", "cube", "Carrousel vierge", "Couverture, une fiche et une fin, à remplir."],
+  ["unique", "soleil", "Post unique", "Une seule image : annonce, photo, chiffre clé."],
+  ["story", "wifi", "Story", "1080 × 1920, avec les zones sûres d'Instagram."],
+  ["serie", "calendrier", "Épisode de série", "Le numéro suivant d'un rendez-vous régulier."],
+  ["modele", "valide", "Depuis mes modèles", "Repartir d'une diapo ou d'un carrousel enregistré."],
+];
+const medias = pageMedias({ choisirImage: (actuelle, fn) => choisirImage(actuelle, fn) });
+
+function rendreNav() {
+  const nav = $("#nav");
+  const bouton = ([k, p]) => `<button data-page="${k}" title="${p.nom}"${k === page ? ' aria-current="page"' : ""}>${p.icone}<span>${p.nom}</span>${p.nb?.() ? `<span class="nb">${p.nb()}</span>` : ""}</button>`;
+  if (!$("#nav-pages", nav))
+    nav.innerHTML = `<button class="marque" data-page="accueil" title="Accueil du studio"><img src="/images/logo-icon.svg" alt=""><span>Studio <b>Instagram</b></span></button>
+      <div class="nav-creer"><button class="btn principal plein" id="creer" aria-haspopup="menu" aria-expanded="false" aria-label="Créer"><i>+</i><span>Créer</span></button>
+        <div id="menu-creer" role="menu" hidden>${CREATIONS.map(([k, ic, nom, aide]) => `<button role="menuitem" data-creer="${k}"><span class="ic">${svgIcone(ic)}</span><span><b>${nom}</b><small>${aide}</small></span></button>`).join("")}</div></div>
+      <div id="nav-pages"></div><div id="nav-bas"></div>`;
+  const focus = document.activeElement?.closest?.("#nav-pages, #nav-bas") ? document.activeElement.dataset.page : null;
+  $("#nav-pages", nav).innerHTML = Object.entries(PAGES).filter(([, p]) => !p.bas).map(bouton).join("");
+  $("#nav-bas", nav).innerHTML = Object.entries(PAGES).filter(([, p]) => p.bas).map(bouton).join("");
+  if (focus) $(`[data-page="${focus}"]:not(.marque)`, nav)?.focus();
+}
+function menuCreer(ouvert, { focus = false } = {}) {
+  const m = $("#menu-creer");
+  if (!m || m.hidden === !ouvert) return;
+  m.hidden = !ouvert;
+  $("#creer").setAttribute("aria-expanded", String(ouvert));
+  if (ouvert) $("button", m).focus();
+  else if (focus) $("#creer").focus();
+}
+
+async function accueil(cible) {
   if (projet) await sauver();
   projet = null;
   base = null;
-  history.replaceState(null, "", "/");
-  document.title = "Studio Instagram · HydroGrow";
+  if (PAGES[cible]) page = cible;
+  history.replaceState(null, "", page === "accueil" ? "/" : `/?page=${page}`);
+  document.title = `${page === "accueil" ? "" : `${PAGES[page].nom} · `}Studio Instagram · HydroGrow`;
   $("#editeur").hidden = true;
   $(".barre-projet").hidden = true;
   $('[data-action="exporter"]').hidden = $('[data-action="telephone"]').hidden = true;
   $("#etat").textContent = "";
+  document.body.classList.add("hors-editeur");
+  $("#nav").hidden = false;
   const el = $("#accueil");
-  if (!$("#resultats", el)) el.innerHTML = `<p class="charge">Chargement des projets…</p>`;
   el.hidden = false;
+  // Une page neuve à chaque changement : ses écouteurs partent avec elle
+  if ($("#page", el)?.dataset.page !== page) {
+    el.classList.remove("mode-profil");
+    el.innerHTML = `<div id="page" data-page="${page}"><p class="charge">Chargement…</p></div>`;
+    el.scrollTop = 0;
+  }
+  rendreNav();
   signalerPlusTard();
   rendrePresences();
-  let g, c;
-  [listeAccueil, series, idees, reglagesStudio, g, c] = await Promise.all([api("projets"), api("collections/series"), api("collections/idees"), api("reglages"), api("groupes").catch(() => ({ groupes: [] })), api("corbeille").catch(() => [])]);
-  nbCorbeille = c.length;
+  const voulue = page;
+  let g, c, cm, im;
+  [listeAccueil, series, idees, reglagesStudio, g, c, cm, im] = await Promise.all([
+    api("projets"), api("collections/series"), api("collections/idees"), api("reglages"), api("groupes").catch(() => ({ groupes: [] })),
+    api("corbeille").catch(() => []), api("medias/corbeille").catch(() => []), api("images").catch(() => ({ medias: [] })), chargerModeles(),
+  ]);
+  supprimes = { projets: c, medias: cm };
+  nbCorbeille = c.length + cm.length;
+  nbMedias = im.medias.length;
   groupesStudio = g.groupes;
   autresProjets = listeAccueil;
-  if (projet) return; // un projet a été ouvert entre-temps
-  if (!$("#resultats", el)) construireAccueil();
-  rendreGroupes();
-  rendreFiltres();
-  rendreResultats();
-  rendreIdees();
+  if (projet || page !== voulue) return; // la personne est déjà ailleurs
+  const zone = $("#page", el);
+  if (!zone.dataset.pret) {
+    zone.innerHTML = "";
+    PAGES[page].construire(zone);
+    zone.dataset.pret = "1";
+  }
+  rendreNav();
+  await PAGES[page].rendre();
 }
 
-function construireAccueil() {
-  const ic = (k) => `<span class="ic">${svgIcone(k)}</span>`;
-  $("#accueil").innerHTML = `
-    <div class="accueil-tete"><div><h1>Vos publications, <i>dans la charte</i>.</h1>
-    <p>Choisissez un point de départ. Le studio applique les couleurs, les polices et les marges HydroGrow, vérifie le ton et exporte les images prêtes à publier.</p></div></div>
-    <div class="creer">
-      <button data-creer="article">${ic("idee")}<b>Depuis un article</b><span>Automatique : un article du blog devient un carrousel et sa légende.</span></button>
-      <button data-creer="plan">${ic("courbe")}<b>Depuis un plan écrit</b><span>Semi-automatique : écrivez le fond, le studio met en page.</span></button>
-      <button data-creer="carrousel">${ic("cube")}<b>Carrousel vierge</b><span>Couverture, une fiche et une fin, à remplir.</span></button>
-      <button data-creer="unique">${ic("soleil")}<b>Post unique</b><span>Une seule image : annonce, photo, chiffre clé.</span></button>
-      <button data-creer="story">${ic("wifi")}<b>Story</b><span>Format 1080 × 1920 avec les zones sûres d'Instagram.</span></button>
-      <button data-creer="serie">${ic("calendrier")}<b>Épisode de série</b><span>« Le chiffre de la semaine », « Coulisses »… numérotés tout seuls.</span></button>
-      <button data-creer="modele">${ic("valide")}<b>Depuis mes modèles</b><span>Repartir d'une diapo ou d'un carrousel que vous avez enregistré.</span></button>
+$("#nav").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "creer") return menuCreer($("#menu-creer").hidden);
+  menuCreer(false);
+  if (b.dataset.creer) return lancerCreation(b.dataset.creer);
+  if (b.dataset.page) accueil(b.dataset.page);
+});
+document.addEventListener("click", (e) => !e.target.closest(".nav-creer, [data-ouvrir-creer]") && menuCreer(false));
+$("#nav").addEventListener("keydown", (e) => {
+  if ($("#menu-creer").hidden) return;
+  const l = $$("#menu-creer button");
+  if (e.key === "Escape") menuCreer(false, { focus: true });
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    l[(l.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length].focus();
+  }
+});
+
+// ---------- Accueil : ce qui sort bientôt, ce qui reste à finir ----------
+
+const champIdee = `<input id="idee-nouvelle" placeholder="Une idée de post, puis Entrée" maxlength="200" aria-label="Nouvelle idée">`;
+function construireTableau(el) {
+  el.innerHTML = `<div id="tableau"></div>
+    <section class="bloc-accueil"><h2>Noter une idée</h2><div class="noter-idee">${champIdee}</div><div id="idees-lien"></div></section>`;
+}
+const quandPost = (d) => {
+  const n = Math.round((Date.parse(d) - Date.parse(aujourdhui())) / 864e5);
+  return n === 0 ? "aujourd'hui" : n === 1 ? "demain" : n < 7 ? dateCourte(d, { weekday: "long" }) : `le ${dateCourte(d, { day: "numeric", month: "long" })}`;
+};
+const pastilleStatut = (p) => `<span class="statut statut-${p.statut}">${STATUTS[p.statut] ?? p.statut}</span>`;
+
+function rendreTableau() {
+  const el = $("#tableau");
+  if (!el) return;
+  const auj = aujourdhui();
+  const actifs = listeAccueil.filter((p) => !p.archive);
+  const parDate = (a, b) => (a.date || "9999").localeCompare(b.date || "9999") || a.titre.localeCompare(b.titre, "fr", { numeric: true });
+  const aVenir = actifs.filter((p) => p.statut !== "publie" && p.date >= auj).sort(parDate);
+  const retard = actifs.filter((p) => p.statut !== "publie" && p.date && p.date < auj).sort(parDate);
+  const suivant = aVenir[0];
+  const memeJour = suivant ? aVenir.filter((p) => p.date === suivant.date).length - 1 : 0;
+  const afinir = actifs.filter((p) => ["brouillon", "idee"].includes(p.statut) && !retard.includes(p) && p !== suivant).sort(parDate);
+  const carteLigne = (p, note) => `<button class="ligne-post" data-ouvrir="${p.slug}"><span class="ligne-mini">${miniature(p, 52)}</span><span class="ligne-texte"><b>${esc(p.titre)}</b><span>${pastilleStatut(p)}<span>${note}</span></span></span></button>`;
+  el.innerHTML = `
+    <h1>${suivant ? `Prochaine publication : <i>${quandPost(suivant.date)}</i>` : "Rien de prévu pour l'instant"}</h1>
+    ${suivant
+      ? `<div class="prochain">
+          <button class="prochain-mini" data-ouvrir="${suivant.slug}" aria-label="Ouvrir ${esc(suivant.titre)}">${miniature(suivant, 150)}</button>
+          <div><h2>${esc(suivant.titre)}</h2>
+            <p class="projet-meta">${pastilleStatut(suivant)}<span>${dateCourte(suivant.date, { weekday: "long", day: "numeric", month: "long" })}</span><span>${ABREV[suivant.format] ?? ""} · ${suivant.diapos} diapo${suivant.diapos > 1 ? "s" : ""}</span>${memeJour ? `<span>et ${memeJour} autre${memeJour > 1 ? "s" : ""} le même jour</span>` : ""}</p>
+            <div class="prochain-actions">${suivant.statut === "pret" ? `<button class="btn principal" data-telephone="${suivant.slug}">Envoyer au téléphone</button><button class="btn" data-ouvrir="${suivant.slug}">Ouvrir</button>${suivant.date === auj ? `<button class="btn" data-publie="${suivant.slug}">Marquer comme publié</button>` : ""}` : `<button class="btn principal" data-ouvrir="${suivant.slug}">Terminer ce post</button>`}</div></div></div>`
+      : `<p class="vide">Aucun post à venir n'a de date. <button class="btn" data-aller-vue="calendrier">Ouvrir le calendrier</button> <button class="btn" data-ouvrir-creer>Créer un post</button></p>`}
+    ${retard.length ? `<section class="bloc-accueil"><h2>Date passée, pas encore publié</h2><div class="lignes-posts">${retard.map((p) => `<div class="ligne-retard">${carteLigne(p, dateCourte(p.date, { day: "numeric", month: "long" }))}<button class="btn petit" data-publie="${p.slug}">Marquer comme publié</button></div>`).join("")}</div></section>` : ""}
+    <section class="bloc-accueil"><div class="bloc-tete"><h2>Les 7 prochains jours</h2><button class="btn lien" data-aller-vue="calendrier">Calendrier</button></div>
+      <div class="semaine">${[0, 1, 2, 3, 4, 5, 6]
+        .map((k) => {
+          const d = ajouterJours(auj, k);
+          const posts = actifs.filter((p) => p.date === d).sort(parDate);
+          return `<div class="jour${k ? "" : " auj"}" data-date="${d}"><span class="jour-num">${k ? dateCourte(d, { weekday: "short", day: "numeric" }) : "Aujourd'hui"}</span>${posts.map((p) => `<button class="puce-cal statut-${p.statut}" draggable="true" data-ouvrir="${p.slug}" data-glisser="${p.slug}" title="${esc(p.titre)} · ${STATUTS[p.statut] ?? ""}"><span><i>${ABREV[p.format] ?? ""}</i>${esc(p.titre)}</span></button>`).join("") || `<span class="libre">Libre</span>`}</div>`;
+        })
+        .join("")}</div></section>
+    ${afinir.length ? `<section class="bloc-accueil"><div class="bloc-tete"><h2>À terminer</h2>${afinir.length > 6 ? `<button class="btn lien" data-aller-vue="brouillons">Voir les brouillons</button>` : ""}</div><div class="lignes-posts">${afinir.slice(0, 6).map((p) => carteLigne(p, p.date ? dateCourte(p.date, { weekday: "short", day: "numeric", month: "short" }) : "Sans date")).join("")}</div></section>` : ""}`;
+  $("#idees-lien").innerHTML = idees.length ? `<button class="btn lien" data-aller-vue="idees">Voir ${idees.length > 1 ? `vos ${idees.length} idées` : "votre idée"}</button>` : "";
+}
+
+function allerVue(v) {
+  if (v === "idees") return accueil("idees");
+  vue.mode = v === "calendrier" ? "calendrier" : "liste";
+  ecrireLocal("vue", vue.mode);
+  if (v === "brouillons") (vue.statut = "brouillon"), (vue.groupe = "tous");
+  accueil("projets");
+}
+
+async function marquerPublie(slug) {
+  const p = listeAccueil.find((x) => x.slug === slug);
+  if (!p) return;
+  const avant = p.statut;
+  const poser = (valeur) => envoyer(`projets/${slug}/operations`, "POST", { ops: [{ op: "projet", champ: "statut", valeur }], source: CLIENT, message: `Statut : ${STATUTS[valeur]}.` });
+  try {
+    await poser("publie");
+    p.statut = "publie";
+    rendreTableau();
+    toast(`« ${p.titre} » marqué comme publié`, { libelle: "Annuler", fn: () => poser(avant).catch((e) => toast(e.message)) }, 6000);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+// ---------- Projets : recherche, grille, calendrier, profil ----------
+
+let filtresOuverts = false;
+const nbFiltres = () => [vue.format !== "tous", !!vue.hashtag, vue.serie !== "toutes", vue.statut !== "tous"].filter(Boolean).length;
+function construireProjets(el) {
+  el.innerHTML = `
+    <div class="page-tete"><h1>Projets <span id="nb-projets" class="compte"></span></h1>
+      <div class="vues"><button class="puce" data-vue="liste">Grille</button><button class="puce" data-vue="calendrier">Calendrier</button><button class="puce" data-vue="profil" title="Les couvertures côte à côte, comme sur le profil Instagram">Profil</button></div></div>
+    <div class="recherche">
+      <input id="recherche" type="search" placeholder="Rechercher un titre, un texte, un #hashtag…" value="${esc(vue.q)}" aria-label="Rechercher">
+      <button class="btn" id="bouton-filtres" aria-controls="panneau-filtres"></button>
     </div>
-    <div class="accueil-corps">
-      <section class="accueil-principal">
-        <div class="filtres">
-          <h2>Projets <span id="nb-projets" class="compte"></span></h2>
-          <div class="vues"><button class="puce" data-vue="liste">Grille</button><button class="puce" data-vue="calendrier">Calendrier</button><button class="puce" data-vue="profil" title="Les couvertures côte à côte, comme sur le profil Instagram">Profil</button><button class="puce" data-action="mediatheque" title="Toutes les images : étiquettes, recherche, photos déjà utilisées">Médiathèque</button></div>
-        </div>
-        <div class="recherche">
-          <input id="recherche" type="search" placeholder="Rechercher un titre, un texte, un #hashtag…" value="${esc(vue.q)}" aria-label="Rechercher">
-          <select id="f-format" aria-label="Format"><option value="tous">Tous formats</option>${Object.entries(FORMATS).map(([k, f]) => `<option value="${k}">${f.nom.split(" · ")[0]}</option>`).join("")}</select>
-          <select id="f-hashtag" aria-label="Hashtag"></select>
-          <select id="f-serie" aria-label="Série"></select>
-          <select id="f-tri" aria-label="Tri">${Object.entries(TRIS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select>
-        </div>
-        <div id="groupes-barre" class="groupes-barre"></div>
-        <div class="filtres statuts">${["tous", ...Object.keys(STATUTS)].map((s) => `<button class="puce" data-filtre="${s}">${s === "tous" ? "Tous" : STATUTS[s]}</button>`).join("")}<span id="rangement" class="rangement"></span></div>
-        <div id="resultats"></div>
-      </section>
-      <aside id="idees" class="panneau-idees"></aside>
-    </div>`;
+    <div id="panneau-filtres" class="panneau-filtres" hidden>
+      <div class="filtres statuts">${["tous", ...Object.keys(STATUTS)].map((s) => `<button class="puce" data-filtre="${s}">${s === "tous" ? "Tous les statuts" : STATUTS[s]}</button>`).join("")}<span id="rangement" class="rangement"></span></div>
+      <div class="recherche">
+        <select id="f-format" aria-label="Format"><option value="tous">Tous formats</option>${Object.entries(FORMATS).map(([k, f]) => `<option value="${k}">${f.nom.split(" · ")[0]}</option>`).join("")}</select>
+        <select id="f-hashtag" aria-label="Hashtag"></select>
+        <select id="f-serie" aria-label="Série"></select>
+        <select id="f-tri" aria-label="Tri">${Object.entries(TRIS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select>
+        <button class="btn lien" id="effacer-filtres">Effacer les filtres</button>
+      </div>
+    </div>
+    <div id="groupes-barre" class="groupes-barre"></div>
+    <div id="resultats"></div>`;
   $("#f-format").value = vue.format;
   $("#f-tri").value = vue.tri;
+  filtresOuverts = nbFiltres() > 0;
+}
+function rendreBoutonFiltres() {
+  const n = nbFiltres();
+  $("#panneau-filtres").hidden = !filtresOuverts;
+  $("#bouton-filtres").setAttribute("aria-expanded", String(filtresOuverts));
+  $("#bouton-filtres").innerHTML = `Filtres et tri${n ? ` <span class="nb">${n}</span>` : ""}`;
+  $("#effacer-filtres").hidden = !n;
 }
 
 // ---------- Groupes de publications (GES-06) ----------
@@ -491,7 +654,7 @@ function rendreFiltres() {
   $("#f-serie").hidden = !series.length;
   const archives = listeAccueil.filter((p) => p.archive).length;
   if (!archives && vue.statut === "archives") vue.statut = "tous";
-  $("#rangement").innerHTML = `${archives ? `<button class="puce" data-filtre="archives">Archivés (${archives})</button>` : ""}<button class="btn lien" data-corbeille title="Projets supprimés, récupérables pendant 30 jours">Corbeille${nbCorbeille ? ` (${nbCorbeille})` : ""}</button>`;
+  $("#rangement").innerHTML = `${archives ? `<button class="puce" data-filtre="archives">Archivés (${archives})</button>` : ""}`;
 }
 
 function rendreResultats() {
@@ -507,6 +670,7 @@ function rendreResultats() {
   $$("[data-vue]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.vue === vue.mode));
   $$("[data-filtre]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.filtre === vue.statut));
   $("#f-tri").disabled = vue.mode === "calendrier";
+  rendreBoutonFiltres();
   r.innerHTML = profil ? profilHtml() : vue.mode === "calendrier" ? calendrierHtml(visibles) : grilleHtml(visibles);
   // Les vignettes de la grille s'adaptent à la largeur de la carte
   for (const v of $$(".projet .vignette", r)) {
@@ -591,31 +755,43 @@ const restaurerCorbeille = (slug) =>
     (err) => toast(err.message),
   );
 
-async function fenetreCorbeille() {
-  const corps = ouvrirModale("Corbeille", `<p class="charge">Chargement…</p>`);
-  const afficher = async () => {
-    const l = await api("corbeille");
-    corps.innerHTML = `<p class="aide-plan">Un projet supprimé reste ici 30 jours, avec son historique, puis il est effacé. Les images déjà exportées ne sont pas touchées.</p>
-      ${l.length ? `<ul class="versions">${l
-        .map((p) => `<li class="version"><div class="version-mini">${miniature(p, 64)}</div>
-          <div class="version-infos"><b>${esc(p.titre)}</b><span>${ABREV[p.format] ?? ""} · ${p.diapos} diapo${p.diapos > 1 ? "s" : ""}${p.groupe ? ` · ${esc(p.groupe)}` : ""}</span><small>Supprimé le ${new Date(p.supprime).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}${p.par && p.par !== "humain" ? ` par ${esc(nom(p.par))}` : ""} · encore ${p.joursRestants} jour${p.joursRestants > 1 ? "s" : ""}</small></div>
-          <div class="version-actions"><button class="btn petit" data-restaurer-projet="${esc(p.slug)}">Restaurer</button><button class="btn petit danger" data-effacer="${esc(p.slug)}" data-titre="${esc(p.titre)}">Effacer</button></div></li>`)
-        .join("")}</ul><div class="pied-modale"><button class="btn danger" data-vider>Vider la corbeille</button></div>` : `<p class="vide">La corbeille est vide.</p>`}`;
-  };
-  corps.onclick = async (e) => {
-    const res = e.target.closest("[data-restaurer-projet]")?.dataset.restaurerProjet;
-    const eff = e.target.closest("[data-effacer]");
+// Page « Corbeille » : projets et photos supprimés
+let supprimes = { projets: [], medias: [] };
+function construireCorbeille(el) {
+  el.innerHTML = `<div class="page-tete"><h1>Corbeille</h1><button class="btn danger" data-vider>Vider la corbeille</button></div>
+    <p class="aide-plan">Ce que vous supprimez reste ici 30 jours, puis est effacé. Un projet revient avec son historique, une photo reprend sa place dans les projets. Les images déjà exportées ne sont pas touchées.</p>
+    <div id="corbeille"></div>`;
+  el.onclick = async (e) => {
+    const lire = (k) => e.target.closest(`[data-${k}]`);
+    const res = lire("restaurer-projet"), eff = lire("effacer"), rm = lire("restaurer-media"), em = lire("effacer-media");
     try {
-      if (res) await restaurerCorbeille(res);
+      if (res) await restaurerCorbeille(res.dataset.restaurerProjet);
+      else if (rm) await medias.restaurer(rm.dataset.restaurerMedia);
       else if (eff && confirm(`Effacer définitivement « ${eff.dataset.titre} » et son historique ? Cette action est sans retour.`)) await api(`corbeille/${eff.dataset.effacer}`, { method: "DELETE" });
-      else if (e.target.closest("[data-vider]") && confirm("Effacer définitivement tous les projets de la corbeille ? Cette action est sans retour.")) await api("corbeille", { method: "DELETE" });
+      else if (em && confirm(`Effacer définitivement la photo « ${em.dataset.titre} » ? Cette action est sans retour.`)) await api(`medias/corbeille/${em.dataset.effacerMedia}`, { method: "DELETE" });
+      else if (lire("vider") && confirm("Effacer définitivement tous les projets et toutes les photos de la corbeille ? Cette action est sans retour.")) await api("corbeille", { method: "DELETE" });
       else return;
-      await afficher();
+      if (!projet) await accueil();
     } catch (err) {
       toast(err.message);
     }
   };
-  await afficher().catch((err) => toast(err.message));
+}
+function rendreCorbeille() {
+  const el = $("#corbeille");
+  if (!el) return;
+  const { projets: l, medias: ph } = supprimes;
+  $("[data-vider]").hidden = !l.length && !ph.length;
+  const quand = (x) => `Supprimé${x.url ? "e" : ""} le ${new Date(x.supprime).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}${x.par && x.par !== "humain" ? ` par ${esc(nom(x.par))}` : ""} · encore ${x.joursRestants} jour${x.joursRestants > 1 ? "s" : ""}`;
+  el.innerHTML = `${l.length ? `<h2>Projets <span class="compte">${l.length}</span></h2><ul class="versions">${l
+    .map((p) => `<li class="version"><div class="version-mini">${miniature(p, 64)}</div>
+      <div class="version-infos"><b>${esc(p.titre)}</b><span>${ABREV[p.format] ?? ""} · ${p.diapos} diapo${p.diapos > 1 ? "s" : ""}${p.groupe ? ` · ${esc(p.groupe)}` : ""}</span><small>${quand(p)}</small></div>
+      <div class="version-actions"><button class="btn petit" data-restaurer-projet="${esc(p.slug)}">Restaurer</button><button class="btn petit danger" data-effacer="${esc(p.slug)}" data-titre="${esc(p.titre)}">Effacer</button></div></li>`)
+    .join("")}</ul>` : ""}${ph.length ? `<h2>Photos <span class="compte">${ph.length}</span></h2><ul class="versions">${ph
+    .map((x) => `<li class="version"><span class="med-mini" style="background-image:url('${x.apercu}')"></span>
+      <div class="version-infos"><b>${esc(x.nom)}</b><small>${quand(x)}</small></div>
+      <div class="version-actions"><button class="btn petit" data-restaurer-media="${esc(x.id)}">Restaurer</button><button class="btn petit danger" data-effacer-media="${esc(x.id)}" data-titre="${esc(x.nom)}">Effacer</button></div></li>`)
+    .join("")}</ul>` : ""}${l.length || ph.length ? "" : `<p class="vide">La corbeille est vide.</p>`}`;
 }
 
 // ---------- Grille du profil (GES-02) ----------
@@ -733,12 +909,14 @@ async function replanifier(slug, date) {
   const avant = p.date;
   p.date = date;
   rendreResultats();
+  rendreTableau();
   try {
     await envoyer(`projets/${slug}/operations`, "POST", { ops: [{ op: "projet", champ: "date", valeur: date }], source: CLIENT, message: date ? `Publication prévue le ${date}.` : "Date de publication retirée." });
     toast(date ? `« ${p.titre} » prévu le ${dateCourte(date, { weekday: "long", day: "numeric", month: "long" })}` : `« ${p.titre} » n'a plus de date`);
   } catch (e) {
     p.date = avant;
     rendreResultats();
+    rendreTableau();
     toast(e.message);
   }
 }
@@ -748,11 +926,12 @@ async function replanifier(slug, date) {
 function rendreIdees() {
   const el = $("#idees");
   if (!el) return;
+  if (document.activeElement?.matches?.("[data-idee-texte]")) return; // ne pas couper une correction en cours
   const focus = document.activeElement?.id === "idee-nouvelle" ? $("#idee-nouvelle").value : null;
   el.innerHTML = `
-    <div class="idees-tete"><h2>Banque d'idées</h2><span class="compte">${idees.length || ""}</span></div>
-    <p class="aide-onglet">Notez un sujet en une ligne. Vous le transformerez en brouillon quand vous aurez le temps.</p>
-    <input id="idee-nouvelle" placeholder="Une idée de post, puis Entrée" maxlength="200" aria-label="Nouvelle idée">
+    <div class="page-tete"><h1>Idées <span class="compte">${idees.length ? `(${idees.length})` : ""}</span></h1></div>
+    <p class="aide-plan">Notez un sujet en une ligne. Vous le transformerez en brouillon quand vous aurez le temps.</p>
+    <div class="noter-idee">${champIdee}</div>
     ${idees.length ? `<ul class="liste-idees">${[...idees]
       .reverse()
       .map((i) => `<li data-idee="${esc(i.id)}"><p contenteditable="plaintext-only" spellcheck="true" data-idee-texte>${esc(i.texte)}</p>${i.note ? `<small class="note">${esc(i.note)}</small>` : ""}<div class="idee-pied"><small>${dateCourte(String(i.cree ?? "").slice(0, 10), { day: "numeric", month: "short" })}${i.par && i.par !== "humain" ? ` · ${esc(i.par)}` : ""}</small><span><button class="btn lien" data-transformer="carrousel" title="Créer un carrousel à partir de cette idée">Carrousel</button><button class="btn lien" data-transformer="plan" title="Écrire le plan de ce post">Plan</button><button class="btn lien" data-transformer="story" title="Créer une story">Story</button><button class="btn lien" data-supprimer-idee title="Supprimer l'idée">✕</button></span></div></li>`)
@@ -823,7 +1002,20 @@ $("#accueil").addEventListener("click", async (e) => {
   if (menu) return ouvrirMenu(menu);
   const carte = e.target.closest(".menu-carte");
   if (carte) return e.target.dataset.carte && actionCarte(carte.dataset.pour, e.target.dataset.carte);
-  if (e.target.closest("[data-corbeille]")) return fenetreCorbeille();
+  if (e.target.closest("[data-ouvrir-creer]")) return menuCreer(true);
+  const av = e.target.closest("[data-aller-vue]");
+  if (av) return allerVue(av.dataset.allerVue);
+  const tel = e.target.closest("[data-telephone]");
+  if (tel) return fenetreTelephone(tel.dataset.telephone);
+  const pub = e.target.closest("[data-publie]");
+  if (pub) return marquerPublie(pub.dataset.publie);
+  if (e.target.closest("#bouton-filtres")) return (filtresOuverts = !filtresOuverts), rendreBoutonFiltres();
+  if (e.target.closest("#effacer-filtres")) {
+    Object.assign(vue, { format: "tous", hashtag: "", serie: "toutes", statut: "tous" });
+    $("#f-format").value = "tous";
+    rendreFiltres();
+    return rendreResultats();
+  }
   const gr = e.target.closest("[data-groupe]");
   if (gr) return choisirGroupe(gr.dataset.groupe);
   if (e.target.closest("[data-groupe-nouveau]")) return fenetreGroupe();
@@ -858,19 +1050,19 @@ $("#accueil").addEventListener("click", async (e) => {
   if (e.target.closest("[data-idee-texte]")) return;
   const o = e.target.closest("[data-ouvrir]");
   if (o) return ouvrir(o.dataset.ouvrir);
-  const c = e.target.closest("[data-creer]");
-  if (!c) return;
-  const type = c.dataset.creer;
+});
+
+function lancerCreation(type) {
   if (type === "article") return choisirArticle();
   if (type === "plan") return editerPlan(null);
   if (type === "serie") return fenetreSeries();
-  if (type === "modele") return fenetreModeles();
+  if (type === "modele") return accueil("modeles");
   if (type === "carrousel")
     return creer({ titre: "Nouveau carrousel", diapos: [diapo("couverture-photo"), diapo("fiche"), diapo("fin")] });
   if (type === "unique") return creer({ titre: "Nouveau post", pied: "site", diapos: [diapo("couverture", { sur: "", logoHaut: false })] });
   if (type === "story")
     return creer({ titre: "Nouvelle story", format: "story", pied: "logo", diapos: [diapo("couverture", { alignement: "centre", cercles: "centre", logoHaut: false })] });
-});
+}
 
 $("#accueil").addEventListener("input", (e) => {
   if (e.target.id === "recherche") (vue.q = e.target.value), rendreResultats();
@@ -891,7 +1083,7 @@ $("#accueil").addEventListener("keydown", async (e) => {
     e.target.value = "";
     idees.push({ id: "_", texte, cree: new Date().toISOString() });
     rendreIdees();
-    await envoyer("collections/idees", "POST", { texte }).catch((err) => toast(err.message));
+    await envoyer("collections/idees", "POST", { texte }).then(() => page === "accueil" && toast("Idée notée", { libelle: "Voir", fn: () => accueil("idees") }, 4000), (err) => toast(err.message));
   }
   if (e.target.matches("[data-idee-texte]") && e.key === "Enter") (e.preventDefault(), e.target.blur());
 });
@@ -939,8 +1131,8 @@ async function creer(base) {
   fermerModale();
   await ouvrir(p.slug);
 }
-// Un nouveau projet va dans le groupe affiché à l'accueil
-const groupeCourant = () => (projet ? projet.groupe ?? "" : vue.groupe === "tous" ? "" : vue.groupe);
+// Un nouveau projet va dans le groupe affiché sur la page « Projets »
+const groupeCourant = () => (projet ? projet.groupe ?? "" : page !== "projets" || vue.groupe === "tous" ? "" : vue.groupe);
 
 // ---------- Mes modèles (CRE-03) ----------
 
@@ -948,26 +1140,24 @@ let rechargerModeles = null;
 const tailleModele = (m) => (m.type === "diapo" ? "Une diapo" : `Carrousel · ${m.diapos.length} diapo${m.diapos.length > 1 ? "s" : ""}`);
 const carteMien = (m, larg, format = m.format, decor = m.decor) => vignette({ format, decor, pied: "aucun", diapos: m.diapos }, 0, larg);
 
-// Accueil : créer un projet depuis un modèle, renommer, supprimer
-async function fenetreModeles() {
-  const corps = ouvrirModale("Mes modèles", `<p class="charge">Chargement…</p>`);
-  await chargerModeles();
-  const afficher = () => {
-    corps.innerHTML = `<div id="mes-modeles">${modeles.length ? `<p class="aide-plan">Cliquez un modèle pour en faire un nouveau projet. Pour l'ajouter à un projet existant, ouvrez ce projet puis « + Ajouter une diapo ».</p>
-      <div class="grille-modeles">${modeles
-        .map((m) => `<div class="mien"><button class="carte-modele" data-utiliser-modele="${esc(m.id)}">${carteMien(m, 152)}<b>${esc(m.nom)}</b><span>${tailleModele(m)} · ${ABREV[m.format] ?? ""}</span></button><div class="mien-actions"><button class="btn lien" data-renommer-modele="${esc(m.id)}">Renommer</button><button class="btn lien" data-supprimer-modele="${esc(m.id)}">Supprimer</button></div></div>`)
-        .join("")}</div>` : `<p class="vide">Aucun modèle pour l'instant. Ouvrez un post réussi et cliquez sur « Modèle… », au-dessus de l'aperçu, pour garder une diapo ou tout le carrousel.</p>`}</div>`;
-  };
-  afficher();
-  rechargerModeles = () => $("#mes-modeles", corps)?.isConnected && afficher();
+// Page « Modèles » : créer un projet depuis un modèle, renommer, supprimer
+function rendreModeles() {
+  const el = $("#mes-modeles");
+  if (!el) return;
+  el.innerHTML = modeles.length ? `<p class="aide-plan">Cliquez un modèle pour en faire un nouveau projet. Pour l'ajouter à un projet existant, ouvrez ce projet puis « + Ajouter une diapo ».</p>
+    <div class="grille-modeles">${modeles
+      .map((m) => `<div class="mien"><button class="carte-modele" data-utiliser-modele="${esc(m.id)}">${carteMien(m, 152)}<b>${esc(m.nom)}</b><span>${tailleModele(m)} · ${ABREV[m.format] ?? ""}</span></button><div class="mien-actions"><button class="btn lien" data-renommer-modele="${esc(m.id)}">Renommer</button><button class="btn lien" data-supprimer-modele="${esc(m.id)}">Supprimer</button></div></div>`)
+      .join("")}</div>` : `<p class="vide">Aucun modèle pour l'instant. Ouvrez un post réussi et cliquez sur « Modèle… », au-dessus de l'aperçu, pour garder une diapo ou tout le carrousel.</p>`;
+}
+function construireModeles(corps) {
+  corps.innerHTML = `<div class="page-tete"><h1>Modèles</h1></div><div id="mes-modeles"></div>`;
   corps.onclick = async (e) => {
     const lire = (attr) => modeles.find((m) => m.id === e.target.closest(`[data-${attr}-modele]`)?.dataset[`${attr}Modele`]);
     const utiliser = lire("utiliser"), renommer = lire("renommer"), supprimer = lire("supprimer");
     try {
-      if (utiliser) {
-        corps.onclick = null;
-        const p = await envoyer("projet-modele", "POST", { modele: utiliser.id, groupe: groupeCourant(), source: CLIENT });
-        fermerModale();
+      if (utiliser && !corps.dataset.occupe) {
+        corps.dataset.occupe = "1"; // un double clic ne crée pas deux projets
+        const p = await envoyer("projet-modele", "POST", { modele: utiliser.id, groupe: groupeCourant(), source: CLIENT }).finally(() => delete corps.dataset.occupe);
         await ouvrir(p.slug);
       }
       if (renommer) {
@@ -1118,7 +1308,10 @@ async function ouvrir(slug) {
   historique = [];
   futur = [];
   history.replaceState(null, "", `/?projet=${slug}`);
-  $("#accueil").hidden = true;
+  absentes = [];
+  chargerAbsentes();
+  document.body.classList.remove("hors-editeur");
+  $("#nav").hidden = $("#accueil").hidden = true;
   $("#editeur").hidden = false;
   $(".barre-projet").hidden = false;
   $('[data-action="exporter"]').hidden = $('[data-action="telephone"]').hidden = false;
@@ -1675,17 +1868,15 @@ function changerModele() {
   });
 }
 
-// ---------- Médiathèque (EDI-04) ----------
-// Toutes les images (vos médias et celles du site) avec leurs étiquettes, leur définition et les
-// projets qui les utilisent. Sert à choisir une image (choisir = fonction) ou à ranger (accueil).
+// ---------- Choix d'une image (EDI-04) ----------
+// Vos médias et les images du site, avec leurs étiquettes, leur définition et les projets qui les
+// utilisent. Pour les renommer, remplacer ou supprimer : page « Médias » (page-medias.js).
 
-const sansAccents = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const FILTRES_MEDIAS = { "": "Toutes", medias: "Vos médias", site: "Site", inutilisees: "Jamais utilisées", utilisees: "Déjà utilisées", basses: "Basse résolution" };
-const poidsLisible = (o) => (o > 1e6 ? `${(o / 1e6).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(o / 1e3))} Ko`);
+const FILTRES_MEDIAS = { "": "Toutes", medias: "Mes médias", site: "Site", inutilisees: "Jamais utilisées", utilisees: "Déjà utilisées", basses: "Basse résolution" };
 let rechargerMediatheque = null;
 
-async function mediatheque({ actuelle = "", choisir = null } = {}) {
-  const corps = ouvrirModale(choisir ? "Choisir une image" : "Médiathèque", `<p class="charge">Chargement…</p>`);
+async function choisirImage(actuelle, choisir) {
+  const corps = ouvrirModale("Choisir une image", `<p class="charge">Chargement…</p>`);
   const etat = { liste: [], q: "", filtre: lireLocal("media-filtre", ""), etiquette: "", detail: actuelle || null };
   corps.innerHTML = `
     <div class="media-outils">
@@ -1699,10 +1890,9 @@ async function mediatheque({ actuelle = "", choisir = null } = {}) {
     <p class="aide-plan">Charte : plans serrés, lumière naturelle, peu de personnes, jamais de photo de banque d'images. Au moins 1080 px de côté pour une photo plein cadre.</p>`;
 
   const visibles = () => {
-    const mots = sansAccents(etat.q).split(/\s+/).filter(Boolean);
     return etat.liste.filter(
       (m) =>
-        (!mots.length || mots.every((w) => sansAccents(`${m.url} ${m.etiquettes.join(" ")} ${m.usages.map((u) => u.titre).join(" ")}`).includes(w))) &&
+        correspond(m, etat.q) &&
         (!etat.etiquette || m.etiquettes.includes(etat.etiquette)) &&
         ({ medias: m.source === "medias", site: m.source === "site", utilisees: m.usages.length > 0, inutilisees: !m.usages.length, basses: m.basse }[etat.filtre] ?? true),
     );
@@ -1710,7 +1900,7 @@ async function mediatheque({ actuelle = "", choisir = null } = {}) {
   const carte = (m) => {
     const ici = projet && m.usages.some((u) => u.projet === projet.slug);
     return `<div class="carte-media${m.url === actuelle ? " actuelle" : ""}" data-url="${esc(m.url)}" title="${esc(m.nom)}">
-      <button class="vignette-media" data-media="${esc(m.url)}" style="background-image:url('${encodeURI(m.url)}')" aria-label="${choisir ? "Choisir" : "Voir"} ${esc(m.nom)}"></button>
+      <button class="vignette-media" data-media="${esc(m.url)}" style="background-image:url('${encodeURI(m.url)}')" aria-label="Choisir ${esc(m.nom)}"></button>
       <div class="badges-media">${m.basse ? `<span class="badge-media alerte" title="Moins de ${1080} px de côté">${m.l} × ${m.h}</span>` : ""}${m.usages.length ? `<span class="badge-media${ici ? " ici" : ""}" title="${esc(m.usages.map((u) => u.titre).join(", "))}">${ici ? "Ce projet" : `Utilisée${m.usages.length > 1 ? ` ×${m.usages.length}` : ""}`}</span>` : ""}</div>
       <button class="info-media" data-info="${esc(m.url)}" title="Détails et étiquettes">i</button>
       ${m.etiquettes.length ? `<span class="tags-media">${m.etiquettes.map(esc).join(" · ")}</span>` : ""}
@@ -1733,16 +1923,15 @@ async function mediatheque({ actuelle = "", choisir = null } = {}) {
     const m = etat.liste.find((x) => x.url === etat.detail);
     const el = $("#media-detail", corps);
     if (!m) return (el.innerHTML = "");
-    const def = m.vectoriel ? "Image vectorielle" : m.l ? `${m.l} × ${m.h} px` : "Définition inconnue";
     el.innerHTML = `<div class="detail-media">
       <div class="detail-photo" style="background-image:url('${encodeURI(m.url)}')"></div>
       <div class="detail-infos">
         <b>${esc(m.nom)}</b>
-        <span class="doux">${def}${m.poids ? ` · ${poidsLisible(m.poids)}` : ""} · ${m.source === "medias" ? "vos médias" : "site"}</span>
+        <span class="doux">${definitionLisible(m)} · ${m.source === "medias" ? "vos médias" : "site"}</span>
         ${m.basse ? `<p class="alerte-media">Moins de 1080 px de côté : en plein cadre, la photo sera agrandie, donc floue. Elle convient pour une vignette ou un portrait.</p>` : ""}
         <label class="champ"><span>Étiquettes</span><input id="media-tags" value="${esc(m.etiquettes.join(", "))}" placeholder="basilic, récolte, serre…"><small>Séparées par des virgules. Elles servent à retrouver la photo.</small></label>
         <div class="usages-media">${m.usages.length ? `<span class="doux">Utilisée dans :</span>${m.usages.map((u) => `<button class="puce" data-ouvrir-projet="${esc(u.projet)}" title="Ouvrir le projet">${esc(u.titre)} · diapo${u.diapos.length > 1 ? "s" : ""} ${u.diapos.join(", ")}</button>`).join("")}` : `<span class="doux">Jamais utilisée.</span>`}</div>
-        <div class="actions-modale"><button class="btn" data-fermer-detail>Fermer</button><button class="btn" data-enregistrer-tags>Enregistrer les étiquettes</button>${choisir ? `<button class="btn principal" data-utiliser="${esc(m.url)}">Utiliser cette image</button>` : ""}</div>
+        <div class="actions-modale"><button class="btn" data-fermer-detail>Fermer</button><button class="btn" data-enregistrer-tags>Enregistrer les étiquettes</button><button class="btn principal" data-utiliser="${esc(m.url)}">Utiliser cette image</button></div>
       </div>
     </div>`;
   };
@@ -1755,14 +1944,7 @@ async function mediatheque({ actuelle = "", choisir = null } = {}) {
   rechargerMediatheque = () => $("#media-grille", corps)?.isConnected && charger();
 
   const envoyerFichiers = async (fichiers) => {
-    let derniere;
-    for (const f of fichiers) {
-      try {
-        derniere = (await api("medias", { method: "POST", headers: { "x-nom": f.name }, body: f })).url;
-      } catch (e) {
-        toast(e.message);
-      }
-    }
+    const derniere = (await importerFichiers(fichiers, { projet: projet?.slug })).at(-1);
     if (derniere) (actuelle = derniere), (etat.detail = derniere), (etat.filtre = ""), (etat.q = ""), ($("#media-q", corps).value = "");
     await charger();
   };
@@ -1798,10 +1980,7 @@ async function mediatheque({ actuelle = "", choisir = null } = {}) {
     if (e.target.closest("[data-enregistrer-tags]")) return enregistrerTags();
     const url = e.target.closest("[data-utiliser]")?.dataset.utiliser ?? e.target.closest("[data-media]")?.dataset.media;
     if (!url) return;
-    if (!choisir || (!e.target.closest("[data-utiliser]") && etat.liste.find((m) => m.url === url)?.basse && !confirm("Cette image fait moins de 1080 px de côté : elle risque d'être floue en plein cadre. L'utiliser quand même ?"))) {
-      if (!choisir) (etat.detail = url), rendreDetail(), $("#media-detail", corps).scrollIntoView({ block: "nearest", behavior: "smooth" });
-      return;
-    }
+    if (!e.target.closest("[data-utiliser]") && etat.liste.find((m) => m.url === url)?.basse && !confirm("Cette image fait moins de 1080 px de côté : elle risque d'être floue en plein cadre. L'utiliser quand même ?")) return;
     corps.onclick = null;
     rechargerMediatheque = null;
     fermerModale();
@@ -1810,7 +1989,6 @@ async function mediatheque({ actuelle = "", choisir = null } = {}) {
   corps.onkeydown = (e) => e.key === "Enter" && e.target.id === "media-tags" && (e.preventDefault(), enregistrerTags());
   await charger();
 }
-const choisirImage = (actuelle, choisir) => mediatheque({ actuelle, choisir });
 
 // ---------- Historique des versions (EDI-05) ----------
 // Le serveur garde l'état du projet toutes les 10 minutes d'édition (2 jours), puis un par jour
@@ -2088,7 +2266,7 @@ function lectureHtml() {
 }
 
 function rendreVerifications() {
-  const liste = verifier(projet, debordements, { autres: autresProjets, mesures: mesuresDiapos });
+  const liste = verifier(projet, debordements, { autres: autresProjets, mesures: mesuresDiapos, absentes });
   const relecture = projet.demandes?.find((d) => d.type === "relecture");
   const graves = liste.filter((v) => v.niveau !== "conseil").length;
   const nb = $("#nbverif");
@@ -2240,9 +2418,9 @@ document.addEventListener("click", (e) => {
   }
   if (!a) return;
   const actions = {
-    accueil,
+    accueil: () => accueil(),
     fermer: fermerModale,
-    exporter: () => fenetreExport(projet, { sauver, graves: verifier(projet, debordements, { autres: autresProjets, mesures: mesuresDiapos }).filter((v) => v.niveau === "erreur").length }),
+    exporter: () => fenetreExport(projet, { sauver, graves: verifier(projet, debordements, { autres: autresProjets, mesures: mesuresDiapos, absentes }).filter((v) => v.niveau === "erreur").length }),
     telephone: () => fenetreTelephone(projet.slug, { sauver }),
     "enregistrer-modele": fenetreEnregistrerModele,
     desarchiver: () => {
@@ -2255,7 +2433,6 @@ document.addEventListener("click", (e) => {
     "ajuster-diapo": () => ajusterDiapo(),
     "ajuster-tout": ajusterTout,
     versions: fenetreVersions,
-    mediatheque: () => mediatheque(),
     precedente: () => courant > 0 && (courant--, rafraichir({ inspecteur: true })),
     suivante: () => courant < projet.diapos.length - 1 && (courant++, rafraichir({ inspecteur: true })),
     annuler,
@@ -2329,7 +2506,9 @@ chargerFavoris();
 chargerModeles();
 api("collections/series").then((l) => (series = l), () => {});
 const depart = new URLSearchParams(location.search).get("projet");
-depart ? ouvrir(depart).catch(accueil) : accueil();
+const pageDepart = new URLSearchParams(location.search).get("page");
+if (PAGES[pageDepart]) page = pageDepart;
+depart ? ouvrir(depart).catch(() => accueil()) : accueil();
 
 $("#onglet-activite").addEventListener("click", (e) => {
   const li = e.target.closest("[data-aller]");

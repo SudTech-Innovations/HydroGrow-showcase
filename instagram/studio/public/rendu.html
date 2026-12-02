@@ -26,8 +26,9 @@ import { mesurer } from "./mesures.js";
 import { nettoyerReperes, numeros } from "./reperes.js";
 
 const q = new URLSearchParams(location.search);
+const media = q.get("media"); // une photo de la médiathèque, seule et réduite
 const [projet, marque] = await Promise.all([
-  fetch(`/api/projets/${q.get("projet")}`, { cache: "no-store" }).then((r) => r.json()),
+  media ? { diapos: [] } : fetch(`/api/projets/${q.get("projet")}`, { cache: "no-store" }).then((r) => r.json()),
   chargerMarque(),
 ]);
 const ctx = (i) => ({
@@ -43,7 +44,12 @@ const f = FORMATS[projet.format ?? "portrait"];
 const mesure = q.has("mesure");
 const planche = Number(q.get("planche")) || (mesure ? 120 : 0);
 
-if (q.has("grille")) {
+if (media) {
+  const im = document.createElement("img");
+  im.src = encodeURI(media);
+  im.style.cssText = "display:block;width:100vw";
+  document.body.append(im);
+} else if (q.has("grille")) {
   // Photo entière avec une grille de 10 % et les repères posés (CRE-06) : pour lire des coordonnées
   const d = projet.diapos[Number(q.get("grille"))];
   const traits = Array.from({ length: 11 }, (_, i) => i * 10).map((v) => `<i style="left:${v}%;top:0;bottom:0;width:1px"></i><i style="top:${v}%;left:0;right:0;height:1px"></i>${v % 100 ? `<span style="left:${v}%;top:2px">${v}</span><span style="top:${v}%;left:2px">${v}</span>` : ""}`).join("");

@@ -7,6 +7,8 @@
 //
 // Variables : STUDIO_URL (par défaut http://127.0.0.1:4400), STUDIO_IA_NOM (par défaut « Claude »).
 // Si le studio ne tourne pas, ce serveur le démarre lui-même.
+import { readFile } from "node:fs/promises";
+import { basename, extname } from "node:path";
 import { createInterface } from "node:readline";
 
 const URL_STUDIO = (process.env.STUDIO_URL ?? "http://127.0.0.1:4400").replace(/\/$/, "");
@@ -83,7 +85,7 @@ const resumeProjet = (p) => ({
 async function humainSur(slug) {
   const h = (await api("presence")).find((p) => p.qui === "humain");
   if (!h) return "La personne n'a pas le studio ouvert en ce moment.";
-  if (h.projet !== slug) return h.projet ? `La personne travaille sur un autre projet (« ${h.projet} »).` : "La personne est sur l'accueil du studio.";
+  if (h.projet !== slug) return h.projet ? `La personne travaille sur un autre projet (« ${h.projet} »).` : `La personne est dans le studio, page « ${h.onglet ?? "accueil"} ».`;
   return `La personne a ce projet ouvert : diapo ${h.numero ?? "?"} (id ${h.diapo}), onglet « ${h.onglet} »${h.champ ? `, en train d'éditer le champ « ${h.champ} »` : ""}. Évitez de modifier ce champ en même temps.`;
 }
 
@@ -312,7 +314,7 @@ const OUTILS = [
   },
   {
     name: "corbeille",
-    description: "Projets supprimés, gardés 30 jours : lister, ou restaurer (le projet revient dans son groupe, avec son historique). L'effacement définitif se fait seulement par la personne, dans le studio.",
+    description: "Projets supprimés, gardés 30 jours (pour les photos, voir mediatheque) : lister, ou restaurer (le projet revient dans son groupe, avec son historique). L'effacement définitif se fait seulement par la personne, dans le studio.",
     inputSchema: { type: "object", properties: { action: { type: "string", enum: ["lister", "restaurer"] }, projet: { type: "string" } }, required: ["action"] },
     async run({ action, projet }) {
       if (action === "lister") return texte((await api("corbeille")).map(({ slug, titre, statut, date, format, diapos, groupe, supprime, par, joursRestants }) => ({ projet: slug, titre, statut, date, format, diapos, groupe, supprime, par, joursRestants })));
@@ -410,22 +412,58 @@ const OUTILS = [
   },
   {
     name: "mediatheque",
-    description: "Médiathèque du studio. lister : images (vos médias et celles du site) avec leur définition (l × h px), « basse » si moins de 1080 px de côté (floue en plein cadre), leurs étiquettes et les projets qui les utilisent ; filtres q (nom, étiquette, titre de projet), etiquette, filtre (medias, site, utilisees, inutilisees, basses). etiqueter : remplace les étiquettes d'une image (url, etiquettes). Préférez une photo jamais utilisée, nette, conforme à la charte.",
+    description: `Médiathèque du studio (page « Médias »). Une photo se désigne par son adresse (url : /medias/… pour les photos importées, /images/… pour celles du site, qui ne se renomment ni ne se suppriment).
+- lister : définition (l × h px), « basse » si moins de 1080 px de côté (floue en plein cadre), étiquettes, projets (usages) et modèles qui l'utilisent, copies identiques (doublons), nomAutomatique et nomConseille si le nom vient d'un appareil ou d'une IA ; filtres q (nom, étiquette, titre de projet), etiquette, filtre. Préférez une photo jamais utilisée, nette, conforme à la charte.
+- voir : montre la photo en petit. À faire avant de la nommer ou de l'étiqueter d'après son contenu.
+- importer (fichier : chemin sur cet ordinateur ; nom ; projet) ; une photo déjà présente n'est pas copiée deux fois.
+- renommer (url, nom sans extension) : les projets, modèles, séries, versions et la corbeille suivent, rien ne se casse. Noms courts qui décrivent l'image : « racines-basilic-jour-21 ».
+- etiqueter (url, etiquettes) : remplace les étiquettes.
+- remplacer (url → par) : met une autre image à la place dans tous les projets et modèles, y compris les posts publiés ; vérifiez ensuite le cadrage avec apercu.
+- fusionner (url à garder) : les copies identiques lui cèdent leur place puis vont à la corbeille.
+- supprimer (url) : corbeille, 30 jours. Refusé si la photo est utilisée, sauf forcer = true.
+- corbeille : photos supprimées ; restaurer (id) : la photo reprend sa place.
+Ne remplacez, ne fusionnez et ne supprimez que si la personne le demande. L'effacement définitif lui est réservé, dans le studio.`,
     inputSchema: {
       type: "object",
       properties: {
-        action: { type: "string", enum: ["lister", "etiqueter"] },
+        action: { type: "string", enum: ["lister", "voir", "importer", "renommer", "etiqueter", "remplacer", "fusionner", "supprimer", "corbeille", "restaurer"] },
         q: { type: "string" },
         etiquette: { type: "string" },
-        filtre: { type: "string", enum: ["medias", "site", "utilisees", "inutilisees", "basses"] },
-        url: { type: "string", description: "etiqueter : adresse de l'image (/medias/… ou /images/…)" },
+        filtre: { type: "string", enum: ["medias", "site", "utilisees", "inutilisees", "doublons", "automatiques", "basses"], description: "lister ; automatiques : noms donnés par un appareil ou une IA" },
+        url: { type: "string", description: "Adresse de l'image (/medias/… ou /images/…)" },
+        nom: { type: "string", description: "renommer, importer : nom sans extension (accents et espaces sont convertis)" },
         etiquettes: { type: "array", items: { type: "string" }, description: "etiqueter : nouvelles étiquettes (vide = aucune)" },
+        par: { type: "string", description: "remplacer : adresse de la nouvelle image" },
+        fichier: { type: "string", description: "importer : chemin complet d'un fichier jpg, png, webp ou avif (25 Mo au plus)" },
+        projet: { type: "string", description: "importer : projet auquel la photo est destinée ; lui donne son nom si le fichier n'en a pas de parlant" },
+        forcer: { type: "boolean", description: "supprimer : même si des projets l'utilisent" },
+        id: { type: "string", description: "restaurer : id donné par corbeille" },
       },
       required: ["action"],
     },
-    async run({ action, q, etiquette, filtre, url, etiquettes = [] }) {
+    async run({ action, q, etiquette, filtre, url, nom, etiquettes = [], par, fichier, projet, forcer, id }) {
+      const poster = async (chemin, corps) => texte(await api(`medias/${chemin}`, { methode: "POST", corps: { ...corps, auteur: NOM } }));
       if (action === "lister") return texte(await api(`medias?${encoder({ q, etiquette, filtre })}`));
+      if (action === "voir") {
+        const png = await api(`medias/apercu?${encoder({ url, largeur: "480" })}`, { brut: true });
+        return { content: [{ type: "image", data: png.toString("base64"), mimeType: "image/png" }] };
+      }
+      if (action === "importer") {
+        if (!fichier) throw new Error("Précisez le chemin du fichier.");
+        const contenu = await readFile(fichier).catch(() => { throw new Error(`Fichier « ${fichier} » introuvable.`); });
+        await studio();
+        const r = await fetch(`${URL_STUDIO}/api/medias`, { method: "POST", headers: { "x-nom": encodeURIComponent(nom ? `${nom}${extname(fichier)}` : basename(fichier)), "x-auteur": NOM.replace(/[^ -~]/g, "?"), ...(projet ? { "x-projet": projet } : {}) }, body: contenu });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.erreur ?? `Erreur ${r.status}`);
+        return texte(d);
+      }
       if (action === "etiqueter") return texte(await api("medias/etiquettes", { methode: "PUT", corps: { url, etiquettes, auteur: NOM } }));
+      if (action === "renommer") return poster("renommer", { url, nom });
+      if (action === "remplacer") return poster("remplacer", { url, par });
+      if (action === "fusionner") return poster("fusionner", { url });
+      if (action === "supprimer") return poster("supprimer", { url, forcer: forcer === true });
+      if (action === "corbeille") return texte((await api("medias/corbeille")).map(({ apercu, ...x }) => x));
+      if (action === "restaurer") return poster("restaurer", { id });
       throw new Error(`Action « ${action} » inconnue.`);
     },
   },
@@ -783,7 +821,7 @@ Travaillez à côté d'elle, pas à sa place : ne touchez pas au champ qu'elle e
 Si etat_studio signale des demandesEnAttente (accroches, relecture, image), traitez-les : proposer_accroches pour les accroches ; images_ia (contexte puis proposer) pour un prompt d'image ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
 Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags), organiser_projet (dupliquer, archiver, mettre à la corbeille) et corbeille, modeles (diapos et carrousels enregistrés par la personne), grille_profil (alternance des fonds sur le profil).
 Sortie : exporter_projet (PNG, JPG, ZIP) et envoyer_telephone (QR code), seulement si la personne le demande.
-Édition : ajuster_texte corrige un débordement en réduisant un peu le texte (85 % au plus bas) ; mediatheque trouve une photo (étiquettes, déjà utilisées, basse résolution) ; annoter_photo pose des pastilles numérotées et des loupes sur une photo technique ; versions revient à un état antérieur du projet, seulement si la personne le demande.
+Édition : ajuster_texte corrige un débordement en réduisant un peu le texte (85 % au plus bas) ; mediatheque trouve une photo (étiquettes, déjà utilisées, basse résolution), l'importe, la renomme sans casser les projets, la remplace partout ou fusionne les doublons ; annoter_photo pose des pastilles numérotées et des loupes sur une photo technique ; versions revient à un état antérieur du projet, seulement si la personne le demande.
 Qualité : densite_lecture estime le temps de lecture de chaque diapo ; mots_cles vérifie les termes de recherche au début de la légende et sur la couverture.
 ${CHARTE}`;
 
@@ -799,7 +837,7 @@ async function traiter(m) {
     return repondre(id, {
       protocolVersion: params?.protocolVersion ?? "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.6.0" },
+      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.7.0" },
       instructions: INSTRUCTIONS,
     });
   }
