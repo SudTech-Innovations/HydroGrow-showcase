@@ -1,6 +1,6 @@
 {
   "slug": "7-defi-de-noel-jour-6-quiz",
-  "version": 8,
+  "version": 9,
   "titre": "Défi de Noël · Jour 6 : quiz",
   "format": "story",
   "pied": "aucun",
@@ -31,7 +31,7 @@
         "infos": "Sans terre, les plantes ont moins de vitamines.\nVotre avis ?\nRéponse ensuite",
         "pastille": "Défi de Noël · jour 6",
         "ornements": true,
-        "decorImage": "/medias/gemini-generated-image-3a288s3a288s3a28-2.jpg",
+        "decorImage": "/medias/defi-de-noel-jour-6-quiz.jpg",
         "decorPosition": "fond",
         "decorTaille": 40,
         "decorOpacite": 35,

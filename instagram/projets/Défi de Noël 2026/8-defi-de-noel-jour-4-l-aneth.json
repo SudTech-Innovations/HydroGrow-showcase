@@ -1,6 +1,6 @@
 {
   "slug": "8-defi-de-noel-jour-4-l-aneth",
-  "version": 8,
+  "version": 9,
   "titre": "Défi de Noël · Jour 4 : l'aneth",
   "format": "portrait",
   "pied": "pagination",
@@ -32,7 +32,7 @@
         "infos": "Des feuilles fines\nUne herbe parfumée\nPour le repas du 24\nÀ cueillir au dernier moment",
         "pastille": "Défi de Noël · jour 4",
         "ornements": true,
-        "decorImage": "/medias/gemini-generated-image-m83ohtm83ohtm83o.jpg",
+        "decorImage": "/medias/defi-de-noel-jour-4-l-aneth.jpg",
         "decorPosition": "fond",
         "decorTaille": 40,
         "decorOpacite": 35,

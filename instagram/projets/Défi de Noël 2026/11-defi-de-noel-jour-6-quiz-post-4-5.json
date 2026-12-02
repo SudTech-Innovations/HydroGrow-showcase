@@ -1,6 +1,6 @@
 {
   "slug": "11-defi-de-noel-jour-6-quiz-post-4-5",
-  "version": 4,
+  "version": 6,
   "titre": "Défi de Noël · Jour 6 : quiz (post 4:5)",
   "format": "portrait",
   "pied": "pagination",
@@ -34,7 +34,7 @@
         "pastille": "Défi de Noël · jour 6",
         "ornements": true,
         "taille": 100,
-        "decorImage": "/medias/gemini-generated-image-3a288s3a288s3a28.jpg",
+        "decorImage": "/medias/defi-de-noel-jour-6-quiz.jpg",
         "decorPosition": "fond",
         "decorTaille": 40,
         "decorOpacite": 35,

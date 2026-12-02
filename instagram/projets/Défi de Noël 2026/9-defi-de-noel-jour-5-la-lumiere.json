@@ -1,6 +1,6 @@
 {
   "slug": "9-defi-de-noel-jour-5-la-lumiere",
-  "version": 11,
+  "version": 12,
   "titre": "Défi de Noël · Jour 5 : la lumière",
   "format": "portrait",
   "pied": "pagination",
@@ -32,7 +32,7 @@
         "infos": "La lumière, c'est de l'énergie\nLe rouge et le bleu comptent\nUne LED les fournit\nMême en hiver",
         "pastille": "Défi de Noël · jour 5",
         "ornements": true,
-        "decorImage": "/medias/gemini-generated-image-hijxhjhijxhjhijx.jpg",
+        "decorImage": "/medias/defi-de-noel-jour-5-la-lumiere.jpg",
         "decorPosition": "fond",
         "decorTaille": 40,
         "decorOpacite": 35,

@@ -1,6 +1,6 @@
 {
   "slug": "4-lancement-du-defi-noel",
-  "version": 26,
+  "version": 27,
   "titre": "Lancement du défi Noël",
   "format": "portrait",
   "pied": "pagination",
@@ -23,7 +23,7 @@
       "id": "py456xig",
       "modele": "fetes-couverture",
       "champs": {
-        "image": "/medias/gemini-generated-image-nlaw0pnlaw0pnlaw.jpg",
+        "image": "/medias/lancement-du-defi-noel.jpg",
         "posX": 50,
         "posY": 50,
         "zoom": 100,
@@ -84,5 +84,6 @@
   ],
   "demandes": [],
   "modifie": "2026-12-01T19:35:21.516Z",
-  "decor": "hiver"
+  "decor": "hiver",
+  "prompts": []
 }
