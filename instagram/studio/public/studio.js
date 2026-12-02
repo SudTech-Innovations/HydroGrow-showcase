@@ -8,6 +8,7 @@ import { ongletImages } from "./onglet-images.js";
 import { annotateur } from "./annotateur.js";
 import { MOTS_CLES_MAX, analyserLecture, analyserMotsCles, dureeLisible, nettoyerMotsCles } from "./analyse.js";
 import { correspond, definitionLisible, importerFichiers, pageMedias } from "./page-medias.js";
+import { ageSauvegarde, pageSauvegardes, sauvegarder } from "./page-sauvegardes.js";
 import { fenetreExport, fenetreTelephone, surPartage } from "./publier.js";
 import { $, $$, api, dateCourte, envoyer, esc, fermerModale, marque, ouvrirModale, svgIcone, toast, vignette } from "./outils.js";
 
@@ -231,6 +232,20 @@ function ecouter() {
     if (e.type === "collection" && e.nom === "series") api("collections/series").then((l) => ((series = l), remplirLiens()), () => {});
     if (e.type === "collection" && (e.nom === "blocs" || e.nom === "groupes")) chargerFavoris().then(() => projet && !$("#onglet-legende").hidden && rendreLegende());
     if (e.type === "partage") return surPartage(e);
+    if (e.type === "import") {
+      if (e.auteur !== "humain") toast(`${nom(e.auteur)} : ${e.message}`, null, 8000);
+      chargerFavoris();
+      chargerModeles();
+      api("collections/series").then((l) => (series = l), () => {});
+      // Tout a changé : le projet ouvert n'est plus celui du disque, on ne l'enregistre pas
+      if (e.mode === "remplacer" && projet) {
+        projet = base = null;
+        clearTimeout(minuterieSauvegarde);
+        fermerModale();
+        toast("Les données du studio viennent d'être remplacées par celles d'une sauvegarde", null, 8000);
+        return accueil();
+      }
+    }
     if (e.type === "collection" && e.nom === "modeles" && projet) return chargerModeles().then(() => rechargerModeles?.());
     if (e.type === "groupes" && projet) chargerGroupes();
     if (e.type === "collection" && e.nom === "medias") rechargerMediatheque?.(), projet && chargerAbsentes();
@@ -293,11 +308,12 @@ let groupesStudio = []; // groupes de publications (GES-06) : les sous-dossiers 
 
 const trait = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const PAGES = {
-  accueil: { nom: "Accueil", icone: trait('<path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M10 20.5v-6h4v6"/>'), construire: construireTableau, rendre: rendreTableau },
+  accueil: { nom: "Accueil", icone: trait('<path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M10 20.5v-6h4v6"/>'), construire: construireTableau, rendre: () => (rendreTableau(), rendreRappel()) },
   projets: { nom: "Projets", icone: trait('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'), nb: () => listeAccueil.filter((p) => !p.archive).length, construire: construireProjets, rendre: () => (rendreGroupes(), rendreFiltres(), rendreResultats()) },
   idees: { nom: "Idées", icone: trait('<path d="M9 18h6M10 21h4"/><path d="M8.6 15.5a6.5 6.5 0 1 1 6.8 0V18H8.6z"/>'), nb: () => idees.length, construire: (el) => (el.innerHTML = `<div id="idees" class="page-idees"></div>`), rendre: rendreIdees },
   medias: { nom: "Médias", icone: trait('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>'), nb: () => nbMedias, construire: (el) => medias.construire(el), rendre: () => medias.charger() },
   modeles: { nom: "Modèles", icone: trait('<rect x="3.5" y="3.5" width="17" height="6" rx="1.5"/><rect x="3.5" y="13" width="7" height="7.5" rx="1.5"/><rect x="14" y="13" width="6.5" height="7.5" rx="1.5"/>'), nb: () => modeles.length, construire: construireModeles, rendre: rendreModeles },
+  sauvegardes: { nom: "Sauvegardes", icone: trait('<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M12 11.500v5.500M9.500 14.500L12 17l2.500-2.500"/>'), bas: true, construire: (el) => sauvegardes.construire(el), rendre: () => sauvegardes.charger() },
   corbeille: { nom: "Corbeille", icone: trait('<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'), nb: () => nbCorbeille, bas: true, construire: construireCorbeille, rendre: rendreCorbeille },
 };
 const CREATIONS = [
@@ -309,6 +325,7 @@ const CREATIONS = [
   ["serie", "calendrier", "Épisode de série", "Le numéro suivant d'un rendez-vous régulier."],
   ["modele", "valide", "Depuis mes modèles", "Repartir d'une diapo ou d'un carrousel enregistré."],
 ];
+const sauvegardes = pageSauvegardes();
 const medias = pageMedias({ choisirImage: (actuelle, fn) => choisirImage(actuelle, fn) });
 
 function rendreNav() {
@@ -402,7 +419,7 @@ $("#nav").addEventListener("keydown", (e) => {
 
 const champIdee = `<input id="idee-nouvelle" placeholder="Une idée de post, puis Entrée" maxlength="200" aria-label="Nouvelle idée">`;
 function construireTableau(el) {
-  el.innerHTML = `<div id="tableau"></div>
+  el.innerHTML = `<div id="rappel-sauvegarde"></div><div id="tableau"></div>
     <section class="bloc-accueil"><h2>Noter une idée</h2><div class="noter-idee">${champIdee}</div><div id="idees-lien"></div></section>`;
 }
 const quandPost = (d) => {
@@ -443,6 +460,21 @@ function rendreTableau() {
         .join("")}</div></section>
     ${afinir.length ? `<section class="bloc-accueil"><div class="bloc-tete"><h2>À terminer</h2>${afinir.length > 6 ? `<button class="btn lien" data-aller-vue="brouillons">Voir les brouillons</button>` : ""}</div><div class="lignes-posts">${afinir.slice(0, 6).map((p) => carteLigne(p, p.date ? dateCourte(p.date, { weekday: "short", day: "numeric", month: "short" }) : "Sans date")).join("")}</div></section>` : ""}`;
   $("#idees-lien").innerHTML = idees.length ? `<button class="btn lien" data-aller-vue="idees">Voir ${idees.length > 1 ? `vos ${idees.length} idées` : "votre idée"}</button>` : "";
+}
+
+// Rappel après 7 jours sans sauvegarde (GES-09)
+async function rendreRappel() {
+  const e = await api("sauvegardes").catch(() => null);
+  const el = $("#rappel-sauvegarde");
+  if (!el || !e) return;
+  el.innerHTML = e.rappel ? `<div class="med-avis"><span>${e.derniere ? `Dernière sauvegarde du studio : ${ageSauvegarde(e.jours)}.` : "Le studio n'a pas encore été sauvegardé."} L'historique et la corbeille ne sont que sur cet ordinateur.</span><button class="btn petit">Sauvegarder maintenant</button></div>` : "";
+  const b = $("button", el);
+  if (b) b.onclick = async () => {
+    b.disabled = true;
+    b.textContent = "Sauvegarde en cours…";
+    await sauvegarder().then(() => toast("Sauvegarde créée et téléchargée"), (err) => toast(err.message, null, 6000));
+    rendreRappel();
+  };
 }
 
 function allerVue(v) {

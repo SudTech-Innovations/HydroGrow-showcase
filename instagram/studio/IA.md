@@ -60,6 +60,7 @@ Outils disponibles :
 | `exporter_projet` | Export des PNG et de la légende, avec des JPG (`format: jpg`) et une archive (`zip`) au besoin. |
 | `envoyer_telephone` | Ouvre pour 30 minutes la page à récupérer sur le téléphone ; le QR code s'affiche dans le studio. Arrêt possible. |
 | `organiser_projet` | Dupliquer, archiver, sortir des archives, mettre à la corbeille. |
+| `sauvegardes` | Créer une archive de toutes les données, les lister, en comparer une au studio, la fusionner si la personne le demande (un projet publié n'est jamais remplacé). Tout remplacer et supprimer une sauvegarde restent réservés à la personne. |
 | `corbeille` | Lister et restaurer les projets supprimés (pour les photos, voir `mediatheque`). L'effacement définitif reste réservé à la personne, dans le studio. |
 | `modeles` | Diapos et carrousels enregistrés (« Mes modèles ») : lister, lire, enregistrer, créer un projet, insérer, renommer, supprimer. |
 | `grille_profil` | Grille du profil une fois les posts datés publiés, et couvertures voisines au même fond. |
@@ -150,6 +151,11 @@ Une requête qui modifierait un projet publié reçoit une erreur 423, et rien n
 | GET | `/api/medias/corbeille` | Photos supprimées. |
 | POST | `/api/medias/restaurer` | `{ id, auteur }` : la photo reprend sa place. |
 | DELETE | `/api/medias/corbeille/<id>` | Efface définitivement une photo supprimée. |
+| GET / POST | `/api/sauvegardes` | Liste et âge de la dernière (`rappel` après 7 jours) ; POST `{ exports, auteur }` en crée une. |
+| GET | `/api/sauvegardes/<nom>` | Télécharge l'archive. |
+| POST | `/api/sauvegardes/analyser` | `{ archive, auteur }` pour une sauvegarde du dossier, ou le ZIP en corps (`content-type: application/zip`). Vérifie l'archive et la compare au studio, sans rien changer. Le champ `archive` de la réponse sert à l'importer. |
+| POST | `/api/sauvegardes/importer` | `{ archive, mode: "fusionner", choix: { "<projet>": "garder" \| "archive" \| "deux" }, bibliotheque: "garder" \| "archive", auteur }`. L'état actuel est sauvegardé avant. Le mode `remplacer` est refusé aux IA (403). |
+| POST | `/api/sauvegardes/annuler` | `{ archive }` : oublie un ZIP envoyé et pas importé. |
 | GET | `/api/projets/<projet>/images-absentes` | Les images citées par le projet dont le fichier n'existe plus. |
 
 Les opérations sont décrites en tête de [`public/operations.js`](public/operations.js). En voici un exemple :

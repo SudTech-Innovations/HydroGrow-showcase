@@ -12,38 +12,47 @@ import { crc32 } from "node:zlib";
 // ---------- ZIP ----------
 // Sans compression : les PNG et les JPG le sont déjà. fichiers : [{ nom, donnees: Buffer | texte }]
 
-export function zip(fichiers, date = new Date()) {
+// Un fichier dans l'archive : ce qui précède ses données, et sa ligne dans l'index final
+export function entreeZip(nomFichier, d, position, date = new Date()) {
   const heure = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1);
   const jour = ((Math.max(1980, date.getFullYear()) - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+  const nom = Buffer.from(nomFichier, "utf8");
+  // Champs communs à l'en-tête du fichier et à l'index (0x0800 : noms en UTF-8)
+  const c = Buffer.alloc(26);
+  c.writeUInt16LE(20, 0);
+  c.writeUInt16LE(0x0800, 2);
+  c.writeUInt16LE(heure, 6);
+  c.writeUInt16LE(jour, 8);
+  c.writeUInt32LE(crc32(d), 10);
+  c.writeUInt32LE(d.length, 14);
+  c.writeUInt32LE(d.length, 18);
+  c.writeUInt16LE(nom.length, 22);
+  const fin = Buffer.alloc(14);
+  fin.writeUInt32LE(position, 10);
+  return { tete: Buffer.concat([Buffer.from("PK\x03\x04", "latin1"), c, nom]), index: Buffer.concat([Buffer.from("PK\x01\x02\x14\x00", "latin1"), c, fin, nom]) };
+}
+export function finZip(nombre, tailleIndex, position) {
+  const fin = Buffer.alloc(22);
+  fin.write("PK\x05\x06", 0, "latin1");
+  fin.writeUInt16LE(nombre, 8);
+  fin.writeUInt16LE(nombre, 10);
+  fin.writeUInt32LE(tailleIndex, 12);
+  fin.writeUInt32LE(position, 16);
+  return fin;
+}
+
+export function zip(fichiers, date = new Date()) {
   const corps = [], index = [];
   let position = 0;
   for (const f of fichiers) {
-    const nom = Buffer.from(f.nom, "utf8");
     const d = Buffer.isBuffer(f.donnees) ? f.donnees : Buffer.from(String(f.donnees), "utf8");
-    // Champs communs à l'en-tête du fichier et à l'index (0x0800 : noms en UTF-8)
-    const c = Buffer.alloc(26);
-    c.writeUInt16LE(20, 0);
-    c.writeUInt16LE(0x0800, 2);
-    c.writeUInt16LE(heure, 6);
-    c.writeUInt16LE(jour, 8);
-    c.writeUInt32LE(crc32(d), 10);
-    c.writeUInt32LE(d.length, 14);
-    c.writeUInt32LE(d.length, 18);
-    c.writeUInt16LE(nom.length, 22);
-    corps.push(Buffer.from("PK\x03\x04", "latin1"), c, nom, d);
-    const fin = Buffer.alloc(14);
-    fin.writeUInt32LE(position, 10);
-    index.push(Buffer.from("PK\x01\x02\x14\x00", "latin1"), c, fin, nom);
-    position += 30 + nom.length + d.length;
+    const e = entreeZip(f.nom, d, position, date);
+    corps.push(e.tete, d);
+    index.push(e.index);
+    position += e.tete.length + d.length;
   }
   const idx = Buffer.concat(index);
-  const fin = Buffer.alloc(22);
-  fin.write("PK\x05\x06", 0, "latin1");
-  fin.writeUInt16LE(fichiers.length, 8);
-  fin.writeUInt16LE(fichiers.length, 10);
-  fin.writeUInt32LE(idx.length, 12);
-  fin.writeUInt32LE(position, 16);
-  return Buffer.concat([...corps, idx, fin]);
+  return Buffer.concat([...corps, idx, finZip(fichiers.length, idx.length, position)]);
 }
 
 // ---------- Adresse de l'ordinateur sur le réseau local ----------

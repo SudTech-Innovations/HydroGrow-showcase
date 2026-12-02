@@ -27,13 +27,18 @@
 //   node instagram/studio/assistant.mjs chercher <mots> [tri]           recherche dans les projets
 //   node instagram/studio/assistant.mjs api <GET|POST|PUT|DELETE> <chemin> [fichier.json]
 //                                                           toute autre route (idées, séries, modèles, corbeille, téléphone… voir IA.md)
+//   node instagram/studio/assistant.mjs sauvegardes         sauvegardes de toutes les données et âge de la dernière (GES-09)
+//   node instagram/studio/assistant.mjs sauvegarder [exports]           crée une sauvegarde ; exports : avec les images exportées
+//   node instagram/studio/assistant.mjs sauvegarde-analyser <nom | fichier.zip>   vérifie et compare au studio, sans rien changer
+//   node instagram/studio/assistant.mjs sauvegarde-fusionner <archive> [fichier.json]   { "choix": { "<projet>": "garder" | "archive" | "deux" }, "bibliotheque" }
+//                                                           tout remplacer est réservé à la personne, dans le studio
 //   Un projet au statut « publie » est en lecture seule : le studio refuse toute modification par une IA (GES-08).
 //   node instagram/studio/assistant.mjs quitter             retire la pastille et arrête la veille
 //
 // Les textes passent par des fichiers JSON en UTF-8 : sous Windows, les accents tapés
 // directement dans le terminal peuvent être abîmés.
 import { spawn } from "node:child_process";
-import { readFileSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
+import { openAsBlob, readFileSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -229,6 +234,28 @@ const commandes = {
   async "media-renommer"([url, nom]) {
     await signaler("renomme une photo");
     afficher(await api("medias/renommer", { methode: "POST", corps: { url: adresse(url), nom, auteur: NOM } }));
+  },
+
+  async sauvegardes() {
+    afficher(await api("sauvegardes"));
+  },
+
+  async sauvegarder([exports]) {
+    await signaler("sauvegarde le studio");
+    afficher(await api("sauvegardes", { methode: "POST", corps: { exports: exports === "exports", auteur: NOM } }));
+  },
+
+  async "sauvegarde-analyser"([nom]) {
+    if (!existsSync(resolve(nom))) return afficher(await api("sauvegardes/analyser", { methode: "POST", corps: { archive: nom, auteur: NOM } }));
+    const r = await fetch(`${URL_STUDIO}/api/sauvegardes/analyser`, { method: "POST", headers: { "content-type": "application/zip", "x-auteur": encodeURIComponent(NOM) }, body: await openAsBlob(resolve(nom)) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erreur);
+    afficher(d);
+  },
+
+  async "sauvegarde-fusionner"([archive, fichier]) {
+    await signaler("fusionne une sauvegarde");
+    afficher(await api("sauvegardes/importer", { methode: "POST", corps: { ...(fichier ? lireJson(fichier) : {}), archive, mode: "fusionner", auteur: NOM } }));
   },
 
   async calendrier([debut, fin]) {

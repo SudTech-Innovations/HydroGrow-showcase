@@ -7,6 +7,7 @@
 //
 // Variables : STUDIO_URL (par défaut http://127.0.0.1:4400), STUDIO_IA_NOM (par défaut « Claude »).
 // Si le studio ne tourne pas, ce serveur le démarre lui-même.
+import { openAsBlob } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { basename, extname } from "node:path";
 import { createInterface } from "node:readline";
@@ -811,6 +812,47 @@ Ne remplacez, ne fusionnez et ne supprimez que si la personne le demande. L'effa
   },
 ];
 
+OUTILS.push({
+  name: "sauvegardes",
+  description: `Sauvegardes de toutes les données du studio : projets, groupes, photos, idées, séries, modèles, favoris, historique et corbeille dans un seul ZIP (dossier instagram/sauvegardes). Actions :
+- lister : sauvegardes du dossier et âge de la dernière (rappel : true au-delà de 7 jours : signalez-le, sans insister).
+- creer (exports : avec les images exportées) : la personne la télécharge depuis la page Sauvegardes.
+- analyser (archive : nom donné par lister, ou fichier : chemin complet d'un ZIP) : vérifie l'archive et la compare au studio, sans rien changer. etat des projets : nouveau, identique, different, supprime (dans la corbeille d'ici).
+- fusionner (archive, choix, bibliotheque), SEULEMENT si la personne le demande : ajoute ce qui manque. Analysez d'abord et demandez-lui quoi garder pour chaque projet different ou supprime. Sans choix, celui d'ici reste. L'état actuel est sauvegardé avant. Un projet publié ici n'est jamais remplacé.
+Tout remplacer et supprimer une sauvegarde sont réservés à la personne, dans le studio. N'ouvrez pas et ne modifiez pas les archives vous-même.`,
+  inputSchema: {
+    type: "object",
+    properties: {
+      action: { type: "string", enum: ["lister", "creer", "analyser", "fusionner"] },
+      exports: { type: "boolean", description: "creer" },
+      archive: { type: "string", description: "analyser, fusionner : nom donné par lister ou par analyser" },
+      fichier: { type: "string", description: "analyser : chemin complet d'un ZIP sur cet ordinateur" },
+      choix: { type: "object", additionalProperties: { type: "string", enum: ["garder", "archive", "deux"] }, description: "fusionner : { <projet>: garder (celui d'ici) | archive (celui de la sauvegarde) | deux }" },
+      bibliotheque: { type: "string", enum: ["garder", "archive"], description: "fusionner : idées, séries, modèles et favoris modifiés des deux côtés (défaut : garder)" },
+    },
+    required: ["action"],
+  },
+  async run({ action, exports = false, archive, fichier, choix, bibliotheque }) {
+    if (action === "lister") return texte(await api("sauvegardes"));
+    if (action === "creer") {
+      await signaler("sauvegarde le studio", null, null);
+      return texte(await api("sauvegardes", { methode: "POST", corps: { exports, auteur: NOM } }));
+    }
+    if (action === "analyser") {
+      if (!fichier) return texte(await api("sauvegardes/analyser", { methode: "POST", corps: { archive, auteur: NOM } }));
+      const r = await fetch(`${URL_STUDIO}/api/sauvegardes/analyser`, { method: "POST", headers: { "content-type": "application/zip", "x-auteur": encodeURIComponent(NOM) }, body: await openAsBlob(fichier) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.erreur);
+      return texte(d);
+    }
+    if (action === "fusionner") {
+      await signaler("fusionne une sauvegarde", null, null);
+      return texte(await api("sauvegardes/importer", { methode: "POST", corps: { archive, mode: "fusionner", choix, bibliotheque, auteur: NOM } }));
+    }
+    throw new Error(`Action « ${action} » inconnue.`);
+  },
+});
+
 const CHARTE = `Charte HydroGrow (résumé) :
 - Ton : expert, calme, rassurant. On explique simplement, on ne dramatise jamais. Pas de capitales pour crier, pas de « !! », pas de grandes promesses (« révolutionnaire », « incroyable »). Mots justes : cultiver, pousser, récolter, local, frais, simple.
 - Le vert pousse est rare (~7 %) : un seul *accent* court par titre au plus.
@@ -826,6 +868,7 @@ RÈGLE ABSOLUE : un projet au statut « publie » est en lecture seule. Ne le mo
 Travaillez à côté d'elle, pas à sa place : ne touchez pas au champ qu'elle est en train d'éditer, proposez par envoyer_message quand un changement est discutable, et n'exportez que si elle le demande.
 Si etat_studio signale des demandesEnAttente (accroches, relecture, image), traitez-les : proposer_accroches pour les accroches ; images_ia (contexte puis proposer) pour un prompt d'image ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
 Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags), organiser_projet (dupliquer, archiver, mettre à la corbeille) et corbeille, modeles (diapos et carrousels enregistrés par la personne), grille_profil (alternance des fonds sur le profil).
+Sauvegardes : sauvegardes crée, liste, compare et fusionne des archives de toutes les données ; ne fusionnez que si la personne le demande.
 Sortie : exporter_projet (PNG, JPG, ZIP) et envoyer_telephone (QR code), seulement si la personne le demande.
 Édition : ajuster_texte corrige un débordement en réduisant un peu le texte (85 % au plus bas) ; mediatheque trouve une photo (étiquettes, déjà utilisées, basse résolution), l'importe, la renomme sans casser les projets, la remplace partout ou fusionne les doublons ; annoter_photo pose des pastilles numérotées et des loupes sur une photo technique ; versions revient à un état antérieur du projet, seulement si la personne le demande.
 Qualité : densite_lecture estime le temps de lecture de chaque diapo ; mots_cles vérifie les termes de recherche au début de la légende et sur la couverture.
@@ -843,7 +886,7 @@ async function traiter(m) {
     return repondre(id, {
       protocolVersion: params?.protocolVersion ?? "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.8.0" },
+      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.9.0" },
       instructions: INSTRUCTIONS,
     });
   }

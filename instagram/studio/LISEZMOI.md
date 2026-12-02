@@ -31,7 +31,7 @@ Le bouton vert « Créer », en haut de la barre latérale, réunit tous les poi
 
 ## Les pages du studio
 
-La barre latérale mène à six pages : Accueil, Projets, Idées, Médias, Modèles et Corbeille. Elle disparaît dans l'éditeur, qui vous ramène ensuite à la page d'où vous venez.
+La barre latérale mène à sept pages : Accueil, Projets, Idées, Médias, Modèles, Sauvegardes et Corbeille. Elle disparaît dans l'éditeur, qui vous ramène ensuite à la page d'où vous venez.
 
 ### Accueil
 
@@ -66,6 +66,18 @@ Les images du site s'utilisent et s'étiquettent, mais ne se renomment pas et ne
 ### Modèles
 
 Les diapos et carrousels que vous avez enregistrés. Cliquez un modèle pour en faire un nouveau projet.
+
+### Sauvegardes
+
+Une sauvegarde est un fichier ZIP qui contient tout : projets et groupes, photos (y compris celles du site que vos projets utilisent), idées, séries, modèles, favoris, réglages, historique des révisions et corbeille. Les images exportées sont en option.
+
+- **Sauvegarder et télécharger** : le navigateur télécharge l'archive, à ranger ailleurs que sur cet ordinateur. Une copie reste dans `instagram/sauvegardes` (les 5 plus récentes). L'accueil vous le rappelle après 7 jours sans sauvegarde.
+- **Importer** : choisissez ou déposez une archive. Le studio vérifie qu'elle est complète et la compare à vos données ; rien ne change avant votre confirmation.
+- **Fusionner** ajoute ce qui manque et ne supprime rien. Pour chaque projet différent des deux côtés, vous choisissez : garder celui d'ici, prendre celui de la sauvegarde, ou garder les deux. Une photo déjà présente n'est pas copiée, même si elle a changé de nom.
+- **Tout remplacer** remet le studio exactement dans l'état de la sauvegarde, projets publiés compris.
+- **Revenir en arrière** : avant chaque import, l'état actuel est sauvegardé (« avant import », les 3 dernières). Restaurez cette archive avec « Tout remplacer ».
+
+Pour changer d'ordinateur : copiez le dépôt, lancez le studio, puis importez votre sauvegarde. Une archive est limitée à 4 Go.
 
 ### Corbeille
 
@@ -124,6 +136,7 @@ Tout `instagram/exports/` est local et exclu de git : le studio le refait à la 
 | `instagram/medias/` | Les photos importées. Renommez-les dans la page « Médias », pas dans l'explorateur : les projets ne suivraient pas. |
 | `instagram/bibliotheque/` | Banque d'idées, séries, blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`), mes modèles (`modeles.json`). |
 | `instagram/historique/<projet>/` | Les versions successives de chaque projet. Ce dossier est local : il est exclu de git. |
+| `instagram/sauvegardes/` | Les archives de toutes les données. Ce dossier est local : il est exclu de git. |
 | `instagram/corbeille/` | Les projets et les photos (`medias/`) supprimés depuis moins de 30 jours. Ce dossier est local : il est exclu de git. |
 
 ## Export sans ouvrir le studio

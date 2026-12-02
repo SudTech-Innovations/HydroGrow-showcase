@@ -24,6 +24,7 @@ import { champsDecor, contextePrompt, positionConseillee } from "./public/images
 import { analyserLecture, analyserMotsCles, nettoyerMotsCles } from "./public/analyse.js";
 import { nomAutomatique, nomConseille, nomFichier } from "./public/medias.js";
 import { REPERES_MAX, nettoyerReperes, numeros } from "./public/reperes.js";
+import { creerSauvegardes } from "./sauvegarde.mjs";
 import { arreterPartage, partageDe, partager, zip } from "./transfert.mjs";
 
 const ici = dirname(fileURLToPath(import.meta.url));
@@ -39,8 +40,9 @@ export const DOSSIERS = {
   bibliotheque: resolve(ici, "../bibliotheque"), // idées, séries, blocs et groupes de hashtags favoris, réglages
   historique: resolve(ici, "../historique"), // versions successives des projets (EDI-05), hors git
   corbeille: resolve(ici, "../corbeille"), // projets et médias supprimés, récupérables 30 jours (GES-03, GES-07), hors git
+  sauvegardes: resolve(ici, "../sauvegardes"), // archives de toutes les données (GES-09), hors git
 };
-for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports, DOSSIERS.bibliotheque, DOSSIERS.historique, DOSSIERS.corbeille]) mkdirSync(d, { recursive: true });
+for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports, DOSSIERS.bibliotheque, DOSSIERS.historique, DOSSIERS.corbeille, DOSSIERS.sauvegardes]) mkdirSync(d, { recursive: true });
 
 export const PORT = Number(process.env.PORT ?? 4400);
 let portActif = PORT;
@@ -1495,6 +1497,46 @@ export function legendeMarkdown(p) {
   return `# ${p.titre}\n\n${p.date ? `Publication prévue : ${p.date}\n\n` : ""}${sondages ? `## Stickers Sondage à ajouter dans Instagram\n\n${sondages}\n\n` : ""}Fichiers : ${p.diapos.length > 1 ? `\`1.png\` à \`${p.diapos.length}.png\`, dans l'ordre (carrousel)` : "`1.png`"}\n\n## Légende\n\n\`\`\`\n${(p.legende?.texte ?? "").trim()}${tags ? `\n\n${tags}` : ""}\n\`\`\`\n${alts ? `\n## Textes alternatifs\n\n${alts}\n` : ""}`;
 }
 
+// ---------- Sauvegardes (GES-09) ----------
+// Pendant une sauvegarde ou un import, les écritures attendent : l'archive correspond à un seul
+// moment. Toutes les modifications passent par l'API, c'est donc là qu'elles sont retenues.
+
+let porte = null, ecritures = 0, remplacements = 0;
+export async function exclusif(fn) {
+  while (porte) await porte;
+  let ouvrir;
+  porte = new Promise((r) => (ouvrir = r));
+  try {
+    while (ecritures) await new Promise((r) => setTimeout(r, 20));
+    return await fn();
+  } finally {
+    porte = null;
+    ouvrir();
+  }
+}
+async function ecriture(fn) {
+  const avant = remplacements;
+  while (porte) await porte;
+  if (avant !== remplacements) throw refus("Les données du studio viennent d'être remplacées : ce changement n'a pas été appliqué.", 409);
+  ecritures++;
+  try { return await fn(); } finally { ecritures--; }
+}
+
+// Tous les fichiers ont changé : rien de ce qui est en mémoire n'est encore vrai
+async function oublierTout() {
+  remplacements++;
+  for (const slug of emplacements.keys()) arreterPartage(slug);
+  for (const m of [renommages, cacheDimensions, cacheEmpreintes, derniersEcrits]) m.clear();
+  for (const [slug, groupe] of indexer()) derniersEcrits.set(slug, await readFile(fichierProjet(slug, groupe), "utf8").catch(() => ""));
+}
+
+export const sauvegardes = creerSauvegardes({
+  DOSSIERS, SLUG, ID_VERSION, IMAGES, RESERVES, COLLECTIONS, REGLAGES,
+  refus, exclusif, diffuser, ecrire, indexer, groupeDe, fichierProjet, refuserSiPublie, protege, slugsCorbeille, nomsCorbeille,
+  parPoids, empreinte, cheminBrut, imageExiste, lireEtiquettes, ecrireEtiquettes, lireCollection, modifierCollection, oublierTout,
+  oublierRenommage: (url) => renommages.delete(url),
+});
+
 // Description des modèles pour une IA (champs, types, options, valeurs par défaut)
 export function catalogue() {
   return {
@@ -1764,6 +1806,23 @@ async function api(req, res, url) {
 
   if (route === "images" && m === "GET") return json(res, 200, await images());
 
+  if (route === "sauvegardes") {
+    const recue = param === "analyser" && /zip|octet-stream/.test(req.headers["content-type"] ?? ""); // l'archive elle-même, sinon son nom en JSON
+    const c = m === "POST" && !recue ? await corpsJson(req) : {};
+    const meta = { auteur: c.auteur ?? decodeURIComponent(String(req.headers["x-auteur"] ?? "inconnu")) };
+    if (!param && m === "GET") return json(res, 200, await sauvegardes.lister());
+    if (!param && m === "POST") return json(res, 201, await sauvegardes.creer({ exports: c.exports === true }, meta));
+    if (param === "analyser" && m === "POST") return json(res, 200, await sauvegardes.analyser(recue ? await sauvegardes.recevoir(req) : c.archive, meta));
+    if (param === "importer" && m === "POST") return json(res, 200, await sauvegardes.importer(c, meta));
+    if (param === "annuler" && m === "POST") return json(res, 200, await sauvegardes.oublier(c.archive));
+    if (param && m === "DELETE") return json(res, 200, await sauvegardes.supprimer(param, meta));
+    if (param && m === "GET") {
+      const { flux, taille } = await sauvegardes.telecharger(param);
+      res.writeHead(200, { "content-type": "application/zip", "content-length": taille, "cache-control": "no-store", "content-disposition": `attachment; filename="${param}"` });
+      return flux.on("error", () => res.destroy()).pipe(res);
+    }
+  }
+
   if (route === "medias" && !param && m === "GET") return json(res, 200, await mediatheque(Object.fromEntries(url.searchParams)));
   if (route === "medias" && param === "etiquettes" && m === "PUT") {
     const c = await corpsJson(req);
@@ -1815,7 +1874,16 @@ export function demarrer(port = PORT) {
     // Le studio ne répond qu'à cet ordinateur, y compris si un site détourne son nom de domaine vers 127.0.0.1
     if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(req.headers.host ?? "")) return res.writeHead(403, { "content-type": "text/plain; charset=utf-8" }).end("Le studio n'est accessible que depuis cet ordinateur.");
     try {
-      if (url.pathname.startsWith("/api/")) return await api(req, res, url);
+      if (url.pathname.startsWith("/api/")) {
+        const route = url.pathname.split("/")[2];
+        if (req.method === "GET" || ["evenements", "presence"].includes(route)) return await api(req, res, url);
+        // Les sauvegardes se réservent elles-mêmes l'accès ; un autre site ouvert dans le navigateur ne peut pas en lancer
+        if (route === "sauvegardes") {
+          if (req.headers.origin && !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(req.headers.origin)) return json(res, 403, { erreur: "Demande refusée : elle ne vient pas du studio." });
+          return await api(req, res, url);
+        }
+        return await ecriture(() => api(req, res, url));
+      }
       if (url.pathname.startsWith("/images/")) {
         const rel = url.pathname.slice(8);
         const photo = dans(DOSSIERS.images, rel);
@@ -1842,6 +1910,7 @@ export function demarrer(port = PORT) {
   surveillerFichiers();
   corbeille().catch(() => {}); // efface les projets et photos supprimés depuis plus de 30 jours
   corbeilleMedias().catch(() => {});
+  sauvegardes.menage().catch(() => {}); // restes d'un import interrompu
   return new Promise((ok, ko) => {
     serveur.once("error", ko);
     serveur.listen(port, "127.0.0.1", () => ok(serveur));

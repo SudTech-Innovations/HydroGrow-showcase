@@ -679,6 +679,45 @@ button.puce-cal { border-width: 0 0 0 3px; border-style: solid; text-align: left
 #corbeille h2 { font-size: 20px; margin: 22px 0 10px; }
 #corbeille .version { background: var(--panneau); }
 
+/* Sauvegardes (GES-09) */
+#rappel-sauvegarde:not(:empty) { margin-bottom: 24px; }
+#page[data-page=sauvegardes] h2 { font-size: 20px; margin: 32px 0 6px; }
+#page[data-page=sauvegardes] .version { background: var(--panneau); padding: 12px 14px; flex-wrap: wrap; }
+#page[data-page=sauvegardes] .version-infos { flex: 1 1 240px; }
+#page[data-page=sauvegardes] .version-actions { flex: 0 1 auto; flex-wrap: wrap; }
+#page[data-page=sauvegardes] .doux { color: var(--doux); font-size: 13px; margin: 0 0 12px; }
+.sauv-creer { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: var(--panneau); border-radius: 20px; padding: 18px 20px; }
+.sauv-creer p { margin: 0; }
+.sauv-creer > div { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.sauv-attention { color: var(--ambre); font-style: normal; }
+.sauv-depot { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; cursor: pointer; }
+.sauv-depot[hidden] { display: none; }
+.sauv-depot b { color: var(--brume); }
+.sauv-depot:hover { border-color: var(--vert); }
+.sauv-depot:focus-visible { outline: 2px solid var(--vert); outline-offset: 2px; }
+.sauv-import { background: var(--panneau); border-radius: 20px; padding: 20px; margin-top: 16px; }
+#page .sauv-import h2 { margin: 0 0 4px; }
+.sauv-import h3 { font-size: 16px; margin: 20px 0 10px; }
+.sauv-contenu { border-collapse: collapse; font-size: 13px; margin-bottom: 18px; }
+.sauv-contenu th, .sauv-contenu td { padding: 5px 24px 5px 0; text-align: left; border-bottom: 1px solid var(--trait); font-weight: 400; }
+.sauv-contenu thead th { color: var(--doux); }
+.sauv-contenu td { font-variant-numeric: tabular-nums; }
+.sauv-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; margin-bottom: 14px; }
+.sauv-choix { display: flex; align-items: flex-start; gap: 10px; border: 1.5px solid var(--trait); border-radius: 14px; padding: 10px 12px; cursor: pointer; }
+.sauv-choix:hover { border-color: var(--pixel); }
+.sauv-choix:has(input:checked) { border-color: var(--vert); }
+#page .sauv-choix input { accent-color: var(--vert); width: 16px; height: 16px; margin: 3px 0 0; padding: 0; flex: none; }
+.sauv-choix b, .sauv-choix small { display: block; }
+.sauv-choix b { font-weight: 600; }
+.sauv-choix small { color: var(--doux); line-height: 1.4; }
+.sauv-conflit { min-width: 0; border: 0; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.sauv-conflit legend { font-weight: 600; padding: 0 0 8px; }
+.sauv-tous { display: flex; gap: 8px; margin-bottom: 14px; }
+.sauv-resume { margin: 0 0 14px; padding-left: 20px; }
+.sauv-avis { background: rgba(255,122,107,.12); color: var(--alerte); border-radius: 14px; padding: 10px 14px; margin: 0 0 14px; }
+.sauv-actions { display: flex; gap: 8px; }
+.sauv-type { font-style: normal; font-weight: 500; font-size: 11px; color: var(--ambre); border: 1px solid currentColor; border-radius: 99px; padding: 1px 8px; margin-left: 6px; }
+
 @media (max-width: 1100px) {
   .hors-editeur .barre { padding: 12px 24px 0; }
   .med-corps { grid-template-columns: minmax(0, 1fr); }

@@ -4,3 +4,5 @@ historique/
 corbeille/
 # Images et légendes exportées : le studio les refait à la demande (PUB-02)
 exports/
+# Archives de toutes les données (GES-09) : à garder ailleurs que sur ce poste
+sauvegardes/
