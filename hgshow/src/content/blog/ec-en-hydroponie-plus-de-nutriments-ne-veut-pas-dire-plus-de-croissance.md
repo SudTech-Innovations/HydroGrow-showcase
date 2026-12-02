@@ -33,7 +33,7 @@ Ce sont des points de départ. Adoptez la plage propre à votre culture, datez c
 
 ## Ce que l'EC mesure, et ce qu'elle ne dit pas
 
-L'EC s'exprime en mS/cm (millisiemens par centimètre) ou en dS/m (décisiemens par mètre), [deux unités équivalentes](https://extension.psu.edu/a-water-quality-toolkit-for-greenhouse-and-nursery-production). Certains appareils affichent des µS/cm : 1 000 µS/cm valent 1 mS/cm. D'autres convertissent la mesure en ppm (parties par million) de sels dissous. Pour comparer vos relevés, gardez toujours la même unité.
+L'EC s'exprime en mS/cm (millisiemens par centimètre) ou en dS/m (décisiemens par mètre), [deux unités équivalentes](https://extension.psu.edu/a-water-quality-toolkit-for-greenhouse-and-nursery-production). Certains appareils affichent des µS/cm : 1 000 µS/cm valent 1 mS/cm. D'autres convertissent la mesure en ppm (parties par million) de sels dissous. Pour comparer vos relevés, gardez toujours la même unité. L'EC dépend aussi du produit : voici comment [choisir ses engrais](/blog/engrais-en-hydroponie/).
 
 L'EC donne un total. Elle ne dit ni quel élément manque, ni si les proportions entre éléments sont correctes, et [les différents sels n'y contribuent pas de la même façon](https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf). Deux solutions de même EC peuvent donc nourrir les plantes très différemment. Un excès d'un élément peut aussi en bloquer un autre : Penn State donne l'exemple de la tomate, où une dose de potassium dix fois trop forte peut provoquer une carence en azote, même si l'azote est apporté.
 

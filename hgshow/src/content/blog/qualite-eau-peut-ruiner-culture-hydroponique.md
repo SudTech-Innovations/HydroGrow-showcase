@@ -62,7 +62,7 @@ Chlore et chloramine (du chlore associé à de l'ammoniac) ne se comportent pas 
 ## Préparer le prélèvement et lire le résultat
 
 - Demandez au laboratoire son protocole : flacon, volume et délai d'envoi.
-- Prélevez l'eau telle qu'elle arrive à la culture, avant tout ajout d'engrais.
+- Prélevez l'eau telle qu'elle arrive à la culture, avant tout ajout d'engrais (voir comment [choisir ses engrais](/blog/engrais-en-hydroponie/)).
 - Notez la date, la source et la météo récente.
 - Comparez chaque nouveau rapport au précédent.
 - Entre deux analyses, relevez le pH et l'EC avec des appareils étalonnés.

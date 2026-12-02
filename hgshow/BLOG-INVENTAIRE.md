@@ -1,6 +1,6 @@
 # Inventaire des articles de blog HydroGrow
 
-À consulter avant de créer ou de modifier un article, pour choisir son mot-clé et placer les liens internes (maillage). Pour le ton, la structure et la validation, voir les [consignes de rédaction](BLOG-CONSIGNES.md). État au 1er décembre 2026.
+À consulter avant de créer ou de modifier un article, pour choisir son mot-clé et placer les liens internes (maillage). Pour le ton, la structure et la validation, voir les [consignes de rédaction](BLOG-CONSIGNES.md). État au 2 décembre 2026.
 
 ## Avant de publier
 
@@ -43,7 +43,7 @@ Le bloc « À lire aussi » en bas de chaque article est automatique (mots-clés
 | A13 | [intelligence artificielle en hydroponie](src/content/blog/comprendre-architecture-ia-nexus.md) | Technologie | 5 | 0 |
 | A14 | [vision par ordinateur en hydroponie](src/content/blog/la-vision-par-ordinateur-au-service-des-plantes.md) | Technologie | 2 | 1 |
 | A15 | [algues en hydroponie](src/content/blog/algues-en-hydroponie.md) | Prévention | 3 | 7 |
-| A16 | [engrais en hydroponie](src/content/blog/engrais-en-hydroponie.md) | Eau et nutriments | 0 | 6 |
+| A16 | [engrais hydroponie](src/content/blog/engrais-en-hydroponie.md) | Eau et nutriments | 2 | 18 |
 
 ## Variantes du chapitre HydroGrow
 
@@ -109,7 +109,7 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 - **Faire un lien ici quand :** on mentionne l'EC ou le dosage des engrais
 - **Textes de lien :** EC en hydroponie ; EC (concentration en nutriments)
 - **Variante HydroGrow :** Questions du lecteur
-- **Pointe vers :** A03, A06, A02 ; pages : `/pricing/`, `/contact/`
+- **Pointe vers :** A03, A06, A02, A16 ; pages : `/pricing/`, `/contact/`
 - **Reçoit de :** A01, A02, A03, A06, A10, A12, A13, A14, A16
 - **Sources :** [tableau des cultures hydroponiques d'Oklahoma State University](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [University of Kentucky indique ainsi, pour la plupart des plantes en serre](https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf) ; [deux unités équivalentes](https://extension.psu.edu/a-water-quality-toolkit-for-greenhouse-and-nursery-production) ; [les différents sels n'y contribuent pas de la même façon](https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf) ; [faire flétrir les plantes alors qu'elles sont arrosées (Penn State)](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) ; [décrite par Oklahoma State University](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [Purdue relie cette valeur à la concentration en azote](https://www.extension.purdue.edu/extmedia/HO/HO-286-w.pdf) ; [L'eau claire a sa propre EC, qui ne compte pas comme fertilisation (University of New Hampshire)](https://extension.unh.edu/resource/calculators-monitoring-and-adjusting-water-soluble-fertilizer) ; [ajuster la recette à ce que l'eau apporte déjà (Penn State)](https://extension.psu.edu/hydroponics-systems-nutrient-solution-programs-and-recipes)
 
@@ -135,7 +135,7 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 - **Faire un lien ici quand :** on parle de l'eau de départ ou de la recette nutritive
 - **Textes de lien :** qualité de l'eau en hydroponie ; analyse de l'eau
 - **Variante HydroGrow :** Avant / avec
-- **Pointe vers :** A03, A04, A07, A08 ; pages : `/pricing/`, `/contact/`
+- **Pointe vers :** A03, A04, A07, A08, A16 ; pages : `/pricing/`, `/contact/`
 - **Reçoit de :** A01, A03, A04, A07, A08, A15, A16
 - **Sources :** [Penn State conseille une analyse complète dans un laboratoire accrédité](https://extension.psu.edu/a-water-quality-toolkit-for-greenhouse-and-nursery-production) ; [Oregon State University liste les éléments à faire analyser dans une eau d'irrigation](https://extension.oregonstate.edu/sites/extd8/files/catalog/auto/EM9522.pdf) ; [gêne l'absorption du potassium, du calcium et du magnésium](https://extension.psu.edu/hydroponics-systems-and-principles-of-plant-nutrition-essential-nutrients-function-deficiency-and-excess) ; [Oklahoma State University publie des valeurs acceptables dans l'eau de départ](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [Oklahoma State University prévoit de remplir le bac avec de l'eau du robinet ou filtrée](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics) ; [questions-réponses de l'agence américaine de l'environnement (EPA)](https://www.mawc.org/sites/default/files/chloramine_general_facts.pdf) ; [surveiller l'eau et, si nécessaire, la traiter](https://doi.org/10.3390/ijerph120707457) ; [Solution neuve tous les 7 à 10 jours (Purdue)](https://www.extension.purdue.edu/extmedia/HO/HO-286-w.pdf) ; [Rarement en cours de culture (University of Minnesota)](https://extension.umn.edu/how/small-scale-hydroponics) ; [Toutes les trois cultures au plus tard](https://www.ctahr.hawaii.edu/Hawaii/downloads/Three_Non-circulating_Hydroponic_Methods_for_Growing_lettuce.pdf)
 
@@ -256,18 +256,18 @@ Pour un nouvel article, prendre la variante la moins utilisée ([règle de choix
 - **Reçoit de :** A07, A08, A09
 - **Sources :** [UConn rappelle que les algues ont besoin d'eau, de lumière et d'éléments minéraux pour pousser](https://ipm.cahnr.uconn.edu/managing-algae-in-the-greenhouse/) ; [Oklahoma State University note qu'une eau peu profonde et stagnante, riche en nutriments, favorise leur croissance](https://extension.okstate.edu/fact-sheets/algae-control-for-greenhouse-production) ; [UConn signale que des algues abondantes sur les allées présentent un risque de chute pour les personnes qui y travaillent](https://ipm.cahnr.uconn.edu/managing-algae-in-the-greenhouse/) ; [Oklahoma State University conseille de couvrir les bacs hydroponiques d'un couvercle ou d'un plastique noir](https://extension.okstate.edu/fact-sheets/algae-control-for-greenhouse-production) ; [L'University of Minnesota cite des désinfectants à base de peroxyde d'hydrogène et d'acide peracétique](https://extension.umn.edu/how/small-scale-hydroponics) ; [en eau profonde, sur laitue (Lau et Mattson, 2021)](https://doi.org/10.3390/horticulturae7050106) ; [en table à marées, sur laitue et basilic (Hendrickson et al., 2022)](https://doi.org/10.3390/horticulturae8070569)
 
-### A16. Engrais en hydroponie : bien les choisir
+### A16. Engrais hydroponie : quel engrais choisir et doser
 
-- **Adresse :** `/blog/engrais-en-hydroponie/` (brouillon)
-- **Description :** Engrais en hydroponie : format, étiquette, stade de culture, produits organiques et stockage. Les repères pour choisir et ajuster vos apports.
-- **Mot-clé principal :** engrais en hydroponie
-- **Mots-clés secondaires :** choisir ses engrais, NPK, solution mère, calcium et magnésium, engrais organique, stades de culture, stockage
-- **Faire un lien ici quand :** on parle de choisir, comparer, préparer ou stocker des engrais
+- **Adresse :** `/blog/engrais-en-hydroponie/`
+- **Description :** Engrais pour hydroponie : tableaux minéral, organique, liquide ou poudre, dosage à partir de l'EC et critères de choix, sans marque ni jargon.
+- **Mot-clé principal :** engrais hydroponie (variantes : engrais pour hydroponie, engrais pour l'hydroponie)
+- **Mots-clés secondaires :** dosage engrais hydroponie, engrais liquide hydroponie, engrais liquide pour hydroponie, engrais minéral, engrais bio, engrais organique, engrais naturel hydroponie, choisir ses engrais, NPK, solution mère, calcium et magnésium, stockage
+- **Faire un lien ici quand :** on parle de choisir, comparer, doser, préparer ou stocker des engrais
 - **Textes de lien :** engrais en hydroponie ; choisir ses engrais
 - **Variante HydroGrow :** Duo
-- **Pointe vers :** A06, A04, A03 ; pages : `/pricing/`, `/contact/`
-- **Reçoit de :** aucun pour l'instant. **À la publication**, ajouter un lien depuis A04 (fin du premier paragraphe sous « Ce que l'EC mesure ») et A06 (fin de la section sur le prélèvement) : la construction refuse les liens vers un brouillon.
-- **Sources :** [une fiche d'Ohio State University sur la tomate sous serre](https://cfaes.osu.edu/fact-sheet/hydroponic-nutrient-solution-optimized-greenhouse-tomato-production) ; [Penn State Extension sur le calcium et le magnésium](https://extension.psu.edu/hydroponics-systems-nutrient-solution-programs-and-recipes) ; [lecture d'une étiquette (Clemson)](https://hgic.clemson.edu/factsheet/reading-a-fertilizer-label/) ; [essai sur laitue (Chowdhury et al., 2024)](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2024.1401089/full) ; [essai sur laitue en NFT (Hooks et al., 2022)](https://www.maxapress.com/article/doi/10.48130/TIH-2022-0001) ; [stockage des engrais (UF/IFAS)](https://edis.ifas.ufl.edu/publication/AG494/pdf)
+- **Pointe vers :** A04 (deux fois), A03, A06 ; pages : `/pricing/`, `/features/`, `/contact/`
+- **Reçoit de :** A04 (fin du premier paragraphe sous « Ce que l'EC mesure »), A06 (section sur le prélèvement)
+- **Sources :** [une fiche d'Ohio State University sur la tomate sous serre](https://cfaes.osu.edu/fact-sheet/hydroponic-nutrient-solution-optimized-greenhouse-tomato-production) ; [University of Hawaii (Kratky, VC-7) : azote ammoniacal, rapport nitrate/ammonium, solutions mères](https://www3.ctahr.hawaii.edu/oc/freepubs/pdf/vc-7.pdf) ; [Penn State Extension : engrais complet, qualité serre, concentrations des solutions mères](https://extension.psu.edu/hydroponics-systems-nutrient-solution-programs-and-recipes) ; [lecture d'une étiquette (Clemson)](https://hgic.clemson.edu/factsheet/reading-a-fertilizer-label/) ; [University of New Hampshire, « Hydroponics at Home » (2023) : liquide ou sec, un ou deux flacons, organique](https://extension.unh.edu/resource/hydroponics-home) ; [UF/IFAS : engrais minéraux et organiques, stockage](https://edis.ifas.ufl.edu/publication/AG494/pdf) ; [Cornell (Mattson et Peters) : cuves séparées, azote de la laitue](https://hort.cornell.edu/greenhouse/crops/factsheets/hydroponic-recipes.pdf) ; [laitue (Chowdhury et al., 2024)](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2024.1401089/full) ; [laitue en NFT (Alkaabi et al., 2025)](https://pure.psu.edu/en/publications/vertical-hydroponic-lettuce-impact-of-organic-nutrients-on-antiox/) ; [laitue en substrat (Son et al., 2026)](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1785126/full) ; [laitue en NFT (Hooks et al., 2022)](https://www.maxapress.com/article/doi/10.48130/TIH-2022-0001) ; [règlement (UE) 2018/848, annexe II, partie I (texte lu sur legislation.gov.uk)](https://www.legislation.gov.uk/eur/2018/848/data.html)
 
 ## Pages du site à cibler
 
