@@ -25,6 +25,12 @@ Répondez ensuite **en deux ou trois lignes** : l'adresse du studio (à ouvrir d
 
 Si la personne lance elle-même le studio alors qu'il tourne déjà, dites-lui qu'il est déjà ouvert sur http://localhost:4400 (un second lancement échoue, port occupé).
 
+## Règle absolue : un projet publié est en lecture seule
+
+Ne modifiez **jamais** un projet dont le statut est `publie` (`"statut": "publie"`), même si la personne le demande : ni contenu, ni légende, ni statut, ni date, ni groupe, ni archivage, ni suppression, ni restauration de version, ni photo qu'il utilise. Le studio refuse ces changements. Ne contournez pas ce refus : pas d'édition directe du fichier dans `instagram/projets`, pas d'appel à l'API avec l'auteur `humain`.
+
+Vous pouvez le lire, en voir l'aperçu, le vérifier, l'exporter si elle le demande, le dupliquer ou le décliner. Si elle veut le changer, dites-lui qu'elle peut le faire elle-même dans le studio, ou y changer d'abord son statut. Ne passez un projet en `publie` que si elle le demande.
+
 ## 2. Pour chaque demande
 
 1. **Situer** : `etat_studio` ou `assistant.mjs etat`. « Le post », « cette diapo » = le projet et la diapo qu'elle a ouverts.

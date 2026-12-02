@@ -27,6 +27,7 @@
 //   node instagram/studio/assistant.mjs chercher <mots> [tri]           recherche dans les projets
 //   node instagram/studio/assistant.mjs api <GET|POST|PUT|DELETE> <chemin> [fichier.json]
 //                                                           toute autre route (idées, séries, modèles, corbeille, téléphone… voir IA.md)
+//   Un projet au statut « publie » est en lecture seule : le studio refuse toute modification par une IA (GES-08).
 //   node instagram/studio/assistant.mjs quitter             retire la pastille et arrête la veille
 //
 // Les textes passent par des fichiers JSON en UTF-8 : sous Windows, les accents tapés
@@ -60,7 +61,7 @@ const adresse = (u) => `/${String(u ?? "").match(/(medias|images)\/.+$/)?.[0] ??
 const signaler = (activite, projet = null, diapo = null) => api("presence", { methode: "POST", corps: { qui: NOM, ia: true, activite, projet, diapo } });
 
 const resume = (p) => ({
-  projet: p.slug, version: p.version, titre: p.titre, format: p.format, pied: p.pied, statut: p.statut, date: p.date, legende: p.legende,
+  projet: p.slug, version: p.version, titre: p.titre, format: p.format, pied: p.pied, statut: p.statut, ...(p.statut === "publie" ? { lectureSeule: "Projet publié : ne le modifiez jamais." } : {}), date: p.date, legende: p.legende,
   diapos: p.diapos.map((d, i) => ({ n: i + 1, id: d.id, modele: d.modele, champs: d.champs, alt: d.alt })),
 });
 
@@ -124,7 +125,7 @@ const commandes = {
       personne: await etatPersonne(),
       ...(demandes.length ? { demandesEnAttente: demandes } : {}),
       autresIA: presences.filter((p) => p.ia && p.qui !== NOM).map(({ qui, projet, activite }) => ({ qui, projet, activite })),
-      projets: projets.filter((p) => !p.archive).map(({ slug, titre, statut, date, format, diapos }) => ({ projet: slug, titre, statut, date, format, diapos })),
+      projets: projets.filter((p) => !p.archive).map(({ slug, titre, statut, date, format, diapos }) => ({ projet: slug, titre, statut, ...(statut === "publie" ? { lectureSeule: true } : {}), date, format, diapos })),
     });
   },
 

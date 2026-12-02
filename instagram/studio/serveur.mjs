@@ -181,6 +181,9 @@ export async function supprimerGroupe(nom, meta = {}) {
 export async function deplacerProjets(slugs, groupe = "", meta = {}) {
   if (!Array.isArray(slugs) || !slugs.length) throw Object.assign(new Error("Indiquez les projets à déplacer."), { code: 400 });
   let cible = "";
+  // Avant tout déplacement : un refus ne laisse pas le travail à moitié fait
+  const concernes = slugs.filter((s) => SLUG.test(s) && !memeNom(groupeDe(s) ?? "", groupe));
+  refuserSiPublie(await Promise.all(concernes.map((s) => charger(s).catch(() => null))), meta);
   if (groupe) {
     const n = nomGroupe(groupe);
     cible = readdirSync(DOSSIERS.projets, { withFileTypes: true }).find((e) => e.isDirectory() && memeNom(e.name, n))?.name ?? n;
@@ -219,6 +222,22 @@ export async function charger(slug) {
   p.slug = slug;
   p.version ??= 1;
   return p;
+}
+
+// ---------- Projets publiés : lecture seule pour les IA (GES-08) ----------
+// Seul le studio (auteur « humain ») modifie un projet publié. Tout autre auteur, même inconnu, est refusé.
+const protege = (p, meta) => p?.statut === "publie" && meta.auteur !== "humain";
+function refuserSiPublie(projets, meta) {
+  const l = projets.filter((p) => protege(p, meta));
+  if (!l.length) return;
+  const titres = l.map((p) => `« ${p.titre} »`).join(", ");
+  throw Object.assign(new Error(`${titres} : ${l.length > 1 ? "projets publiés" : "projet publié"}, en lecture seule pour les IA. Rien n'a été modifié. Seule la personne peut le faire, dans le studio. Vous pouvez dupliquer ou décliner un projet publié pour travailler sur la copie.`), { code: 423 });
+}
+// Avant de renommer, remplacer ou supprimer une photo, qui toucherait aux projets qui la citent
+async function refuserSiPhotoPubliee(urls, meta) {
+  if (meta.auteur === "humain") return;
+  const tous = await Promise.all([...indexer().keys()].map((s) => charger(s).catch(() => null)));
+  refuserSiPublie(tous.filter((p) => p && urls.some((u) => cite(JSON.stringify(p), u))), meta);
 }
 
 // ---------- Historique des versions (EDI-05) ----------
@@ -294,6 +313,7 @@ export async function restaurerVersion(slug, id, meta = {}) {
   const v = await lireVersion(slug, id);
   return sousVerrou(slug, async () => {
     const courant = await charger(slug);
+    refuserSiPublie([courant], meta);
     const ancien = assurerIds(structuredClone(v.projet));
     ancien.demandes = courant.demandes; // les demandes à l'IA en cours ne reviennent pas en arrière
     ancien.prompts = courant.prompts; // ni les prompts d'image déjà rédigés
@@ -335,6 +355,7 @@ async function ecrire(slug, p, { auteur = "inconnu", message = "", source = null
 export function modifierProjet(slug, ops, meta = {}) {
   return sousVerrou(slug, async () => {
     const courant = await charger(slug);
+    refuserSiPublie([courant], meta);
     const erreurs = [];
     const nouveau = appliquer(courant, ops, { erreurs });
     nouveau.version = courant.version + 1;
@@ -383,6 +404,7 @@ async function lireCorbeille(slug) {
 export function supprimerProjet(slug, meta = {}) {
   return sousVerrou(slug, async () => {
     const projet = await charger(slug);
+    refuserSiPublie([projet], meta);
     const groupe = groupeDe(slug) ?? "";
     await writeFile(fichierCorbeille(slug), JSON.stringify({ supprime: new Date().toISOString(), par: meta.auteur ?? "inconnu", groupe, projet }, null, 2) + "\n");
     await unlink(fichierProjet(slug, groupe));
@@ -568,6 +590,8 @@ export async function nouvelEpisode(serieId, { date = "", numero } = {}, meta = 
 }
 
 export async function creerSerie({ depuis, nom, titre, depart, ...reste } = {}, meta = {}) {
+  const source = depuis ? await charger(depuis) : null;
+  if (source && !source.serie) refuserSiPublie([source], meta); // il deviendrait le premier épisode
   const base = depuis ? serieDepuisProjet(await charger(depuis), { nom, titre }) : { nom, titre: titre ?? `${nom} n°{n}`, format: "portrait", pied: "pagination", diapos: [], legende: { texte: "", hashtags: [] } };
   if (!base.nom) throw Object.assign(new Error("Donnez un nom à la série."), { code: 400 });
   const serie = await ajouterElement("series", { ...base, ...reste, depart: Number(depart) || 1 }, meta);
@@ -591,6 +615,7 @@ export async function demandesEnAttente() {
   const out = [];
   for (const r of (await listeProjets()).filter((x) => x.demandes)) {
     const p = await charger(r.slug).catch(() => null);
+    if (p?.statut === "publie") continue; // en lecture seule : l'IA ne pourrait pas y répondre
     for (const d of p?.demandes ?? []) out.push({ projet: r.slug, titre: p.titre, ...d });
   }
   return out;
@@ -1091,6 +1116,7 @@ export function renommerMedia(url, brut, meta = {}) {
     const memeFichier = cible.toLowerCase() === source.toLowerCase(); // seule la casse change
     if (!memeFichier && existsSync(cible)) throw refus(`Une photo s'appelle déjà « ${nom} ».`, 409);
     if ((await nomsCorbeille()).includes(base)) throw refus(`« ${base} » est le nom d'une photo de la corbeille : choisissez-en un autre, ou effacez-la d'abord.`, 409);
+    await refuserSiPhotoPubliee([url], meta);
     // La copie existe avant que les projets changent d'adresse : aucun moment sans photo
     if (memeFichier) await rename(source, cible);
     else await copyFile(source, cible);
@@ -1115,6 +1141,7 @@ export function remplacerMedia(url, par, meta = {}) {
     if (!/^\/(medias|images)\//.test(String(url ?? ""))) throw refus("Indiquez l'image à remplacer (/medias/… ou /images/…).");
     if (!/^\/(medias|images)\//.test(String(par ?? "")) || !(await mediatheque({})).some((m) => m.url === par)) throw refus(`Image « ${par ?? ""} » introuvable dans la médiathèque.`, 404);
     if (url === par) throw refus("Choisissez une autre image que celle à remplacer.");
+    await refuserSiPhotoPubliee([url], meta);
     const r = await changerAdresse(url, par, { copies: false, discret: false, message: `Photo « ${basename(url)} » remplacée par « ${basename(par)} »` }, meta);
     diffuserMedias(meta, "Photo remplacée");
     return { url, par, ...r };
@@ -1143,6 +1170,7 @@ export function fusionnerDoublons(url, meta = {}) {
     cheminMedia(url);
     const copies = (await copiesIdentiques()).get(url) ?? [];
     if (!copies.length) throw refus("Cette photo n'a pas de copie identique.");
+    await refuserSiPhotoPubliee(copies, meta);
     const projets = new Map(), modeles = new Set();
     for (const c of copies) {
       const r = await changerAdresse(c, url, { message: `Doublon de « ${basename(url)} » fusionné` }, meta);
@@ -1169,6 +1197,7 @@ export function supprimerMedia(url, { forcer = false } = {}, meta = {}) {
     const m = (await mediatheque({ filtre: "medias" })).find((x) => x.url === url);
     const usages = m?.usages ?? [], modeles = m?.modeles ?? [];
     if ((usages.length || modeles.length) && !forcer) throw refus(`Photo utilisée par ${[...usages.map((u) => `« ${u.titre} »`), ...modeles.map((x) => `${x.type} « ${x.nom} »`)].join(", ")}. Remplacez-la d'abord, ou confirmez la suppression (forcer).`, 409);
+    await refuserSiPhotoPubliee([url], meta); // même avec forcer
     const id = await versCorbeille(url, meta);
     diffuserMedias(meta, "Photo mise à la corbeille");
     return { ok: true, id, url, usages, modeles, jours: 30 };
@@ -1559,6 +1588,7 @@ async function api(req, res, url) {
       const p = assurerIds(await corpsJson(req));
       const r = await sousVerrou(param, async () => {
         const ancien = await charger(param).catch(() => null);
+        refuserSiPublie([ancien], { auteur: String(req.headers["x-auteur"] ?? "inconnu") });
         p.version = (ancien?.version ?? 0) + 1;
         return ecrire(param, p, { auteur: String(req.headers["x-auteur"] ?? "inconnu"), source: req.headers["x-source"] ?? null, message: "Projet remplacé.", groupe: decodeURIComponent(req.headers["x-groupe"] ?? ""), avant: ancien });
       });

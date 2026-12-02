@@ -6,6 +6,7 @@ Le studio accepte plusieurs éditeurs en même temps : vous dans le navigateur, 
 - **Tout est en direct.** Les changements de l'IA apparaissent tout de suite dans votre navigateur : les vignettes touchées clignotent en vert, et le curseur reste là où vous tapiez.
 - **Vous voyez l'IA.** Une pastille verte en haut de l'écran indique ce qu'elle fait (« Claude · ajoute un chiffre clé · diapo 3 »). Sa vignette de travail est entourée de vert. L'onglet **Activité** détaille chaque modification.
 - **L'IA vous voit.** Elle sait quel projet vous avez ouvert, sur quelle diapo vous êtes et quel champ vous éditez, pour ne pas y toucher en même temps.
+- **Un projet publié est en lecture seule pour l'IA.** Dès que le statut est « Publié », le studio refuse toute modification qui ne vient pas de vous : contenu, légende, statut, date, groupe, archivage, suppression, version restaurée, et photos qu'il utilise. L'IA peut encore le lire, l'exporter, le dupliquer ou le décliner. Pour lui rendre la main, changez le statut vous-même.
 - **« Annuler » n'annule que votre travail.** Ctrl+Z ne défait pas les changements de l'IA.
 
 ## Avec Claude Code (ce dépôt)
@@ -86,6 +87,8 @@ Quand la personne clique sur « Demander des accroches à l'IA » « Demander un
 ### N'importe quel programme : l'API HTTP
 
 Le studio tourne sur `http://127.0.0.1:4400` et ne répond qu'à cet ordinateur.
+
+Une requête qui modifierait un projet publié reçoit une erreur 423, et rien n'est changé. L'auteur `humain` est réservé au studio : une IA ou un script ne doit jamais l'utiliser.
 
 | Méthode | Chemin | Rôle |
 |---|---|---|

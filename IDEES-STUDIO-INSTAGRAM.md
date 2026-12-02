@@ -17,6 +17,7 @@ La colonne « Statut » indique ce qui a été développé (les 1er et 2 décemb
 | GES-05 | Banque d'idées | Noter un sujet en une ligne, puis le transformer en brouillon | S | Développé |
 | GES-06 | Groupes de publications | Classer les publications librement en créant, renommant et remplissant des groupes. Chaque groupe est un vrai dossier dans `instagram/projets`, où sont rangés les fichiers de ses projets | M | Développé |
 | GES-07 | Pages du studio et gestion des médias | Barre latérale (Accueil, Projets, Idées, Médias, Modèles, Corbeille) et bouton « Créer ». Page Médias : renommer une photo sans casser les projets, la remplacer partout, fusionner les doublons, la supprimer avec une corbeille de 30 jours | L | Développé |
+| GES-08 | Projets publiés protégés | Un projet au statut « Publié » est en lecture seule pour les IA (MCP, ligne de commande, API) : seule la personne le modifie, dans le studio | S | Développé |
 
 ## 2. Créer plus vite (CRE)
 

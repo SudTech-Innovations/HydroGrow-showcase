@@ -14,6 +14,8 @@ Puis ouvrir http://localhost:4400. Il faut Node 22 ou plus et Chrome (ou Edge) p
 
 Une IA (Claude ou une autre) peut créer, relire et modifier les posts pendant que vous travaillez. Ses changements apparaissent en direct, et les vôtres ne sont jamais écrasés. Avec Claude Code dans ce dépôt, il suffit d'accepter le serveur `studio-instagram`. Tout est expliqué dans [IA.md](IA.md).
 
+Un projet au statut « Publié » est en lecture seule pour l'IA : vous seul pouvez encore le modifier, dans le studio.
+
 ## Créer un post
 
 Le bouton vert « Créer », en haut de la barre latérale, réunit tous les points de départ.

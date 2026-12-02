@@ -62,6 +62,8 @@ setInterval(() => {
 
 const texte = (t) => ({ content: [{ type: "text", text: typeof t === "string" ? t : JSON.stringify(t, null, 2) }] });
 
+const LECTURE_SEULE = "Projet publié : ne le modifiez jamais, même sur demande. Seule la personne le peut, dans le studio. Pour repartir de son contenu : organiser_projet (dupliquer) ou decliner_projet.";
+
 const resumeProjet = (p) => ({
   projet: p.slug,
   version: p.version,
@@ -71,6 +73,7 @@ const resumeProjet = (p) => ({
   decor: p.decor ?? "",
   ...(p.motsCles?.length ? { motsCles: p.motsCles } : {}),
   statut: p.statut,
+  ...(p.statut === "publie" ? { lectureSeule: LECTURE_SEULE } : {}),
   date: p.date,
   ...(p.serie ? { serie: p.serie, numero: p.numero } : {}),
   ...(p.origine ? { declinaisonDe: p.origine } : {}),
@@ -145,7 +148,7 @@ const OUTILS = [
         ...(demandes.length ? { demandesEnAttente: demandes, aFaire: "La personne attend une réponse : voir l'outil demandes (accroches → proposer_accroches, relecture → relire puis demandes action traiter, image → images_ia contexte puis proposer)." } : {}),
         idees: idees.length,
         ...(projets.some((p) => p.archive) ? { projetsArchives: projets.filter((p) => p.archive).length } : {}),
-        projets: projets.filter((p) => !p.archive).map(({ slug, titre, statut, date, format, diapos, serie, numero, groupe }) => ({ projet: slug, titre, statut, date, format, diapos, ...(groupe ? { groupe } : {}), ...(serie ? { serie, numero } : {}) })),
+        projets: projets.filter((p) => !p.archive).map(({ slug, titre, statut, date, format, diapos, serie, numero, groupe }) => ({ projet: slug, titre, statut, ...(statut === "publie" ? { lectureSeule: true } : {}), date, format, diapos, ...(groupe ? { groupe } : {}), ...(serie ? { serie, numero } : {}) })),
       });
     },
   },
@@ -195,7 +198,7 @@ const OUTILS = [
   },
   {
     name: "modifier_projet",
-    description: `Modifie un projet par opérations, en même temps que la personne : ses changements en cours sont conservés et les vôtres apparaissent en direct chez elle. Donnez toujours un « message » court qui dit ce que vous avez fait. ${OPERATIONS_DOC}`,
+    description: `Modifie un projet par opérations (jamais un projet au statut « publie », en lecture seule), en même temps que la personne : ses changements en cours sont conservés et les vôtres apparaissent en direct chez elle. Donnez toujours un « message » court qui dit ce que vous avez fait. ${OPERATIONS_DOC}`,
     inputSchema: {
       type: "object",
       properties: {
@@ -208,6 +211,7 @@ const OUTILS = [
     async run({ projet, operations, message }) {
       const cible = operations.find((o) => o.diapo != null)?.diapo ?? null;
       const avant = await api(`projets/${projet}`);
+      if (avant.statut === "publie") throw new Error(LECTURE_SEULE);
       const diapoId = typeof cible === "number" ? avant.diapos[cible - 1]?.id : cible;
       await signaler(message, projet, diapoId ?? null);
       const r = await api(`projets/${projet}/operations`, { methode: "POST", corps: { ops: operations, auteur: NOM, message, source: `mcp-${NOM}` } });
@@ -298,7 +302,7 @@ const OUTILS = [
   },
   {
     name: "organiser_projet",
-    description: "Comme le menu d'une carte de l'accueil. dupliquer : copie en brouillon, sans date, dans le même groupe ; archiver / desarchiver : sort le projet des listes sans rien effacer (un post publié reste compté dans le calendrier et la grille du profil) ; supprimer : met le projet à la corbeille, récupérable 30 jours (voir corbeille). N'archivez et ne supprimez que si la personne le demande.",
+    description: "Comme le menu d'une carte de l'accueil. dupliquer : copie en brouillon, sans date, dans le même groupe ; archiver / desarchiver : sort le projet des listes sans rien effacer (un post publié reste compté dans le calendrier et la grille du profil) ; supprimer : met le projet à la corbeille, récupérable 30 jours (voir corbeille). Un projet publié ne peut qu'être dupliqué. N'archivez et ne supprimez que si la personne le demande.",
     inputSchema: { type: "object", properties: { projet: { type: "string" }, action: { type: "string", enum: ["dupliquer", "archiver", "desarchiver", "supprimer"] } }, required: ["projet", "action"] },
     async run({ projet, action }) {
       if (action === "dupliquer") {
@@ -418,9 +422,10 @@ const OUTILS = [
 - importer (fichier : chemin sur cet ordinateur ; nom ; projet) ; une photo déjà présente n'est pas copiée deux fois.
 - renommer (url, nom sans extension) : les projets, modèles, séries, versions et la corbeille suivent, rien ne se casse. Noms courts qui décrivent l'image : « racines-basilic-jour-21 ».
 - etiqueter (url, etiquettes) : remplace les étiquettes.
-- remplacer (url → par) : met une autre image à la place dans tous les projets et modèles, y compris les posts publiés ; vérifiez ensuite le cadrage avec apercu.
+- remplacer (url → par) : met une autre image à la place dans tous les projets et modèles ; vérifiez ensuite le cadrage avec apercu.
 - fusionner (url à garder) : les copies identiques lui cèdent leur place puis vont à la corbeille.
 - supprimer (url) : corbeille, 30 jours. Refusé si la photo est utilisée, sauf forcer = true.
+Une photo utilisée par un projet publié ne peut être ni renommée, ni remplacée, ni supprimée (même avec forcer), et une copie qu'il utilise ne peut pas être fusionnée : la personne le fait dans le studio.
 - corbeille : photos supprimées ; restaurer (id) : la photo reprend sa place.
 Ne remplacez, ne fusionnez et ne supprimez que si la personne le demande. L'effacement définitif lui est réservé, dans le studio.`,
     inputSchema: {
@@ -542,7 +547,7 @@ Ne remplacez, ne fusionnez et ne supprimez que si la personne le demande. L'effa
   },
   {
     name: "replanifier",
-    description: "Change la date de publication prévue d'un projet (comme un glisser-déposer dans le calendrier). date vide = retirer du calendrier.",
+    description: "Change la date de publication prévue d'un projet non publié (comme un glisser-déposer dans le calendrier). date vide = retirer du calendrier.",
     inputSchema: { type: "object", properties: { projet: { type: "string" }, date: { type: "string", description: "AAAA-MM-JJ ou vide" }, message: { type: "string" } }, required: ["projet", "date"] },
     async run({ projet, date, message }) {
       const msg = message ?? (date ? `Publication prévue le ${date}.` : "Date de publication retirée.");
@@ -817,6 +822,7 @@ const CHARTE = `Charte HydroGrow (résumé) :
 
 const INSTRUCTIONS = `Ce serveur pilote le Studio Instagram HydroGrow, que la personne utilise en même temps dans son navigateur (${URL_STUDIO}).
 Pour assister : appelez etat_studio pour voir où elle en est, catalogue pour connaître les modèles, lire_projet avant de modifier, puis modifier_projet avec un message clair. Vérifiez votre travail avec apercu et verifier_projet.
+RÈGLE ABSOLUE : un projet au statut « publie » est en lecture seule. Ne le modifiez jamais, même si la personne le demande : ni contenu, ni légende, ni statut, ni date, ni groupe, ni archivage, ni suppression, ni restauration de version, ni photo qu'il utilise. Vous pouvez le lire, en voir l'aperçu, le vérifier, l'exporter si elle le demande, le dupliquer ou le décliner. Le studio refuse le reste : dites-le à la personne, qui peut le modifier ou changer son statut elle-même, et ne contournez pas ce refus (fichier du projet, API, autre auteur). Ne passez un projet en « publie » que si elle le demande : vous ne pourrez plus y revenir.
 Travaillez à côté d'elle, pas à sa place : ne touchez pas au champ qu'elle est en train d'éditer, proposez par envoyer_message quand un changement est discutable, et n'exportez que si elle le demande.
 Si etat_studio signale des demandesEnAttente (accroches, relecture, image), traitez-les : proposer_accroches pour les accroches ; images_ia (contexte puis proposer) pour un prompt d'image ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
 Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags), organiser_projet (dupliquer, archiver, mettre à la corbeille) et corbeille, modeles (diapos et carrousels enregistrés par la personne), grille_profil (alternance des fonds sur le profil).
@@ -837,7 +843,7 @@ async function traiter(m) {
     return repondre(id, {
       protocolVersion: params?.protocolVersion ?? "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.7.0" },
+      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.8.0" },
       instructions: INSTRUCTIONS,
     });
   }

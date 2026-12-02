@@ -2227,6 +2227,7 @@ $("#onglet-legende").addEventListener("click", async (e) => {
 });
 
 function demanderIA(type, consigne = "", plus = {}) {
+  if (projet.statut === "publie") return toast("Ce projet est publié : l'IA ne peut plus le modifier. Changez d'abord son statut, ou dupliquez-le.", null, 6000);
   modifier(() => projet.demandes.push({ id: nouvelId(), type, consigne, quand: new Date().toISOString(), ...plus }));
   const ia = presences.find((p) => p.ia);
   toast(ia ? `Demande envoyée à ${ia.qui}` : "Demande enregistrée : demandez à Claude de « traiter les demandes du studio ».", null, 5000);
