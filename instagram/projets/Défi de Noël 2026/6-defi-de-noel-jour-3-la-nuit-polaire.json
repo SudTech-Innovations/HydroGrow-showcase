@@ -1,14 +1,14 @@
 {
   "slug": "6-defi-de-noel-jour-3-la-nuit-polaire",
-  "version": 7,
+  "version": 14,
   "titre": "Défi de Noël · Jour 3 : la nuit polaire",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "pret",
   "date": "2026-12-03",
   "legende": {
-    "texte": "Des légumes frais pendant la nuit polaire ? En 2018, une serre sans terre en a produit en Antarctique.\n\nC'était la serre EDEN-ISS, à la station allemande Neumayer III : tomates, concombres, salades et herbes, en complément des autres vivres. La vraie cantine des lutins ? Presque.\n\nSource : DLR, le centre aérospatial allemand, qui a mené le projet EDEN ISS (dlr.de, rubrique EDEN ISS).\n\nJour 3 du défi de Noël. Demain, le focus plante : l'aneth.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "Des légumes frais pendant la nuit polaire ? En 2018, une serre sans terre en a produit en Antarctique.\n\nC'était la serre EDEN ISS, à la station allemande Neumayer III : tomates, concombres, salades et herbes, en complément des autres vivres. La vraie cantine des lutins ? Presque.\n\nPourquoi ISS ? La serre servait à préparer la culture de légumes à bord de la Station spatiale internationale et lors de futures missions.\n\nSource : DLR, le centre aérospatial allemand, qui a mené le projet EDEN ISS (dlr.de, rubrique EDEN ISS).\n\nJour 3 du défi de Noël. Demain, le focus plante : l'aneth.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -31,9 +31,14 @@
         "titre": "Cultiver pendant\nla *nuit polaire*",
         "infos": "En Antarctique\nSous lumière LED\nDes légumes frais\nEn plein hiver",
         "pastille": "Défi de Noël · jour 3",
-        "ornements": true
+        "ornements": true,
+        "decorImage": "/medias/gemini-generated-image-wo3vcpwo3vcpwo3v.jpg",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 35,
+        "decorFusion": "net"
       },
-      "alt": "Calendrier de l'Avent, jour 3 : cultiver pendant la nuit polaire."
+      "alt": "Calendrier de l'Avent, jour 3 : cultiver pendant la nuit polaire. En fond, de jeunes salades cultivées sous une lampe LED, près d'un hublot givré décoré pour Noël, avec une aurore polaire."
     },
     {
       "id": "ym0064uh",
@@ -80,6 +85,24 @@
     }
   ],
   "demandes": [],
-  "modifie": "2026-12-01T20:18:27.813Z",
-  "decor": "hiver"
+  "modifie": "2026-12-02T19:21:41.272Z",
+  "decor": "hiver",
+  "prompts": [
+    {
+      "id": "gyftoypx",
+      "diapo": "vlfxgzej",
+      "texte": "Crée une image verticale au format 4:5, en haute définition. Dans une nuit polaire calme en Antarctique, une petite serre modulaire, semblable à un conteneur posé sur pilotis dans la neige, laisse voir par une large fenêtre des étagères de salades et de plants de tomates sous des rampes LED blanc froid. Style illustration vectorielle simple, formes rondes, traits réguliers. Image de fond très peu contrastée, dominée par le bleu nuit marine (#08172B), avec du bleu profond (#12305A), de la brume (#EAF3EE) pour la neige et une très petite touche de vert pousse (#5BE3A8) sur les feuilles. La serre reste petite, placée en bas à droite. Le centre, la gauche et le haut restent presque unis et sombres, car du texte sera posé par-dessus. Aucune personne, aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque, aucun filigrane.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-02T19:09:54.611Z"
+    },
+    {
+      "id": "uckodkgf",
+      "diapo": "vlfxgzej",
+      "texte": "Crée une photographie réaliste verticale au format 4:5, en haute définition. Plan serré sur quelques jeunes salades cultivées en hydroponie dans une gouttière blanche, à l'intérieur d'une serre polaire, près d'une petite fenêtre givrée qui donne sur la nuit antarctique. Une rampe LED blanche et douce éclaire les feuilles ; le reste plonge dans la pénombre. Tons dominants bleu nuit marine (#08172B) et bleu profond (#12305A), feuillage d'un vert naturel et discret. Image de fond sombre et peu contrastée. Les plantes occupent seulement le bas et le bord droit ; le centre, la gauche et le haut restent presque unis, dans l'ombre, car du texte sera posé par-dessus. Faible profondeur de champ, rendu naturel, sans effet spectaculaire ni aspect de banque d'images. Aucune personne, aucun écran, aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun filigrane.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-02T19:11:37.094Z"
+    }
+  ]
 }

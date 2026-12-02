@@ -1,0 +1,98 @@
+{
+  "slug": "11-defi-de-noel-jour-6-quiz-post-4-5",
+  "version": 4,
+  "titre": "Défi de Noël · Jour 6 : quiz (post 4:5)",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-06",
+  "origine": "7-defi-de-noel-jour-6-quiz",
+  "decor": "hiver",
+  "legende": {
+    "texte": "Vrai ou faux : sans terre, les plantes ont moins de vitamines ? Donnez votre avis en commentaire.\n\nC'est une question qui revient souvent. En hydroponie, les racines trouvent leurs nutriments dans l'eau, dosés selon les besoins de la plante.\n\nPour les vitamines, la variété, la conduite de la culture et la fraîcheur ont leur mot à dire. La réponse est dans le carrousel.\n\nAlors, vous aviez vu juste ?\n\nJour 6 du défi de Noël. Demain, un peu d'histoire.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "quiz",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "ijhrl9g7",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "6",
+        "mois": "déc.",
+        "sur": "Quiz du jour",
+        "titre": "Vrai ou *faux* ?",
+        "infos": "Sans terre, les plantes ont moins de vitamines.\nVotre avis ?\nRéponse à la diapo suivante",
+        "pastille": "Défi de Noël · jour 6",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "/medias/gemini-generated-image-3a288s3a288s3a28.jpg",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 35,
+        "decorFusion": "net"
+      },
+      "alt": "Quiz du jour 6 : sans terre, les plantes ont-elles moins de vitamines ?"
+    },
+    {
+      "id": "ncck839y",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "haut-gauche",
+        "sur": "La réponse : faux",
+        "icone": "valide",
+        "titre": "Pas de perte automatique",
+        "texte": "Les résultats des études varient selon la plante, la variété et la conduite de la culture. Aucune méthode ne l'emporte à tous les coups.",
+        "cartes": "Nutrition | Des minéraux bien dosés comptent plus que la terre.\nFraîcheur | Cueilli juste avant d'être mangé.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Réponse : faux. La teneur en vitamines varie selon la plante, la variété et la conduite de la culture."
+    },
+    {
+      "id": "kdtpwwgz",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Rendez-vous\n*demain.*",
+        "texte": "Enregistrez ce post pour suivre le défi jusqu'au 24.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Rendez-vous demain ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "cpx5fz79",
+      "diapo": "ijhrl9g7",
+      "texte": "Crée une photographie réaliste verticale au format 4:5, en haute définition. Plan serré sur une jeune salade et quelques tomates cerises cultivées sans terre dans un bac hydroponique blanc, leurs racines claires visibles dans un récipient en verre rempli d'eau posé à côté, avec une poignée de terreau dans un petit pot en terre cuite pour suggérer la comparaison. Douce lumière LED blanche, discrète branche de sapin et petite guirlande chaude. Mur uni bleu nuit marine (#08172B), ombres bleu profond (#12305A). Image sombre et peu contrastée. La scène occupe seulement le bas et le bord droit ; le centre, la gauche et le haut restent presque unis, car du texte sera posé par-dessus. Faible profondeur de champ, rendu naturel, sans aspect de banque d'images. Aucune personne, aucun écran, aucun texte, aucune lettre, aucun chiffre, aucun point d'interrogation, aucun logo, aucun filigrane.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-02T20:01:22.325Z"
+    }
+  ],
+  "modifie": "2026-12-02T20:02:22.900Z"
+}

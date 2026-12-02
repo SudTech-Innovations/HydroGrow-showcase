@@ -1,11 +1,11 @@
 {
   "slug": "5-defi-de-noel-jour-2-l-eau",
-  "version": 14,
+  "version": 15,
   "titre": "Défi de Noël · Jour 2 : l'eau",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "pret",
+  "statut": "publie",
   "date": "2026-12-02",
   "legende": {
     "texte": "Jusqu'à 90 % d'eau en moins : en circuit fermé, l'eau tourne en boucle et rien ne se perd, même en hiver.\n\nUn mot sur le chiffre : il vient d'études par modélisation. Sur le terrain, les économies mesurées sont plus modestes, souvent de 30 à 55 %.\n\nJour 2 du défi de Noël. Demain, une anecdote venue de l'Antarctique.\n\nhydrogrow.fr (lien en bio)",
@@ -80,6 +80,7 @@
     }
   ],
   "demandes": [],
-  "modifie": "2026-12-01T20:14:27.570Z",
-  "decor": "hiver"
+  "modifie": "2026-12-02T19:21:59.995Z",
+  "decor": "hiver",
+  "prompts": []
 }

@@ -1,14 +1,14 @@
 {
   "slug": "8-defi-de-noel-jour-4-l-aneth",
-  "version": 3,
+  "version": 8,
   "titre": "Défi de Noël · Jour 4 : l'aneth",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "pret",
   "date": "2026-12-04",
   "legende": {
-    "texte": "L'aneth, c'est la star du saumon fumé. Une herbe fine, parfumée, facile à cultiver sans terre.\n\nOn la cueille au dernier moment pour le repas du 24, avec le saumon.\n\nJour 4 du défi de Noël. Demain, un peu de technique : pourquoi les plantes se passent de soleil en décembre.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "L'aneth, c'est la star du saumon fumé. Une herbe fine, parfumée, facile à cultiver sans terre.\n\nEn hydroponie, ses racines puisent l'eau et les nutriments dans une solution. Il lui faut surtout une lumière régulière et une eau fraîche, loin des sources de chaleur.\n\nPour la récolte, coupez d'abord les brins extérieurs et laissez le cœur en place. Ajoutez-les juste avant de servir, pour garder tout leur parfum.\n\nAu repas du 24, il accompagne le saumon, mais aussi une sauce au yaourt, des pommes de terre ou un velouté.\n\nEt chez vous, l'aneth, vous le mettez avec quoi ?\n\nJour 4 du défi de Noël. Demain, un peu de technique : pourquoi les plantes se passent de soleil en décembre.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -31,9 +31,14 @@
         "titre": "L'aneth, star du\nsaumon *fumé*",
         "infos": "Des feuilles fines\nUne herbe parfumée\nPour le repas du 24\nÀ cueillir au dernier moment",
         "pastille": "Défi de Noël · jour 4",
-        "ornements": true
+        "ornements": true,
+        "decorImage": "/medias/gemini-generated-image-m83ohtm83ohtm83o.jpg",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 35,
+        "decorFusion": "net"
       },
-      "alt": "Calendrier de l'Avent, jour 4 : l'aneth, star du saumon fumé."
+      "alt": "Calendrier de l'Avent, jour 4 : l'aneth, star du saumon fumé. En fond, un pied d'aneth cultivé sans terre sous une lampe LED, une assiette de saumon fumé, une branche de sapin et une guirlande."
     },
     {
       "id": "lcxtyh8g",
@@ -44,7 +49,7 @@
         "sur": "La plante",
         "icone": "pousse",
         "titre": "Une herbe facile",
-        "texte": "L'aneth aime la lumière et une eau fraîche. En hydroponie, elle pousse sans terre dans une solution nutritive.",
+        "texte": "L'aneth aime la lumière et une eau fraîche. En hydroponie, il pousse sans terre dans une solution nutritive.",
         "cartes": "Lumière | Plusieurs heures par jour, régulières.\nEau | Fraîche, sans excès de chaleur.",
         "ornements": true
       },
@@ -80,6 +85,16 @@
     }
   ],
   "demandes": [],
-  "modifie": "2026-12-01T19:21:05.361Z",
-  "decor": "hiver"
+  "modifie": "2026-12-02T19:29:47.745Z",
+  "decor": "hiver",
+  "prompts": [
+    {
+      "id": "m2dgujw4",
+      "diapo": "97ebcn14",
+      "texte": "Crée une photographie réaliste verticale au format 4:5, en haute définition. Plan serré sur un pied d'aneth frais aux feuilles très fines, cultivé sans terre dans un panier hydroponique sur un bac blanc, éclairé par une douce rampe LED blanche. Juste devant, une petite assiette sombre avec quelques tranches de saumon fumé et un brin d'aneth coupé. Une discrète branche de sapin et une petite guirlande chaude évoquent le repas du 24. Mur uni bleu nuit marine (#08172B) avec des ombres bleu profond (#12305A). Image sombre et peu contrastée. La scène occupe seulement le bas et le bord droit ; le centre, la gauche et le haut restent presque unis, car du texte sera posé par-dessus. Faible profondeur de champ, rendu naturel, sans aspect de banque d'images. Aucune personne, aucun écran, aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun filigrane.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-02T19:22:44.147Z"
+    }
+  ]
 }

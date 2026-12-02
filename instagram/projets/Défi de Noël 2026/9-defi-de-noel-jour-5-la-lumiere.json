@@ -1,14 +1,14 @@
 {
   "slug": "9-defi-de-noel-jour-5-la-lumiere",
-  "version": 4,
+  "version": 11,
   "titre": "Défi de Noël · Jour 5 : la lumière",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "pret",
   "date": "2026-12-05",
   "legende": {
-    "texte": "En décembre, le soleil se fait rare. Pour les plantes, le rouge et le bleu suffisent : une LED les fournit.\n\nLe bleu favorise le feuillage, le rouge aide la floraison et la fructification. C'est une simplification : les besoins varient selon la plante.\n\nJour 5 du défi de Noël. Demain, un quiz en story.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "En décembre, le soleil se fait rare. Une LED peut prendre le relais, surtout avec le rouge et le bleu.\n\nLe bleu favorise un feuillage compact et bien vert. Le rouge accompagne la floraison et la fructification. Les autres couleurs, comme le vert, servent aussi : une LED horticole blanche en réunit plusieurs.\n\nLa régularité compte autant. Un programmateur allume et éteint la lampe aux mêmes heures chaque jour, et laisse aux plantes une période d'obscurité pour la nuit.\n\nC'est une simplification : les besoins varient selon la plante, les salades et les herbes n'ayant pas les mêmes attentes que les plants à fruits.\n\nEt chez vous, qu'aimeriez-vous cultiver sous lampe cet hiver ?\n\nJour 5 du défi de Noël. Demain, un quiz en story.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -31,9 +31,14 @@
         "titre": "Des plantes sans\n*soleil* en décembre",
         "infos": "La lumière, c'est de l'énergie\nLe rouge et le bleu comptent\nUne LED les fournit\nMême en hiver",
         "pastille": "Défi de Noël · jour 5",
-        "ornements": true
+        "ornements": true,
+        "decorImage": "/medias/gemini-generated-image-hijxhjhijxhjhijx.jpg",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 35,
+        "decorFusion": "net"
       },
-      "alt": "Calendrier de l'Avent, jour 5 : des plantes sans soleil en décembre."
+      "alt": "Calendrier de l'Avent, jour 5 : des plantes sans soleil en décembre. En fond, du basilic et de la salade cultivés sous une rampe LED, devant une fenêtre givrée avec une branche de sapin et une guirlande."
     },
     {
       "id": "clyf3rh4",
@@ -60,10 +65,10 @@
         "icone": "idee",
         "titre": "Une simplification",
         "texte": "Les LED horticoles combinent ces couleurs. Les besoins varient selon la plante : herbes, salades ou fruits.",
-        "cartes": "Herbes et salades | Une lumière plutôt riche en bleu.\nFruits | Plus de rouge à la floraison.",
+        "cartes": "Herbes et salades | Un peu de bleu aide à garder un port compact.\nFruits | Plus de rouge à la floraison.",
         "ornements": true
       },
-      "alt": "Les besoins en lumière varient : plus de bleu pour les herbes, plus de rouge pour les fruits."
+      "alt": "Les besoins en lumière varient : un peu de bleu pour des herbes compactes, plus de rouge pour la floraison des fruits."
     },
     {
       "id": "tlff2ohy",
@@ -80,6 +85,16 @@
     }
   ],
   "demandes": [],
-  "modifie": "2026-12-01T19:21:37.945Z",
-  "decor": "hiver"
+  "modifie": "2026-12-02T19:57:13.817Z",
+  "decor": "hiver",
+  "prompts": [
+    {
+      "id": "l0hnn8qe",
+      "diapo": "1xij3az3",
+      "texte": "Crée une photographie réaliste verticale au format 4:5, en haute définition. Plan serré sur de jeunes plants de basilic et de salade cultivés sans terre dans un bac hydroponique blanc, sous une rampe LED horticole qui diffuse une douce lumière mêlant rouge et bleu, nuancée et sans saturation. À côté, une petite fenêtre givrée montre une soirée d'hiver sombre, avec une discrète branche de sapin et une guirlande chaude. Mur uni bleu nuit marine (#08172B), ombres bleu profond (#12305A). Image sombre et peu contrastée. La scène occupe seulement le bas et le bord droit ; le centre, la gauche et le haut restent presque unis, car du texte sera posé par-dessus. Faible profondeur de champ, rendu naturel et calme, sans aspect de banque d'images. Aucune personne, aucun écran, aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun filigrane.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-02T19:33:44.372Z"
+    }
+  ]
 }

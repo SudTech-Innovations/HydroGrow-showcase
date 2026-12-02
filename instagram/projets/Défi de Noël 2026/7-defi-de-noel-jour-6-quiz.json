@@ -1,6 +1,6 @@
 {
   "slug": "7-defi-de-noel-jour-6-quiz",
-  "version": 5,
+  "version": 8,
   "titre": "Défi de Noël · Jour 6 : quiz",
   "format": "story",
   "pied": "aucun",
@@ -8,7 +8,7 @@
   "statut": "brouillon",
   "date": "2026-12-06",
   "legende": {
-    "texte": "Vrai ou faux : sans terre, les plantes ont moins de vitamines ? Réponse en story : faux, pas de perte automatique.\n\nLes études sont nuancées : tout dépend de la variété, de la nutrition et de la fraîcheur. À publier en story, avec le sticker quiz d'Instagram si vous le souhaitez.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "Vrai ou faux : sans terre, les plantes ont moins de vitamines ? Faites votre choix avant de découvrir la réponse.\n\nUn indice : regardez du côté de la variété, de la nutrition et de la fraîcheur.\n\nJour 6 du défi de Noël. Demain, un peu d'histoire.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -30,7 +30,12 @@
         "titre": "Vrai ou *faux* ?",
         "infos": "Sans terre, les plantes ont moins de vitamines.\nVotre avis ?\nRéponse ensuite",
         "pastille": "Défi de Noël · jour 6",
-        "ornements": true
+        "ornements": true,
+        "decorImage": "/medias/gemini-generated-image-3a288s3a288s3a28-2.jpg",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 35,
+        "decorFusion": "net"
       },
       "alt": "Quiz du jour 6 : sans terre, les plantes ont-elles moins de vitamines ?"
     },
@@ -48,22 +53,10 @@
         "ornements": true
       },
       "alt": "Réponse : faux, la teneur en vitamines dépend de la nutrition et de la fraîcheur, pas de la terre."
-    },
-    {
-      "id": "rhqawz55",
-      "modele": "fetes-fin",
-      "champs": {
-        "fond": "nuit",
-        "cercles": "centre",
-        "titre": "Rendez-vous\n*demain.*",
-        "texte": "Suivez le défi jusqu'au 24.",
-        "pastille": "Le blog : hydrogrow.fr",
-        "ornements": true
-      },
-      "alt": "Rendez-vous demain ; retrouvez le blog sur hydrogrow.fr."
     }
   ],
   "demandes": [],
-  "modifie": "2026-12-01T19:24:13.875Z",
-  "decor": "hiver"
+  "modifie": "2026-12-02T20:02:32.491Z",
+  "decor": "hiver",
+  "prompts": []
 }
