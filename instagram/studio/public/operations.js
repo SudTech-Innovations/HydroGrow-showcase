@@ -19,11 +19,11 @@
 //   { op: "variantes", valeur: ["accroche 1", "accroche 2"] }           (accroches proposées, LEG-01)
 //   { op: "demander", id?, type: "accroches" | "relecture" | "autre", consigne? }   (demande à l'IA)
 //   { op: "traiter", id, reponse? }                                    (demande traitée : retirée de la liste)
-// Champs de projet en plus : serie, numero (CRE-05), origine (projet décliné, CRE-04).
+// Champs de projet en plus : serie, numero (CRE-05), origine (projet décliné, CRE-04), archive (GES-03).
 import { MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
 import { altAuto, depuisPlan } from "./auto.js";
 
-export const CHAMPS_PROJET = ["titre", "format", "pied", "statut", "date", "site", "serie", "numero", "origine", "decor"];
+export const CHAMPS_PROJET = ["titre", "format", "pied", "statut", "date", "site", "serie", "numero", "origine", "decor", "archive"];
 
 export function assurerIds(p) {
   const vus = new Set();

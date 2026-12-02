@@ -40,11 +40,11 @@ Nouveau post : `creer_projet`, ou `assistant.mjs creer <fichier.json>` avec `{ "
 
 **Demandes en attente** : si `etat_studio` (ou `assistant.mjs etat`) montre des `demandesEnAttente`, traitez-les. Accroches : `proposer_accroches` (3 à 5 débuts de légende de moins de 125 caractères, angles variés). Relecture : lisez le projet, corrigez l'orthographe sûre avec `modifier_projet`, proposez le reste par `envoyer_message`, puis `demandes` action `traiter`.
 
-**Gestion** : `rechercher_projets`, `groupes` (dossiers où ranger les publications), `calendrier` et `replanifier`, `idees` (banque d'idées), `series` (épisodes numérotés), `decliner_projet` (story ou carré depuis un post), `favoris` (blocs de légende, groupes de hashtags).
+**Gestion** : `rechercher_projets`, `groupes` (dossiers où ranger les publications), `calendrier` et `replanifier`, `idees` (banque d'idées), `series` (épisodes numérotés), `decliner_projet` (story ou carré depuis un post), `favoris` (blocs de légende, groupes de hashtags), `modeles` (diapos et carrousels enregistrés par la personne), `grille_profil` (alternance des fonds sur le profil), `organiser_projet` (dupliquer, archiver, mettre à la corbeille) et `corbeille`. N'archivez et ne supprimez que si la personne le demande.
 
 **Édition** : `ajuster_texte` (un débordement corrigé en réduisant un peu le texte, 85 % au plus bas), `mediatheque` (trouver une photo nette et jamais utilisée, étiqueter), `versions` (revenir à un état antérieur, seulement si la personne le demande). En ligne de commande : `assistant.mjs demandes`, `calendrier`, `chercher`, et `assistant.mjs api <méthode> <chemin> [fichier.json]` pour les autres routes (voir `instagram/studio/IA.md`).
 
-N'exportez les PNG (`exporter_projet`, ou le bouton du studio) que si la personne le demande. Quand elle a fini : `node instagram/studio/assistant.mjs quitter` retire la pastille (le studio reste lancé).
+N'exportez (`exporter_projet` : PNG, JPG, ZIP, ou le bouton du studio) et n'ouvrez l'envoi vers le téléphone (`envoyer_telephone` : QR code, page sur le réseau local pendant 30 minutes) que si la personne le demande. Quand elle a fini : `node instagram/studio/assistant.mjs quitter` retire la pastille (le studio reste lancé).
 
 ## Pièges
 

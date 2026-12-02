@@ -1,7 +1,8 @@
 // Gestion des publications, partagée par le studio (navigateur), le serveur et le serveur MCP :
 // recherche et tri (GES-04), calendrier et trous (GES-01), sujets proches (LEG-03),
-// séries numérotées (CRE-05) et déclinaison d'un post dans un autre format (CRE-04).
-import { nouvelId } from "./modeles.js";
+// séries numérotées (CRE-05), déclinaison d'un post dans un autre format (CRE-04), grille du
+// profil (GES-02), copie et archivage (GES-03), modèles enregistrés (CRE-03).
+import { FONDS, MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
 
 // ---------- Texte ----------
 
@@ -42,6 +43,7 @@ export function resumeListe(p, slug = p.slug) {
     numero: p.numero ?? null,
     origine: p.origine ?? null,
     demandes: p.demandes?.length ?? 0,
+    archive: !!p.archive,
     sujet: sujetProjet(p),
     texte: texteProjet(p),
   };
@@ -86,11 +88,17 @@ export const TRIS = {
 };
 const ORDRE_STATUT = { idee: 0, brouillon: 1, pret: 2, publie: 3 };
 
-// critères : { q, statut, format, hashtag, serie, depuis, jusqua, sansDate }
+// Un projet archivé (GES-03) sort des listes. S'il est publié, il reste sur Instagram : le
+// calendrier et la grille du profil continuent de le compter.
+export const enVue = (p) => !p.archive || p.statut === "publie";
+
+// critères : { q, statut, format, hashtag, serie, depuis, jusqua, sansDate, archive }
+// archive : absent = sans les archivés, "tous" = avec, "vue" = avec ceux qui sont publiés, autre = eux seuls
 export function filtrerProjets(liste, c = {}) {
   const termes = normaliser(c.q ?? "").split(/\s+/).filter(Boolean);
   const tag = normaliser(c.hashtag ?? "").replace(/^#/, "");
   return liste.filter((p) => {
+    if (c.archive === "vue" ? !enVue(p) : c.archive !== "tous" && !!p.archive !== !!(c.archive && c.archive !== "false")) return false;
     if (c.statut && c.statut !== "tous" && p.statut !== c.statut) return false;
     if (c.format && c.format !== "tous" && p.format !== c.format) return false;
     if (c.serie && c.serie !== "toutes" && p.serie !== c.serie) return false;
@@ -139,7 +147,7 @@ export const aujourdhui = () => {
 export function planning(liste, { debut, fin, rythme = 2 } = {}) {
   debut ??= lundi(aujourdhui());
   fin ??= ajouterJours(debut, 27);
-  const comptes = liste.filter((p) => p.date && p.statut !== "idee");
+  const comptes = liste.filter((p) => p.date && p.statut !== "idee" && enVue(p));
   const semaines = [];
   for (let s = lundi(debut); s <= fin; s = ajouterJours(s, 7)) {
     const f = ajouterJours(s, 6);
@@ -155,6 +163,73 @@ export function planning(liste, { debut, fin, rythme = 2 } = {}) {
     if (n >= 7) silences.push({ du: ajouterJours(bornes[i - 1], 1), au: ajouterJours(bornes[i], -1), jours: n });
   }
   return { debut, fin, rythme, semaines, trous: semaines.filter((s) => s.n < rythme).map(({ debut, fin, n }) => ({ debut, fin, n, manque: rythme - n })), silences };
+}
+
+// ---------- Grille du profil (GES-02) ----------
+// Les couvertures telles qu'elles s'affichent sur le profil : trois par ligne, la plus récente en
+// tête, sans les stories. Les posts pas encore publiés sont à leur date prévue.
+
+// Fond de la couverture : un des fonds de la charte, ou « photo » pour une photo plein cadre
+export function fondCouverture(d) {
+  if (!d || !MODELES[d.modele]) return null;
+  return d.champs?.fond ?? valeursParDefaut(d.modele).fond ?? "photo";
+}
+const NOMS_FONDS = { ...Object.fromEntries(Object.entries(FONDS).map(([k, f]) => [k, f.replace(/ \(.*/, "").toLowerCase()])), photo: "photo" };
+
+export function grilleProfil(liste) {
+  const posts = liste.filter((p) => p.format !== "story" && p.statut !== "idee" && enVue(p));
+  // Un post publié sans date garde sa place grâce à sa dernière modification
+  const jour = (p) => p.date || (p.statut === "publie" ? String(p.modifie ?? "").slice(0, 10) : "");
+  const cases = posts
+    .filter(jour)
+    .sort((a, b) => jour(b).localeCompare(jour(a)) || (b.statut === "publie") - (a.statut === "publie") || b.slug.localeCompare(a.slug, "fr", { numeric: true }))
+    .map((p, i) => ({ ...p, jour: jour(p), ligne: Math.floor(i / 3) + 1, colonne: (i % 3) + 1, fond: fondCouverture(p.apercu) }));
+  // Voisins (à côté ou au-dessus) au même fond, si l'un des deux peut encore changer
+  const voisins = [];
+  cases.forEach((c, i) => {
+    for (const j of [i % 3 < 2 ? i + 1 : -1, i + 3]) {
+      const v = cases[j];
+      if (v && c.fond && v.fond === c.fond && (c.statut !== "publie" || v.statut !== "publie")) voisins.push({ a: c.slug, b: v.slug, fond: c.fond, nomFond: NOMS_FONDS[c.fond] ?? c.fond, sens: j === i + 1 ? "côte à côte" : "l'un au-dessus de l'autre" });
+    }
+  });
+  return { cases, voisins, sansDate: posts.filter((p) => !jour(p)) };
+}
+
+// ---------- Copie d'un projet (GES-03) ----------
+// Un brouillon sans date, détaché de la série et du projet d'origine
+
+export function copieProjet(p) {
+  return {
+    titre: `${p.titre} (copie)`,
+    format: p.format ?? "portrait",
+    pied: p.pied,
+    decor: p.decor ?? "",
+    legende: structuredClone({ texte: p.legende?.texte ?? "", hashtags: p.legende?.hashtags ?? [] }),
+    diapos: structuredClone(p.diapos ?? []).map((d) => ({ ...d, id: nouvelId() })),
+  };
+}
+
+// ---------- Mes modèles (CRE-03) ----------
+// Une diapo ou un carrousel réussi, enregistré pour être réutilisé. type : "diapo" | "carrousel"
+
+export function modeleDepuisProjet(p, { nom, diapo = null } = {}) {
+  const i = diapo == null ? -1 : p.diapos.findIndex((d, k) => d.id === diapo || String(k + 1) === String(diapo));
+  if (diapo != null && i < 0) throw Object.assign(new Error(`Diapo « ${diapo} » introuvable.`), { code: 404 });
+  const garder = (d) => ({ modele: d.modele, champs: structuredClone(d.champs), alt: d.alt ?? "" });
+  const commun = { nom: String(nom ?? "").trim() || p.titre, format: p.format ?? "portrait", decor: p.decor ?? "" };
+  if (diapo != null) return { ...commun, type: "diapo", diapos: [garder(p.diapos[i])] };
+  return { ...commun, type: "carrousel", pied: p.pied ?? "pagination", diapos: p.diapos.map(garder), legende: structuredClone({ texte: p.legende?.texte ?? "", hashtags: p.legende?.hashtags ?? [] }) };
+}
+export const diaposDuModele = (m) => structuredClone(m.diapos ?? []).map((d) => ({ ...d, id: nouvelId() }));
+export function projetDepuisModele(m, { titre, format } = {}) {
+  return {
+    titre: titre?.trim() || m.nom,
+    format: format ?? m.format ?? "portrait",
+    pied: m.pied ?? (m.diapos?.length > 1 ? "pagination" : "site"),
+    decor: m.decor ?? "",
+    ...(m.legende ? { legende: structuredClone(m.legende) } : {}),
+    diapos: diaposDuModele(m),
+  };
 }
 
 // ---------- Séries récurrentes (CRE-05) ----------

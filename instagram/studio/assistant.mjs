@@ -15,7 +15,7 @@
 //   node instagram/studio/assistant.mjs calendrier [debut] [fin]        posts prévus par semaine et trous
 //   node instagram/studio/assistant.mjs chercher <mots> [tri]           recherche dans les projets
 //   node instagram/studio/assistant.mjs api <GET|POST|PUT|DELETE> <chemin> [fichier.json]
-//                                                           toute autre route (idées, séries, favoris, déclinaison… voir IA.md)
+//                                                           toute autre route (idées, séries, modèles, corbeille, téléphone… voir IA.md)
 //   node instagram/studio/assistant.mjs quitter             retire la pastille et arrête la veille
 //
 // Les textes passent par des fichiers JSON en UTF-8 : sous Windows, les accents tapés
@@ -111,7 +111,7 @@ const commandes = {
       personne: await etatPersonne(),
       ...(demandes.length ? { demandesEnAttente: demandes } : {}),
       autresIA: presences.filter((p) => p.ia && p.qui !== NOM).map(({ qui, projet, activite }) => ({ qui, projet, activite })),
-      projets: projets.map(({ slug, titre, statut, date, format, diapos }) => ({ projet: slug, titre, statut, date, format, diapos })),
+      projets: projets.filter((p) => !p.archive).map(({ slug, titre, statut, date, format, diapos }) => ({ projet: slug, titre, statut, date, format, diapos })),
     });
   },
 

@@ -1,2 +1,7 @@
 # Versions successives des projets (EDI-05) : propres à chaque poste
 historique/
+# Projets supprimés, récupérables 30 jours (GES-03) : propres à chaque poste
+corbeille/
+# Copies des images exportées, refaites à la demande (PUB-02)
+exports/*/*.jpg
+exports/*/*.zip

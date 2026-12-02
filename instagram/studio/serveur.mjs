@@ -10,7 +10,7 @@
 // Voir IA.md pour l'API.
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, watch } from "node:fs";
-import { readFile, writeFile, unlink, readdir, mkdir, rename, rmdir, stat } from "node:fs/promises";
+import { readFile, writeFile, unlink, readdir, mkdir, rename, rmdir, stat, utimes } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, normalize, resolve, sep } from "node:path";
@@ -18,7 +18,8 @@ import { fileURLToPath } from "node:url";
 import { appliquer, assurerIds, difference } from "./public/operations.js";
 import { altAuto, depuisArticle, depuisPlan, diapo, legendeDepuisDiapos, verifier } from "./public/auto.js";
 import { FONDS, FORMATS, ICONES, MODELES, nouvelId } from "./public/modeles.js";
-import { decliner, episodeSuivant, filtrerProjets, planning, projetEpisode, resumeListe, serieDepuisProjet, trierProjets } from "./public/gestion.js";
+import { copieProjet, decliner, diaposDuModele, episodeSuivant, filtrerProjets, grilleProfil, modeleDepuisProjet, planning, projetDepuisModele, projetEpisode, resumeListe, serieDepuisProjet, trierProjets } from "./public/gestion.js";
+import { arreterPartage, partageDe, partager, zip } from "./transfert.mjs";
 
 const ici = dirname(fileURLToPath(import.meta.url));
 export const DOSSIERS = {
@@ -32,8 +33,9 @@ export const DOSSIERS = {
   blog: resolve(ici, "../../hgshow/src/content/blog"),
   bibliotheque: resolve(ici, "../bibliotheque"), // idées, séries, blocs et groupes de hashtags favoris, réglages
   historique: resolve(ici, "../historique"), // versions successives des projets (EDI-05), hors git
+  corbeille: resolve(ici, "../corbeille"), // projets supprimés, récupérables 30 jours (GES-03), hors git
 };
-for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports, DOSSIERS.bibliotheque, DOSSIERS.historique]) mkdirSync(d, { recursive: true });
+for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports, DOSSIERS.bibliotheque, DOSSIERS.historique, DOSSIERS.corbeille]) mkdirSync(d, { recursive: true });
 
 export const PORT = Number(process.env.PORT ?? 4400);
 let portActif = PORT;
@@ -349,6 +351,115 @@ export async function rechercherProjets(criteres = {}) {
   return trierProjets(filtrerProjets(await listeProjets(), criteres), criteres.tri ?? "date");
 }
 
+// ---------- Dupliquer, archiver, supprimer (GES-03) ----------
+
+export async function dupliquerProjet(slug, meta = {}) {
+  return creerProjet({ ...copieProjet(await charger(slug)), groupe: groupeDe(slug) ?? "" }, meta);
+}
+
+export async function archiverProjet(slug, archive = true, meta = {}) {
+  const { projet } = await modifierProjet(slug, [{ op: "projet", champ: "archive", valeur: !!archive }], { ...meta, message: archive ? "Projet archivé." : "Projet sorti des archives." });
+  return { projet: slug, titre: projet.titre, archive: projet.archive };
+}
+
+// Corbeille : instagram/corbeille/<projet>.json = { supprime, par, groupe, projet }. Un projet
+// supprimé y reste 30 jours, avec son historique ; les images déjà exportées ne bougent pas.
+const GARDE_CORBEILLE = 30 * 24 * 3600_000;
+const fichierCorbeille = (slug) => join(DOSSIERS.corbeille, `${slug}.json`);
+const slugsCorbeille = () => readdirSync(DOSSIERS.corbeille).filter((f) => f.endsWith(".json") && SLUG.test(f.slice(0, -5))).map((f) => f.slice(0, -5));
+async function lireCorbeille(slug) {
+  if (!SLUG.test(slug)) throw Object.assign(new Error("Nom de projet invalide."), { code: 400 });
+  try { return JSON.parse(await readFile(fichierCorbeille(slug), "utf8")); }
+  catch { throw Object.assign(new Error(`« ${slug} » n'est pas dans la corbeille.`), { code: 404 }); }
+}
+
+export function supprimerProjet(slug, meta = {}) {
+  return sousVerrou(slug, async () => {
+    const projet = await charger(slug);
+    const groupe = groupeDe(slug) ?? "";
+    await writeFile(fichierCorbeille(slug), JSON.stringify({ supprime: new Date().toISOString(), par: meta.auteur ?? "inconnu", groupe, projet }, null, 2) + "\n");
+    await unlink(fichierProjet(slug, groupe));
+    emplacements.delete(slug);
+    derniersEcrits.delete(slug);
+    arreterPartage(slug);
+    diffuser({ type: "supprime", slug, titre: projet.titre, auteur: meta.auteur ?? "inconnu", source: meta.source ?? null });
+    return { ok: true, projet: slug, titre: projet.titre, corbeille: true, jours: 30 };
+  });
+}
+
+export async function corbeille() {
+  const out = [];
+  for (const slug of slugsCorbeille()) {
+    const c = await lireCorbeille(slug).catch(() => null);
+    if (!c) continue;
+    const reste = Date.parse(c.supprime) + GARDE_CORBEILLE - Date.now();
+    if (reste <= 0) await effacerDefinitivement(slug, { silencieux: true });
+    else out.push({ ...resumeListe(c.projet, slug), texte: undefined, sujet: undefined, groupe: c.groupe ?? "", supprime: c.supprime, par: c.par, joursRestants: Math.ceil(reste / 864e5) });
+  }
+  return out.sort((a, b) => b.supprime.localeCompare(a.supprime));
+}
+
+// Le projet revient dans son groupe (recréé au besoin), sous son nom, avec son historique
+export function restaurerCorbeille(slug, meta = {}) {
+  return sousVerrou(slug, async () => {
+    const c = await lireCorbeille(slug);
+    if (groupeDe(slug) !== undefined) throw Object.assign(new Error(`Un projet « ${slug} » existe déjà : renommez ou déplacez son fichier avant de restaurer celui-ci.`), { code: 409 });
+    const p = assurerIds(c.projet);
+    p.version = (p.version ?? 1) + 1;
+    await ecrire(slug, p, { ...meta, message: "Projet sorti de la corbeille.", groupe: c.groupe ?? "", jalon: true });
+    await unlink(fichierCorbeille(slug));
+    if (c.groupe) diffuserGroupes(meta, "");
+    diffuser({ type: "nouveau", slug, titre: p.titre, auteur: meta.auteur ?? "inconnu", restaure: true });
+    return { ok: true, projet: slug, titre: p.titre, groupe: groupeDe(slug) };
+  });
+}
+
+// Sans retour : le projet et son historique disparaissent du disque
+export async function effacerDefinitivement(slug, { silencieux = false } = {}) {
+  await lireCorbeille(slug);
+  await unlink(fichierCorbeille(slug));
+  if (groupeDe(slug) === undefined) rmSync(dossierVersions(slug), { recursive: true, force: true });
+  if (!silencieux) diffuser({ type: "corbeille" });
+  return { ok: true };
+}
+export async function viderCorbeille() {
+  const slugs = slugsCorbeille();
+  for (const s of slugs) await effacerDefinitivement(s, { silencieux: true });
+  diffuser({ type: "corbeille" });
+  return { ok: true, effaces: slugs.length };
+}
+
+// ---------- Mes modèles (CRE-03) ----------
+
+const memeModele = (a, b) => a.type === b.type && memeNom(a.nom, b.nom);
+async function lireModele(id) {
+  const m = (await lireCollection("modeles")).find((x) => x.id === id);
+  if (!m) throw Object.assign(new Error(`Modèle « ${id} » introuvable.`), { code: 404 });
+  return m;
+}
+// Enregistre une diapo (diapo = id ou numéro) ou tout le projet. Le même nom remplace l'ancien modèle.
+export async function enregistrerModele({ depuis, nom, diapo = null } = {}, meta = {}) {
+  if (!depuis) throw Object.assign(new Error("Indiquez le projet à enregistrer comme modèle (depuis)."), { code: 400 });
+  const m = modeleDepuisProjet(await charger(depuis), { nom, diapo });
+  const existant = (await lireCollection("modeles")).find((x) => memeModele(x, m));
+  if (existant) return { ...(await majElement("modeles", existant.id, m, { ...meta, message: `Modèle « ${m.nom} » remplacé` })), remplace: true };
+  return ajouterElement("modeles", m, { ...meta, message: `Modèle « ${m.nom} » enregistré` });
+}
+export async function projetDuModele({ modele, titre, format, date = "", groupe = "" } = {}, meta = {}) {
+  return creerProjet({ ...projetDepuisModele(await lireModele(modele), { titre, format }), date, groupe }, meta);
+}
+// Ajoute les diapos d'un modèle à un projet existant (apres : id, numéro, 0 = en tête, absent = à la fin)
+export async function insererModele(slug, { modele, apres } = {}, meta = {}) {
+  const m = await lireModele(modele);
+  let precedente = apres;
+  const ops = diaposDuModele(m).map((d) => {
+    const op = { op: "ajouter", ...d, ...(precedente != null ? { apres: precedente } : {}) };
+    precedente = d.id;
+    return op;
+  });
+  return modifierProjet(slug, ops, { ...meta, message: `Modèle « ${m.nom} » inséré` });
+}
+
 // ---------- Bibliothèque : idées, séries, blocs et groupes de hashtags (instagram/bibliotheque) ----------
 
 export const COLLECTIONS = {
@@ -356,6 +467,7 @@ export const COLLECTIONS = {
   series: "Séries récurrentes (CRE-05) : { id, nom, titre (avec {n}), format, pied, decor, depart, diapos, legende }",
   blocs: "Blocs de légende favoris (LEG-02) : { id, nom, texte }",
   groupes: "Groupes de hashtags favoris (LEG-02) : { id, nom, hashtags: [] }",
+  modeles: "Mes modèles (CRE-03) : { id, nom, type: diapo | carrousel, format, pied, decor, diapos, legende }",
 };
 const fichierCollection = (nom) => join(DOSSIERS.bibliotheque, `${nom}.json`);
 function verifierCollection(nom) {
@@ -379,7 +491,7 @@ export function modifierCollection(nom, fn, meta = {}) {
 export async function ajouterElement(nom, el, meta) {
   let cree;
   await modifierCollection(nom, (l) => {
-    let id = el.id ?? (nom === "series" ? slugifier(el.nom ?? "serie") : nouvelId());
+    let id = el.id ?? (nom === "series" || nom === "modeles" ? slugifier(el.nom ?? nom) : nouvelId());
     while (l.some((x) => x.id === id)) id = `${id}-2`;
     cree = { ...el, id, cree: el.cree ?? new Date().toISOString() };
     l.push(cree);
@@ -490,10 +602,11 @@ export async function creerProjet({ titre, format = "portrait", pied, plan, arti
   else base.diapos = [diapo("couverture"), diapo("fin")];
   if (!FORMATS[format]) format = "portrait";
 
-  const liste = await listeProjets();
-  const n = Math.max(0, ...liste.map((p) => parseInt(p.slug) || 0)) + 1;
+  // Les noms de la corbeille restent réservés : un projet restauré retrouve le sien
+  const pris = [...indexer().keys(), ...slugsCorbeille()];
+  const n = Math.max(0, ...pris.map((s) => parseInt(s) || 0)) + 1;
   let slug = `${n}-${slugifier(base.titre)}`;
-  while (liste.some((p) => p.slug === slug)) slug += "-2";
+  while (pris.includes(slug)) slug += "-2";
   const p = assurerIds({
     slug, version: 1, titre: base.titre, format, pied: pied ?? (base.diapos.length > 1 ? "pagination" : "site"), site: "hydrogrow.fr", statut, date,
     ...(serie ? { serie, numero: numero ?? null } : {}), ...(origine ? { origine } : {}), ...(decor ? { decor } : {}),
@@ -782,7 +895,9 @@ export async function ajusterTexte(slug, { diapos } = {}, meta = {}) {
 }
 
 // Exporte toutes les diapos d'un projet en PNG, plus sa légende en Markdown
-export async function exporter(slug, { port = portActif, log = () => {} } = {}) {
+export const exporter = (slug, options) => sousVerrou(`export:${slug}`, () => exporterPng(slug, options));
+async function exporterPng(slug, { port = portActif, log = () => {} } = {}) {
+  const debut = new Date();
   const projet = await charger(slug);
   const f = FORMATS[projet.format ?? "portrait"];
   const sortie = join(DOSSIERS.exports, slug);
@@ -799,11 +914,96 @@ export async function exporter(slug, { port = portActif, log = () => {} } = {}) 
   // Retire les PNG en trop d'un export précédent plus long
   for (const nom of readdirSync(sortie)) {
     const n = nom.match(/^(\d+)\.png$/)?.[1];
-    if (n && Number(n) > projet.diapos.length) await unlink(join(sortie, nom));
+    // Les JPG et le ZIP d'un export précédent ne correspondent plus aux nouveaux PNG
+    if ((n && Number(n) > projet.diapos.length) || /^\d+\.jpg$|\.zip$/.test(nom)) await unlink(join(sortie, nom));
   }
+  // Datée du début du rendu : une modification faite pendant l'export le rend périmé (exportAJour)
   await writeFile(join(sortie, "legende.md"), legendeMarkdown(projet));
+  await utimes(join(sortie, "legende.md"), debut, debut);
   diffuser({ type: "export", slug, fichiers });
   return fichiers;
+}
+
+// ---------- JPG, ZIP et envoi vers le téléphone (PUB-02, PUB-03) ----------
+
+const nombreExportees = (slug) => {
+  let n = 0;
+  while (existsSync(join(DOSSIERS.exports, slug, `${n + 1}.png`))) n++;
+  return n;
+};
+// L'export correspond-il au projet actuel ? (legende.md est écrite en dernier)
+async function exportAJour(slug) {
+  const p = await charger(slug);
+  const st = await stat(join(DOSSIERS.exports, slug, "legende.md")).catch(() => null);
+  return !!st && nombreExportees(slug) === p.diapos.length && st.mtimeMs >= (Date.parse(p.modifie ?? "") || 0);
+}
+
+// Convertit les PNG exportés en JPG (qualité 95), une fois par export : exports/<projet>/1.jpg…
+export function exporterJpg(slug, { port = portActif } = {}) {
+  return sousVerrou(`export:${slug}`, async () => {
+    const dossier = join(DOSSIERS.exports, slug);
+    const n = nombreExportees(slug);
+    if (!n) throw Object.assign(new Error("Exportez d'abord les images de ce projet."), { code: 409 });
+    const fichiers = Array.from({ length: n }, (_, i) => `${slug}/${i + 1}.jpg`);
+    if (fichiers.every((f) => existsSync(join(DOSSIERS.exports, f)))) return fichiers;
+    const dom = await avecProfil((tmp) => lancer(chrome(), [...argsChrome(tmp, 800, 600), "--dump-dom", `http://127.0.0.1:${port}/conversion.html?projet=${slug}&n=${n}`]));
+    const images = [...dom.matchAll(/<pre data-jpg="(\d+)">([^<]+)<\/pre>/g)];
+    if (images.length !== n) throw new Error("La conversion en JPG a échoué.");
+    for (const [, i, b64] of images) await writeFile(join(dossier, `${i}.jpg`), Buffer.from(b64, "base64"));
+    return fichiers;
+  });
+}
+
+const formatImage = (f) => (String(f).toLowerCase().startsWith("jp") ? "jpg" : "png");
+async function imagesExportees(slug, format) {
+  const ext = formatImage(format);
+  if (ext === "jpg") await exporterJpg(slug);
+  const n = nombreExportees(slug);
+  if (!n) throw Object.assign(new Error("Exportez d'abord les images de ce projet."), { code: 409 });
+  return Promise.all(Array.from({ length: n }, async (_, i) => ({ nom: `${String(i + 1).padStart(String(n).length, "0")}.${ext}`, type: ext === "jpg" ? "image/jpeg" : "image/png", donnees: await readFile(join(DOSSIERS.exports, slug, `${i + 1}.${ext}`)) })));
+}
+
+// Archive des images exportées, avec la légende prête à coller
+export async function archiveExport(slug, format = "png") {
+  const p = await charger(slug);
+  const t = textesPublication(p);
+  const images = await imagesExportees(slug, format);
+  return zip([
+    ...images,
+    { nom: "legende.txt", donnees: t.legende },
+    ...(t.alts.some(Boolean) ? [{ nom: "textes-alternatifs.txt", donnees: t.alts.map((a, i) => `Image ${i + 1} : ${a || "(vide)"}`).join("\n") }] : []),
+    ...(t.sondages ? [{ nom: "stickers-sondage.txt", donnees: t.sondages }] : []),
+  ]);
+}
+// La même archive, écrite à côté des images (ligne de commande, IA)
+export async function ecrireArchive(slug, format = "png") {
+  const chemin = join(DOSSIERS.exports, slug, `${slug}-${formatImage(format)}.zip`);
+  await writeFile(chemin, await archiveExport(slug, format));
+  return chemin;
+}
+
+// Ouvre le partage sur le réseau local ; exporte d'abord si le projet a changé depuis le dernier export
+export async function partagerTelephone(slug, { format = "jpg" } = {}, meta = {}) {
+  if (!(await exportAJour(slug))) await exporter(slug);
+  await imagesExportees(slug, format);
+  const p = await charger(slug);
+  const r = await partager(
+    slug,
+    { titre: p.titre, ...textesPublication(p), images: () => imagesExportees(slug, format), zip: () => archiveExport(slug, format) },
+    { surVisite: (n) => diffuser({ type: "partage", slug, visites: n }), surFin: () => diffuser({ type: "partage", slug, fini: true }) },
+  );
+  diffuser({ type: "partage", slug, titre: p.titre, ouvert: true, auteur: meta.auteur ?? "inconnu" });
+  return r;
+}
+
+// Textes à coller dans Instagram
+function textesPublication(p) {
+  const tags = (p.legende?.hashtags ?? []).map((t) => `#${t}`).join(" ");
+  return {
+    legende: [(p.legende?.texte ?? "").trim(), tags].filter(Boolean).join("\n\n"),
+    alts: p.diapos.map((d) => d.alt ?? ""),
+    sondages: p.diapos.map((d, i) => (d.modele === "sondage" ? `Image ${i + 1} : ${String(d.champs.options ?? "").split("\n").map((x) => x.trim()).filter(Boolean).join(" / ")}` : "")).filter(Boolean).join("\n"),
+  };
 }
 
 export function legendeMarkdown(p) {
@@ -916,12 +1116,27 @@ async function api(req, res, url) {
       });
       return json(res, 200, { ok: true, version: r.version });
     }
-    if (!sous && m === "DELETE") {
-      // Le projet seul est retiré ; les PNG déjà exportés restent en place
-      await unlink(fichierProjet(param)).catch(() => {});
-      emplacements.delete(param);
-      diffuser({ type: "supprime", slug: param });
-      return json(res, 200, { ok: true });
+    // Vers la corbeille ; les images déjà exportées restent en place
+    if (!sous && m === "DELETE") return json(res, 200, await supprimerProjet(param, { auteur: String(req.headers["x-auteur"] ?? "inconnu") }));
+    if (sous === "dupliquer" && m === "POST") {
+      const c = await corpsJson(req);
+      return json(res, 201, await dupliquerProjet(param, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+    }
+    if (sous === "archiver" && m === "POST") {
+      const c = await corpsJson(req);
+      return json(res, 200, await archiverProjet(param, c.archive ?? true, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+    }
+    if (sous === "inserer-modele" && m === "POST") {
+      const c = await corpsJson(req);
+      return json(res, 200, await insererModele(param, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+    }
+    if (sous === "telephone") {
+      if (m === "GET") return json(res, 200, (await partageDe(param)) ?? { projet: param, url: null });
+      if (m === "POST") {
+        const c = await corpsJson(req);
+        return json(res, 200, await partagerTelephone(param, c, { auteur: c.auteur ?? "inconnu" }));
+      }
+      if (m === "DELETE") return json(res, 200, { ok: arreterPartage(param) });
     }
     if (sous === "operations" && m === "POST") {
       const { ops, auteur = "inconnu", message = "", source = null } = await corpsJson(req);
@@ -953,6 +1168,20 @@ async function api(req, res, url) {
     }
   }
 
+  if (route === "corbeille") {
+    if (!param && m === "GET") return json(res, 200, await corbeille());
+    if (!param && m === "DELETE") return json(res, 200, await viderCorbeille());
+    if (param && sous === "restaurer" && m === "POST") {
+      const c = await corpsJson(req);
+      return json(res, 200, await restaurerCorbeille(param, { auteur: c.auteur ?? "inconnu" }));
+    }
+    if (param && !sous && m === "DELETE") return json(res, 200, await effacerDefinitivement(param));
+  }
+  if (route === "profil" && m === "GET") return json(res, 200, grilleProfil(await listeProjets()));
+  if (route === "projet-modele" && m === "POST") {
+    const c = await corpsJson(req);
+    return json(res, 201, await projetDuModele(c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+  }
   if (route === "groupes") {
     const c = m === "GET" || m === "DELETE" ? {} : await corpsJson(req);
     const meta = { auteur: c.auteur ?? String(req.headers["x-auteur"] ?? "inconnu") };
@@ -983,7 +1212,7 @@ async function api(req, res, url) {
       const c = await corpsJson(req);
       meta.auteur = c.auteur ?? meta.auteur;
       delete c.auteur;
-      return json(res, 201, nom === "series" ? await creerSerie(c, meta) : await ajouterElement(nom, nom === "idees" ? { ...c, par: meta.auteur } : c, meta));
+      return json(res, 201, nom === "series" ? await creerSerie(c, meta) : nom === "modeles" && c.depuis ? await enregistrerModele(c, meta) : await ajouterElement(nom, nom === "idees" ? { ...c, par: meta.auteur } : c, meta));
     }
     if (sous && m === "PUT") {
       const c = await corpsJson(req);
@@ -1002,10 +1231,24 @@ async function api(req, res, url) {
     return json(res, 201, await transformerIdee(c.id, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
   }
 
-  if (route === "exporter" && param && m === "POST") {
+  if (route === "exporter" && param && !sous && m === "POST") {
     if (!SLUG.test(param)) return json(res, 400, { erreur: "Nom de projet invalide." });
+    // Corps facultatif : { format: "jpg", zip: true } ajoute les JPG et l'archive à côté des PNG
+    const c = await corpsJson(req);
     const fichiers = await exporter(param);
-    return json(res, 200, { dossier: join(DOSSIERS.exports, param), fichiers });
+    const jpg = formatImage(c.format) === "jpg" ? await exporterJpg(param) : null;
+    return json(res, 200, { dossier: join(DOSSIERS.exports, param), fichiers: jpg ?? fichiers, ...(c.zip ? { zip: await ecrireArchive(param, c.format) } : {}) });
+  }
+  if (route === "exporter" && param && sous === "jpg" && m === "POST") {
+    if (!SLUG.test(param)) return json(res, 400, { erreur: "Nom de projet invalide." });
+    return json(res, 200, { fichiers: await exporterJpg(param) });
+  }
+  if (route === "exporter" && param && sous === "zip" && m === "GET") {
+    if (!SLUG.test(param)) return json(res, 400, { erreur: "Nom de projet invalide." });
+    const f = url.searchParams.get("format") ?? "png";
+    const archive = await archiveExport(param, f);
+    res.writeHead(200, { "content-type": "application/zip", "content-length": archive.length, "cache-control": "no-store", "content-disposition": `attachment; filename="${param}-${formatImage(f)}.zip"` });
+    return res.end(archive);
   }
 
   if (route === "images" && m === "GET") return json(res, 200, await images());
@@ -1041,6 +1284,8 @@ export function demarrer(port = PORT) {
   portActif = port;
   const serveur = createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
+    // Le studio ne répond qu'à cet ordinateur, y compris si un site détourne son nom de domaine vers 127.0.0.1
+    if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(req.headers.host ?? "")) return res.writeHead(403, { "content-type": "text/plain; charset=utf-8" }).end("Le studio n'est accessible que depuis cet ordinateur.");
     try {
       if (url.pathname.startsWith("/api/")) return await api(req, res, url);
       if (url.pathname.startsWith("/images/")) {
@@ -1055,7 +1300,7 @@ export function demarrer(port = PORT) {
       }
       if (url.pathname.startsWith("/exports/")) {
         const p = dans(DOSSIERS.exports, url.pathname.slice(9));
-        return p && p.endsWith(".png") ? servirFichier(res, p) : res.writeHead(403).end();
+        return p && /\.(png|jpg)$/.test(p) ? servirFichier(res, p) : res.writeHead(403).end();
       }
       const p = dans(DOSSIERS.public, url.pathname === "/" ? "index.html" : url.pathname.slice(1));
       return p ? servirFichier(res, p) : res.writeHead(403).end();
@@ -1064,6 +1309,7 @@ export function demarrer(port = PORT) {
     }
   });
   surveillerFichiers();
+  corbeille().catch(() => {}); // efface les projets supprimés depuis plus de 30 jours
   return new Promise((ok, ko) => {
     serveur.once("error", ko);
     serveur.listen(port, "127.0.0.1", () => ok(serveur));

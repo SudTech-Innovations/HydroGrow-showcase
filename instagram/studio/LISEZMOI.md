@@ -22,6 +22,7 @@ Une IA (Claude ou une autre) peut créer, relire et modifier les posts pendant q
 | **Depuis un plan écrit** (semi-automatique) | Vous écrivez le fond avec quelques repères (`#`, `##`, `>`, `=`, `1.`, `"`, `!`, `[…]`), le studio choisit le modèle de chaque diapo. L'aide est dans la fenêtre. | Écrire vite sans penser mise en page. |
 | **Vierge** | Carrousel, post unique ou story, à remplir modèle par modèle. | Le cas par cas. |
 | **Épisode de série** | Le numéro suivant d'une série récurrente (« Le chiffre de la semaine »…), créé depuis son modèle. | Les rendez-vous réguliers. |
+| **Depuis mes modèles** | Un nouveau projet à partir d'une diapo ou d'un carrousel que vous avez enregistré. | Réutiliser ce qui a bien marché. |
 | **Depuis une idée** | Une idée notée dans la banque d'idées devient un carrousel, un plan ou une story. | Ne rien perdre de ce qui vient en tête. |
 
 ## L'accueil
@@ -29,6 +30,8 @@ Une IA (Claude ou une autre) peut créer, relire et modifier les posts pendant q
 - **Recherche et tri** : texte libre (titres, diapos, légendes, `#hashtag`), filtres par statut, format, hashtag et série, tri par date, modification, titre ou statut.
 - **Groupes** : « + Groupe » crée un groupe, qui est un vrai dossier de `instagram/projets`. Glissez une carte sur un groupe pour l'y ranger (son fichier y est déplacé), ou sur « Sans groupe » pour l'en sortir ; le menu « Groupe » de l'éditeur fait de même. Un groupe sélectionné peut être renommé (le dossier aussi) ou supprimé : ses projets reviennent alors sans groupe, rien n'est effacé. Un projet créé pendant qu'un groupe est affiché y est rangé, et une déclinaison suit le groupe de son original.
 - **Calendrier éditorial** : vue mois ou semaine à partir du champ « Date ». Glissez un post sur un autre jour pour le replanifier, ou dans « Sans date ». Chaque semaine affiche le nombre de posts prévus face à l'objectif (2 par semaine par défaut, réglable) ; les semaines en dessous et les longues périodes sans publication sont signalées.
+- **Profil** : les couvertures côte à côte, comme sur le profil Instagram (trois par ligne, rognées en 3:4), une fois tous les posts datés publiés. Les voisines au même fond sont signalées. Glissez un post à venir sur un autre pour échanger leurs dates. Les stories et les idées n'y figurent pas.
+- **Menu « ⋯ » d'une carte** : dupliquer (une copie en brouillon, sans date), envoyer vers le téléphone, archiver ou supprimer. Un projet **archivé** sort des listes ; il se retrouve avec le filtre « Archivés ». S'il est publié, il reste compté dans le calendrier et la grille du profil. Un projet **supprimé** va dans la **Corbeille** : il est récupérable pendant 30 jours, avec son historique, puis effacé. Ses images exportées ne sont pas touchées.
 - **Banque d'idées** : un sujet en une ligne, modifiable d'un clic, puis « Carrousel », « Plan » ou « Story » pour en faire un brouillon.
 - **Médiathèque** : toutes les images, vos médias et celles du site. Recherche par nom, étiquette ou projet, filtres « Jamais utilisées », « Déjà utilisées » et « Basse résolution ». Chaque image affiche sa définition, ses étiquettes (à modifier dans sa fiche, bouton « i ») et les projets qui l'utilisent. Une image de moins de 1080 px de côté est signalée : en plein cadre, elle serait floue. Elle s'ouvre aussi au choix d'une photo dans l'éditeur.
 
@@ -57,6 +60,9 @@ Formats : post 4:5 (1080 × 1350), carré (1080 × 1080), story (1080 × 1920, a
 - **Aperçu Instagram** : le carrousel à faire défiler dans un cadre de téléphone, avec la légende coupée à « … plus », ou la story avec ses barres de progression.
 - **Décliner…** : crée la story ou le carré à partir du post (toutes les diapos, la couverture seule, ou la couverture et la fin), dans un nouveau projet lié à l'original.
 - **Série…** : fait de ce post le modèle d'une série numérotée (`{n}` dans les textes devient le numéro), ou crée l'épisode suivant.
+- **Modèle…** : enregistre la diapo affichée ou tout le post (diapos et légende) dans « Mes modèles ». Vous les retrouvez à l'accueil (« Depuis mes modèles ») et en tête de « + Ajouter une diapo ». Enregistrer sous un nom existant remplace le modèle.
+- **Exporter** : les images en PNG ou en JPG, une par une ou toutes dans un ZIP avec la légende et les textes alternatifs.
+- **Envoyer vers le téléphone** (icône de téléphone, en haut) : un QR code à viser avec le téléphone, connecté au même Wi-Fi. La page donne les images à enregistrer et la légende à copier. Voir « Envoi vers le téléphone » plus bas.
 - **Zones Instagram** : montre ce qui est rogné dans la grille du profil, ou couvert par l'interface en story.
 
 L'enregistrement est automatique.
@@ -69,9 +75,11 @@ L'enregistrement est automatique.
 | `instagram/projets/<groupe>/<projet>.json` | Un projet rangé dans un groupe : le dossier est le groupe. |
 | `instagram/exports/<projet>/1.png, 2.png…` | Les images exportées, dans l'ordre du carrousel. |
 | `instagram/exports/<projet>/legende.md` | La légende, les hashtags et les textes alternatifs, prêts à copier. |
+| `instagram/exports/<projet>/*.jpg, *.zip` | Copies faites à la demande, exclues de git. |
 | `instagram/medias/` | Les photos importées. |
-| `instagram/bibliotheque/` | Banque d'idées, séries, blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`). |
+| `instagram/bibliotheque/` | Banque d'idées, séries, blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`), mes modèles (`modeles.json`). |
 | `instagram/historique/<projet>/` | Les versions successives de chaque projet. Ce dossier est local : il est exclu de git. |
+| `instagram/corbeille/` | Les projets supprimés depuis moins de 30 jours. Ce dossier est local : il est exclu de git. |
 
 ## Export sans ouvrir le studio
 
@@ -81,7 +89,17 @@ node instagram/studio/exporter.mjs --prets
 node instagram/studio/exporter.mjs --tous
 ```
 
-`--prets` exporte les projets au statut « Prêt ». Si Chrome n'est pas trouvé, indiquez son chemin dans la variable d'environnement `CHROME`.
+`--prets` exporte les projets au statut « Prêt ». Ajoutez `--jpg` pour avoir aussi des JPG et `--zip` pour une archive avec la légende. Les projets archivés sont ignorés par `--prets` et `--tous`. Si Chrome n'est pas trouvé, indiquez son chemin dans la variable d'environnement `CHROME`.
+
+## Envoi vers le téléphone
+
+Le studio n'est accessible que depuis cet ordinateur. Pour un envoi, il ouvre à côté une petite page en lecture seule sur le réseau local (port 4480, ou un autre s'il est pris) :
+
+- elle ne montre que les images et la légende du post envoyé, derrière une adresse impossible à deviner ;
+- elle se ferme au bout de 30 minutes, avec « Arrêter le partage », ou quand le studio s'arrête ;
+- elle est en `http`, donc non chiffrée : évitez les Wi-Fi publics.
+
+Si la page ne s'ouvre pas : vérifiez que le téléphone est sur le même Wi-Fi (pas un réseau « invité »), coupez le VPN, et autorisez Node.js sur les réseaux privés quand Windows le demande. La variable `PORT_TELEPHONE` change le port.
 
 ## Les trois premiers posts
 

@@ -56,7 +56,12 @@ Outils disponibles :
 | `verifier_projet` | Les vérifications de l'onglet Vérifier, débordements compris, avec la taille qui les corrigerait et les photos en basse résolution. |
 | `ajuster_texte` | Corrige un débordement en réduisant un peu le texte des diapos (champ `taille`, de 100 à 85 %, jamais sous 24 px). |
 | `versions` | Historique d'un projet : lister, lire une version, la restaurer (réversible). |
-| `exporter_projet` | Export des PNG et de la légende. |
+| `exporter_projet` | Export des PNG et de la légende, avec des JPG (`format: jpg`) et une archive (`zip`) au besoin. |
+| `envoyer_telephone` | Ouvre pour 30 minutes la page à récupérer sur le téléphone ; le QR code s'affiche dans le studio. Arrêt possible. |
+| `organiser_projet` | Dupliquer, archiver, sortir des archives, mettre à la corbeille. |
+| `corbeille` | Lister et restaurer les projets supprimés. L'effacement définitif reste réservé à la personne, dans le studio. |
+| `modeles` | Diapos et carrousels enregistrés (« Mes modèles ») : lister, lire, enregistrer, créer un projet, insérer, renommer, supprimer. |
+| `grille_profil` | Grille du profil une fois les posts datés publiés, et couvertures voisines au même fond. |
 | `envoyer_message` | Un message affiché dans le studio. |
 | `signaler` | Ce que l'IA est en train de faire. |
 | `lister_articles`, `lister_images` | Articles du blog et images disponibles. |
@@ -76,7 +81,7 @@ Quand la personne clique sur « Demander des accroches à l'IA » ou « Demander
 
 ### N'importe quel programme : l'API HTTP
 
-Le studio tourne sur `http://127.0.0.1:4400`.
+Le studio tourne sur `http://127.0.0.1:4400` et ne répond qu'à cet ordinateur.
 
 | Méthode | Chemin | Rôle |
 |---|---|---|
@@ -86,20 +91,32 @@ Le studio tourne sur `http://127.0.0.1:4400`.
 | POST | `/api/projets/<projet>/operations` | `{ ops: [...], auteur, message }` : modifie le projet sans rien écraser. |
 | GET | `/api/projets/<projet>/apercu?diapo=3&echelle=0.5` | PNG d'une diapo, ou de la planche avec `diapo=planche`. |
 | GET | `/api/projets/<projet>/verifier` | Liste des points à revoir. |
-| POST | `/api/exporter/<projet>` | Export PNG et légende. |
+| POST | `/api/exporter/<projet>` | Export PNG et légende. `{ format: "jpg", zip: true }` ajoute les JPG et l'archive. |
+| POST | `/api/exporter/<projet>/jpg` | Convertit en JPG les PNG déjà exportés. |
+| GET | `/api/exporter/<projet>/zip?format=png` | Archive des images déjà exportées (`png` ou `jpg`), avec la légende. |
+| GET / POST / DELETE | `/api/projets/<projet>/telephone` | Partage en cours, ouverture (`{ format?, auteur }`, renvoie `url`, `adresses` et `fin`) ou arrêt. |
 | GET | `/api/modeles` | Catalogue des modèles et de leurs champs. |
 | GET / POST | `/api/presence` | Qui fait quoi. En POST : `{ qui, ia: true, activite, projet, diapo }`. |
 | GET | `/api/evenements` | Flux en direct (Server-Sent Events) de tous les changements. |
 | POST | `/api/evenements` | `{ auteur, texte, projet? }` : affiche un message dans le studio. |
 | GET | `/api/blog`, `/api/images` | Articles du blog et images disponibles. |
-| GET | `/api/projets?q=&statut=&format=&hashtag=&serie=&groupe=&sansGroupe=&depuis=&jusqua=&tri=` | Recherche et tri. Chaque projet indique son `groupe` (vide = racine). |
+| GET | `/api/projets?q=&statut=&format=&hashtag=&serie=&groupe=&sansGroupe=&depuis=&jusqua=&tri=` | Recherche et tri. Chaque projet indique son `groupe` (vide = racine). Les projets archivés sont absents d'une recherche, sauf avec `archive=oui` (eux seuls) ou `archive=tous` ; sans aucun critère, tous sont renvoyés, avec le champ `archive`. |
+| DELETE | `/api/projets/<projet>` | Met le projet à la corbeille (30 jours). |
+| POST | `/api/projets/<projet>/dupliquer` | `{ auteur }` : copie en brouillon, sans date. |
+| POST | `/api/projets/<projet>/archiver` | `{ archive: true \| false, auteur }`. |
+| GET / DELETE | `/api/corbeille` | Liste des projets supprimés ; DELETE vide la corbeille, sans retour. |
+| POST | `/api/corbeille/<projet>/restaurer` | `{ auteur }` : le projet revient dans son groupe. |
+| DELETE | `/api/corbeille/<projet>` | Efface définitivement un projet supprimé et son historique. |
+| GET | `/api/profil` | `{ cases, voisins, sansDate }` : grille du profil. |
+| POST | `/api/projet-modele` | `{ modele, titre?, format?, date?, groupe?, auteur }` : nouveau projet depuis un modèle enregistré. |
+| POST | `/api/projets/<projet>/inserer-modele` | `{ modele, apres?, auteur }` : ajoute les diapos d'un modèle. |
 | GET / POST | `/api/groupes` | `{ groupes: [{ nom, projets }], sansGroupe }` ; création avec `{ nom }`. |
 | PUT / DELETE | `/api/groupes/<nom>` | Renomme (`{ nom }`) ou supprime le dossier ; ses projets reviennent à la racine. |
 | POST | `/api/deplacer` | `{ projets: [...], groupe }` : range des projets (groupe créé au besoin, vide = sans groupe). |
 | GET | `/api/calendrier?debut=&fin=&rythme=` | Semaines, trous et silences. |
 | GET / PUT | `/api/reglages` | `{ rythme }` : posts visés par semaine. |
 | POST | `/api/projets/<projet>/decliner` | `{ format, contenu: tout \| couverture \| couverture-fin, auteur }`. |
-| GET / POST | `/api/collections/<idees\|series\|blocs\|groupes>` | Liste ou ajout. Une série se crée avec `{ depuis: <projet>, nom, titre }`. |
+| GET / POST | `/api/collections/<idees\|series\|blocs\|groupes\|modeles>` | Liste ou ajout. Une série se crée avec `{ depuis: <projet>, nom, titre }`, un modèle avec `{ depuis: <projet>, nom, diapo? }`. |
 | PUT / DELETE | `/api/collections/<collection>/<id>` | Modifie ou retire un élément. |
 | POST | `/api/episode` | `{ serie, date?, numero?, auteur }` : épisode suivant d'une série. |
 | POST | `/api/transformer-idee` | `{ id, mode: carrousel \| vierge \| plan \| serie, format?, date?, plan?, serie? }`. |
@@ -127,7 +144,7 @@ Les opérations sont décrites en tête de [`public/operations.js`](public/opera
 
 Les diapos se désignent par leur `id`, qui ne change pas quand on les réordonne, plutôt que par leur position.
 
-Opérations ajoutées : `variantes` (accroches proposées), `demander` et `traiter` (demandes à l'IA), et les champs de projet `serie`, `numero` et `origine` (projet décliné) dans l'opération `projet`.
+Opérations ajoutées : `variantes` (accroches proposées), `demander` et `traiter` (demandes à l'IA), et les champs de projet `serie`, `numero`, `origine` (projet décliné) et `archive` dans l'opération `projet`.
 
 Chaque modèle a un champ `taille` (de 85 à 100, 100 par défaut) qui réduit d'un bloc le texte de la diapo. Pour un modèle avec photo, `zoom` (de 100 à 200) agrandit la photo autour du point cadré par `posX` et `posY`.
 

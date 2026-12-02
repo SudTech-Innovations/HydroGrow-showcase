@@ -1,10 +1,11 @@
 import { FORMATS, ICONES, MODELES, nouvelId, riche, valeursParDefaut } from "./modeles.js";
 import { APPELS, EXEMPLE_PLAN, HASHTAGS, accroche, altAuto, depuisArticle, depuisPlan, diapo, legendeDepuisDiapos, remplacerAccroche, verifier } from "./auto.js";
 import { appliquer, assurerIds, difference } from "./operations.js";
-import { CONTENUS, TRIS, ajouterJours, aujourdhui, decliner, episodeSuivant, filtrerProjets, lundi, planning, remplirNumero, trierProjets } from "./gestion.js";
+import { CONTENUS, TRIS, ajouterJours, aujourdhui, decliner, diaposDuModele, episodeSuivant, filtrerProjets, grilleProfil, lundi, planning, remplirNumero, trierProjets } from "./gestion.js";
 import { mesurer, tailleIdeale } from "./mesures.js";
 import { apercuInstagram } from "./apercu-ig.js";
-import { $, $$, api, dateCourte, envoyer, esc, fermerModale, marque, ouvrirModale, slugifier, svgIcone, toast, vignette } from "./outils.js";
+import { fenetreExport, fenetreTelephone, surPartage } from "./publier.js";
+import { $, $$, api, dateCourte, envoyer, esc, fermerModale, marque, ouvrirModale, svgIcone, toast, vignette } from "./outils.js";
 
 let projet = null;
 let courant = 0;
@@ -13,6 +14,7 @@ let mesuresDiapos = {};
 let historique = [], futur = [], dernierInstantane = 0;
 let autresProjets = []; // résumés de tous les projets (hashtags récents, sujets proches, déclinaisons)
 let blocs = [], groupes = []; // favoris de légende (LEG-02)
+let modeles = []; // mes modèles (CRE-03)
 
 $("#modale").addEventListener("click", (e) => { if (e.target.id === "modale") fermerModale(); });
 
@@ -22,6 +24,7 @@ const ecrireLocal = (k, v) => { try { localStorage.setItem(`studio-${k}`, v); } 
 async function chargerAutres() {
   autresProjets = await api("projets").catch(() => autresProjets);
 }
+const chargerModeles = async () => (modeles = await api("collections/modeles").catch(() => modeles));
 async function chargerFavoris() {
   [blocs, groupes] = await Promise.all([api("collections/blocs"), api("collections/groupes")]).catch(() => [blocs, groupes]);
 }
@@ -212,6 +215,8 @@ function ecouter() {
     }
     if (e.type === "collection" && e.nom === "series") api("collections/series").then((l) => ((series = l), remplirLiens()), () => {});
     if (e.type === "collection" && (e.nom === "blocs" || e.nom === "groupes")) chargerFavoris().then(() => projet && !$("#onglet-legende").hidden && rendreLegende());
+    if (e.type === "partage") return surPartage(e);
+    if (e.type === "collection" && e.nom === "modeles") return chargerModeles().then(() => rechargerModeles?.());
     if (e.type === "groupes" && projet) chargerGroupes();
     if (e.type === "collection" && e.nom === "medias") rechargerMediatheque?.();
     if (e.type === "deplace" && projet && e.slug === projet.slug) {
@@ -225,6 +230,7 @@ function ecouter() {
       journal({ auteur: e.auteur, texte: `a créé le projet « ${e.titre} »` });
       toast(`${nom(e.auteur)} a créé « ${e.titre} »`, { libelle: "Ouvrir", fn: () => ouvrir(e.slug) }, 8000);
     }
+    if (e.type === "supprime" && e.slug !== projet?.slug && e.auteur !== "humain") toast(`${nom(e.auteur)} a mis « ${e.titre} » à la corbeille`, { libelle: "Restaurer", fn: () => restaurerCorbeille(e.slug) }, 12000);
     if (!projet) {
       // Accueil : la liste suit les créations et modifications des autres
       clearTimeout(rafraichirAccueil);
@@ -236,8 +242,9 @@ function ecouter() {
       return;
     }
     if (e.type === "supprime") {
-      toast("Ce projet a été supprimé ailleurs.");
       projet = null;
+      fermerModale();
+      toast(`${nom(e.auteur)} ${e.auteur === "humain" ? "avez" : "a"} mis ce projet à la corbeille`, { libelle: "Restaurer", fn: () => restaurerCorbeille(e.slug) }, 12000);
       return accueil();
     }
     if (e.type === "projet" && e.source !== CLIENT) {
@@ -261,6 +268,7 @@ const STATUTS = { idee: "Idée", brouillon: "Brouillon", pret: "Prêt", publie: 
 const ABREV = { portrait: "4:5", carre: "1:1", story: "Story" };
 const vue = { mode: lireLocal("vue", "liste"), cal: lireLocal("cal", "mois"), ref: aujourdhui(), q: "", statut: "tous", format: "tous", hashtag: "", serie: "toutes", tri: lireLocal("tri", "date"), groupe: lireLocal("groupe", "tous") };
 let listeAccueil = [], series = [], idees = [], reglagesStudio = { rythme: 2 };
+let nbCorbeille = 0;
 let groupesStudio = []; // groupes de publications (GES-06) : les sous-dossiers de instagram/projets
 
 async function accueil() {
@@ -271,15 +279,16 @@ async function accueil() {
   document.title = "Studio Instagram · HydroGrow";
   $("#editeur").hidden = true;
   $(".barre-projet").hidden = true;
-  $('[data-action="exporter"]').hidden = true;
+  $('[data-action="exporter"]').hidden = $('[data-action="telephone"]').hidden = true;
   $("#etat").textContent = "";
   const el = $("#accueil");
   if (!$("#resultats", el)) el.innerHTML = `<p class="charge">Chargement des projets…</p>`;
   el.hidden = false;
   signalerPlusTard();
   rendrePresences();
-  let g;
-  [listeAccueil, series, idees, reglagesStudio, g] = await Promise.all([api("projets"), api("collections/series"), api("collections/idees"), api("reglages"), api("groupes").catch(() => ({ groupes: [] }))]);
+  let g, c;
+  [listeAccueil, series, idees, reglagesStudio, g, c] = await Promise.all([api("projets"), api("collections/series"), api("collections/idees"), api("reglages"), api("groupes").catch(() => ({ groupes: [] })), api("corbeille").catch(() => [])]);
+  nbCorbeille = c.length;
   groupesStudio = g.groupes;
   autresProjets = listeAccueil;
   if (projet) return; // un projet a été ouvert entre-temps
@@ -302,12 +311,13 @@ function construireAccueil() {
       <button data-creer="unique">${ic("soleil")}<b>Post unique</b><span>Une seule image : annonce, photo, chiffre clé.</span></button>
       <button data-creer="story">${ic("wifi")}<b>Story</b><span>Format 1080 × 1920 avec les zones sûres d'Instagram.</span></button>
       <button data-creer="serie">${ic("calendrier")}<b>Épisode de série</b><span>« Le chiffre de la semaine », « Coulisses »… numérotés tout seuls.</span></button>
+      <button data-creer="modele">${ic("valide")}<b>Depuis mes modèles</b><span>Repartir d'une diapo ou d'un carrousel que vous avez enregistré.</span></button>
     </div>
     <div class="accueil-corps">
       <section class="accueil-principal">
         <div class="filtres">
           <h2>Projets <span id="nb-projets" class="compte"></span></h2>
-          <div class="vues"><button class="puce" data-vue="liste">Grille</button><button class="puce" data-vue="calendrier">Calendrier</button><button class="puce" data-action="mediatheque" title="Toutes les images : étiquettes, recherche, photos déjà utilisées">Médiathèque</button></div>
+          <div class="vues"><button class="puce" data-vue="liste">Grille</button><button class="puce" data-vue="calendrier">Calendrier</button><button class="puce" data-vue="profil" title="Les couvertures côte à côte, comme sur le profil Instagram">Profil</button><button class="puce" data-action="mediatheque" title="Toutes les images : étiquettes, recherche, photos déjà utilisées">Médiathèque</button></div>
         </div>
         <div class="recherche">
           <input id="recherche" type="search" placeholder="Rechercher un titre, un texte, un #hashtag…" value="${esc(vue.q)}" aria-label="Rechercher">
@@ -317,7 +327,7 @@ function construireAccueil() {
           <select id="f-tri" aria-label="Tri">${Object.entries(TRIS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select>
         </div>
         <div id="groupes-barre" class="groupes-barre"></div>
-        <div class="filtres statuts">${["tous", ...Object.keys(STATUTS)].map((s) => `<button class="puce" data-filtre="${s}">${s === "tous" ? "Tous" : STATUTS[s]}</button>`).join("")}</div>
+        <div class="filtres statuts">${["tous", ...Object.keys(STATUTS)].map((s) => `<button class="puce" data-filtre="${s}">${s === "tous" ? "Tous" : STATUTS[s]}</button>`).join("")}<span id="rangement" class="rangement"></span></div>
         <div id="resultats"></div>
       </section>
       <aside id="idees" class="panneau-idees"></aside>
@@ -338,12 +348,13 @@ function rendreGroupes() {
   if (!el) return;
   if (vue.groupe !== "tous" && vue.groupe !== "" && !groupesStudio.some((g) => g.nom === vue.groupe)) vue.groupe = "tous";
   if (vue.groupe === "" && !groupesStudio.length) vue.groupe = "tous";
-  const n = (nom) => listeAccueil.filter((p) => (p.groupe ?? "") === nom).length;
+  const actifs = listeAccueil.filter((p) => !p.archive);
+  const n = (nom) => actifs.filter((p) => (p.groupe ?? "") === nom).length;
   const puce = (val, libelle, nb) =>
     `<button class="puce groupe" data-groupe="${esc(val)}" data-groupe-cible="${esc(val)}" aria-pressed="${vue.groupe === val}" title="Glissez une carte ici pour ${val ? `la ranger dans « ${esc(val)} »` : "la sortir de son groupe"}">${libelle}<span class="nb">${nb}</span></button>`;
   const choisi = vue.groupe && vue.groupe !== "tous";
   el.innerHTML = `
-    <button class="puce groupe" data-groupe="tous" aria-pressed="${vue.groupe === "tous"}">Tous les projets<span class="nb">${listeAccueil.length}</span></button>
+    <button class="puce groupe" data-groupe="tous" aria-pressed="${vue.groupe === "tous"}">Tous les projets<span class="nb">${actifs.length}</span></button>
     ${groupesStudio.map((g) => puce(g.nom, `${icDossier}${esc(g.nom)}`, n(g.nom))).join("")}
     ${groupesStudio.length ? puce("", "Sans groupe", n("")) : ""}
     <button class="puce groupe ajout" data-groupe-nouveau title="Crée un dossier dans instagram/projets">+ Groupe</button>
@@ -473,17 +484,25 @@ function rendreFiltres() {
   $("#f-serie").innerHTML = `<option value="toutes">Toutes séries</option>${series.map((s) => `<option value="${esc(s.id)}">${esc(s.nom)}</option>`).join("")}`;
   $("#f-serie").value = series.some((s) => s.id === vue.serie) ? vue.serie : "toutes";
   $("#f-serie").hidden = !series.length;
+  const archives = listeAccueil.filter((p) => p.archive).length;
+  if (!archives && vue.statut === "archives") vue.statut = "tous";
+  $("#rangement").innerHTML = `${archives ? `<button class="puce" data-filtre="archives">Archivés (${archives})</button>` : ""}<button class="btn lien" data-corbeille title="Projets supprimés, récupérables pendant 30 jours">Corbeille${nbCorbeille ? ` (${nbCorbeille})` : ""}</button>`;
 }
 
 function rendreResultats() {
   const r = $("#resultats");
   if (!r) return;
-  const visibles = trierProjets(filtrerProjets(listeAccueil, { ...vue, groupe: vue.groupe || "tous", sansGroupe: vue.groupe === "" }), vue.tri);
-  $("#nb-projets").textContent = visibles.length === listeAccueil.length ? `(${listeAccueil.length})` : `(${visibles.length} sur ${listeAccueil.length})`;
+  const archives = vue.statut === "archives";
+  const criteres = { ...vue, groupe: vue.groupe || "tous", sansGroupe: vue.groupe === "", ...(archives ? { statut: "tous", archive: "1" } : vue.mode === "calendrier" ? { archive: "vue" } : {}) };
+  const visibles = trierProjets(filtrerProjets(listeAccueil, criteres), vue.tri);
+  const total = filtrerProjets(listeAccueil, { archive: criteres.archive }).length;
+  const profil = vue.mode === "profil";
+  $("#nb-projets").textContent = profil ? "" : visibles.length === total ? `(${total})` : `(${visibles.length} sur ${total})`;
+  $("#accueil").classList.toggle("mode-profil", profil); // le profil montre tous les posts : filtres masqués
   $$("[data-vue]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.vue === vue.mode));
   $$("[data-filtre]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.filtre === vue.statut));
   $("#f-tri").disabled = vue.mode === "calendrier";
-  r.innerHTML = vue.mode === "calendrier" ? calendrierHtml(visibles) : grilleHtml(visibles);
+  r.innerHTML = profil ? profilHtml() : vue.mode === "calendrier" ? calendrierHtml(visibles) : grilleHtml(visibles);
   // Les vignettes de la grille s'adaptent à la largeur de la carte
   for (const v of $$(".projet .vignette", r)) {
     const w = v.getBoundingClientRect().width;
@@ -499,8 +518,153 @@ function grilleHtml(visibles) {
   if (!visibles.length) return `<p class="vide">Aucun projet${listeAccueil.length ? " ne correspond à ces critères" : ""}.</p>`;
   const nomSerie = (id) => series.find((s) => s.id === id)?.nom ?? id;
   return `<div class="projets">${visibles
-    .map((p) => `<article class="projet" draggable="true" data-ouvrir="${p.slug}" data-glisser="${p.slug}">${miniature(p, 200).replace('class="vignette"', 'class="vignette" style="width:100%"')}<div class="projet-info"><b>${esc(p.titre)}</b><div class="projet-meta"><span class="statut statut-${p.statut}">${STATUTS[p.statut] ?? p.statut}</span><span>${ABREV[p.format] ?? ""} · ${p.diapos} diapo${p.diapos > 1 ? "s" : ""}</span>${p.date ? `<span>${dateCourte(p.date)}</span>` : ""}${p.groupe && vue.groupe === "tous" ? `<span class="etiquette-groupe">${icDossier}${esc(p.groupe)}</span>` : ""}</div>${p.serie || p.origine || p.demandes ? `<div class="projet-meta">${p.serie ? `<span class="etiquette-serie">${esc(nomSerie(p.serie))}${p.numero ? ` · n°${p.numero}` : ""}</span>` : ""}${p.origine ? `<span>Déclinaison</span>` : ""}${p.demandes ? `<span class="etiquette-ia">Demande à l'IA</span>` : ""}</div>` : ""}</div></article>`)
+    .map((p) => `<article class="projet" draggable="true" data-ouvrir="${p.slug}" data-glisser="${p.slug}"><button class="menu-projet" data-menu="${p.slug}" title="Dupliquer, archiver, supprimer…" aria-label="Actions sur ${esc(p.titre)}" aria-haspopup="menu">⋯</button>${miniature(p, 200).replace('class="vignette"', 'class="vignette" style="width:100%"')}<div class="projet-info"><b>${esc(p.titre)}</b><div class="projet-meta"><span class="statut statut-${p.statut}">${STATUTS[p.statut] ?? p.statut}</span><span>${ABREV[p.format] ?? ""} · ${p.diapos} diapo${p.diapos > 1 ? "s" : ""}</span>${p.date ? `<span>${dateCourte(p.date)}</span>` : ""}${p.groupe && vue.groupe === "tous" ? `<span class="etiquette-groupe">${icDossier}${esc(p.groupe)}</span>` : ""}</div>${p.serie || p.origine || p.demandes ? `<div class="projet-meta">${p.serie ? `<span class="etiquette-serie">${esc(nomSerie(p.serie))}${p.numero ? ` · n°${p.numero}` : ""}</span>` : ""}${p.origine ? `<span>Déclinaison</span>` : ""}${p.demandes ? `<span class="etiquette-ia">Demande à l'IA</span>` : ""}</div>` : ""}</div></article>`)
     .join("")}</div>`;
+}
+
+// ---------- Dupliquer, archiver, supprimer (GES-03) ----------
+
+function fermerMenu() {
+  $(".menu-carte")?.remove();
+}
+function ouvrirMenu(bouton) {
+  const slug = bouton.dataset.menu;
+  const deja = $(".menu-carte")?.dataset.pour === slug;
+  fermerMenu();
+  if (deja) return;
+  const p = listeAccueil.find((x) => x.slug === slug);
+  if (!p) return;
+  bouton.insertAdjacentHTML("afterend", `<div class="menu-carte" role="menu" data-pour="${esc(slug)}">
+    <button role="menuitem" data-carte="dupliquer">Dupliquer</button>
+    <button role="menuitem" data-carte="telephone">Envoyer vers le téléphone</button>
+    <button role="menuitem" data-carte="archiver">${p.archive ? "Sortir des archives" : "Archiver"}</button>
+    <button role="menuitem" data-carte="supprimer" class="danger">Supprimer</button></div>`);
+  $(".menu-carte button").focus();
+}
+document.addEventListener("click", (e) => !e.target.closest(".menu-carte, [data-menu]") && fermerMenu());
+document.addEventListener("keydown", (e) => {
+  const m = $(".menu-carte");
+  if (!m) return;
+  if (e.key === "Escape") {
+    const b = m.previousElementSibling;
+    fermerMenu();
+    b?.focus();
+  }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const l = $$("button", m);
+    l[(l.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length].focus();
+  }
+});
+
+async function actionCarte(slug, action) {
+  const p = listeAccueil.find((x) => x.slug === slug);
+  fermerMenu();
+  if (!p) return;
+  try {
+    if (action === "telephone") return fenetreTelephone(slug);
+    if (action === "dupliquer") {
+      const c = await envoyer(`projets/${slug}/dupliquer`, "POST", { source: CLIENT });
+      toast(`« ${c.titre} » créé`, { libelle: "Ouvrir", fn: () => ouvrir(c.slug) }, 6000);
+    }
+    if (action === "archiver") await archiver(p, !p.archive);
+    if (action === "supprimer") {
+      await api(`projets/${slug}`, { method: "DELETE", headers: { "x-auteur": "humain" } });
+      toast(`« ${p.titre} » est dans la corbeille`, { libelle: "Annuler", fn: () => restaurerCorbeille(slug) }, 8000);
+    }
+  } catch (err) {
+    toast(err.message);
+  }
+}
+async function archiver(p, archive) {
+  await envoyer(`projets/${p.slug}/archiver`, "POST", { archive });
+  toast(archive ? `« ${p.titre} » archivé` : `« ${p.titre} » sorti des archives`, { libelle: "Annuler", fn: () => envoyer(`projets/${p.slug}/archiver`, "POST", { archive: !archive }).catch((err) => toast(err.message)) }, 6000);
+}
+const restaurerCorbeille = (slug) =>
+  envoyer(`corbeille/${slug}/restaurer`, "POST", {}).then(
+    (r) => toast(`« ${r.titre} » restauré`, { libelle: "Ouvrir", fn: () => ouvrir(slug) }, 5000),
+    (err) => toast(err.message),
+  );
+
+async function fenetreCorbeille() {
+  const corps = ouvrirModale("Corbeille", `<p class="charge">Chargement…</p>`);
+  const afficher = async () => {
+    const l = await api("corbeille");
+    corps.innerHTML = `<p class="aide-plan">Un projet supprimé reste ici 30 jours, avec son historique, puis il est effacé. Les images déjà exportées ne sont pas touchées.</p>
+      ${l.length ? `<ul class="versions">${l
+        .map((p) => `<li class="version"><div class="version-mini">${miniature(p, 64)}</div>
+          <div class="version-infos"><b>${esc(p.titre)}</b><span>${ABREV[p.format] ?? ""} · ${p.diapos} diapo${p.diapos > 1 ? "s" : ""}${p.groupe ? ` · ${esc(p.groupe)}` : ""}</span><small>Supprimé le ${new Date(p.supprime).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}${p.par && p.par !== "humain" ? ` par ${esc(nom(p.par))}` : ""} · encore ${p.joursRestants} jour${p.joursRestants > 1 ? "s" : ""}</small></div>
+          <div class="version-actions"><button class="btn petit" data-restaurer-projet="${esc(p.slug)}">Restaurer</button><button class="btn petit danger" data-effacer="${esc(p.slug)}" data-titre="${esc(p.titre)}">Effacer</button></div></li>`)
+        .join("")}</ul><div class="pied-modale"><button class="btn danger" data-vider>Vider la corbeille</button></div>` : `<p class="vide">La corbeille est vide.</p>`}`;
+  };
+  corps.onclick = async (e) => {
+    const res = e.target.closest("[data-restaurer-projet]")?.dataset.restaurerProjet;
+    const eff = e.target.closest("[data-effacer]");
+    try {
+      if (res) await restaurerCorbeille(res);
+      else if (eff && confirm(`Effacer définitivement « ${eff.dataset.titre} » et son historique ? Cette action est sans retour.`)) await api(`corbeille/${eff.dataset.effacer}`, { method: "DELETE" });
+      else if (e.target.closest("[data-vider]") && confirm("Effacer définitivement tous les projets de la corbeille ? Cette action est sans retour.")) await api("corbeille", { method: "DELETE" });
+      else return;
+      await afficher();
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+  await afficher().catch((err) => toast(err.message));
+}
+
+// ---------- Grille du profil (GES-02) ----------
+
+function profilHtml() {
+  const g = grilleProfil(listeAccueil);
+  const publies = g.cases.filter((c) => c.statut === "publie").length;
+  const memes = new Set(g.voisins.flatMap((v) => [v.a, v.b]));
+  const titre = (slug) => g.cases.find((c) => c.slug === slug)?.titre ?? slug;
+  const L = 186, H = Math.round((L * 4) / 3); // cases au format 3:4, la photo remplit la case
+  const couverture = (p) => {
+    const f = FORMATS[p.format] ?? FORMATS.portrait;
+    const larg = Math.max(L, Math.ceil((H * f.l) / f.h));
+    return `<div class="case-image" style="width:${L}px;height:${H}px"><div style="width:${larg}px;margin-left:${(L - larg) / 2}px">${miniature(p, larg)}</div></div>`;
+  };
+  const bougeable = (c) => c.statut !== "publie";
+  if (!g.cases.length) return `<p class="vide">Aucun post publié ou daté pour l'instant. Donnez une date à vos posts pour voir la grille du profil.</p>`;
+  return `<div class="profil">
+    <div class="profil-tel">
+      <div class="profil-tete"><span class="ig-avatar"><img src="${marque.icone}" alt=""></span><div><b>hydrogrow.app</b><span>${publies} publié${publies > 1 ? "s" : ""}${g.cases.length > publies ? ` · ${g.cases.length - publies} à venir` : ""}</span></div></div>
+      <div class="profil-grille" style="width:${3 * L + 4}px">${g.cases
+        .map((c) => `<div class="case-profil${bougeable(c) ? " a-venir" : ""}${memes.has(c.slug) ? " meme-fond" : ""}" data-ouvrir="${c.slug}" ${bougeable(c) ? `draggable="true" data-glisser="${c.slug}" data-echange="${c.slug}"` : ""} title="${esc(c.titre)}${bougeable(c) ? " · glissez sur un autre post à venir pour échanger leurs dates" : ""}">${couverture(c)}${bougeable(c) ? `<span class="case-date">${dateCourte(c.jour, { day: "numeric", month: "short" })} · ${STATUTS[c.statut] ?? c.statut}</span>` : ""}</div>`)
+        .join("")}</div>
+    </div>
+    <div class="profil-notes">
+      <h3>Alternance des fonds</h3>
+      ${g.voisins.length ? `<p class="aide-onglet">Ces couvertures voisines ont le même fond. Changez le fond de l'une, ou échangez deux dates en glissant un post à venir sur un autre.</p><ul class="verifs">${g.voisins.slice(0, 8).map((v) => `<li class="conseil"><b>${esc(v.nomFond)} · ${v.sens}</b>${esc(titre(v.a))}<br>${esc(titre(v.b))}</li>`).join("")}</ul>${g.voisins.length > 8 ? `<p class="aide-onglet">… et ${g.voisins.length - 8} autre${g.voisins.length > 9 ? "s" : ""}.</p>` : ""}` : `<p class="aide-onglet">Les fonds alternent bien : aucune couverture à venir n'a le même fond que sa voisine.</p>`}
+      <p class="aide-onglet">La grille montre le profil une fois tous les posts datés publiés. Les stories et les idées n'y figurent pas. Instagram rogne les couvertures en 3:4.</p>
+      ${g.sansDate.length ? `<h3>Sans date <span class="compte">(${g.sansDate.length})</span></h3><div class="puces">${g.sansDate.map((p) => `<button class="puce" data-ouvrir="${p.slug}">${esc(p.titre)}</button>`).join("")}</div>` : ""}
+    </div>
+  </div>`;
+}
+
+// Glisser un post à venir sur un autre : ils échangent leurs dates
+async function echangerDates(a, b) {
+  const pa = listeAccueil.find((x) => x.slug === a), pb = listeAccueil.find((x) => x.slug === b);
+  if (!pa || !pb || a === b) return;
+  if (pa.date === pb.date) return toast("Ces deux posts sont prévus le même jour.");
+  const poser = (p, date) => envoyer(`projets/${p.slug}/operations`, "POST", { ops: [{ op: "projet", champ: "date", valeur: date }], source: CLIENT, message: `Publication prévue le ${date}.` });
+  const echanger = async () => {
+    const da = pa.date, db = pb.date;
+    await poser(pa, db);
+    await poser(pb, da);
+    pa.date = db;
+    pb.date = da;
+    rendreResultats();
+  };
+  try {
+    await echanger();
+    toast(`Dates échangées : « ${pa.titre} » le ${dateCourte(pa.date, { day: "numeric", month: "long" })}`, { libelle: "Annuler", fn: () => echangerDates(b, a) }, 6000);
+  } catch (err) {
+    toast(err.message);
+    accueil();
+  }
 }
 
 // ---------- Calendrier éditorial (GES-01) ----------
@@ -650,6 +814,11 @@ async function fenetreSeries() {
 // ---------- Événements de l'accueil ----------
 
 $("#accueil").addEventListener("click", async (e) => {
+  const menu = e.target.closest("[data-menu]");
+  if (menu) return ouvrirMenu(menu);
+  const carte = e.target.closest(".menu-carte");
+  if (carte) return e.target.dataset.carte && actionCarte(carte.dataset.pour, e.target.dataset.carte);
+  if (e.target.closest("[data-corbeille]")) return fenetreCorbeille();
   const gr = e.target.closest("[data-groupe]");
   if (gr) return choisirGroupe(gr.dataset.groupe);
   if (e.target.closest("[data-groupe-nouveau]")) return fenetreGroupe();
@@ -690,6 +859,7 @@ $("#accueil").addEventListener("click", async (e) => {
   if (type === "article") return choisirArticle();
   if (type === "plan") return editerPlan(null);
   if (type === "serie") return fenetreSeries();
+  if (type === "modele") return fenetreModeles();
   if (type === "carrousel")
     return creer({ titre: "Nouveau carrousel", diapos: [diapo("couverture-photo"), diapo("fiche"), diapo("fin")] });
   if (type === "unique") return creer({ titre: "Nouveau post", pied: "site", diapos: [diapo("couverture", { sur: "", logoHaut: false })] });
@@ -738,46 +908,130 @@ $("#accueil").addEventListener("dragstart", (e) => {
   g.classList.add("glisse");
 });
 $("#accueil").addEventListener("dragover", (e) => {
-  const j = e.target.closest("[data-date], [data-groupe-cible]");
+  const j = e.target.closest("[data-date], [data-groupe-cible], [data-echange]");
   if (!j || !e.dataTransfer.types.includes("text/x-projet")) return;
   e.preventDefault();
   $$(".survol", $("#accueil")).forEach((x) => x !== j && x.classList.remove("survol"));
   j.classList.add("survol");
 });
-$("#accueil").addEventListener("dragleave", (e) => e.target.closest?.("[data-date], [data-groupe-cible]")?.classList.remove("survol"));
+$("#accueil").addEventListener("dragleave", (e) => e.target.closest?.("[data-date], [data-groupe-cible], [data-echange]")?.classList.remove("survol"));
 $("#accueil").addEventListener("drop", (e) => {
-  const j = e.target.closest("[data-date], [data-groupe-cible]");
+  const j = e.target.closest("[data-date], [data-groupe-cible], [data-echange]");
   const slug = e.dataTransfer.getData("text/x-projet");
   if (!j || !slug) return;
   e.preventDefault();
   j.classList.remove("survol");
   if ("groupeCible" in j.dataset) return rangerProjet(slug, j.dataset.groupeCible);
+  if (j.dataset.echange) return echangerDates(slug, j.dataset.echange);
   replanifier(slug, j.dataset.date);
 });
 $("#accueil").addEventListener("dragend", () => $$(".glisse, .survol", $("#accueil")).forEach((x) => x.classList.remove("glisse", "survol")));
 
 async function creer(base) {
-  const liste = await api("projets");
-  const n = Math.max(0, ...liste.map((p) => parseInt(p.slug) || 0)) + 1;
-  let slug = `${n}-${slugifier(base.titre)}`;
-  while (liste.some((p) => p.slug === slug)) slug += "-2";
-  const p = {
-    slug,
-    titre: base.titre,
-    format: base.format ?? "portrait",
-    pied: base.pied ?? "pagination",
-    site: "hydrogrow.fr",
-    statut: "brouillon",
-    date: "",
-    legende: base.legende ?? { texte: "", hashtags: ["hydroponie", "HydroGrow"] },
-    diapos: base.diapos,
-  };
-  if (!p.legende.texte) p.legende.texte = legendeDepuisDiapos(p.diapos);
-  for (const d of p.diapos) d.alt ||= altAuto(d);
-  const groupe = projet ? projet.groupe ?? "" : vue.groupe === "tous" ? "" : vue.groupe;
-  await api(`projets/${slug}`, { method: "PUT", headers: { "x-auteur": "humain", "x-source": CLIENT, "x-groupe": encodeURIComponent(groupe) }, body: JSON.stringify(assurerIds(p)) });
+  // Le serveur choisit le nom du fichier : il connaît aussi ceux de la corbeille
+  const { titre, format = "portrait", pied = "pagination", legende, diapos } = base;
+  const p = await envoyer("projets", "POST", { titre, format, pied, legende, diapos, groupe: groupeCourant(), source: CLIENT });
   fermerModale();
-  await ouvrir(slug);
+  await ouvrir(p.slug);
+}
+// Un nouveau projet va dans le groupe affiché à l'accueil
+const groupeCourant = () => (projet ? projet.groupe ?? "" : vue.groupe === "tous" ? "" : vue.groupe);
+
+// ---------- Mes modèles (CRE-03) ----------
+
+let rechargerModeles = null;
+const tailleModele = (m) => (m.type === "diapo" ? "Une diapo" : `Carrousel · ${m.diapos.length} diapo${m.diapos.length > 1 ? "s" : ""}`);
+const carteMien = (m, larg, format = m.format, decor = m.decor) => vignette({ format, decor, pied: "aucun", diapos: m.diapos }, 0, larg);
+
+// Accueil : créer un projet depuis un modèle, renommer, supprimer
+async function fenetreModeles() {
+  const corps = ouvrirModale("Mes modèles", `<p class="charge">Chargement…</p>`);
+  await chargerModeles();
+  const afficher = () => {
+    corps.innerHTML = `<div id="mes-modeles">${modeles.length ? `<p class="aide-plan">Cliquez un modèle pour en faire un nouveau projet. Pour l'ajouter à un projet existant, ouvrez ce projet puis « + Ajouter une diapo ».</p>
+      <div class="grille-modeles">${modeles
+        .map((m) => `<div class="mien"><button class="carte-modele" data-utiliser-modele="${esc(m.id)}">${carteMien(m, 152)}<b>${esc(m.nom)}</b><span>${tailleModele(m)} · ${ABREV[m.format] ?? ""}</span></button><div class="mien-actions"><button class="btn lien" data-renommer-modele="${esc(m.id)}">Renommer</button><button class="btn lien" data-supprimer-modele="${esc(m.id)}">Supprimer</button></div></div>`)
+        .join("")}</div>` : `<p class="vide">Aucun modèle pour l'instant. Ouvrez un post réussi et cliquez sur « Modèle… », au-dessus de l'aperçu, pour garder une diapo ou tout le carrousel.</p>`}</div>`;
+  };
+  afficher();
+  rechargerModeles = () => $("#mes-modeles", corps)?.isConnected && afficher();
+  corps.onclick = async (e) => {
+    const lire = (attr) => modeles.find((m) => m.id === e.target.closest(`[data-${attr}-modele]`)?.dataset[`${attr}Modele`]);
+    const utiliser = lire("utiliser"), renommer = lire("renommer"), supprimer = lire("supprimer");
+    try {
+      if (utiliser) {
+        corps.onclick = null;
+        const p = await envoyer("projet-modele", "POST", { modele: utiliser.id, groupe: groupeCourant(), source: CLIENT });
+        fermerModale();
+        await ouvrir(p.slug);
+      }
+      if (renommer) {
+        const n = prompt("Nouveau nom du modèle :", renommer.nom)?.trim();
+        if (n) await envoyer(`collections/modeles/${encodeURIComponent(renommer.id)}`, "PUT", { nom: n });
+      }
+      if (supprimer) {
+        await api(`collections/modeles/${encodeURIComponent(supprimer.id)}`, { method: "DELETE", headers: { "x-auteur": "humain" } });
+        toast(`Modèle « ${supprimer.nom} » supprimé`, { libelle: "Annuler", fn: () => envoyer("collections/modeles", "POST", supprimer).catch((err) => toast(err.message)) }, 6000);
+      }
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+}
+
+// Éditeur : enregistrer la diapo affichée ou tout le carrousel
+async function fenetreEnregistrerModele() {
+  await Promise.all([sauver(), chargerModeles()]);
+  const d = projet.diapos[courant];
+  if (!d) return;
+  const titreDiapo = String(d.champs.titre ?? "").replace(/[*\s]+/g, " ").trim().slice(0, 50) || MODELES[d.modele]?.nom;
+  const corps = ouvrirModale("Enregistrer comme modèle", `
+    <form class="form-groupe">
+      <div class="choix-modele">
+        <label><input type="radio" name="type" value="diapo" checked>${vignette(projet, courant, 110)}<b>Cette diapo</b></label>
+        <label><input type="radio" name="type" value="carrousel">${vignette(projet, 0, 110)}<b>Tout le post</b><small>${projet.diapos.length} diapo${projet.diapos.length > 1 ? "s" : ""} et la légende</small></label>
+      </div>
+      <label>Nom du modèle<input name="nom" maxlength="60" required></label>
+      <p class="aide-plan" id="modele-aide"></p>
+      <div class="actions-modale"><button type="button" class="btn" data-action="fermer">Annuler</button><button class="btn principal">Enregistrer</button></div>
+    </form>`, { large: false });
+  corps.onclick = null;
+  const f = $("form", corps);
+  let touche = false;
+  const maj = () => {
+    const type = f.type.value;
+    if (!touche) f.nom.value = type === "diapo" ? titreDiapo : projet.titre;
+    const existe = modeles.some((m) => m.type === type && m.nom.localeCompare(f.nom.value.trim(), "fr", { sensitivity: "base" }) === 0);
+    $("#modele-aide", corps).textContent = existe ? "Un modèle porte déjà ce nom : il sera remplacé." : "Textes, photos et réglages sont gardés tels quels. Modifier ce post ensuite ne change pas le modèle.";
+    $(".principal", f).textContent = existe ? "Remplacer" : "Enregistrer";
+  };
+  f.oninput = (e) => {
+    if (e.target.name === "nom") touche = true;
+    maj();
+  };
+  maj();
+  f.nom.focus();
+  f.nom.select();
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const m = await envoyer("collections/modeles", "POST", { depuis: projet.slug, nom: f.nom.value, ...(f.type.value === "diapo" ? { diapo: d.id } : {}) });
+      fermerModale();
+      toast(`Modèle « ${m.nom} » ${m.remplace ? "remplacé" : "enregistré"}`);
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+}
+
+// Éditeur : ajouter les diapos d'un modèle après la diapo affichée
+function insererModele(m) {
+  const nouvelles = diaposDuModele(m);
+  modifier(() => {
+    projet.diapos.splice(courant + 1, 0, ...nouvelles);
+    courant += 1;
+  }, { inspecteur: true });
+  toast(nouvelles.length > 1 ? `${nouvelles.length} diapos ajoutées` : "Diapo ajoutée");
 }
 
 async function choisirArticle() {
@@ -862,7 +1116,7 @@ async function ouvrir(slug) {
   $("#accueil").hidden = true;
   $("#editeur").hidden = false;
   $(".barre-projet").hidden = false;
-  $('[data-action="exporter"]').hidden = false;
+  $('[data-action="exporter"]').hidden = $('[data-action="telephone"]').hidden = false;
   $("#etat").textContent = "Enregistré";
   rafraichir({ inspecteur: true, entete: true });
   if (!$("#onglet-legende").hidden) rendreLegende();
@@ -888,6 +1142,7 @@ function remplirLiens() {
   const origine = projet.origine && autresProjets.find((a) => a.slug === projet.origine);
   const declinaisons = autresProjets.filter((a) => a.origine === projet.slug);
   $("#liens-projet").innerHTML = [
+    projet.archive ? `<button class="puce" data-action="desarchiver" title="Ce projet est archivé : cliquez pour le remettre à l'accueil">Archivé · sortir des archives</button>` : "",
     projet.serie ? `<button class="puce" data-action="serie" title="Série">${esc(series.find((x) => x.id === projet.serie)?.nom ?? "Série")}${projet.numero ? ` · n°${projet.numero}` : ""}</button>` : "",
     projet.origine ? `<button class="puce" data-ouvrir-projet="${esc(projet.origine)}" title="Ouvrir le post d'origine">Déclinaison de « ${esc(origine?.titre ?? projet.origine)} »</button>` : "",
     ...declinaisons.map((a) => `<button class="puce" data-ouvrir-projet="${esc(a.slug)}" title="Ouvrir la déclinaison">${esc(ABREV[a.format] ?? a.format)} : ${esc(a.titre)}</button>`),
@@ -972,9 +1227,7 @@ function rendreApercu() {
     const zones =
       projet.format === "story"
         ? `<div style="top:0;height:${200 * k}px">Barre de la story</div><div style="bottom:0;height:${230 * k}px">Réponse et partage</div>`
-        : projet.format === "portrait"
-          ? `<div style="top:0;height:${135 * k}px;background:none;border-style:dotted">Rogné dans la grille du profil (3:4)</div><div style="bottom:0;height:${135 * k}px;background:none;border-style:dotted">Rogné dans la grille</div>`
-          : "";
+        : ["left", "right"].map((c) => `<div class="cote" style="${c}:0;${c === "left" ? "right" : "left"}:auto;width:${((f.l - f.h * 0.75) / 2) * k}px" title="Rogné dans la grille du profil (3:4)"></div>`).join("");
     v.insertAdjacentHTML("beforeend", `<div class="zones">${zones}</div>`);
   }
 }
@@ -1347,13 +1600,13 @@ $("#onglet-diapo").addEventListener("click", (e) => {
 });
 
 // Galerie des modèles : ajout d'une diapo ou changement de modèle
-function galerieModeles(titre, actuel, choisir) {
+function galerieModeles(titre, actuel, choisir, choisirMien = null) {
   const p = { format: projet.format, decor: projet.decor, pied: "aucun", diapos: [] };
   const groupes = {};
   for (const [k, m] of Object.entries(MODELES)) (groupes[m.groupe] ??= []).push(k);
   const corps = ouvrirModale(
     titre,
-    `<div class="grille-modeles">${Object.entries(groupes)
+    `<div class="grille-modeles">${choisirMien && modeles.length ? `<h3>Mes modèles</h3>${modeles.map((m) => `<button class="carte-modele" data-mien="${esc(m.id)}">${carteMien(m, 152, projet.format, projet.decor)}<b>${esc(m.nom)}</b><span>${tailleModele(m)}</span></button>`).join("")}` : ""}${Object.entries(groupes)
       .map(
         ([g, ks]) =>
           `<h3>${g}</h3>${ks
@@ -1366,10 +1619,11 @@ function galerieModeles(titre, actuel, choisir) {
       .join("")}</div>`,
   );
   corps.onclick = (e) => {
-    const b = e.target.closest("[data-modele]");
+    const b = e.target.closest("[data-modele], [data-mien]");
     if (!b) return;
     corps.onclick = null;
     fermerModale();
+    if (b.dataset.mien) return choisirMien(modeles.find((m) => m.id === b.dataset.mien));
     choisir(b.dataset.modele);
   };
 }
@@ -1385,7 +1639,7 @@ function ajouterDiapo() {
       },
       { inspecteur: true },
     );
-  });
+  }, insererModele);
 }
 
 function changerModele() {
@@ -1791,25 +2045,6 @@ $("#onglet-verifier").addEventListener("click", (e) => {
   rafraichir({ inspecteur: true });
 });
 
-// ---------- Export ----------
-
-async function exporterPng() {
-  const graves = verifier(projet, debordements, { autres: autresProjets, mesures: mesuresDiapos }).filter((v) => v.niveau === "erreur");
-  const corps = ouvrirModale("Export des images", `<p class="charge">Rendu de ${projet.diapos.length} image${projet.diapos.length > 1 ? "s" : ""} avec Chrome…</p>`, { large: false });
-  await sauver();
-  try {
-    const r = await api(`exporter/${projet.slug}`, { method: "POST" });
-    const t = Date.now();
-    corps.innerHTML = `
-      ${graves.length ? `<ul class="verifs"><li class="erreur"><b>Attention</b>${graves.length} point${graves.length > 1 ? "s" : ""} à corriger avant de publier (onglet Vérifier).</li></ul>` : ""}
-      <p>Les images et la légende sont enregistrées dans :</p><p class="chemin">${esc(r.dossier)}</p>
-      <div class="exports">${r.fichiers.map((f) => `<a href="/exports/${f}?t=${t}" download="${f.replace("/", "-")}"><img src="/exports/${f}?t=${t}" alt=""></a>`).join("")}</div>
-      <div class="pied-modale"><button class="btn" data-action="copier">Copier la légende</button>${projet.statut !== "publie" ? `<button class="btn principal" data-action="marquer-pret">Marquer comme prêt</button>` : ""}</div>`;
-  } catch (e) {
-    corps.innerHTML = `<ul class="verifs"><li class="erreur"><b>Échec</b>${esc(e.message)}</li></ul>`;
-  }
-}
-
 // ---------- Déclinaison (CRE-04) ----------
 
 function fenetreDecliner() {
@@ -1935,7 +2170,13 @@ document.addEventListener("click", (e) => {
   const actions = {
     accueil,
     fermer: fermerModale,
-    exporter: exporterPng,
+    exporter: () => fenetreExport(projet, { sauver, graves: verifier(projet, debordements, { autres: autresProjets, mesures: mesuresDiapos }).filter((v) => v.niveau === "erreur").length }),
+    telephone: () => fenetreTelephone(projet.slug, { sauver }),
+    "enregistrer-modele": fenetreEnregistrerModele,
+    desarchiver: () => {
+      modifier(() => (projet.archive = false));
+      remplirLiens();
+    },
     ajouter: ajouterDiapo,
     plan: () => editerPlan(projet),
     "changer-modele": changerModele,
@@ -2013,6 +2254,7 @@ ecouter();
 // Démarrage : polices chargées avant de mesurer les débordements
 await document.fonts.ready;
 chargerFavoris();
+chargerModeles();
 api("collections/series").then((l) => (series = l), () => {});
 const depart = new URLSearchParams(location.search).get("projet");
 depart ? ouvrir(depart).catch(accueil) : accueil();

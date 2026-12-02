@@ -453,3 +453,71 @@ dialog.modale-telephone { width: auto; }
 .detail-version { background: var(--nuit); border-radius: 18px; padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
 .detail-version-tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .legende-version { white-space: pre-wrap; font-size: 13px; color: var(--doux); }
+
+/* Menu des cartes, archives et corbeille (GES-03) */
+.projet { position: relative; }
+.menu-projet { position: absolute; right: 8px; top: 8px; z-index: 2; width: 32px; height: 32px; border-radius: 10px; border: 0; background: rgba(8,23,43,.85); font-size: 18px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.projet:hover .menu-projet, .menu-projet:focus-visible, .menu-projet:has(+ .menu-carte) { opacity: 1; }
+.menu-projet:hover { color: var(--vert); }
+@media (hover: none) { .menu-projet { opacity: 1; } }
+.menu-carte { position: absolute; right: 8px; top: 44px; z-index: 3; display: flex; flex-direction: column; background: var(--nuit); border: 1px solid var(--pixel); border-radius: 14px; padding: 5px; box-shadow: 0 12px 30px rgba(0,0,0,.5); cursor: default; max-width: calc(100% - 16px); }
+.menu-carte button { border: 0; background: none; text-align: left; padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: 13px; }
+.menu-carte button:hover, .menu-carte button:focus-visible { background: var(--profond); outline: none; }
+.menu-carte .danger { color: var(--alerte); }
+.rangement { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+
+/* Grille du profil (GES-02) */
+.mode-profil .recherche, .mode-profil .groupes-barre, .mode-profil .statuts { display: none; }
+.profil { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+.profil-tel { background: #000; border-radius: 28px; padding: 18px 14px 14px; max-width: 100%; overflow-x: auto; }
+.profil-tete { display: flex; align-items: center; gap: 12px; padding: 0 4px 14px; }
+.profil-tete .ig-avatar { width: 52px; height: 52px; }
+.profil-tete b { display: block; }
+.profil-tete div span { color: #a8a8a8; font-size: 13px; }
+.profil-grille { display: grid; grid-template-columns: repeat(3, 186px); gap: 2px; }
+.case-profil { position: relative; cursor: pointer; }
+.case-image { overflow: hidden; }
+.case-image .vignette { border-radius: 0; }
+.case-profil:hover { outline: 2px solid var(--vert); outline-offset: -2px; z-index: 1; }
+.case-profil:hover .case-image { filter: brightness(1.08); }
+.case-profil.glisse { opacity: .4; }
+.case-profil.survol::after { content: "Échanger les dates"; position: absolute; inset: 0; display: grid; place-items: center; background: rgba(91,227,168,.82); color: var(--nuit); font-weight: 600; pointer-events: none; }
+.case-date { position: absolute; left: 6px; bottom: 6px; background: rgba(8,23,43,.88); border-radius: 99px; padding: 2px 9px; font-size: 11px; font-weight: 600; pointer-events: none; }
+.case-profil.meme-fond .case-date::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ambre); margin-right: 6px; }
+.profil-notes { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.profil-notes h3 { font-size: 18px; }
+.profil-notes .verifs b { text-transform: none; letter-spacing: 0; font-size: 12px; }
+
+/* Mes modèles (CRE-03) */
+.mien { display: flex; flex-direction: column; }
+.mien .carte-modele { flex: 1; }
+.mien-actions { display: flex; justify-content: space-between; }
+.mien-actions .btn.lien { font-size: 12px; }
+.choix-modele { display: flex; gap: 12px; }
+.choix-modele label { position: relative; flex: 1; align-items: center; background: var(--nuit); border: 1.5px solid transparent; border-radius: 16px; padding: 12px; cursor: pointer; text-align: center; }
+.choix-modele label:has(:checked) { border-color: var(--vert); }
+.choix-modele label:has(:focus-visible) { outline: 2px solid var(--vert); outline-offset: 2px; }
+.choix-modele input[type=radio] { position: absolute; opacity: 0; inset: 0; width: 1px !important; height: 1px; padding: 0 !important; }
+.choix-modele small { font-weight: 400; color: var(--doux); }
+
+/* Export et envoi vers le téléphone (PUB-02, PUB-03) */
+a.btn { text-decoration: none; display: inline-block; }
+.export-barre { display: flex; align-items: center; gap: 12px; }
+#export-images { max-height: 46vh; overflow: auto; }
+.tel-envoi { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.tel-qr { width: 220px; flex: none; border-radius: 16px; overflow: hidden; }
+.tel-qr svg { display: block; width: 100%; }
+.tel-infos { flex: 1 1 200px; }
+.tel-infos ol { margin: 0 0 10px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.tel-infos p { margin: 0 0 6px; }
+.tel-etat { color: var(--ambre); font-weight: 600; }
+.tel-etat.ok { color: var(--vert); }
+#modale-corps details p { margin: 6px 0 0; }
+#modale-corps > p { margin: 0; }
+#modale-corps summary { cursor: pointer; }
+.barre-projet .titre { min-width: 140px; }
+.barre .btn { flex: none; }
+.barre .btn.icone svg { width: 19px; height: 19px; }
+.etat { overflow: hidden; text-overflow: ellipsis; }
+.zones .cote { top: 0; bottom: 0; border-width: 0 1px; }
+.scene-outils { flex-wrap: wrap; }

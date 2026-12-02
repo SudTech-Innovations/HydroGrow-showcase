@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Conversion</title></head>
+<body>
+<script type="module">
+// Convertit les PNG exportés d'un projet en JPG (PUB-02). Ouverte par le serveur dans Chrome sans
+// interface : le résultat est lu dans le DOM. ?projet=<projet>&n=<nombre d'images>&q=<qualité>
+const q = new URLSearchParams(location.search);
+for (let i = 1; i <= Number(q.get("n")); i++) {
+  const im = new Image();
+  // « onload » et non decode() : Chrome sans interface n'attend pas decode() avant de rendre le DOM
+  await new Promise((ok) => ((im.onload = im.onerror = ok), (im.src = `/exports/${q.get("projet")}/${i}.png?t=${Date.now()}`)));
+  if (!im.naturalWidth) break;
+  const c = document.createElement("canvas");
+  c.width = im.naturalWidth;
+  c.height = im.naturalHeight;
+  const g = c.getContext("2d");
+  g.fillStyle = "#08172b";
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(im, 0, 0);
+  const pre = document.createElement("pre");
+  pre.dataset.jpg = String(i);
+  pre.textContent = c.toDataURL("image/jpeg", Number(q.get("q")) || 0.95).split(",")[1];
+  document.body.append(pre);
+}
+</script>
+</body>
+</html>

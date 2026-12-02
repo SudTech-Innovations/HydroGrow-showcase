@@ -32,7 +32,7 @@ async function api(chemin, { methode = "GET", corps, brut = false } = {}) {
   await studio();
   const r = await fetch(`${URL_STUDIO}/api/${chemin}`, {
     method: methode,
-    headers: corps ? { "content-type": "application/json" } : {},
+    headers: { ...(corps ? { "content-type": "application/json" } : {}), "x-auteur": NOM.replace(/[^ -~]/g, "?") },
     body: corps ? JSON.stringify(corps) : undefined,
   });
   if (!r.ok) {
@@ -72,6 +72,7 @@ const resumeProjet = (p) => ({
   ...(p.serie ? { serie: p.serie, numero: p.numero } : {}),
   ...(p.origine ? { declinaisonDe: p.origine } : {}),
   ...(p.groupe ? { groupe: p.groupe } : {}),
+  ...(p.archive ? { archive: true } : {}),
   legende: p.legende,
   ...(p.demandes?.length ? { demandes: p.demandes } : {}),
   diapos: p.diapos.map((d, i) => ({ n: i + 1, id: d.id, modele: d.modele, champs: d.champs, alt: d.alt })),
@@ -121,7 +122,8 @@ const OUTILS = [
         autresIA: presences.filter((p) => p.ia && p.qui !== NOM).map((p) => ({ qui: p.qui, projet: p.projet, activite: p.activite })),
         ...(demandes.length ? { demandesEnAttente: demandes, aFaire: "La personne attend une réponse : voir l'outil demandes (accroches → proposer_accroches, relecture → relire puis demandes action traiter)." } : {}),
         idees: idees.length,
-        projets: projets.map(({ slug, titre, statut, date, format, diapos, serie, numero, groupe }) => ({ projet: slug, titre, statut, date, format, diapos, ...(groupe ? { groupe } : {}), ...(serie ? { serie, numero } : {}) })),
+        ...(projets.some((p) => p.archive) ? { projetsArchives: projets.filter((p) => p.archive).length } : {}),
+        projets: projets.filter((p) => !p.archive).map(({ slug, titre, statut, date, format, diapos, serie, numero, groupe }) => ({ projet: slug, titre, statut, date, format, diapos, ...(groupe ? { groupe } : {}), ...(serie ? { serie, numero } : {}) })),
       });
     },
   },
@@ -255,11 +257,99 @@ const OUTILS = [
   },
   {
     name: "exporter_projet",
-    description: "Exporte les PNG et la légende dans instagram/exports/<projet>/. À ne faire que si la personne le demande.",
-    inputSchema: { type: "object", properties: { projet: { type: "string" } }, required: ["projet"] },
-    async run({ projet }) {
+    description: "Exporte les PNG et la légende dans instagram/exports/<projet>/. format jpg : ajoute des JPG (plus légers) ; zip : ajoute une archive avec les images, la légende et les textes alternatifs. À ne faire que si la personne le demande.",
+    inputSchema: { type: "object", properties: { projet: { type: "string" }, format: { type: "string", enum: ["png", "jpg"] }, zip: { type: "boolean" } }, required: ["projet"] },
+    async run({ projet, format = "png", zip = false }) {
       await signaler("exporte les images", projet, null);
-      return texte(await api(`exporter/${projet}`, { methode: "POST" }));
+      return texte(await api(`exporter/${projet}`, { methode: "POST", corps: { format, zip } }));
+    },
+  },
+  {
+    name: "envoyer_telephone",
+    description: "Prépare l'envoi d'un post vers le téléphone de la personne : exporte les images si besoin, puis ouvre pendant 30 minutes, sur le réseau local, une page en lecture seule avec les images et la légende de ce post. Le QR code s'affiche dans le studio (bouton du message), donnez aussi l'adresse. arreter : ferme la page tout de suite. Ouvre un accès réseau : seulement si la personne le demande.",
+    inputSchema: { type: "object", properties: { projet: { type: "string" }, action: { type: "string", enum: ["ouvrir", "arreter"] }, format: { type: "string", enum: ["jpg", "png"], description: "jpg par défaut" } }, required: ["projet"] },
+    async run({ projet, action = "ouvrir", format = "jpg" }) {
+      if (action === "arreter") return texte(await api(`projets/${projet}/telephone`, { methode: "DELETE" }));
+      await signaler("prépare l'envoi vers le téléphone", projet, null);
+      return texte(await api(`projets/${projet}/telephone`, { methode: "POST", corps: { format, auteur: NOM } }));
+    },
+  },
+  {
+    name: "organiser_projet",
+    description: "Comme le menu d'une carte de l'accueil. dupliquer : copie en brouillon, sans date, dans le même groupe ; archiver / desarchiver : sort le projet des listes sans rien effacer (un post publié reste compté dans le calendrier et la grille du profil) ; supprimer : met le projet à la corbeille, récupérable 30 jours (voir corbeille). N'archivez et ne supprimez que si la personne le demande.",
+    inputSchema: { type: "object", properties: { projet: { type: "string" }, action: { type: "string", enum: ["dupliquer", "archiver", "desarchiver", "supprimer"] } }, required: ["projet", "action"] },
+    async run({ projet, action }) {
+      if (action === "dupliquer") {
+        await signaler("duplique un projet", projet, null);
+        const p = await api(`projets/${projet}/dupliquer`, { methode: "POST", corps: { auteur: NOM } });
+        presence = { projet: p.slug, diapo: null };
+        return texte({ cree: p.slug, ...resumeProjet(p) });
+      }
+      if (action === "archiver" || action === "desarchiver") return texte(await api(`projets/${projet}/archiver`, { methode: "POST", corps: { archive: action === "archiver", auteur: NOM } }));
+      if (action === "supprimer") return texte(await api(`projets/${projet}`, { methode: "DELETE" }));
+      throw new Error(`Action « ${action} » inconnue.`);
+    },
+  },
+  {
+    name: "corbeille",
+    description: "Projets supprimés, gardés 30 jours : lister, ou restaurer (le projet revient dans son groupe, avec son historique). L'effacement définitif se fait seulement par la personne, dans le studio.",
+    inputSchema: { type: "object", properties: { action: { type: "string", enum: ["lister", "restaurer"] }, projet: { type: "string" } }, required: ["action"] },
+    async run({ action, projet }) {
+      if (action === "lister") return texte((await api("corbeille")).map(({ slug, titre, statut, date, format, diapos, groupe, supprime, par, joursRestants }) => ({ projet: slug, titre, statut, date, format, diapos, groupe, supprime, par, joursRestants })));
+      if (action === "restaurer") return texte(await api(`corbeille/${projet}/restaurer`, { methode: "POST", corps: { auteur: NOM } }));
+      throw new Error(`Action « ${action} » inconnue.`);
+    },
+  },
+  {
+    name: "modeles",
+    description: "Mes modèles : diapos ou carrousels que la personne a enregistrés pour les réutiliser (à ne pas confondre avec les modèles de diapo du catalogue). Actions : lister ; lire (id : contenu complet) ; enregistrer (depuis un projet : toute la publication, ou une seule diapo avec « diapo » ; le même nom remplace l'ancien) ; creer_projet (nouveau projet depuis le modèle) ; inserer (ajoute ses diapos à un projet, après « apres ») ; renommer ; supprimer.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["lister", "lire", "enregistrer", "creer_projet", "inserer", "renommer", "supprimer"] },
+        id: { type: "string", description: "id du modèle" },
+        projet: { type: "string", description: "enregistrer : projet source ; inserer : projet de destination" },
+        diapo: { type: ["string", "integer"], description: "enregistrer : id ou numéro de la diapo à garder ; absent = tout le projet" },
+        nom: { type: "string", description: "enregistrer, renommer" },
+        apres: { type: ["string", "integer"], description: "inserer : id ou numéro de diapo, 0 = en tête, absent = à la fin" },
+        titre: { type: "string", description: "creer_projet" },
+        format: { type: "string", enum: ["portrait", "carre", "story"], description: "creer_projet : format du modèle par défaut" },
+        date: { type: "string", description: "creer_projet : AAAA-MM-JJ" },
+        groupe: { type: "string", description: "creer_projet : groupe où ranger le projet" },
+      },
+      required: ["action"],
+    },
+    async run({ action, id, projet, diapo, nom, apres, titre, format, date, groupe }) {
+      const un = `collections/modeles/${encodeURIComponent(id ?? "")}`;
+      if (action === "lister") return texte((await api("collections/modeles")).map((m) => ({ id: m.id, nom: m.nom, type: m.type, format: m.format, diapos: m.diapos.map((d) => d.modele) })));
+      if (action === "lire") return texte((await api("collections/modeles")).find((m) => m.id === id) ?? `Modèle « ${id} » introuvable.`);
+      if (action === "enregistrer") return texte(await api("collections/modeles", { methode: "POST", corps: { depuis: projet, nom, diapo, auteur: NOM } }));
+      if (action === "renommer") return texte(await api(un, { methode: "PUT", corps: { nom, auteur: NOM } }));
+      if (action === "supprimer") return texte(await api(un, { methode: "DELETE" }));
+      if (action === "creer_projet") {
+        await signaler("crée un projet depuis un modèle", null, null);
+        const p = await api("projet-modele", { methode: "POST", corps: { modele: id, titre, format, date, groupe, auteur: NOM } });
+        presence = { projet: p.slug, diapo: null };
+        return texte({ cree: p.slug, ...resumeProjet(p) });
+      }
+      if (action === "inserer") {
+        await signaler("insère un modèle", projet, null);
+        return texte(resumeProjet((await api(`projets/${projet}/inserer-modele`, { methode: "POST", corps: { modele: id, apres, auteur: NOM, source: `mcp-${NOM}` } })).projet));
+      }
+      throw new Error(`Action « ${action} » inconnue.`);
+    },
+  },
+  {
+    name: "grille_profil",
+    description: "La grille du profil Instagram une fois tous les posts datés publiés : couvertures de la plus récente à la plus ancienne, trois par ligne, avec leur fond, et les voisines au même fond (à alterner en changeant un fond ou en échangeant deux dates avec replanifier). Sans les stories ni les idées.",
+    inputSchema: { type: "object", properties: {} },
+    async run() {
+      const g = await api("profil");
+      return texte({
+        cases: g.cases.map((c) => ({ ligne: c.ligne, colonne: c.colonne, projet: c.slug, titre: c.titre, statut: c.statut, date: c.jour, fond: c.fond, modele: c.apercu?.modele })),
+        memesFonds: g.voisins.map(({ a, b, fond, sens }) => ({ projets: [a, b], fond, sens })),
+        sansDate: g.sansDate.map((p) => ({ projet: p.slug, titre: p.titre, statut: p.statut })),
+      });
     },
   },
   {
@@ -335,12 +425,13 @@ const OUTILS = [
         sansDate: { type: "boolean", description: "Seulement les projets sans date prévue" },
         groupe: { type: "string", description: "Nom du groupe (dossier), sans tenir compte des majuscules ni des accents" },
         sansGroupe: { type: "boolean", description: "Seulement les projets rangés dans aucun groupe" },
+        archive: { type: "string", enum: ["oui", "tous"], description: "oui = seulement les projets archivés, tous = avec les archivés ; absent = sans eux" },
         tri: { type: "string", enum: ["date", "date-asc", "modifie", "titre", "statut"] },
       },
     },
     async run(a = {}) {
       const l = await api(`projets?${encoder({ ...a, tri: a.tri ?? "date", sansDate: a.sansDate ? "1" : "", sansGroupe: a.sansGroupe ? "1" : "" })}`);
-      return texte(l.map(({ slug, titre, statut, date, format, diapos, hashtags, serie, numero, origine, groupe }) => ({ projet: slug, titre, statut, date, format, diapos, hashtags, ...(groupe ? { groupe } : {}), ...(serie ? { serie, numero } : {}), ...(origine ? { declinaisonDe: origine } : {}) })));
+      return texte(l.map(({ slug, titre, statut, date, format, diapos, hashtags, serie, numero, origine, groupe, archive }) => ({ projet: slug, titre, statut, date, format, diapos, hashtags, ...(groupe ? { groupe } : {}), ...(archive ? { archive } : {}), ...(serie ? { serie, numero } : {}), ...(origine ? { declinaisonDe: origine } : {}) })));
     },
   },
   {
@@ -570,7 +661,8 @@ const INSTRUCTIONS = `Ce serveur pilote le Studio Instagram HydroGrow, que la pe
 Pour assister : appelez etat_studio pour voir où elle en est, catalogue pour connaître les modèles, lire_projet avant de modifier, puis modifier_projet avec un message clair. Vérifiez votre travail avec apercu et verifier_projet.
 Travaillez à côté d'elle, pas à sa place : ne touchez pas au champ qu'elle est en train d'éditer, proposez par envoyer_message quand un changement est discutable, et n'exportez que si elle le demande.
 Si etat_studio signale des demandesEnAttente (accroches, relecture), traitez-les : proposer_accroches pour les accroches ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
-Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags).
+Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags), organiser_projet (dupliquer, archiver, mettre à la corbeille) et corbeille, modeles (diapos et carrousels enregistrés par la personne), grille_profil (alternance des fonds sur le profil).
+Sortie : exporter_projet (PNG, JPG, ZIP) et envoyer_telephone (QR code), seulement si la personne le demande.
 Édition : ajuster_texte corrige un débordement en réduisant un peu le texte (85 % au plus bas) ; mediatheque trouve une photo (étiquettes, déjà utilisées, basse résolution) ; versions revient à un état antérieur du projet, seulement si la personne le demande.
 ${CHARTE}`;
 
@@ -586,7 +678,7 @@ async function traiter(m) {
     return repondre(id, {
       protocolVersion: params?.protocolVersion ?? "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.3.0" },
+      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.4.0" },
       instructions: INSTRUCTIONS,
     });
   }
