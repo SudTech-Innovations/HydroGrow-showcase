@@ -76,7 +76,12 @@ L'enregistrement est automatique.
 | `instagram/projets/<groupe>/<projet>.json` | Un projet rangé dans un groupe : le dossier est le groupe. |
 | `instagram/exports/<projet>/1.png, 2.png…` | Les images exportées, dans l'ordre du carrousel. |
 | `instagram/exports/<projet>/legende.md` | La légende, les hashtags et les textes alternatifs, prêts à copier. |
-| `instagram/exports/<projet>/*.jpg, *.zip` | Copies faites à la demande, exclues de git. |
+| `instagram/exports/<projet>/*.jpg, *.zip` | Copies faites à la demande. |
+
+Tout `instagram/exports/` est local et exclu de git : le studio le refait à la demande.
+
+| Fichier | Contenu |
+|---|---|
 | `instagram/medias/` | Les photos importées. |
 | `instagram/bibliotheque/` | Banque d'idées, séries, blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`), mes modèles (`modeles.json`). |
 | `instagram/historique/<projet>/` | Les versions successives de chaque projet. Ce dossier est local : il est exclu de git. |
@@ -117,4 +122,4 @@ Si la page ne s'ouvre pas : vérifiez que le téléphone est sur le même Wi-Fi 
 
 ## Les trois premiers posts
 
-Les publications 1 à 3 ont été reprises dans `instagram/projets/`. Un nouvel export les redonne à l'identique, à quelques pixels près. Leurs images et l'ancien fichier de légendes `legendes.md` sont rangés dans `instagram/exports/`.
+Les publications 1 à 3 ont été reprises dans `instagram/projets/`. Un nouvel export les redonne à l'identique, à quelques pixels près. Leurs anciennes images et l'ancien fichier de légendes `legendes.md` restent disponibles dans l'historique git.
