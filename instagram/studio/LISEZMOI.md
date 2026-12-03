@@ -39,11 +39,13 @@ La prochaine publication (à envoyer au téléphone ou à ouvrir), les posts don
 
 ### Projets
 
-Trois vues : grille, calendrier et profil. Les groupes restent visibles, les autres filtres sont derrière le bouton « Filtres ».
+Quatre vues : grille, calendrier, profil et sujets. Les groupes restent visibles, les autres filtres sont derrière le bouton « Filtres ».
 
 - **Recherche et tri** : texte libre (titres, diapos, légendes, `#hashtag`), filtres par statut, format, hashtag et série, tri par date, modification, titre ou statut.
 - **Groupes** : « + Groupe » crée un groupe, qui est un vrai dossier de `instagram/projets`. Glissez une carte sur un groupe pour l'y ranger (son fichier y est déplacé), ou sur « Sans groupe » pour l'en sortir ; le menu « Groupe » de l'éditeur fait de même. Un groupe sélectionné peut être renommé (le dossier aussi) ou supprimé : ses projets reviennent alors sans groupe, rien n'est effacé. Un projet créé pendant qu'un groupe est affiché y est rangé, et une déclinaison suit le groupe de son original.
 - **Calendrier éditorial** : vue mois ou semaine à partir du champ « Date ». Glissez un post sur un autre jour pour le replanifier, ou dans « Sans date ». Chaque semaine affiche le nombre de posts prévus face à l'objectif (2 par semaine par défaut, réglable) ; les semaines en dessous et les longues périodes sans publication sont signalées.
+- **Dates clés** (dans le calendrier) : saisons, journées mondiales et salons utiles. Cliquez sur une date pour voir des idées de post, en noter une ou créer le brouillon, déjà daté. « Ajouter une date » sert aux vôtres (un marché, un anniversaire, un nouveau salon), et une date inutile se masque. Les saisons et les journées reviennent seules chaque année ; les salons changent de dates, et seuls ceux annoncés jusqu'en juin 2027 sont fournis : ajoutez les suivants à la main.
+- **Sujets** : la part de chaque thème dans les posts publiés et prévus. Le studio signale un thème jamais abordé, délaissé (rien depuis 30 jours et rien de prévu), trop présent (plus de 40 % des posts) ou qui revient trois fois d'affilée. Le thème est déduit des mots du post ; s'il est faux, dépliez le thème et choisissez le bon. « Modifier les thèmes » change les noms et les mots reconnus.
 - **Profil** : les couvertures côte à côte, comme sur le profil Instagram (trois par ligne, rognées en 3:4), une fois tous les posts datés publiés. Les voisines au même fond sont signalées. Glissez un post à venir sur un autre pour échanger leurs dates. Les stories et les idées n'y figurent pas.
 - **Menu « ⋯ » d'une carte** : dupliquer (une copie en brouillon, sans date), envoyer vers le téléphone, archiver ou supprimer. Un projet **archivé** sort des listes ; il se retrouve avec le filtre « Archivés ». S'il est publié, il reste compté dans le calendrier et la grille du profil. Un projet **supprimé** va dans la **Corbeille** : il est récupérable pendant 30 jours, avec son historique, puis effacé. Ses images exportées ne sont pas touchées.
 
@@ -172,7 +174,7 @@ Tout `instagram/exports/` est local et exclu de git : le studio le refait à la 
 | Fichier | Contenu |
 |---|---|
 | `instagram/medias/` | Les photos importées. Renommez-les dans la page « Médias », pas dans l'explorateur : les projets ne suivraient pas. |
-| `instagram/bibliotheque/` | Banque d'idées, séries, blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`), mes modèles (`modeles.json`), posts adaptés à LinkedIn ou à une newsletter (`adaptations.json`). |
+| `instagram/bibliotheque/` | Banque d'idées, séries, thèmes (`themes.json`), dates clés ajoutées (`dates.json`), blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`), mes modèles (`modeles.json`), posts adaptés à LinkedIn ou à une newsletter (`adaptations.json`). |
 | `instagram/bibliotheque/stats-*.json` | Les chiffres relevés sur Instagram. Exclus de git, compris dans les sauvegardes. |
 | `instagram/releves/` | Un fichier JSON complet par relevé Instagram, et les vignettes des publications. Exclus de git, compris dans les sauvegardes. |
 | `instagram/prive/` | Le jeton d'accès Instagram. Secret : exclu de git et des sauvegardes. |

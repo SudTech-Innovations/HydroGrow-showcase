@@ -45,6 +45,7 @@ export function resumeListe(p, slug = p.slug) {
     origine: p.origine ?? null,
     demandes: p.demandes?.length ?? 0,
     archive: !!p.archive,
+    theme: p.theme ?? "",
     sujet: sujetProjet(p),
     texte: texteProjet(p),
   };
@@ -206,6 +207,7 @@ export function copieProjet(p) {
     pied: p.pied,
     decor: p.decor ?? "",
     motsCles: [...(p.motsCles ?? [])],
+    ...(p.theme ? { theme: p.theme } : {}),
     legende: structuredClone({ texte: p.legende?.texte ?? "", hashtags: p.legende?.hashtags ?? [] }),
     diapos: structuredClone(p.diapos ?? []).map((d) => ({ ...d, id: nouvelId() })),
   };
@@ -302,6 +304,7 @@ export function decliner(p, { format = "story", contenu = "tout" } = {}) {
     diapos,
     origine: p.slug,
     motsCles: [...(p.motsCles ?? [])],
+    ...(p.theme ? { theme: p.theme } : {}),
     decor: p.decor ?? "",
     serie: p.serie ?? null,
     numero: p.numero ?? null,

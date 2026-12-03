@@ -9,7 +9,7 @@ const quand = (iso) => new Date(iso).toLocaleString("fr-FR", { day: "numeric", m
 export const ageSauvegarde = (j) => (j === null ? "jamais" : j === 0 ? "aujourd'hui" : j === 1 ? "hier" : `il y a ${j} jours`);
 const COMPTES = [
   ["projets", "Projets"], ["groupes", "Groupes"], ["photos", "Photos"], ["versions", "Révisions"], ["corbeille", "Dans la corbeille"],
-  ["idees", "Idées"], ["series", "Séries"], ["modeles", "Modèles"], ["blocs", "Blocs de légende"], ["hashtags", "Groupes de hashtags"], ["adaptations", "Adaptations (LinkedIn, newsletter)"], ["stats-publications", "Statistiques de publications"], ["stats-compte", "Jours suivis du compte Instagram"], ["releves", "Relevés Instagram"], ["exports", "Images exportées"],
+  ["idees", "Idées"], ["series", "Séries"], ["themes", "Thèmes"], ["dates", "Dates clés ajoutées"], ["modeles", "Modèles"], ["blocs", "Blocs de légende"], ["hashtags", "Groupes de hashtags"], ["adaptations", "Adaptations (LinkedIn, newsletter)"], ["stats-publications", "Statistiques de publications"], ["stats-compte", "Jours suivis du compte Instagram"], ["releves", "Relevés Instagram"], ["exports", "Images exportées"],
 ];
 const STATUTS = { idee: "Idée", brouillon: "Brouillon", pret: "Prêt", publie: "Publié" };
 

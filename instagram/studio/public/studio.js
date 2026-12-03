@@ -11,11 +11,13 @@ import { MOTS_CLES_MAX, analyserLecture, analyserMotsCles, dureeLisible, nettoye
 import { correspond, definitionLisible, importerFichiers, pageMedias } from "./page-medias.js";
 import { ageSauvegarde, pageSauvegardes, sauvegarder } from "./page-sauvegardes.js";
 import { pageStatistiques } from "./page-statistiques.js";
+import { vueDates } from "./vue-dates.js";
+import { vueSujets } from "./vue-sujets.js";
 import { nombre, pourcent, tauxEngagement } from "./stats.js";
 import { choisirReseau, fenetreReseaux, nomReseaux, surAdaptation } from "./reseaux.js";
 import { REGLES_LEXIQUE, corrigerProjet } from "./lexique.js";
 import { fenetreExport, fenetreTelephone, nomPartage, surPartage } from "./publier.js";
-import { $, $$, api, dateCourte, envoyer, esc, fermerModale, marque, ouvrirModale, svgIcone, toast, vignette } from "./outils.js";
+import { $, $$, api, dateCourte, ecrireLocal, envoyer, esc, fermerModale, lireLocal, marque, ouvrirModale, svgIcone, toast, vignette } from "./outils.js";
 
 let projet = null;
 let courant = 0;
@@ -28,8 +30,6 @@ let modeles = []; // mes modèles (CRE-03)
 
 $("#modale").addEventListener("click", (e) => { if (e.target.id === "modale") fermerModale(); });
 
-const lireLocal = (k, d) => { try { return localStorage.getItem(`studio-${k}`) ?? d; } catch { return d; } };
-const ecrireLocal = (k, v) => { try { localStorage.setItem(`studio-${k}`, v); } catch {} };
 
 // Photos du projet ouvert qui n'existent plus : mises à la corbeille, ou retirées du dossier à la main
 let absentes = [];
@@ -330,6 +330,7 @@ const STATUTS = { idee: "Idée", brouillon: "Brouillon", pret: "Prêt", publie: 
 const ABREV = { portrait: "4:5", carre: "1:1", story: "Story" };
 const vue = { mode: lireLocal("vue", "liste"), cal: lireLocal("cal", "mois"), ref: aujourdhui(), q: "", statut: "tous", format: "tous", hashtag: "", serie: "toutes", tri: lireLocal("tri", "date"), groupe: lireLocal("groupe", "tous") };
 let listeAccueil = [], series = [], idees = [], reglagesStudio = { rythme: 2 };
+let themes = [], datesPerso = []; // thèmes (GES-11) et dates clés ajoutées (GES-12)
 let nbCorbeille = 0, nbMedias = 0;
 let page = "accueil"; // page affichée hors de l'éditeur : voir PAGES
 let groupesStudio = []; // groupes de publications (GES-06) : les sous-dossiers de instagram/projets
@@ -360,6 +361,8 @@ const CREATIONS = [
 ];
 const sauvegardes = pageSauvegardes();
 const statistiques = pageStatistiques({ ouvrir: (slug) => ouvrir(slug) });
+const dates = vueDates({ donnees: () => ({ perso: datesPerso, masquees: reglagesStudio.datesMasquees ?? [], idees, projets: listeAccueil }), creerPost: ({ titre, date }) => creer({ titre, date, diapos: [diapo("couverture", { titre }), diapo("fiche", { titre: "Premier point" }), diapo("fin")] }) });
+const sujets = vueSujets({ donnees: () => ({ projets: listeAccueil, themes, idees }), redessiner: () => rendreResultats() });
 const medias = pageMedias({ choisirImage: (actuelle, fn) => choisirImage(actuelle, fn) });
 
 function rendreNav() {
@@ -410,8 +413,8 @@ async function accueil(cible) {
   rendrePresences();
   const voulue = page;
   let g, c, cm, im;
-  [listeAccueil, series, idees, reglagesStudio, g, c, cm, im] = await Promise.all([
-    api("projets"), api("collections/series"), api("collections/idees"), api("reglages"), api("groupes").catch(() => ({ groupes: [] })),
+  [listeAccueil, series, idees, reglagesStudio, themes, datesPerso, g, c, cm, im] = await Promise.all([
+    api("projets"), api("collections/series"), api("collections/idees"), api("reglages"), api("collections/themes"), api("collections/dates"), api("groupes").catch(() => ({ groupes: [] })),
     api("corbeille").catch(() => []), api("medias/corbeille").catch(() => []), api("images").catch(() => ({ medias: [] })), chargerModeles(),
   ]);
   supprimes = { projets: c, medias: cm };
@@ -541,7 +544,7 @@ const nbFiltres = () => [vue.format !== "tous", !!vue.hashtag, vue.serie !== "to
 function construireProjets(el) {
   el.innerHTML = `
     <div class="page-tete"><h1>Projets <span id="nb-projets" class="compte"></span></h1>
-      <div class="vues"><button class="puce" data-vue="liste">Grille</button><button class="puce" data-vue="calendrier">Calendrier</button><button class="puce" data-vue="profil" title="Les couvertures côte à côte, comme sur le profil Instagram">Profil</button></div></div>
+      <div class="vues"><button class="puce" data-vue="liste">Grille</button><button class="puce" data-vue="calendrier">Calendrier</button><button class="puce" data-vue="profil" title="Les couvertures côte à côte, comme sur le profil Instagram">Profil</button><button class="puce" data-vue="sujets" title="La part de chaque thème dans vos publications">Sujets</button></div></div>
     <div class="recherche">
       <input id="recherche" type="search" placeholder="Rechercher un titre, un texte, un #hashtag…" value="${esc(vue.q)}" aria-label="Rechercher">
       <button class="btn" id="bouton-filtres" aria-controls="panneau-filtres"></button>
@@ -730,14 +733,14 @@ function rendreResultats() {
   const criteres = { ...vue, groupe: vue.groupe || "tous", sansGroupe: vue.groupe === "", ...(archives ? { statut: "tous", archive: "1" } : vue.mode === "calendrier" ? { archive: "vue" } : {}) };
   const visibles = trierProjets(filtrerProjets(listeAccueil, criteres), vue.tri);
   const total = filtrerProjets(listeAccueil, { archive: criteres.archive }).length;
-  const profil = vue.mode === "profil";
+  const profil = vue.mode === "profil" || vue.mode === "sujets";
   $("#nb-projets").textContent = profil ? "" : visibles.length === total ? `(${total})` : `(${visibles.length} sur ${total})`;
-  $("#accueil").classList.toggle("mode-profil", profil); // le profil montre tous les posts : filtres masqués
+  $("#accueil").classList.toggle("mode-profil", profil); // le profil et les sujets montrent tous les posts : filtres masqués
   $$("[data-vue]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.vue === vue.mode));
   $$("[data-filtre]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.filtre === vue.statut));
   $("#f-tri").disabled = vue.mode === "calendrier";
   rendreBoutonFiltres();
-  r.innerHTML = profil ? profilHtml() : vue.mode === "calendrier" ? calendrierHtml(visibles) : grilleHtml(visibles);
+  r.innerHTML = vue.mode === "sujets" ? sujets.html() : profil ? profilHtml() : vue.mode === "calendrier" ? calendrierHtml(visibles) : grilleHtml(visibles);
 }
 
 const miniature = (p, larg) => (p.apercu ? vignette({ format: p.format, decor: p.decor, pied: "aucun", diapos: [p.apercu] }, 0, larg) : "");
@@ -933,10 +936,12 @@ function calendrierHtml(visibles) {
   const puce = (p) =>
     `<div class="puce-cal statut-${p.statut}" draggable="true" data-ouvrir="${p.slug}" data-glisser="${p.slug}" title="${esc(p.titre)} · ${STATUTS[p.statut] ?? ""}">${grand ? miniature(p, 96) : ""}<span><i>${ABREV[p.format] ?? ""}</i>${esc(p.titre)}</span></div>`;
   const silences = plan.silences.filter((x) => x.au >= auj);
+  const avecDates = lireLocal("dates-cles", "1") === "1";
+  const etiquettes = avecDates ? dates.etiquettes(b.debut, b.fin) : () => "";
   return `
     <div class="cal-tete">
       <div class="cal-nav"><button class="btn icone" data-cal-nav="-1" title="Précédent">‹</button><button class="btn" data-cal-nav="0">Aujourd'hui</button><button class="btn icone" data-cal-nav="1" title="Suivant">›</button><h3>${esc(b.titre)}</h3></div>
-      <div class="cal-modes"><button class="puce" data-cal="mois" aria-pressed="${vue.cal === "mois"}">Mois</button><button class="puce" data-cal="semaine" aria-pressed="${vue.cal === "semaine"}">Semaine</button>
+      <div class="cal-modes"><button class="puce" data-cal="mois" aria-pressed="${vue.cal === "mois"}">Mois</button><button class="puce" data-cal="semaine" aria-pressed="${vue.cal === "semaine"}">Semaine</button><button class="puce" data-dates-cles aria-pressed="${avecDates}" title="Saisons, salons et journées mondiales">Dates clés</button>
         <label class="rythme">Objectif <input id="rythme" type="number" min="0" max="14" value="${rythme}"> post${rythme > 1 ? "s" : ""} par semaine</label></div>
     </div>
     ${silences.length ? `<p class="cal-alerte">${silences.map((x) => `Rien de prévu du ${dateCourte(x.du, { day: "numeric", month: "long" })} au ${dateCourte(x.au, { day: "numeric", month: "long" })} (${x.jours} jours).`).join(" ")}</p>` : ""}
@@ -949,7 +954,7 @@ function calendrierHtml(visibles) {
             .map((k) => {
               const d = ajouterJours(sm.debut, k);
               const cls = [b.mois && !d.startsWith(b.mois) ? "hors" : "", d === auj ? "auj" : "", d < auj ? "passe" : ""].filter(Boolean).join(" ");
-              return `<div class="jour ${cls}" data-date="${d}"><span class="jour-num">${Number(d.slice(8))}${d.endsWith("-01") || (grand && k === 0) ? ` ${dateCourte(d, { month: "short" })}` : ""}</span>${(parJour.get(d) ?? []).map(puce).join("")}</div>`;
+              return `<div class="jour ${cls}" data-date="${d}"><span class="jour-num">${Number(d.slice(8))}${d.endsWith("-01") || (grand && k === 0) ? ` ${dateCourte(d, { month: "short" })}` : ""}</span>${etiquettes(d, k === 0)}${(parJour.get(d) ?? []).map(puce).join("")}</div>`;
             })
             .join("")}<div class="cal-bilan"><span><b>${sm.n}</b> / ${rythme}</span>${trou ? `<small>Il manque ${sm.n === 0 && rythme > 1 ? `${rythme} posts` : `${rythme - sm.n} post${rythme - sm.n > 1 ? "s" : ""}`}</small>` : ""}</div></div>`;
         })
@@ -959,7 +964,8 @@ function calendrierHtml(visibles) {
       <h3>Sans date <span class="compte">(${sansDate.length})</span></h3>
       <p>Glissez un projet sur un jour pour le planifier, ou ici pour retirer sa date.</p>
       <div class="puces">${sansDate.map(puce).join("")}</div>
-    </div>`;
+    </div>
+    ${avecDates ? dates.prochaines(b.fin) : ""}`;
 }
 
 async function replanifier(slug, date) {
@@ -993,7 +999,7 @@ function rendreIdees() {
     <div class="noter-idee">${champIdee}</div>
     ${idees.length ? `<ul class="liste-idees">${[...idees]
       .reverse()
-      .map((i) => `<li data-idee="${esc(i.id)}"><p contenteditable="plaintext-only" spellcheck="true" data-idee-texte>${esc(i.texte)}</p>${i.note ? `<small class="note">${esc(i.note)}</small>` : ""}<div class="idee-pied"><small>${dateCourte(String(i.cree ?? "").slice(0, 10), { day: "numeric", month: "short" })}${i.par && i.par !== "humain" ? ` · ${esc(i.par)}` : ""}</small><span><button class="btn lien" data-transformer="carrousel" title="Créer un carrousel à partir de cette idée">Carrousel</button><button class="btn lien" data-transformer="plan" title="Écrire le plan de ce post">Plan</button><button class="btn lien" data-transformer="story" title="Créer une story">Story</button><button class="btn lien" data-supprimer-idee title="Supprimer l'idée">✕</button></span></div></li>`)
+      .map((i) => `<li data-idee="${esc(i.id)}"><p contenteditable="plaintext-only" spellcheck="true" data-idee-texte>${esc(i.texte)}</p>${i.note ? `<small class="note">${esc(i.note)}</small>` : ""}${i.date ? `<small class="note">Pour le ${dateCourte(i.date, { day: "numeric", month: "long", year: "numeric" })}${i.pour ? ` · ${esc(i.pour)}` : ""}</small>` : ""}<div class="idee-pied"><small>${dateCourte(String(i.cree ?? "").slice(0, 10), { day: "numeric", month: "short" })}${i.par && i.par !== "humain" ? ` · ${esc(i.par)}` : ""}</small><span><button class="btn lien" data-transformer="carrousel" title="Créer un carrousel à partir de cette idée">Carrousel</button><button class="btn lien" data-transformer="plan" title="Écrire le plan de ce post">Plan</button><button class="btn lien" data-transformer="story" title="Créer une story">Story</button><button class="btn lien" data-supprimer-idee title="Supprimer l'idée">✕</button></span></div></li>`)
       .join("")}</ul>` : `<p class="vide petit">Aucune idée notée pour l'instant.</p>`}`;
   if (focus != null) {
     $("#idee-nouvelle").value = focus;
@@ -1008,6 +1014,7 @@ async function transformerIdee(id, mode) {
     return editerPlan(null, {
       texte: `# ${idee.texte}\n${idee.note ? `${idee.note}\n` : ""}---\n## Premier point\nCe qu'il faut retenir, en une phrase.\n---\n! À retenir\n[hydrogrow.fr]`,
       titre: idee.texte,
+      date: idee.date >= aujourdhui() ? idee.date : "",
       apres: () => api(`collections/idees/${encodeURIComponent(id)}`, { method: "DELETE" }),
     });
   try {
@@ -1062,6 +1069,8 @@ $("#accueil").addEventListener("click", async (e) => {
   const carte = e.target.closest(".menu-carte");
   if (carte) return e.target.dataset.carte && actionCarte(carte.dataset.pour, e.target.dataset.carte);
   if (e.target.closest("[data-ouvrir-creer]")) return menuCreer(true);
+  if (dates.clic(e)) return;
+  if (e.target.closest("[data-dates-cles]")) return ecrireLocal("dates-cles", lireLocal("dates-cles", "1") === "1" ? "0" : "1"), rendreResultats();
   const av = e.target.closest("[data-aller-vue]");
   if (av) return allerVue(av.dataset.allerVue);
   const tel = e.target.closest("[data-telephone]");
@@ -1123,6 +1132,7 @@ function lancerCreation(type) {
     return creer({ titre: "Nouvelle story", format: "story", pied: "logo", diapos: [diapo("couverture", { alignement: "centre", cercles: "centre", logoHaut: false })] });
 }
 
+sujets.brancher($("#accueil"));
 $("#accueil").addEventListener("input", (e) => {
   if (e.target.id === "recherche") (vue.q = e.target.value), rendreResultats();
 });
@@ -1185,8 +1195,8 @@ $("#accueil").addEventListener("dragend", () => $$(".glisse, .survol", $("#accue
 
 async function creer(base) {
   // Le serveur choisit le nom du fichier : il connaît aussi ceux de la corbeille
-  const { titre, format = "portrait", pied = "pagination", legende, diapos } = base;
-  const p = await envoyer("projets", "POST", { titre, format, pied, legende, diapos, groupe: groupeCourant(), source: CLIENT });
+  const { titre, format = "portrait", pied = "pagination", legende, diapos, date } = base;
+  const p = await envoyer("projets", "POST", { titre, format, pied, legende, diapos, date, groupe: groupeCourant(), source: CLIENT });
   fermerModale();
   await ouvrir(p.slug);
 }
@@ -1306,7 +1316,7 @@ async function choisirArticle() {
 
 // ---------- Plan écrit ----------
 
-function editerPlan(cible, { texte = EXEMPLE_PLAN, titre = "", apres = null } = {}) {
+function editerPlan(cible, { texte = EXEMPLE_PLAN, titre = "", date = "", apres = null } = {}) {
   const corps = ouvrirModale(cible ? "Ajouter des diapos depuis un plan" : "Créer depuis un plan écrit", `
     <div class="plan">
       <div class="champ"><span>Votre plan <em>un bloc par diapo, séparés par ---</em></span><textarea id="plan-texte" spellcheck="true">${esc(texte)}</textarea></div>
@@ -1349,7 +1359,7 @@ function editerPlan(cible, { texte = EXEMPLE_PLAN, titre = "", apres = null } = 
       rafraichir({ inspecteur: true });
     } else {
       const titre = $("#plan-titre", corps).value.trim() || String(diapos[0].champs.titre ?? "Nouveau post").replace(/[*\n]/g, " ").replace(/\s+/g, " ").trim();
-      creer({ titre, diapos }).then(() => apres?.());
+      creer({ titre, diapos, date }).then(() => apres?.());
     }
   };
 }

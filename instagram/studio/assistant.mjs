@@ -27,6 +27,8 @@
 //   node instagram/studio/assistant.mjs media-importer <fichier> [nom]
 //   node instagram/studio/assistant.mjs media-renommer <url> <nom>      les projets qui l'utilisent suivent
 //   node instagram/studio/assistant.mjs calendrier [debut] [fin]        posts prévus par semaine et trous
+//   node instagram/studio/assistant.mjs dates-cles [debut] [fin]        saisons, salons, journées mondiales et idées de post (GES-12)
+//   node instagram/studio/assistant.mjs sujets [jours]                  part de chaque thème, thèmes délaissés ou répétés (GES-11)
 //   node instagram/studio/assistant.mjs chercher <mots> [tri]           recherche dans les projets
 //   node instagram/studio/assistant.mjs api <GET|POST|PUT|DELETE> <chemin> [fichier.json]
 //                                                           toute autre route (idées, séries, modèles, corbeille, téléphone… voir IA.md)
@@ -276,6 +278,14 @@ const commandes = {
 
   async calendrier([debut, fin]) {
     afficher(await api(`calendrier?${new URLSearchParams(Object.entries({ debut, fin }).filter(([, v]) => v))}`));
+  },
+
+  async "dates-cles"([debut, fin]) {
+    afficher(await api(`dates-cles?${new URLSearchParams(Object.entries({ debut, fin }).filter(([, v]) => v))}`));
+  },
+
+  async sujets([jours]) {
+    afficher(await api(`sujets${jours ? `?jours=${jours}` : ""}`));
   },
 
   async chercher([q = "", tri = "date"]) {

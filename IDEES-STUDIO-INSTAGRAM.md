@@ -4,7 +4,7 @@ Effort estimé : **S** petit, **M** moyen, **L** gros chantier. Ces estimations 
 
 Pour demander une idée, citez son identifiant (par exemple `GES-01`).
 
-La colonne « Statut » indique ce qui a été développé (les 1er et 2 décembre 2026). Les idées développées sont aussi accessibles à l'IA par le serveur MCP (voir `instagram/studio/IA.md`).
+La colonne « Statut » indique ce qui a été développé (du 1er au 3 décembre 2026). Les idées développées sont aussi accessibles à l'IA par le serveur MCP (voir `instagram/studio/IA.md`).
 
 ## 1. Gérer les publications (GES)
 
@@ -20,8 +20,8 @@ La colonne « Statut » indique ce qui a été développé (les 1er et 2 décemb
 | GES-08 | Projets publiés protégés | Un projet au statut « Publié » est en lecture seule pour les IA (MCP, ligne de commande, API) : seule la personne le modifie, dans le studio | S | Développé |
 | GES-09 | Import et export de toutes les données | Sauvegarder absolument tout (images, textes, révisions) dans une seule archive, et la réimporter pour restaurer le studio ou le déplacer sur un autre poste. Détails ci-dessous | M à L | Développé |
 | GES-10 | Nom des fichiers selon le titre | Quand le titre d'un projet change, son fichier prend le nouveau nom, avec son historique, ses images exportées et ses liens. Un projet publié garde le sien | S | Développé |
-| GES-11 | Équilibre des sujets | Voir la part de chaque thème et signaler ceux qu'on délaisse ou répète | S à M | À faire |
-| GES-12 | Dates clés dans le calendrier | Afficher les saisons, salons et journées mondiales utiles, et en tirer une idée de post | S à M | À faire |
+| GES-11 | Équilibre des sujets | Voir la part de chaque thème et signaler ceux qu'on délaisse ou répète | S à M | Développé |
+| GES-12 | Dates clés dans le calendrier | Afficher les saisons, salons et journées mondiales utiles, et en tirer une idée de post | S à M | Développé |
 
 ## 2. Créer plus vite (CRE)
 

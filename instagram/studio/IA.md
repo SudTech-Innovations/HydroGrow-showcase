@@ -71,7 +71,9 @@ Outils disponibles :
 | `mediatheque` | Lister les images (définition, étiquettes, projets et modèles qui les utilisent, doublons, nom conseillé), en voir une, importer, renommer sans casser les projets, étiqueter, remplacer partout, fusionner les doublons, supprimer (30 jours) et restaurer. L'effacement définitif reste réservé à la personne. |
 | `rechercher_projets` | Recherche et tri des projets (texte, statut, format, hashtag, série, groupe, période). |
 | `groupes` | Groupes de publications (dossiers de `instagram/projets`) : lister, créer, renommer, supprimer, ranger des projets. |
-| `calendrier` | Posts prévus semaine par semaine, semaines sous le rythme visé et longues périodes sans post. |
+| `calendrier` | Posts prévus semaine par semaine, semaines sous le rythme visé, longues périodes sans post et dates clés. |
+| `dates_cles` | Saisons, journées mondiales, salons et dates ajoutées : lister avec des idées de post, noter une idée rattachée à la date, ajouter, modifier, supprimer, masquer. |
+| `equilibre_sujets` | Part de chaque thème, thèmes jamais abordés, délaissés ou trop présents, posts d'affilée sur le même thème ; classer un post non publié, gérer les thèmes. |
 | `replanifier` | Change la date de publication prévue d'un projet. |
 | `idees` | Banque d'idées : lister, ajouter, modifier, supprimer, transformer en projet. |
 | `series` | Séries récurrentes : lister, créer (depuis un projet), modifier, supprimer, créer l'épisode suivant. |
@@ -126,10 +128,12 @@ Une requête qui modifierait un projet publié reçoit une erreur 423, et rien n
 | GET / POST | `/api/groupes` | `{ groupes: [{ nom, projets }], sansGroupe }` ; création avec `{ nom }`. |
 | PUT / DELETE | `/api/groupes/<nom>` | Renomme (`{ nom }`) ou supprime le dossier ; ses projets reviennent à la racine. |
 | POST | `/api/deplacer` | `{ projets: [...], groupe }` : range des projets (groupe créé au besoin, vide = sans groupe). |
-| GET | `/api/calendrier?debut=&fin=&rythme=` | Semaines, trous et silences. |
-| GET / PUT | `/api/reglages` | `{ rythme }` : posts visés par semaine. |
+| GET | `/api/calendrier?debut=&fin=&rythme=` | Semaines, trous et silences, et `datesCles` de la période. |
+| GET | `/api/dates-cles?debut=&fin=` | `{ dates: [{ id, nom, type, debut, fin, lieu, lien, pourquoi, idees, perso?, projets }], masquees }`. Par défaut : 90 jours à partir d'aujourd'hui. |
+| GET | `/api/sujets?jours=90` | Équilibre des sujets : `{ total, themes: [{ id, nom, n, part, publies, prevus, brouillons, idees, dernier, prochain, etat, posts }], sansTheme, suites }`. `etat` : ok, jamais, delaisse, repete. Le thème d'un post se choisit avec l'opération `projet`, champ `theme`. |
+| GET / PUT | `/api/reglages` | `{ rythme, datesMasquees: [id] }` : posts visés par semaine, dates clés du studio à ne pas afficher. |
 | POST | `/api/projets/<projet>/decliner` | `{ format, contenu: tout \| couverture \| couverture-fin, auteur }`. |
-| GET / POST | `/api/collections/<idees\|series\|blocs\|groupes\|modeles>` | Liste ou ajout. Une série se crée avec `{ depuis: <projet>, nom, titre }`, un modèle avec `{ depuis: <projet>, nom, diapo? }`. |
+| GET / POST | `/api/collections/<idees\|series\|blocs\|groupes\|modeles\|themes\|dates>` | Liste ou ajout. Une série se crée avec `{ depuis: <projet>, nom, titre }`, un modèle avec `{ depuis: <projet>, nom, diapo? }`. |
 | PUT / DELETE | `/api/collections/<collection>/<id>` | Modifie ou retire un élément. |
 | POST | `/api/episode` | `{ serie, date?, numero?, auteur }` : épisode suivant d'une série. |
 | POST | `/api/transformer-idee` | `{ id, mode: carrousel \| vierge \| plan \| serie, format?, date?, plan?, serie? }`. |

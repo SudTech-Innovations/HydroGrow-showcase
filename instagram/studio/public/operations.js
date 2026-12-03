@@ -4,7 +4,7 @@
 //
 // Une diapo se désigne par son id (stable) ou par sa position (1 = première).
 //
-//   { op: "projet", champ: "titre" | "format" | "pied" | "statut" | "date" | "site" | "decor" | "motsCles", valeur }   (decor : "", "printemps", "ete", "automne" ou "hiver" ; motsCles : liste, vide = déduits du post, LEG-06)
+//   { op: "projet", champ: "titre" | "format" | "pied" | "statut" | "date" | "site" | "decor" | "motsCles" | "theme", valeur }   (decor : "", "printemps", "ete", "automne" ou "hiver" ; motsCles : liste, vide = déduits du post, LEG-06 ; theme : id d'un thème, vide = déduit du post, GES-11)
 //   { op: "legende", valeur: "texte de la légende" }
 //   { op: "hashtags", valeur: ["hydroponie", "HydroGrow"] }
 //   { op: "champ", diapo, champ: "titre", valeur: "…" }
@@ -30,7 +30,7 @@ import { POSITIONS, nettoyerChoix } from "./images-ia.js";
 import { nettoyerReperes } from "./reperes.js";
 import { nettoyerMotsCles } from "./analyse.js";
 
-export const CHAMPS_PROJET = ["titre", "format", "pied", "statut", "date", "site", "serie", "numero", "origine", "decor", "archive", "motsCles"];
+export const CHAMPS_PROJET = ["titre", "format", "pied", "statut", "date", "site", "serie", "numero", "origine", "decor", "archive", "motsCles", "theme"];
 
 const propres = (champs) => (champs && "reperes" in champs ? { ...champs, reperes: nettoyerReperes(champs.reperes) } : champs ?? {});
 

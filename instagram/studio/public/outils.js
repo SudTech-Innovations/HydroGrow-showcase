@@ -9,6 +9,10 @@ export const svgIcone = (cle) => `<svg viewBox="0 0 24 24" fill="none" stroke="c
 
 export const marque = await chargerMarque();
 
+// Préférences d'affichage, gardées par le navigateur
+export const lireLocal = (k, d) => { try { return localStorage.getItem(`studio-${k}`) ?? d; } catch { return d; } };
+export const ecrireLocal = (k, v) => { try { localStorage.setItem(`studio-${k}`, v); } catch {} };
+
 export function toast(texte, action = null, duree = 2400) {
   const t = $("#toast");
   t.innerHTML = `<span>${esc(texte)}</span>${action ? `<button class="btn">${esc(action.libelle)}</button>` : ""}`;

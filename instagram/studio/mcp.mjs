@@ -98,7 +98,7 @@ async function humainSur(slug) {
 
 const OPERATIONS_DOC = `Liste d'opérations appliquées dans l'ordre, sur la dernière version (rien n'est écrasé chez l'humain).
 Une diapo se désigne par son id (stable, conseillé) ou par sa position (1 = première ; attention, les positions bougent après un ajout).
-- { "op": "projet", "champ": "titre"|"format"|"pied"|"statut"|"date"|"site"|"decor"|"motsCles", "valeur": … }   decor : "" (aucun), printemps (rameaux en fleurs, pousses), ete (soleil en points, basilic, tomates cerises), automne (feuilles, épis, baies) ou hiver (neige, flocons, sapin), dans les marges de toutes les diapos ; format : portrait|carre|story ; pied : pagination|site|logo|aucun ; statut : idee|brouillon|pret|publie ; date : AAAA-MM-JJ ; motsCles : liste de 5 au plus, vide = déduits du post (voir mots_cles)
+- { "op": "projet", "champ": "titre"|"format"|"pied"|"statut"|"date"|"site"|"decor"|"motsCles"|"theme", "valeur": … }   decor : "" (aucun), printemps (rameaux en fleurs, pousses), ete (soleil en points, basilic, tomates cerises), automne (feuilles, épis, baies) ou hiver (neige, flocons, sapin), dans les marges de toutes les diapos ; format : portrait|carre|story ; pied : pagination|site|logo|aucun ; statut : idee|brouillon|pret|publie ; date : AAAA-MM-JJ ; motsCles : liste de 5 au plus, vide = déduits du post (voir mots_cles)
 - { "op": "legende", "valeur": "texte de la légende, sans hashtags" }
 - { "op": "hashtags", "valeur": ["hydroponie", "HydroGrow"] }   (3 à 5 conseillés)
 - { "op": "champ", "diapo": id, "champ": "titre", "valeur": "…" }
@@ -535,7 +535,7 @@ Ne remplacez, ne fusionnez et ne supprimez que si la personne le demande. L'effa
   },
   {
     name: "calendrier",
-    description: "Calendrier éditorial : posts prévus semaine par semaine entre deux dates, semaines sous le rythme visé (les trous) et longues périodes sans publication. Pour replanifier un post, utilisez replanifier. « rythme » + « enregistrer » change le rythme visé du studio.",
+    description: "Calendrier éditorial : posts prévus semaine par semaine entre deux dates, semaines sous le rythme visé (les trous), longues périodes sans publication et dates clés de la période (détail et idées : outil dates_cles). Pour replanifier un post, utilisez replanifier. « rythme » + « enregistrer » change le rythme visé du studio.",
     inputSchema: {
       type: "object",
       properties: {
@@ -559,6 +559,87 @@ Ne remplacez, ne fusionnez et ne supprimez que si la personne le demande. L'effa
       await signaler(msg, projet, null);
       const r = await api(`projets/${projet}/operations`, { methode: "POST", corps: { ops: [{ op: "projet", champ: "date", valeur: date }], auteur: NOM, message: msg, source: `mcp-${NOM}` } });
       return texte({ projet, titre: r.projet.titre, date: r.projet.date });
+    },
+  },
+  {
+    name: "dates_cles",
+    description: "Dates clés du calendrier : saisons, journées mondiales, salons, et dates ajoutées dans le studio. lister : celles d'une période, avec ce qu'elles apportent, des idées de post et les posts déjà prévus ces jours-là. noter_idee : met une idée dans la banque, rattachée à la date (le brouillon créé ensuite prendra ce jour). ajouter, modifier, supprimer : dates ajoutées seulement (perso: true) ; vérifiez la date d'un salon auprès de son organisateur avant de l'ajouter. masquer, afficher : une date du studio, si la personne le demande.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["lister", "noter_idee", "ajouter", "modifier", "supprimer", "masquer", "afficher"] },
+        debut: { type: "string", description: "AAAA-MM-JJ. lister : début de la période (aujourd'hui par défaut) ; ajouter, modifier : premier jour ; noter_idee : jour de la date clé visée (la prochaine par défaut)" },
+        fin: { type: "string", description: "AAAA-MM-JJ. lister : fin de la période (90 jours après le début par défaut) ; ajouter, modifier : dernier jour" },
+        id: { type: "string", description: "id de la date (voir lister)" },
+        texte: { type: "string", description: "noter_idee : le sujet, en une ligne" },
+        note: { type: "string", description: "noter_idee : détail facultatif" },
+        nom: { type: "string" },
+        type: { type: "string", enum: ["salon", "journee", "saison", "autre"] },
+        lieu: { type: "string" },
+        lien: { type: "string", description: "Site officiel, https://…" },
+        pourquoi: { type: "string", description: "Ce que cette date apporte, en une phrase" },
+        idees: { type: "array", items: { type: "string" }, description: "Idées de post" },
+        chaqueAnnee: { type: "boolean", description: "Revient chaque année à la même date" },
+      },
+      required: ["action"],
+    },
+    async run({ action, id, texte: t, note, ...v }) {
+      if (action === "lister") return texte(await api(`dates-cles?${encoder({ debut: v.debut, fin: v.fin })}`));
+      if (action === "ajouter") return texte(await api("collections/dates", { methode: "POST", corps: { ...v, auteur: NOM } }));
+      if (!id) throw new Error("Donnez l'id de la date (action lister).");
+      if (action === "noter_idee") {
+        if (!t?.trim()) throw new Error("Donnez le texte de l'idée.");
+        const debut = v.debut ?? new Date().toISOString().slice(0, 10);
+        const fin = v.debut ?? new Date(Date.parse(debut) + 400 * 864e5).toISOString().slice(0, 10);
+        const d = (await api(`dates-cles?${encoder({ debut, fin })}`)).dates.find((x) => x.id === id);
+        if (!d) throw new Error(`Date « ${id} » introuvable à partir du ${debut}.`);
+        return texte(await api("collections/idees", { methode: "POST", corps: { texte: t.trim(), note, pour: d.nom, date: d.debut < debut ? debut : d.debut, auteur: NOM } }));
+      }
+      if (action === "masquer" || action === "afficher") {
+        const avant = (await api("reglages")).datesMasquees ?? [];
+        await api("reglages", { methode: "PUT", corps: { datesMasquees: action === "masquer" ? [...avant, id] : avant.filter((x) => x !== id), auteur: NOM } });
+        return texte({ masquees: (await api("dates-cles")).masquees });
+      }
+      if (!(await api("collections/dates")).some((x) => x.id === id)) throw new Error(`« ${id} » n'est pas une date ajoutée. Une date du studio se masque, elle ne se modifie pas.`);
+      if (action === "modifier") return texte(await api(`collections/dates/${encodeURIComponent(id)}`, { methode: "PUT", corps: { ...v, auteur: NOM } }));
+      if (action === "supprimer") return texte(await api(`collections/dates/${encodeURIComponent(id)}`, { methode: "DELETE" }));
+      throw new Error(`Action « ${action} » inconnue.`);
+    },
+  },
+  {
+    name: "equilibre_sujets",
+    description: "Équilibre des sujets : part de chaque thème dans les publications (publiées sur la période et prévues), thèmes jamais abordés, délaissés (30 jours sans rien, rien de prévu) ou trop présents, et publications d'affilée sur le même thème. À consulter avant de proposer un sujet. classer : choisit le thème d'un post non publié quand le thème déduit est faux (theme vide = déduit de ses mots). creer_theme, modifier_theme, supprimer_theme : si la personne le demande.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["voir", "classer", "themes", "creer_theme", "modifier_theme", "supprimer_theme"] },
+        jours: { type: "integer", description: "voir : jours passés pris en compte (90 par défaut)" },
+        projet: { type: "string", description: "classer : identifiant du projet" },
+        theme: { type: "string", description: "id du thème" },
+        nom: { type: "string", description: "Nom du thème" },
+        mots: { type: "array", items: { type: "string" }, description: "Mots qui font reconnaître le thème. modifier_theme : remplace toute la liste" },
+      },
+      required: ["action"],
+    },
+    async run({ action, jours, projet, theme, nom, mots }) {
+      if (action === "voir") return texte(await api(`sujets?${encoder({ jours })}`));
+      const themes = await api("collections/themes");
+      if (action === "themes") return texte(themes);
+      if (action === "creer_theme") return texte(await api("collections/themes", { methode: "POST", corps: { nom, mots: mots ?? [nom], auteur: NOM } }));
+      const t = themes.find((x) => x.id === theme);
+      if (!t && !(action === "classer" && theme === "")) throw new Error(`Thème « ${theme ?? ""} » inconnu (${themes.map((x) => x.id).join(", ")}).`);
+      if (action === "classer") {
+        if (!projet) throw new Error("Donnez le projet à classer.");
+        const message = t ? `Thème : ${t.nom}.` : "Thème déduit du post.";
+        await api(`projets/${projet}/operations`, { methode: "POST", corps: { ops: [{ op: "projet", champ: "theme", valeur: theme }], auteur: NOM, message, source: `mcp-${NOM}` } });
+        return texte({ projet, theme: t?.nom ?? "déduit du post" });
+      }
+      if (action === "modifier_theme") return texte(await api(`collections/themes/${encodeURIComponent(theme)}`, { methode: "PUT", corps: { ...(nom ? { nom } : {}), ...(mots ? { mots } : {}), auteur: NOM } }));
+      if (action === "supprimer_theme") {
+        if (themes.length < 2) throw new Error("Gardez au moins un thème.");
+        return texte(await api(`collections/themes/${encodeURIComponent(theme)}`, { methode: "DELETE" }));
+      }
+      throw new Error(`Action « ${action} » inconnue.`);
     },
   },
   {
@@ -1006,7 +1087,7 @@ RÈGLE ABSOLUE : un projet au statut « publie » est en lecture seule. Ne le mo
 Travaillez à côté d'elle, pas à sa place : ne touchez pas au champ qu'elle est en train d'éditer, proposez par envoyer_message quand un changement est discutable, et n'exportez que si elle le demande.
 Si etat_studio signale des demandesEnAttente (accroches, relecture, image, adaptation), traitez-les : proposer_accroches pour les accroches ; images_ia (contexte puis proposer) pour un prompt d'image ; adapter_reseau (lire puis ecrire) pour une adaptation ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
 Nom d'un projet : son identifiant (« 12-mon-titre », aussi le nom du fichier) suit le titre quelques secondes après un changement, sauf s'il est publié. L'ancien marche toujours. Ne renommez jamais un fichier de projet vous-même.
-Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags), organiser_projet (dupliquer, archiver, mettre à la corbeille) et corbeille, modeles (diapos et carrousels enregistrés par la personne), grille_profil (alternance des fonds sur le profil).
+Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, dates_cles (saisons, salons, journées mondiales, et les idées qu'on en tire), equilibre_sujets (thèmes délaissés ou répétés : à consulter avant de proposer un sujet), idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags), organiser_projet (dupliquer, archiver, mettre à la corbeille) et corbeille, modeles (diapos et carrousels enregistrés par la personne), grille_profil (alternance des fonds sur le profil).
 Sauvegardes : sauvegardes crée, liste, compare et fusionne des archives de toutes les données ; ne fusionnez que si la personne le demande.
 Statistiques : statistiques lit et compare les résultats Instagram déjà relevés (compte et publications) ; interroger Instagram (« Actualiser ») et connecter le compte sont réservés à la personne.
 Sortie : exporter_projet (PNG, JPG, ZIP) et envoyer_telephone (QR code), seulement si la personne le demande ; adapter_reseau réécrit un post pour LinkedIn ou une newsletter, sans toucher au projet.

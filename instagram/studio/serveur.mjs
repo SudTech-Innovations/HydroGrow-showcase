@@ -19,7 +19,9 @@ import { fileURLToPath } from "node:url";
 import { appliquer, assurerIds, difference } from "./public/operations.js";
 import { altAuto, depuisArticle, depuisPlan, diapo, legendeDepuisDiapos, verifier } from "./public/auto.js";
 import { CHAMPS_DECOR, FONDS, FORMATS, ICONES, MODELES, nouvelId } from "./public/modeles.js";
-import { copieProjet, decliner, diaposDuModele, episodeSuivant, filtrerProjets, grilleProfil, modeleDepuisProjet, planning, projetDepuisModele, projetEpisode, resumeListe, serieDepuisProjet, trierProjets } from "./public/gestion.js";
+import { aujourdhui, copieProjet, decliner, diaposDuModele, episodeSuivant, filtrerProjets, grilleProfil, modeleDepuisProjet, planning, projetDepuisModele, projetEpisode, resumeListe, serieDepuisProjet, trierProjets } from "./public/gestion.js";
+import { THEMES_DEPART, equilibreSujets, nettoyerTheme } from "./public/sujets.js";
+import { datesCles, datesMasquees, estJour, nettoyerDateCle } from "./public/dates-cles.js";
 import { CONTENU_DECORS } from "./public/decor.js";
 import { champsDecor, contextePrompt, positionConseillee } from "./public/images-ia.js";
 import { analyserLecture, analyserMotsCles, nettoyerMotsCles } from "./public/analyse.js";
@@ -601,7 +603,9 @@ export async function insererModele(slug, { modele, apres } = {}, meta = {}) {
 // ---------- Bibliothèque : idées, séries, blocs et groupes de hashtags (instagram/bibliotheque) ----------
 
 export const COLLECTIONS = {
-  idees: "Banque d'idées (GES-05) : { id, texte, format?, note?, cree }",
+  idees: "Banque d'idées (GES-05) : { id, texte, format?, note?, date?, pour?, cree } (date et pour : date clé visée, GES-12)",
+  themes: "Thèmes des publications (GES-11) : { id, nom, mots: [] }",
+  dates: "Dates clés ajoutées par la personne (GES-12) : { id, nom, type, debut, fin, lieu, lien, pourquoi, idees: [], chaqueAnnee }",
   series: "Séries récurrentes (CRE-05) : { id, nom, titre (avec {n}), format, pied, decor, depart, diapos, legende }",
   blocs: "Blocs de légende favoris (LEG-02) : { id, nom, texte }",
   groupes: "Groupes de hashtags favoris (LEG-02) : { id, nom, hashtags: [] }",
@@ -610,13 +614,15 @@ export const COLLECTIONS = {
   "stats-compte": "Relevés quotidiens du compte Instagram (PUB-06), en lecture seule : { id, compte, jour, abonnes, suivis, publications, periodes: { j7, j28, avant28 }, details }. Le détail de chaque relevé est dans instagram/releves",
   adaptations: "Posts adaptés à d'autres réseaux (PUB-08) : { id: <projet>--<réseau>, projet, reseau, contenu, auteur, modifie, source, precedent?, demande? }",
 };
+// Collections dont les éléments sont vérifiés à chaque écriture
+const NETTOYER = { themes: nettoyerTheme, dates: nettoyerDateCle };
 const fichierCollection = (nom) => join(DOSSIERS.bibliotheque, `${nom}.json`);
 function verifierCollection(nom) {
   if (!COLLECTIONS[nom]) throw Object.assign(new Error(`Collection « ${nom} » inconnue (${Object.keys(COLLECTIONS).join(", ")}).`), { code: 404 });
 }
 export async function lireCollection(nom) {
   verifierCollection(nom);
-  try { return JSON.parse(await readFile(fichierCollection(nom), "utf8")); } catch { return []; }
+  try { return JSON.parse(await readFile(fichierCollection(nom), "utf8")); } catch { return nom === "themes" ? structuredClone(THEMES_DEPART) : []; }
 }
 // fn reçoit la liste et la modifie (ou en renvoie une nouvelle) ; écrit sous verrou
 export function modifierCollection(nom, fn, meta = {}) {
@@ -632,9 +638,9 @@ export function modifierCollection(nom, fn, meta = {}) {
 export async function ajouterElement(nom, el, meta) {
   let cree;
   await modifierCollection(nom, (l) => {
-    let id = el.id ?? (nom === "series" || nom === "modeles" ? slugifier(el.nom ?? nom) : nouvelId());
+    let id = el.id ?? (["series", "modeles", "themes"].includes(nom) ? slugifier(el.nom ?? nom) : nouvelId());
     while (l.some((x) => x.id === id)) id = `${id}-2`;
-    cree = { ...el, id, cree: el.cree ?? new Date().toISOString() };
+    cree = { ...(NETTOYER[nom]?.(el) ?? el), id, cree: el.cree ?? new Date().toISOString() };
     l.push(cree);
   }, meta);
   return cree;
@@ -644,7 +650,8 @@ export async function majElement(nom, id, valeurs, meta) {
   await modifierCollection(nom, (l) => {
     const i = l.findIndex((x) => x.id === id);
     if (i < 0) throw Object.assign(new Error(`« ${id} » introuvable dans ${nom}.`), { code: 404 });
-    maj = l[i] = { ...l[i], ...valeurs, id };
+    const v = { ...l[i], ...valeurs };
+    maj = l[i] = { ...(NETTOYER[nom]?.(v) ?? v), ...(l[i].cree ? { cree: l[i].cree } : {}), id };
   }, meta);
   return maj;
 }
@@ -656,22 +663,44 @@ export async function reglages() {
 }
 export async function changerReglages(v, meta = {}) {
   const r = { ...(await reglages()), ...v };
+  if (r.datesMasquees) r.datesMasquees = [...new Set([r.datesMasquees].flat().map(String))].slice(0, 100);
   r.rythme = Math.max(0, Math.min(14, Number(r.rythme) || 0));
   await writeFile(REGLAGES, JSON.stringify(r, null, 2) + "\n");
   diffuser({ type: "collection", nom: "reglages", auteur: meta.auteur ?? "inconnu" });
   return r;
 }
 
+// Dates clés (GES-12) : saisons, journées mondiales, salons et dates ajoutées, avec les posts de ces jours-là
+export async function calendrierDates({ debut, fin } = {}) {
+  for (const d of [debut, fin]) if (d && !estJour(d)) throw Object.assign(new Error("Dates au format AAAA-MM-JJ."), { code: 400 });
+  const [r, perso, projets] = await Promise.all([reglages(), lireCollection("dates"), listeProjets()]);
+  const posts = projets.filter((p) => p.date && p.statut !== "idee" && !p.archive);
+  return {
+    dates: datesCles({ debut, fin, perso, masquees: r.datesMasquees }).map((d) => ({ ...d, projets: posts.filter((p) => p.date >= d.debut && p.date <= d.fin).map((p) => p.slug) })),
+    masquees: datesMasquees(r.datesMasquees),
+  };
+}
+
+// Équilibre des sujets (GES-11)
+export async function sujets({ jours } = {}) {
+  const [themes, idees, projets] = await Promise.all([lireCollection("themes"), lireCollection("idees"), listeProjets()]);
+  return equilibreSujets(projets, { themes, idees, jours });
+}
+
 // Calendrier (GES-01) : posts prévus par semaine et semaines sous le rythme visé
 export async function calendrier({ debut, fin, rythme } = {}) {
   const r = await reglages();
-  return planning(await listeProjets(), { debut: debut || undefined, fin: fin || undefined, rythme: rythme ?? r.rythme });
+  const plan = planning(await listeProjets(), { debut: debut || undefined, fin: fin || undefined, rythme: rythme ?? r.rythme });
+  const dates = datesCles({ debut: plan.debut, fin: plan.fin, perso: await lireCollection("dates"), masquees: r.datesMasquees });
+  return { ...plan, datesCles: dates.map(({ id, nom, type, debut, fin }) => ({ id, nom, type, debut, fin })) };
 }
 
 // Idée → projet (GES-05). mode : "vierge" (couverture + fin) | "carrousel" | "plan" (avec plan) | "serie" (avec serie)
 export async function transformerIdee(id, { mode = "carrousel", plan, format, date, serie } = {}, meta = {}) {
   const idee = (await lireCollection("idees")).find((x) => x.id === id);
   if (!idee) throw Object.assign(new Error(`Idée « ${id} » introuvable.`), { code: 404 });
+  // Une idée tirée d'une date clé garde son jour, tant qu'il n'est pas passé
+  date ??= estJour(idee.date) && idee.date >= aujourdhui() ? idee.date : "";
   const titre = idee.texte.replace(/\s+/g, " ").trim().slice(0, 90);
   let p;
   if (mode === "serie") p = await nouvelEpisode(serie, { date }, meta);
@@ -680,7 +709,7 @@ export async function transformerIdee(id, { mode = "carrousel", plan, format, da
       {
         titre,
         format: format ?? idee.format ?? "portrait",
-        date: date ?? "",
+        date,
         ...(mode === "plan" ? { plan: plan || `# ${titre}\n---\n## Premier point\n---\n! À retenir` } : mode === "carrousel" ? { diapos: [{ modele: "couverture", champs: { titre } }, { modele: "fiche", champs: { titre: "Premier point" } }, { modele: "fin" }] } : { pied: (format ?? idee.format) === "story" ? "logo" : "site", diapos: [{ modele: "couverture", champs: { titre, ...((format ?? idee.format) === "story" ? { alignement: "centre", cercles: "centre", logoHaut: false } : { sur: "", logoHaut: false }) } }] }),
         legende: { texte: idee.note ? `${titre}\n\n${idee.note}` : "", hashtags: ["hydroponie", "HydroGrow"] },
       },
@@ -976,7 +1005,7 @@ const slugifier = (s) =>
   String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(.{0,50})(-.*)?$/, "$1").slice(0, 70) || "post";
 
 // Crée un projet depuis un titre, un plan écrit, un article du blog ou une liste de diapos
-export async function creerProjet({ titre, format = "portrait", pied, plan, article, diapos, legende, statut = "brouillon", date = "", serie, numero, origine, decor, groupe, motsCles } = {}, meta = {}) {
+export async function creerProjet({ titre, format = "portrait", pied, plan, article, diapos, legende, statut = "brouillon", date = "", serie, numero, origine, decor, groupe, motsCles, theme } = {}, meta = {}) {
   let base = { titre: titre ?? "Nouveau post", diapos: [], legende: null };
   if (article) {
     const a = (await articles()).find((x) => x.slug === article);
@@ -994,7 +1023,7 @@ export async function creerProjet({ titre, format = "portrait", pied, plan, arti
   while (pris.includes(slug)) slug += "-2";
   const p = assurerIds({
     slug, version: 1, titre: base.titre, format, pied: pied ?? (base.diapos.length > 1 ? "pagination" : "site"), site: "hydrogrow.fr", statut, date,
-    ...(serie ? { serie, numero: numero ?? null } : {}), ...(origine ? { origine } : {}), ...(decor ? { decor } : {}), ...(motsCles?.length ? { motsCles: nettoyerMotsCles(motsCles) } : {}),
+    ...(serie ? { serie, numero: numero ?? null } : {}), ...(origine ? { origine } : {}), ...(decor ? { decor } : {}), ...(motsCles?.length ? { motsCles: nettoyerMotsCles(motsCles) } : {}), ...(theme ? { theme } : {}),
     legende: legende ?? base.legende ?? { texte: "", hashtags: ["hydroponie", "HydroGrow"] },
     diapos: base.diapos,
   });
@@ -2027,6 +2056,8 @@ async function api(req, res, url) {
     return json(res, 200, await deplacerProjets(Array.isArray(c.projets) ? c.projets.map(nomActuel) : c.projets, c.groupe ?? "", { auteur: c.auteur ?? "inconnu" }));
   }
   if (route === "calendrier" && m === "GET") return json(res, 200, await calendrier(Object.fromEntries(url.searchParams)));
+  if (route === "dates-cles" && m === "GET") return json(res, 200, await calendrierDates(Object.fromEntries(url.searchParams)));
+  if (route === "sujets" && m === "GET") return json(res, 200, await sujets(Object.fromEntries(url.searchParams)));
   if (route === "reglages") {
     if (m === "PUT") {
       const c = await corpsJson(req);
