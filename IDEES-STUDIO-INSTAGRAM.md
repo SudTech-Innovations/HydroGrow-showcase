@@ -20,13 +20,8 @@ La colonne « Statut » indique ce qui a été développé (les 1er et 2 décemb
 | GES-08 | Projets publiés protégés | Un projet au statut « Publié » est en lecture seule pour les IA (MCP, ligne de commande, API) : seule la personne le modifie, dans le studio | S | Développé |
 | GES-09 | Import et export de toutes les données | Sauvegarder absolument tout (images, textes, révisions) dans une seule archive, et la réimporter pour restaurer le studio ou le déplacer sur un autre poste. Détails ci-dessous | M à L | Développé |
 | GES-10 | Nom des fichiers selon le titre | Quand le titre d'un projet change, son fichier prend le nouveau nom, avec son historique, ses images exportées et ses liens. Un projet publié garde le sien | S | Développé |
-
-### Détail de GES-09 : import et export des données
-
-- **Export complet** : un seul fichier ZIP avec les projets et leurs groupes, les textes (légendes, idées, séries, favoris, modèles enregistrés), les images (médiathèque et photos utilisées par les projets), l'historique des révisions, la corbeille et, en option, les images exportées.
-- **Import** : choisir une archive, voir un résumé de son contenu, puis soit **fusionner** avec les données en place, soit **tout remplacer**. En cas de conflit (même projet des deux côtés), demander quoi garder.
-
-L'état actuel est sauvegardé avant tout import, l'archive est vérifiée fichier par fichier, et l'accueil rappelle la dernière sauvegarde après 7 jours. L'historique et la corbeille ne sont pas suivis par git : cet export est leur seule copie de secours. L'IA peut sauvegarder et fusionner, sans toucher aux projets publiés ; tout remplacer est réservé à la personne.
+| GES-11 | Équilibre des sujets | Voir la part de chaque thème et signaler ceux qu'on délaisse ou répète | S à M | À faire |
+| GES-12 | Dates clés dans le calendrier | Afficher les saisons, salons et journées mondiales utiles, et en tirer une idée de post | S à M | À faire |
 
 ## 2. Créer plus vite (CRE)
 
@@ -39,18 +34,18 @@ L'état actuel est sauvegardé avant tout import, l'archive est vérifiée fichi
 | CRE-05 | Séries récurrentes | « Le chiffre de la semaine », « Coulisses », avec une numérotation automatique | S | Développé |
 | CRE-06 | Annotateur de photo technique (loupe et légendes) | Ajouter des pastilles numérotées (1), (2), (3) ou un cercle de zoom agrandi sur un détail précis d'une photo (soudure, racine, capteur) | M | Développé |
 | CRE-07 | Prompts d'image pour décorer le post | Nouveau menu « Images IA » qui fournit un prompt prêt à coller dans un générateur d'images, pour créer le décor ou le visuel d'une diapo, puis à importer dans la médiathèque. Deux modes, détaillés ci-dessous | M | Développé |
-| CRE-09 | Décors des autres saisons | Printemps, été et automne, sur le principe du décor « Hiver » | M | Développé |
+| CRE-08 | Décors des autres saisons | Printemps, été et automne, sur le principe du décor « Hiver » | M | Développé |
+| CRE-09 | Mosaïque de profil | Un grand visuel découpé en trois publications qui se rejoignent sur la grille, en tenant compte du recadrage des vignettes et de l'ordre de publication | M | À faire |
+| CRE-10 | Comparateur avant création | Depuis le bouton « Créer », obtenir plusieurs propositions visuelles d'un même sujet, les explorer, puis ne créer que celles qu'on retient. Détails ci-dessous | M à L | À faire |
 
-### Détail de CRE-07 : prompts d'image
+### Détail de CRE-10 : comparateur avant création
 
-Le prompt s'affiche toujours dans un **encadré** avec un bouton « Copier ».
+1. Dans le bouton « Créer », choisir **Comparateur**, saisir le sujet et le nombre de propositions (4 par défaut).
+2. L'IA prépare rapidement des ébauches avec des modèles visuels différents. **Aucun projet n'est créé** à ce stade.
+3. Explorer chaque proposition : la voir en grand, faire défiler ses diapos, comparer côte à côte.
+4. Sélectionner une ou plusieurs propositions, puis lancer la création : l'IA les met au propre (textes, mise en page, légende, vérifications) et elles deviennent de vrais projets.
 
-- **Mode automatique** : un clic, et l'IA connectée lit le post (sujet, ton, format, couleurs de la charte) et rédige elle-même le prompt, qui apparaît dans l'encadré. Aucune saisie.
-- **Mode manuel ou semi-automatique** : un formulaire de choix, où chaque champ rempli alimente un texte de demande à coller dans Claude Code. Claude Code en tire le prompt final, qui s'affiche ensuite dans l'encadré. Champs possibles : sujet, position dans la diapo (haut, bas, fond, coin), style (photo, illustration, aplat, 3D), ambiance et lumière, couleurs de la charte à privilégier, éléments à éviter (texte, logo, personnes), format de l'image. Les champs laissés vides sont complétés par l'IA.
-
-Développé le 2 décembre 2026 pour Gemini, dans l'onglet « Images IA » de l'éditeur. En plus de l'idée de départ : un prompt de base affiché sans attendre l'IA, et l'image obtenue se pose sur n'importe quelle diapo, derrière le texte. Les deux pistes ci-dessous sont faites.
-
-Pistes : rappeler automatiquement les contraintes de la charte dans chaque prompt (palette, pas de texte dans l'image, zones à laisser libres pour le titre), et garder les prompts déjà générés avec le projet.
+Les propositions non retenues ne laissent aucun fichier dans les projets.
 
 ## 3. Édition (EDI)
 
@@ -84,4 +79,5 @@ Pistes : rappeler automatiquement les contraintes de la charte dans chaque promp
 | PUB-04 | Vidéo et Reels | Diapos animées exportées en MP4 | L | À faire |
 | PUB-05 | Publication programmée | Nécessite un compte professionnel, un service connecté et des images accessibles en ligne | L | À faire |
 | PUB-06 | Statistiques | Rapporter les résultats Instagram sur chaque projet publié, garder chaque relevé et comparer ce qui marche | L | Développé |
-| PUB-08 | Adaptation à d'autres réseaux | Décliner un post pour LinkedIn ou une newsletter, texte et format compris | M | Développé |
+| PUB-07 | Adaptation à d'autres réseaux | Décliner un post pour LinkedIn ou une newsletter, texte et format compris | M | Développé |
+| PUB-08 | Bilan mensuel | Une page à partager : évolution des abonnés, meilleurs posts, rythme tenu | S à M | À faire |
