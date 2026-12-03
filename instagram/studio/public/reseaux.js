@@ -1,4 +1,4 @@
-// Fenêtre « Autres réseaux » (PUB-08) : adapter un post pour LinkedIn ou une newsletter.
+// Fenêtre « Autres réseaux » (PUB-07) : adapter un post pour LinkedIn ou une newsletter.
 // Le contenu s'enregistre à part du projet, au fil de la saisie ; voir adaptation.js.
 import { $, $$, api, envoyer, esc, marque, ouvrirModale, toast, vignette } from "./outils.js";
 import { RESEAUX, newsletterHtml, textePret, verifierAdaptation, visuels } from "./adaptation.js";

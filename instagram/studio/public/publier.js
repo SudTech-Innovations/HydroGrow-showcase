@@ -20,7 +20,7 @@ export async function fenetreExport(projet, { graves = 0, sauver = async () => {
       ${graves ? `<ul class="verifs"><li class="erreur"><b>Attention</b>${graves} point${graves > 1 ? "s" : ""} à corriger avant de publier (onglet Vérifier).</li></ul>` : ""}
       <div class="export-barre"><div class="puces"><button class="puce" data-format-export="png">PNG</button><button class="puce" data-format-export="jpg">JPG</button></div><span class="doux" id="export-aide"></span></div>
       <div class="exports" id="export-images"></div>
-      <div class="ligne-actions"><a class="btn principal" id="export-zip">Tout télécharger (ZIP)</a><button class="btn" data-vers-telephone>Envoyer vers le téléphone</button><button class="btn" data-action="copier">Copier la légende</button></div>
+      <div class="ligne-actions"><a class="btn principal" id="export-zip">Tout télécharger (ZIP)</a><button class="btn" data-vers-telephone>Envoyer vers le téléphone</button><button class="btn" data-action="copier">Copier la légende</button><button class="btn" data-action="video">Vidéo…</button></div>
       <p class="aide-plan">Les PNG et la légende sont aussi enregistrés dans :</p><p class="chemin">${esc(r.dossier)}</p>
       ${projet.statut === "brouillon" || projet.statut === "idee" ? `<div class="pied-modale"><button class="btn" data-action="marquer-pret">Marquer comme prêt</button></div>` : ""}`;
     const afficher = async (format) => {
@@ -54,15 +54,15 @@ export async function fenetreExport(projet, { graves = 0, sauver = async () => {
 
 let affiche = null; // { slug, corps } tant que la fenêtre du QR code est ouverte
 
-export async function fenetreTelephone(slug, { sauver = async () => {}, existant = false } = {}) {
-  const corps = ouvrirModale("Envoyer vers le téléphone", `<p class="charge" id="tel-charge">Préparation des images…</p>`, { large: false });
-  corps.onclick = null;
+export async function fenetreTelephone(slug, { sauver = async () => {}, existant = false, format } = {}) {
+  const corps = ouvrirModale("Envoyer vers le téléphone", `<p class="charge" id="tel-charge">Préparation des ${format ? "fichiers" : "images"}…</p>`, { large: false });
+  corps.onclick = corps.onchange = corps.oninput = null;
   const charge = $("#tel-charge", corps);
   await sauver();
   let p;
   try {
     p = existant ? await api(`projets/${slug}/telephone`) : null;
-    if (!p?.url) p = await envoyer(`projets/${slug}/telephone`, "POST", {});
+    if (!p?.url) p = await envoyer(`projets/${slug}/telephone`, "POST", { format });
   } catch (e) {
     if (charge.isConnected) corps.innerHTML = `<ul class="verifs"><li class="erreur"><b>Échec</b>${esc(e.message)}</li></ul>`;
     return;

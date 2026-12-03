@@ -1,4 +1,4 @@
-// Adaptation d'un post à d'autres réseaux (PUB-08), sans DOM (studio, serveur, MCP).
+// Adaptation d'un post à d'autres réseaux (PUB-07), sans DOM (studio, serveur, MCP).
 // - LinkedIn : le texte du post, ses hashtags et les diapos en un seul PDF (« document » à faire défiler) ;
 // - newsletter : objet, pré-en-tête, corps en sections, bouton, et la couverture en carré.
 // Une adaptation est rangée à part du projet (bibliotheque/adaptations.json) : un post publié,

@@ -36,7 +36,7 @@ let [projet, marque] = await Promise.all([
   media || mosaique ? { diapos: [] } : comparaison ? lire(`comparaisons/${comparaison}`).then((c) => projetDe(c, c.propositions.find((p) => p.id === q.get("proposition")))) : fetch(`/api/projets/${q.get("projet")}`, { cache: "no-store" }).then((r) => r.json()),
   chargerMarque(),
 ]);
-// Diapos adaptées à un autre réseau (PUB-08) : toutes à la suite pour le PDF de LinkedIn, ou une seule
+// Diapos adaptées à un autre réseau (PUB-07) : toutes à la suite pour le PDF de LinkedIn, ou une seule
 const reseau = q.get("reseau");
 if (reseau) projet = visuels(projet, reseau).projet;
 const ctx = (i) => ({

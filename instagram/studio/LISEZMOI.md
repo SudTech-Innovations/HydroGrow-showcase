@@ -113,6 +113,15 @@ Pour votre propre compte, aucune validation par Meta n'est demandée, et aucun s
 - **Lien avec les projets** : une publication est associée au projet dont la légende commence de la même façon. La liste déroulante permet de corriger. Les chiffres s'affichent aussi en haut de l'éditeur du projet.
 - **Limites** : jusqu'à 200 publications ; celles de plus de 30 jours sont relevées une fois par semaine et celles de plus de 90 jours gardent leur dernier relevé ; une story n'est relevée que si vous actualisez pendant ses 24 heures en ligne ; Instagram peut compter avec 48 heures de retard et ne donne pas certains chiffres sous 100 abonnés.
 
+### Bilan mensuel
+
+Bouton « Bilan mensuel » de la page Statistiques. Une page par mois, à partager avec l'équipe ou des partenaires : abonnés et leur évolution, posts publiés, semaines où le rythme visé est tenu, meilleurs posts, portée de chaque jour et tableau de tous les posts.
+
+- **Mot du mois** : quelques phrases affichées en haut, à écrire vous-même ou à demander à l'IA (« Demander à l'IA »). Elle ne remplace jamais un texte que vous avez écrit sans que vous le demandiez.
+- **Enregistrer en PDF** (A4) ou **en image** : le fichier est téléchargé, et gardé dans `instagram/exports/_bilans`.
+- **D'où viennent les chiffres** : des relevés déjà enregistrés. Instagram n'est pas interrogé. Pour un mois complet, cliquez sur « Actualiser » dans Statistiques au début du mois suivant ; la page prévient s'il manque un relevé. Les chiffres d'un post sont ceux de son dernier relevé, même fait après la fin du mois.
+- Une semaine, du lundi au dimanche, compte dans le mois de son jeudi. Sans compte connecté, le bilan ne montre que les projets marqués comme publiés.
+
 ### Sauvegardes
 
 Une sauvegarde est un fichier ZIP qui contient tout : projets et groupes, photos (y compris celles du site que vos projets utilisent), idées, séries, modèles, favoris, réglages, statistiques relevées, historique des révisions et corbeille. Les images exportées sont en option. Le jeton Instagram n'y est jamais : après un changement d'ordinateur, reconnectez le compte.
@@ -171,6 +180,7 @@ Ils restent dans les marges et gardent les couleurs de la charte : l'automne est
 - **Série…** : fait de ce post le modèle d'une série numérotée (`{n}` dans les textes devient le numéro), ou crée l'épisode suivant.
 - **Modèle…** : enregistre la diapo affichée ou tout le post (diapos et légende) dans « Mes modèles ». Vous les retrouvez à la page « Modèles » et en tête de « + Ajouter une diapo ». Enregistrer sous un nom existant remplace le modèle.
 - **Exporter** : les images en PNG ou en JPG, une par une ou toutes dans un ZIP avec la légende et les textes alternatifs.
+- **Vidéo…** : fait du post un Reel ou des diapos animées, en MP4. Voir « Vidéos et Reels » plus bas.
 - **Envoyer vers le téléphone** (icône de téléphone, en haut) : un QR code à viser avec le téléphone, connecté au même Wi-Fi. La page donne les images à enregistrer et la légende à copier. Voir « Envoi vers le téléphone » plus bas.
 - **Zones Instagram** : montre ce qui est rogné dans la grille du profil, ou couvert par l'interface en story.
 
@@ -185,6 +195,9 @@ L'enregistrement est automatique.
 | `instagram/exports/<projet>/1.png, 2.png…` | Les images exportées, dans l'ordre du carrousel. |
 | `instagram/exports/<projet>/legende.md` | La légende, les hashtags et les textes alternatifs, prêts à copier. |
 | `instagram/exports/<projet>/*.jpg, *.zip` | Copies faites à la demande. |
+| `instagram/exports/<projet>/reel.mp4, reel-couverture.jpg` | Le Reel et sa couverture. |
+| `instagram/exports/<projet>/video-1.mp4, video-2.mp4…` | Les diapos animées ; le numéro est celui de la diapo. |
+| `instagram/exports/_bilans/` | Les bilans mensuels, en PDF et en image. |
 | `instagram/exports/<projet>/linkedin.*, newsletter.*` | Le post adapté à un autre réseau. |
 
 `<projet>` est le numéro du post suivi de son titre : `12-mon-titre`. Quand vous changez le titre, le fichier prend le nouveau nom quelques secondes plus tard, avec son historique et ses images exportées. Le numéro ne change pas, et les liens entre projets sont gardés. Un projet publié garde son nom. Ne renommez pas ces fichiers dans l'explorateur : l'historique et les images ne suivraient pas.
@@ -194,7 +207,7 @@ Tout `instagram/exports/` est local et exclu de git : le studio le refait à la 
 | Fichier | Contenu |
 |---|---|
 | `instagram/medias/` | Les photos importées. Renommez-les dans la page « Médias », pas dans l'explorateur : les projets ne suivraient pas. |
-| `instagram/bibliotheque/` | Banque d'idées, séries, thèmes (`themes.json`), dates clés ajoutées (`dates.json`), blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`), mes modèles (`modeles.json`), posts adaptés à LinkedIn ou à une newsletter (`adaptations.json`). |
+| `instagram/bibliotheque/` | Banque d'idées, séries, thèmes (`themes.json`), dates clés ajoutées (`dates.json`), blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`), mes modèles (`modeles.json`), posts adaptés à LinkedIn ou à une newsletter (`adaptations.json`), mots des bilans mensuels (`bilans.json`). |
 | `instagram/bibliotheque/stats-*.json` | Les chiffres relevés sur Instagram. Exclus de git, compris dans les sauvegardes. |
 | `instagram/releves/` | Un fichier JSON complet par relevé Instagram, et les vignettes des publications. Exclus de git, compris dans les sauvegardes. |
 | `instagram/prive/` | Le jeton d'accès Instagram. Secret : exclu de git et des sauvegardes. |
@@ -210,7 +223,7 @@ node instagram/studio/exporter.mjs --prets
 node instagram/studio/exporter.mjs --tous
 ```
 
-`--prets` exporte les projets au statut « Prêt ». Ajoutez `--jpg` pour avoir aussi des JPG et `--zip` pour une archive avec la légende. Les projets archivés sont ignorés par `--prets` et `--tous`. Si Chrome n'est pas trouvé, indiquez son chemin dans la variable d'environnement `CHROME`.
+`--prets` exporte les projets au statut « Prêt ». Ajoutez `--jpg` pour avoir aussi des JPG et `--zip` pour une archive avec la légende. Pour des vidéos à la place des images : `--reel` ou `--animees`, avec `--rythme` pour le style rythmé. Les projets archivés sont ignorés par `--prets` et `--tous`. Si Chrome n'est pas trouvé, indiquez son chemin dans la variable d'environnement `CHROME`.
 
 ## Images IA
 
@@ -224,6 +237,24 @@ Le studio ne crée pas d'images : il fournit le **prompt**, vous le collez dans 
 4. Réglez position, taille, opacité et intégration. **Fond uni effacé** fait disparaître un fond noir (ou blanc sur une diapo brume) : c'est ce que demande le prompt pour un coin. **Bords fondus** estompe les bords.
 
 L'onglet Vérifier signale un texte ou un logo devenu peu lisible sur le décor. Les prompts de l'IA restent enregistrés avec le projet.
+
+## Vidéos et Reels
+
+« Vidéo… », au-dessus de l'aperçu, anime le post et l'enregistre en MP4 (H.264, 30 images par seconde).
+
+| | Résultat | Pour |
+|---|---|---|
+| **Un Reel** | Une vidéo verticale qui enchaîne les diapos, et sa couverture | Reel, story, TikTok |
+| **Des diapos animées** | Une vidéo par diapo choisie, au format du post | Un carrousel qui mêle vidéos et images |
+
+- **Deux styles** : *Calme* (les textes apparaissent en douceur) et *Rythmé* (titres mot à mot, diapos qui glissent).
+- **Durées** : elles suivent le temps de lecture de chaque diapo. Vous pouvez les changer, de 1 à 30 secondes, et retirer des diapos. La fenêtre signale une diapo trop courte pour être lue, ou une vidéo trop longue pour Instagram.
+- **Sans son** : ajoutez la musique dans Instagram, dont la bibliothèque est déjà autorisée.
+- **Durée du rendu** : à peu près celle de la vidéo. Vous pouvez continuer à travailler pendant ce temps, ou annuler. Une seule vidéo est créée à la fois.
+- Le projet n'est pas modifié : un post déjà publié peut donc devenir un Reel. Si vous changez le post ensuite, la fenêtre indique que la vidéo date d'avant.
+- Les vidéos se téléchargent, ou s'envoient au téléphone comme les images. Elles ne sont pas dans les sauvegardes : recréez-les au besoin.
+
+Google Chrome doit être installé, comme pour l'export des images.
 
 ## Adapter à un autre réseau
 
@@ -246,7 +277,7 @@ Le studio n'envoie et ne publie rien. Pour LinkedIn, ajoutez le PDF comme docume
 
 Le studio n'est accessible que depuis cet ordinateur. Pour un envoi, il ouvre à côté une petite page en lecture seule sur le réseau local (port 4480, ou un autre s'il est pris) :
 
-- elle ne montre que les images et la légende du post envoyé, derrière une adresse impossible à deviner ;
+- elle ne montre que les images ou les vidéos et la légende du post envoyé, derrière une adresse impossible à deviner ;
 - elle se ferme au bout de 30 minutes, avec « Arrêter le partage », ou quand le studio s'arrête ;
 - elle est en `http`, donc non chiffrée : évitez les Wi-Fi publics.
 

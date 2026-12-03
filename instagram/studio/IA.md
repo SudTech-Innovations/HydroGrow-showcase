@@ -58,10 +58,12 @@ Outils disponibles :
 | `ajuster_texte` | Corrige un débordement en réduisant un peu le texte des diapos (champ `taille`, de 100 à 85 %, jamais sous 24 px). |
 | `versions` | Historique d'un projet : lister, lire une version, la restaurer (réversible). |
 | `exporter_projet` | Export des PNG et de la légende, avec des JPG (`format: jpg`) et une archive (`zip`) au besoin. |
-| `envoyer_telephone` | Ouvre pour 30 minutes la page à récupérer sur le téléphone ; le QR code s'affiche dans le studio. Arrêt possible. |
+| `envoyer_telephone` | Ouvre pour 30 minutes la page à récupérer sur le téléphone ; le QR code s'affiche dans le studio. Images, ou vidéos déjà créées (`format: reel` ou `animees`). Arrêt possible. |
+| `video_projet` | Reel ou diapos animées en MP4, sans son : voir les durées (`plan`) et un aperçu, créer, suivre, annuler. Créer seulement si la personne le demande. |
 | `organiser_projet` | Dupliquer, archiver, sortir des archives, mettre à la corbeille. |
 | `sauvegardes` | Créer une archive de toutes les données, les lister, en comparer une au studio, la fusionner si la personne le demande (un projet publié n'est jamais remplacé). Tout remplacer et supprimer une sauvegarde restent réservés à la personne. |
 | `statistiques` | Résultats Instagram déjà relevés : lire le compte et les publications, comparer ce qui marche (`impact`), lire un relevé complet, corriger le projet associé à une publication. Interroger Instagram (« Actualiser ») et connecter le compte restent réservés à la personne. |
+| `bilan` | Bilan mensuel à partager : lister les mois, lire les chiffres, voir la page, écrire le mot du mois, enregistrer le PDF et l'image si la personne le demande. N'interroge jamais Instagram. |
 | `corbeille` | Lister et restaurer les projets supprimés (pour les photos, voir `mediatheque`). L'effacement définitif reste réservé à la personne, dans le studio. |
 | `modeles` | Diapos et carrousels enregistrés (« Mes modèles ») : lister, lire, enregistrer, créer un projet, insérer, renommer, supprimer. |
 | `grille_profil` | Grille du profil une fois les posts datés publiés, et couvertures voisines au même fond. |
@@ -87,10 +89,10 @@ Outils disponibles :
 | `mots_cles` | Mots-clés du post : présence dans les 2 premières phrases de la légende et sur la couverture ; les choisir, ou revenir aux mots déduits. |
 | `lexique` | Unités et termes techniques : vérifier un post, le corriger, ou contrôler un texte avant de l'écrire. |
 | `adapter_reseau` | Le post pour LinkedIn ou une newsletter : lire la proposition, écrire, corriger le lexique, voir les diapos adaptées, exporter (seulement si la personne le demande). |
-| `demandes` | Les demandes faites à l'IA depuis le studio (accroches, relecture, prompt d'image, adaptation, ébauches à comparer, mise au propre d'une ébauche retenue) : lister, traiter. |
+| `demandes` | Les demandes faites à l'IA depuis le studio (accroches, relecture, prompt d'image, adaptation, ébauches à comparer, mot d'un bilan, mise au propre d'une ébauche retenue) : lister, traiter. |
 | `proposer_accroches` | Plusieurs accroches de légende, affichées dans l'onglet Légende pour que la personne choisisse. |
 
-Quand la personne clique sur « Demander des accroches à l'IA », « Demander une relecture à l'IA », « Rédiger le prompt avec l'IA » (onglet Images IA) ou « Demander à l'IA de rédiger » (fenêtre « Autres réseaux… ») ou « Demander à l'IA » (page Comparateur), la demande est enregistrée et `etat_studio` la signale (`demandesEnAttente`). L'IA ne la voit qu'à sa prochaine action : dites-lui par exemple « traite les demandes du studio ».
+Quand la personne clique sur « Demander des accroches à l'IA », « Demander une relecture à l'IA », « Rédiger le prompt avec l'IA » (onglet Images IA) ou « Demander à l'IA de rédiger » (fenêtre « Autres réseaux… ») ou « Demander à l'IA » (pages Comparateur et Bilan mensuel), la demande est enregistrée et `etat_studio` la signale (`demandesEnAttente`). L'IA ne la voit qu'à sa prochaine action : dites-lui par exemple « traite les demandes du studio ».
 
 ### N'importe quel programme : l'API HTTP
 
@@ -112,6 +114,12 @@ Une requête qui modifierait un projet publié reçoit une erreur 423, et rien n
 | POST | `/api/exporter/<projet>/jpg` | Convertit en JPG les PNG déjà exportés. |
 | GET | `/api/exporter/<projet>/zip?format=png` | Archive des images déjà exportées (`png` ou `jpg`), avec la légende. |
 | GET / POST / DELETE | `/api/projets/<projet>/telephone` | Partage en cours, ouverture (`{ format?, auteur }`, renvoie `url`, `adresses` et `fin`) ou arrêt. |
+| GET / POST / DELETE | `/api/projets/<projet>/video` | Vidéos existantes et rendu en cours ; POST `{ type: reel \| diapos, style?: calme \| rythme, diapos?: [1, 2], durees?: { "1": 3.5 }, auteur }` lance le rendu et répond tout de suite (202) : suivre avec GET, ou l'événement `video` ; DELETE l'annule. Fichiers : `/exports/<projet>/reel.mp4`, `video-<n>.mp4`. |
+| GET | `/api/projets/<projet>/video/apercu?options=<JSON>` | Plusieurs instants de la vidéo, en une image PNG (mêmes options). |
+| GET | `/api/bilan` | Mois disponibles : `[{ mois, nom, texte }]`. |
+| GET / POST | `/api/bilan/<AAAA-MM>` | Les chiffres du bilan ; POST `{ action: ecrire, texte }`, `{ action: demander, consigne? }` ou `{ action: traiter }`, avec `auteur`. |
+| GET | `/api/bilan/<AAAA-MM>/apercu` | La page du bilan en PNG (`/bilan.html?mois=AAAA-MM` dans un navigateur). |
+| POST | `/api/bilan/<AAAA-MM>/exporter` | Enregistre le PDF et l'image : `{ dossier, pdf, image }`, à lire sous `/exports/`. |
 | GET | `/api/modeles` | Catalogue des modèles et de leurs champs. |
 | GET / POST | `/api/presence` | Qui fait quoi. En POST : `{ qui, ia: true, activite, projet, diapo }`. |
 | GET | `/api/evenements` | Flux en direct (Server-Sent Events) de tous les changements. |

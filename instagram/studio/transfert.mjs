@@ -144,6 +144,16 @@ export function arreterPartage(slug, { silencieux = false } = {}) {
   return true;
 }
 
+// En-tête « Range » d'un lecteur vidéo → ce qu'il faut envoyer
+export function plageVideo(range, taille) {
+  const m = String(range ?? "").match(/^bytes=(\d*)-(\d*)$/);
+  if (!m || (!m[1] && !m[2])) return { code: 200, debut: 0, fin: taille - 1, entetes: { "accept-ranges": "bytes", "content-length": taille } };
+  const debut = m[1] ? Number(m[1]) : Math.max(0, taille - Number(m[2]));
+  const fin = m[1] && m[2] ? Math.min(Number(m[2]), taille - 1) : taille - 1;
+  if (debut > fin) return { code: 416, entetes: { "content-range": `bytes */${taille}` } };
+  return { code: 206, debut, fin, entetes: { "accept-ranges": "bytes", "content-range": `bytes ${debut}-${fin}/${taille}`, "content-length": fin - debut + 1 } };
+}
+
 // ---------- Ce que voit le téléphone ----------
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -161,7 +171,7 @@ async function servir(req, res) {
   };
   if (!fichier) {
     const nonce = randomBytes(12).toString("base64");
-    entetes["content-security-policy"] = `default-src 'none'; img-src 'self'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+    entetes["content-security-policy"] = `default-src 'none'; img-src 'self'; media-src 'self'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
     const html = page(p, (await p.contenu.images()).map((i) => i.nom), nonce);
     if (req.method === "GET") p.surVisite(++p.visites);
     return envoyer("text/html; charset=utf-8", html);
@@ -169,6 +179,11 @@ async function servir(req, res) {
   if (fichier === "images.zip") return envoyer("application/zip", await p.contenu.zip(), `${p.slug}.zip`);
   const i = (await p.contenu.images()).find((x) => x.nom === fichier);
   if (!i) return refuser(404, "Introuvable.");
+  if (i.type === "video/mp4" && req.headers.range) {
+    const { code, debut, fin, entetes: h } = plageVideo(req.headers.range, i.donnees.length);
+    res.writeHead(code, { ...entetes, "content-type": i.type, ...h });
+    return res.end(req.method === "HEAD" || code === 416 ? undefined : i.donnees.subarray(debut, fin + 1));
+  }
   // ?enregistrer : téléchargement direct (Android) ; sinon l'image s'affiche
   return envoyer(i.type, i.donnees, req.url.endsWith("?enregistrer") ? `${p.slug}-${i.nom}` : null);
 }
@@ -185,13 +200,13 @@ section{margin-top:28px}.tete{display:flex;justify-content:space-between;align-i
 button,.btn{font-family:inherit;font-weight:600;font-size:16px;line-height:1;border:0;border-radius:14px;padding:14px 18px;background:#5be3a8;color:#08172b;text-decoration:none;display:inline-block}
 .btn.doux{background:#12305a;color:#eaf3ee}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#0c1e37;border-radius:16px;padding:14px;margin:0;-webkit-user-select:text;user-select:text}
-figure{margin:0 0 18px}img{width:100%;display:block;border-radius:12px;-webkit-touch-callout:default}figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:#a9b8c6}
+figure{margin:0 0 18px}img,video{width:100%;display:block;border-radius:12px;-webkit-touch-callout:default}figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:#a9b8c6}
 figcaption .btn{padding:11px 14px;font-size:15px}.aide{background:#0c1e37;border-radius:16px;padding:12px 14px;margin:12px 0 16px}
 </style></head><body>
-<h1>${esc(c.titre)}</h1><p>${images.length} image${images.length > 1 ? "s, dans l'ordre du carrousel" : ""}. Lien valable jusqu'à ${new Date(p.fin).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.</p>
-<section><div class="tete"><h2>Images</h2></div>
-<p class="aide"><b>iPhone :</b> appuyez longuement sur chaque image, puis « Enregistrer dans Photos ».<br><b>Android :</b> touchez « Enregistrer » sous chaque image.</p>
-${images.map((n, i) => `<figure><img src="${esc(n)}" alt="Image ${i + 1}"><figcaption><span>${i + 1} / ${images.length}</span><a class="btn doux" href="${esc(n)}?enregistrer" download>Enregistrer</a></figcaption></figure>`).join("")}
+<h1>${esc(c.titre)}</h1><p>${c.video ? (images.some((n) => n === "reel.mp4") ? "Le Reel et son image de couverture." : `${images.length} fichier${images.length > 1 ? "s, dans l'ordre du carrousel" : ""}.`) : `${images.length} image${images.length > 1 ? "s, dans l'ordre du carrousel" : ""}.`} Lien valable jusqu'à ${new Date(p.fin).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.</p>
+<section><div class="tete"><h2>${c.video ? "Vidéos et images" : "Images"}</h2></div>
+<p class="aide"><b>iPhone :</b> appuyez longuement sur chaque image, puis « Enregistrer dans Photos ».${c.video ? " Pour une vidéo, touchez « Enregistrer », ouvrez le fichier téléchargé, puis Partager et « Enregistrer la vidéo »." : ""}<br><b>Android :</b> touchez « Enregistrer » sous chaque ${c.video ? "fichier" : "image"}.</p>
+${images.map((n, i) => `<figure>${n.endsWith(".mp4") ? `<video src="${esc(n)}" controls playsinline muted preload="metadata"></video>` : `<img src="${esc(n)}" alt="Image ${i + 1}">`}<figcaption><span>${i + 1} / ${images.length}</span><a class="btn doux" href="${esc(n)}?enregistrer" download>Enregistrer</a></figcaption></figure>`).join("")}
 <a class="btn doux" href="images.zip" download>Tout télécharger (ZIP)</a></section>
 ${c.legende ? bloc("Légende", c.legende, "legende") : ""}
 ${c.sondages ? bloc("Stickers Sondage à ajouter", c.sondages, "sondages") : ""}

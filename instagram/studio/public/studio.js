@@ -14,11 +14,13 @@ import { pageStatistiques } from "./page-statistiques.js";
 import { vueDates } from "./vue-dates.js";
 import { vueMosaique } from "./vue-mosaique.js";
 import { listeMosaiques, pieceDe, PIECES, phraseAlignement } from "./mosaique.js";
+import { pageBilan } from "./page-bilan.js";
 import { pageComparateur } from "./page-comparateur.js";
 import { vueSujets } from "./vue-sujets.js";
 import { nombre, pourcent, tauxEngagement } from "./stats.js";
 import { choisirReseau, fenetreReseaux, nomReseaux, surAdaptation } from "./reseaux.js";
 import { REGLES_LEXIQUE, corrigerProjet } from "./lexique.js";
+import { fenetreVideo, surVideo } from "./fenetre-video.js";
 import { fenetreExport, fenetreTelephone, nomPartage, surPartage } from "./publier.js";
 import { $, $$, api, dateCourte, ecrireLocal, envoyer, esc, fermerModale, lireLocal, marque, ouvrirModale, svgIcone, toast, vignette } from "./outils.js";
 
@@ -258,6 +260,10 @@ function ecouter() {
     if (e.type === "collection" && e.nom === "series") api("collections/series").then((l) => ((series = l), remplirLiens()), () => {});
     if (e.type === "collection" && (e.nom === "blocs" || e.nom === "groupes")) chargerFavoris().then(() => projet && !$("#onglet-legende").hidden && rendreLegende());
     if (e.type === "partage") return surPartage(e);
+    if (e.type === "video") return surVideo(e, async (slug) => {
+      if (projet?.slug !== slug) await ouvrir(slug);
+      await fenetreVideo(projet, { sauver });
+    });
     if (e.type === "adaptation") return surAdaptation(e, async (slug, reseau) => {
       if (projet?.slug !== slug) await ouvrir(slug);
       await ouvrirReseaux();
@@ -280,6 +286,7 @@ function ecouter() {
     if (e.type === "collection" && e.nom === "modeles" && projet) return chargerModeles().then(() => rechargerModeles?.());
     if (e.type === "groupes" && projet) chargerGroupes();
     if (e.type === "collection" && e.nom === "comparaisons" && e.auteur !== "humain" && /^\d/.test(e.message)) toast(`${nom(e.auteur)} : ${e.message}`, page === "comparateur" && !projet ? null : { libelle: "Comparer", fn: () => accueil("comparateur") }, 8000);
+    if (e.type === "collection" && e.nom === "bilans" && e.auteur !== "humain" && e.message?.startsWith("a rédigé")) toast(`${nom(e.auteur)} ${e.message}`, page === "bilan" && !projet ? null : { libelle: "Voir", fn: () => accueil("bilan") }, 8000);
     if (e.type === "collection" && e.nom === "medias") rechargerMediatheque?.(), projet && chargerAbsentes();
     if (e.type === "renomme") {
       suivreNom(e);
@@ -353,6 +360,8 @@ const PAGES = {
   // Dans la barre latérale seulement s'il y a une comparaison en cours (CRE-10)
   comparateur: { nom: "Comparateur", icone: trait('<rect x="3" y="5" width="7.500" height="14" rx="1.500"/><rect x="13.500" y="5" width="7.500" height="14" rx="1.500"/>'), nb: () => nbComparaisons, cachee: () => !nbComparaisons && page !== "comparateur", construire: (el) => comparateur.construire(el), rendre: () => comparateur.charger() },
   statistiques: { nom: "Statistiques", icone: trait('<path d="M4 4v16h16"/><path d="M8 16v-4M12.500 16V8M17 16v-6"/>'), construire: (el) => statistiques.construire(el), rendre: () => statistiques.charger() },
+  // S'ouvre depuis Statistiques (PUB-08)
+  bilan: { nom: "Bilan mensuel", icone: trait('<rect x="5" y="3.500" width="14" height="17" rx="2"/><path d="M9 8h6M9 16.500v-3M12 16.500V12M15 16.500v-2"/>'), cachee: () => page !== "bilan", construire: (el) => bilan.construire(el), rendre: () => bilan.charger() },
   sauvegardes: { nom: "Sauvegardes", icone: trait('<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M12 11.500v5.500M9.500 14.500L12 17l2.500-2.500"/>'), bas: true, construire: (el) => sauvegardes.construire(el), rendre: () => sauvegardes.charger() },
   corbeille: { nom: "Corbeille", icone: trait('<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'), nb: () => nbCorbeille, bas: true, construire: construireCorbeille, rendre: rendreCorbeille },
 };
@@ -368,7 +377,8 @@ const CREATIONS = [
   ["modele", "valide", "Depuis mes modèles", "Repartir d'une diapo ou d'un carrousel enregistré."],
 ];
 const sauvegardes = pageSauvegardes();
-const statistiques = pageStatistiques({ ouvrir: (slug) => ouvrir(slug) });
+const statistiques = pageStatistiques({ ouvrir: (slug) => ouvrir(slug), bilan: () => accueil("bilan") });
+const bilan = pageBilan({ ia: () => presences.find((p) => p.ia), statistiques: () => accueil("statistiques") });
 const dates = vueDates({ donnees: () => ({ perso: datesPerso, masquees: reglagesStudio.datesMasquees ?? [], idees, projets: listeAccueil }), creerPost: ({ titre, date }) => creer({ titre, date, diapos: [diapo("couverture", { titre }), diapo("fiche", { titre: "Premier point" }), diapo("fin")] }) });
 const sujets = vueSujets({ donnees: () => ({ projets: listeAccueil, themes, idees }), redessiner: () => rendreResultats() });
 const mosaiques = vueMosaique({ choisirImage: (actuelle, fn) => choisirImage(actuelle, fn), projets: () => listeAccueil, groupe: () => groupeCourant(), source: CLIENT });
@@ -2568,6 +2578,7 @@ document.addEventListener("click", (e) => {
     "apercu-ig": () => apercuInstagram(projet),
     decliner: fenetreDecliner,
     reseaux: ouvrirReseaux,
+    video: () => fenetreVideo(projet, { sauver }),
     "lexique-tout": () => corrigerTermes(),
     serie: fenetreSerie,
     mosaique: () => sauver().then(() => mosaiques.etat(projet.mosaique, undefined, projet.slug)),

@@ -10,7 +10,7 @@
 // Voir IA.md pour l'API.
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, watch } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, watch } from "node:fs";
 import { copyFile, readFile, writeFile, unlink, readdir, mkdir, rename, rm, rmdir, stat, utimes } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -31,9 +31,13 @@ import { analyserLexique, corrigerProjet } from "./public/lexique.js";
 import { RESEAUX, corrigerAdaptation, empreinteSource, estReseau, nettoyerContenu, newsletterHtml, newsletterTexte, proposer, textePret, verifierAdaptation, visuels } from "./public/adaptation.js";
 import { nomAutomatique, nomConseille, nomFichier } from "./public/medias.js";
 import { REPERES_MAX, nettoyerReperes, numeros } from "./public/reperes.js";
+import { TEXTE_MAX, calculerBilan, estMois, moisDisponibles, nomMois } from "./public/bilan.js";
+import { planVideo } from "./public/video.js";
 import { creerSauvegardes, deplacer as deplacerFichier } from "./sauvegarde.mjs";
 import { creerStatistiques } from "./statistiques.mjs";
-import { arreterPartage, partageDe, partager, renommerPartage, zip } from "./transfert.mjs";
+import { ouvrirNavigateur } from "./navigateur.mjs";
+import { apercuVideo, rendreVideos } from "./video.mjs";
+import { arreterPartage, partageDe, partager, plageVideo, renommerPartage, zip } from "./transfert.mjs";
 
 const ici = dirname(fileURLToPath(import.meta.url));
 export const DOSSIERS = {
@@ -70,7 +74,7 @@ const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".gif": "image/gif",
-  ".md": "text/markdown; charset=utf-8", ".pdf": "application/pdf", ".zip": "application/zip",
+  ".md": "text/markdown; charset=utf-8", ".pdf": "application/pdf", ".zip": "application/zip", ".mp4": "video/mp4",
 };
 const IMAGES = new Set([".png", ".jpg", ".jpeg", ".webp", ".avif", ".svg"]);
 const SLUG = /^[a-z0-9][a-z0-9-]{0,80}$/;
@@ -323,7 +327,7 @@ async function suivreTitre(slug) {
   try {
     await bouger(dossierVersions(slug), dossierVersions(nouveau));
     await bouger(join(DOSSIERS.exports, slug), join(DOSSIERS.exports, nouveau));
-    for (const f of ["png", "jpg"]) await bouger(join(DOSSIERS.exports, nouveau, `${slug}-${f}.zip`), join(DOSSIERS.exports, nouveau, `${nouveau}-${f}.zip`));
+    for (const f of ["png", "jpg", "animees", "reel"]) await bouger(join(DOSSIERS.exports, nouveau, `${slug}-${f}.zip`), join(DOSSIERS.exports, nouveau, `${nouveau}-${f}.zip`));
     derniersEcrits.set(nouveau, texte);
     await writeFile(cible, texte);
     await unlink(fichierProjet(slug, groupe));
@@ -672,7 +676,8 @@ export const COLLECTIONS = {
   "stats-publications": "Statistiques Instagram par publication (PUB-06), en lecture seule : { id, compte, date, type, texte, lien, diapos, mesures, details, releve, projet?, choisi? }",
   "stats-compte": "Relevés quotidiens du compte Instagram (PUB-06), en lecture seule : { id, compte, jour, abonnes, suivis, publications, periodes: { j7, j28, avant28 }, details }. Le détail de chaque relevé est dans instagram/releves",
   comparaisons: "Comparateur avant création (CRE-10) : { id, sujet, consigne, format, nombre, propositions: [{ id, nom, angle, titre, pied, decor, diapos, legende?, auteur }], demande? }. Se modifie avec /api/comparaisons",
-  adaptations: "Posts adaptés à d'autres réseaux (PUB-08) : { id: <projet>--<réseau>, projet, reseau, contenu, auteur, modifie, source, precedent?, demande? }",
+  bilans: "Bilans mensuels (PUB-08) : { id: AAAA-MM, texte, auteur, modifie, demande? }, le mot qui accompagne les chiffres. Se modifie avec /api/bilan/<mois>",
+  adaptations: "Posts adaptés à d'autres réseaux (PUB-07) : { id: <projet>--<réseau>, projet, reseau, contenu, auteur, modifie, source, precedent?, demande? }",
 };
 // Collections dont les éléments sont vérifiés à chaque écriture
 const NETTOYER = { themes: nettoyerTheme, dates: nettoyerDateCle };
@@ -821,6 +826,7 @@ export async function demandesEnAttente() {
   for (const c of await lireCollection("comparaisons")) {
     if (c.demande) out.push({ type: "comparateur", comparaison: c.id, titre: c.sujet, format: c.format, manque: Math.max(1, c.nombre - c.propositions.length), ...c.demande, ...(c.consigne ? { consigne: c.consigne } : {}) });
   }
+  for (const b of await lireCollection("bilans")) if (b.demande) out.push({ type: "bilan", mois: b.id, titre: `Bilan de ${nomMois(b.id).toLowerCase()}`, ...b.demande });
   // Adaptations à un autre réseau : possibles même sur un projet publié, qui n'est pas modifié
   for (const a of await lireCollection("adaptations")) {
     const p = a.demande && groupeDe(a.projet) !== undefined ? await charger(a.projet).catch(() => null) : null;
@@ -1086,7 +1092,7 @@ export async function corrigerLexique(slug, { diapos } = {}, meta = {}) {
   return { corrections, alertes: (await lexiqueProjet(slug)).alertes };
 }
 
-// ---------- Adaptation à d'autres réseaux (PUB-08) ----------
+// ---------- Adaptation à d'autres réseaux (PUB-07) ----------
 // Rangée à part du projet, qui n'est jamais modifié : un post publié peut donc être adapté.
 
 const idAdaptation = (slug, reseau) => `${slug}--${reseau}`;
@@ -1770,7 +1776,7 @@ export function taillePlanche(p, larg = 360) {
 }
 
 // Image PNG d'une diapo (1 = première) ou de la planche complète. echelle 0.5 = moitié de la taille réelle.
-// reseau : les diapos adaptées à ce réseau (PUB-08)
+// reseau : les diapos adaptées à ce réseau (PUB-07)
 export async function apercu(slug, quoi = "planche", echelle = 1, reseau = "") {
   echelle = Math.min(1, Math.max(0.25, Number(echelle) || 1));
   if (reseau) verifierReseau(reseau);
@@ -1854,6 +1860,94 @@ async function exporterPng(slug, { port = portActif, log = () => {} } = {}) {
   return fichiers;
 }
 
+// ---------- Vidéos (PUB-04) ----------
+// Un rendu prend à peu près la durée de la vidéo : il continue en arrière-plan, un seul à la fois.
+// exports/<projet>/ : reel.mp4 et reel-couverture.jpg, ou video-<diapo>.mp4 ; videos.json les décrit.
+
+let rendu = null; // { slug, type, style, total, fait, arret } ; le projet peut changer de nom pendant le rendu
+const enRendu = (slug) => !!rendu && nomActuel(rendu.slug) === slug;
+let dernierEchec = null; // { slug, erreur }
+const ficheVideos = (slug) => join(DOSSIERS.exports, slug, "videos.json");
+const numeroVideo = (nom) => Number(nom.match(/^video-(\d+)$/)?.[1] ?? 0);
+export async function videosProjet(slug) {
+  const p = await charger(slug);
+  const fiches = await readFile(ficheVideos(slug), "utf8").then(JSON.parse).catch(() => ({}));
+  const modifie = Date.parse(p.modifie ?? "") || 0;
+  const videos = Object.entries(fiches)
+    .filter(([nom]) => existsSync(join(DOSSIERS.exports, slug, `${nom}.mp4`)))
+    .sort(([a], [b]) => numeroVideo(a) - numeroVideo(b))
+    .map(([nom, v]) => ({ nom, fichier: `${slug}/${nom}.mp4`, ...(numeroVideo(nom) ? { diapo: numeroVideo(nom) } : { couverture: `${slug}/reel-couverture.jpg` }), ...v, perimee: Date.parse(v.rendu) < modifie }));
+  return {
+    projet: slug, dossier: join(DOSSIERS.exports, slug),
+    enCours: enRendu(slug) ? { type: rendu.type, style: rendu.style, fait: rendu.fait, total: rendu.total } : null,
+    ...(dernierEchec && nomActuel(dernierEchec.slug) === slug ? { erreur: dernierEchec.erreur } : {}),
+    videos,
+  };
+}
+
+// Rend la promesse de la fin du rendu (elle n'est pas attendue par l'API)
+export async function creerVideos(slug, options = {}, meta = {}) {
+  const p = await charger(slug);
+  const plan = planVideo(p, options);
+  if (rendu) throw refus(enRendu(slug) ? "Une vidéo de ce projet est déjà en cours de rendu." : "Une autre vidéo est en cours de rendu. Attendez qu'elle soit finie, ou annulez-la.", 409);
+  const r = (rendu = { slug, type: plan.type, style: plan.style, fait: 0, total: plan.videos.reduce((a, v) => a + Math.round(v.duree * plan.ips), 0), arret: false });
+  dernierEchec = null;
+  const debut = new Date().toISOString();
+  const auteur = meta.auteur ?? "inconnu";
+  diffuser({ type: "video", slug, fait: 0, total: r.total, auteur });
+  const choix = JSON.stringify({ type: plan.type, style: plan.style, durees: options.durees ?? {}, diapos: plan.videos.flatMap((v) => v.segments.map((s) => s.n)) });
+  const fin = avecProfil(async (tmp) => {
+    const origine = `http://127.0.0.1:${portActif}`;
+    const chemin = (nom) => join(tmp, nom === "reel-couverture" ? "reel-couverture.jpg" : `${nom}.mp4`);
+    const { deborde, fichiers } = await rendreVideos({
+      exe: chrome(), profil: join(tmp, "profil"), origine, adresse: `${origine}/film.html?projet=${slug}&options=${encodeURIComponent(choix)}`, taille: plan, chemin,
+      suivi: (fait) => { r.fait = fait; if (fait % 15 === 0) diffuser({ type: "video", slug: nomActuel(slug), fait, total: r.total }); },
+      arret: () => r.arret,
+    });
+    // Les fichiers n'arrivent dans exports/ qu'une fois tous prêts, sous le nom actuel du projet
+    await ecriture(async () => {
+      const actuel = nomActuel(slug);
+      if (groupeDe(actuel) === undefined) throw refus("Le projet a été supprimé pendant le rendu.", 404);
+      const sortie = join(DOSSIERS.exports, actuel);
+      mkdirSync(sortie, { recursive: true });
+      const fiches = await readFile(ficheVideos(actuel), "utf8").then(JSON.parse).catch(() => ({}));
+      if (plan.type === "diapos") for (const nom of Object.keys(fiches)) if (numeroVideo(nom)) (delete fiches[nom], await unlink(join(sortie, `${nom}.mp4`)).catch(() => {}));
+      for (const f of fichiers) {
+        await copyFile(chemin(f.nom), join(sortie, `${f.nom}.mp4`));
+        fiches[f.nom] = { duree: f.duree, poids: f.poids, style: plan.style, rendu: debut, ...(deborde.length ? { deborde } : {}) };
+      }
+      if (plan.type === "reel") await copyFile(chemin("reel-couverture"), join(sortie, "reel-couverture.jpg"));
+      await writeFile(ficheVideos(actuel), JSON.stringify(fiches, null, 2) + "\n");
+    });
+  }).then(
+    () => { rendu = null; diffuser({ type: "video", slug: nomActuel(slug), fini: true, titre: p.titre, auteur }); },
+    (e) => {
+      rendu = null;
+      if (!e.annulee) dernierEchec = { slug: r.slug, erreur: e.message };
+      diffuser({ type: "video", slug: nomActuel(slug), fini: true, annulee: !!e.annulee, erreur: e.annulee ? "" : e.message, auteur });
+      throw e;
+    },
+  );
+  fin.catch(() => {});
+  return { plan, fin };
+}
+export function annulerVideo(slug) {
+  if (!enRendu(slug)) return false;
+  return (rendu.arret = true);
+}
+
+// Le carrousel animé, dans l'ordre : la vidéo des diapos choisies, l'image des autres
+async function medias(slug, format) {
+  const video = async (nom, as = nom) => ({ nom: `${as}.mp4`, type: "video/mp4", donnees: await readFile(join(DOSSIERS.exports, slug, `${nom}.mp4`)).catch(() => { throw refus("Créez d'abord la vidéo de ce projet.", 409); }) });
+  if (format === "reel") return [await video("reel"), { nom: "couverture.jpg", type: "image/jpeg", donnees: await readFile(join(DOSSIERS.exports, slug, "reel-couverture.jpg")) }];
+  if (format !== "animees") return imagesExportees(slug, format);
+  const { videos } = await videosProjet(slug);
+  const animees = new Set(videos.map((v) => v.diapo).filter(Boolean));
+  if (!animees.size) throw refus("Créez d'abord les vidéos de ce projet.", 409);
+  return Promise.all((await imagesExportees(slug, "jpg")).map((im, i) => (animees.has(i + 1) ? video(`video-${i + 1}`, im.nom.replace(/\.jpg$/, "")) : im)));
+}
+const EN_VIDEO = new Set(["reel", "animees"]);
+
 // ---------- JPG, ZIP et envoi vers le téléphone (PUB-02, PUB-03) ----------
 
 const nombreExportees = (slug) => {
@@ -1884,7 +1978,7 @@ export function exporterJpg(slug, { port = portActif } = {}) {
   });
 }
 
-const formatImage = (f) => (String(f).toLowerCase().startsWith("jp") ? "jpg" : "png");
+const formatImage = (f) => EN_VIDEO.has(f) ? f : (String(f).toLowerCase().startsWith("jp") ? "jpg" : "png");
 async function imagesExportees(slug, format) {
   const ext = formatImage(format);
   if (ext === "jpg") await exporterJpg(slug);
@@ -1897,7 +1991,8 @@ async function imagesExportees(slug, format) {
 export async function archiveExport(slug, format = "png") {
   const p = await charger(slug);
   const t = textesPublication(p);
-  const images = await imagesExportees(slug, format);
+  if (format === "animees" && !(await exportAJour(slug))) await exporter(slug);
+  const images = await medias(slug, format);
   return zip([
     ...images,
     { nom: "legende.txt", donnees: t.legende },
@@ -1914,12 +2009,12 @@ export async function ecrireArchive(slug, format = "png") {
 
 // Ouvre le partage sur le réseau local ; exporte d'abord si le projet a changé depuis le dernier export
 export async function partagerTelephone(slug, { format = "jpg" } = {}, meta = {}) {
-  if (!(await exportAJour(slug))) await exporter(slug);
-  await imagesExportees(slug, format);
+  if (format !== "reel" && !(await exportAJour(slug))) await exporter(slug);
+  await medias(slug, format);
   const p = await charger(slug);
   const r = await partager(
     slug,
-    { titre: p.titre, ...textesPublication(p), images: () => imagesExportees(slug, format), zip: () => archiveExport(slug, format) },
+    { titre: p.titre, ...textesPublication(p), video: EN_VIDEO.has(format), images: () => medias(slug, format), zip: () => archiveExport(slug, format) },
     { surVisite: (n) => diffuser({ type: "partage", slug, visites: n }), surFin: () => diffuser({ type: "partage", slug, fini: true }) },
   );
   diffuser({ type: "partage", slug, titre: p.titre, ouvert: true, auteur: meta.auteur ?? "inconnu" });
@@ -2013,6 +2108,66 @@ export const statistiques = creerStatistiques({
   existe: (slug) => SLUG.test(slug) && groupeDe(slug) !== undefined,
 });
 
+// ---------- Bilan mensuel (PUB-08) ----------
+// Les chiffres sont recalculés à chaque lecture ; seul le mot du mois est enregistré.
+
+export async function bilan(mois) {
+  if (!estMois(mois)) throw refus("Mois au format AAAA-MM.");
+  if (mois > aujourdhui().slice(0, 7)) throw refus("Ce mois n'a pas encore commencé.");
+  const [stats, projets, themes, notes, r] = await Promise.all([statistiques.pourBilan(), listeProjets(), lireCollection("themes"), lireCollection("bilans"), reglages()]);
+  return calculerBilan({ mois, stats, projets, themes, rythme: r.rythme, note: notes.find((x) => x.id === mois), auj: aujourdhui() });
+}
+export async function listeBilans() {
+  const [stats, projets, notes] = await Promise.all([statistiques.lire(), listeProjets(), lireCollection("bilans")]);
+  return moisDisponibles(stats, projets, aujourdhui()).map((m) => ({ mois: m, nom: nomMois(m), texte: !!notes.find((x) => x.id === m)?.texte }));
+}
+// action : ecrire (texte) | demander (consigne) | traiter. Le mot écrit par la personne n'est remplacé que si elle l'a demandé
+export async function noterBilan(mois, { action = "ecrire", texte = "", consigne = "" } = {}, meta = {}) {
+  await bilan(mois); // vérifie le mois
+  const auteur = meta.auteur ?? "inconnu";
+  await modifierCollection("bilans", (l) => {
+    const i = l.findIndex((x) => x.id === mois);
+    const n = i < 0 ? { id: mois, texte: "" } : l[i];
+    if (action === "ecrire") {
+      if (auteur !== "humain" && n.texte && n.auteur === "humain" && !n.demande) throw refus("La personne a écrit ce texte elle-même : proposez le vôtre avec envoyer_message.", 409);
+      const t = String(texte ?? "").trim();
+      if (t.length > TEXTE_MAX) throw refus(`Texte trop long : ${TEXTE_MAX} signes au plus.`);
+      Object.assign(n, { texte: t, auteur, modifie: new Date().toISOString() });
+      if (auteur !== "humain") delete n.demande;
+    } else if (action === "demander") n.demande = { ...nouvelleDemande(), consigne: String(consigne ?? "").slice(0, 600) };
+    else if (action === "traiter") delete n.demande;
+    else throw refus(`Action « ${action} » inconnue.`);
+    const utile = n.texte || n.demande;
+    if (i >= 0) utile ? (l[i] = n) : l.splice(i, 1);
+    else if (utile) l.push(n);
+  }, { ...meta, message: action === "ecrire" && auteur !== "humain" ? `a rédigé le mot du bilan de ${nomMois(mois).toLowerCase()}` : "" });
+  return bilan(mois);
+}
+// PDF (A4) et image du bilan, dans exports/_bilans
+const pageBilan = (mois, fn) => avecProfil(async (tmp) => {
+  const nav = await ouvrirNavigateur(chrome(), join(tmp, "profil"));
+  try {
+    const p = await nav.page(`http://127.0.0.1:${portActif}/bilan.html?mois=${mois}`, { l: 794, h: 1123 });
+    await p.attendrePret();
+    return await fn(p);
+  } finally { await nav.fermer(); }
+});
+const imageBilan = async (p, echelle) => {
+  const height = await p.evaluer("Math.ceil(document.body.getBoundingClientRect().height)");
+  return Buffer.from(await p.photo({ format: "png", quality: undefined, captureBeyondViewport: true, clip: { x: 0, y: 0, width: 794, height, scale: echelle } }), "base64");
+};
+export const apercuBilan = async (mois) => (await bilan(mois), pageBilan(mois, (p) => imageBilan(p, 1)));
+export const exporterBilan = (mois) => sousVerrou("export:_bilans", async () => {
+  await bilan(mois);
+  const dossier = join(DOSSIERS.exports, "_bilans");
+  mkdirSync(dossier, { recursive: true });
+  await pageBilan(mois, async (p) => {
+    await writeFile(join(dossier, `bilan-${mois}.png`), await imageBilan(p, 2));
+    await writeFile(join(dossier, `bilan-${mois}.pdf`), Buffer.from((await p.cdp("Page.printToPDF", { printBackground: true, preferCSSPageSize: true })).data, "base64"));
+  });
+  return { dossier, pdf: `_bilans/bilan-${mois}.pdf`, image: `_bilans/bilan-${mois}.png` };
+});
+
 // Description des modèles pour une IA (champs, types, options, valeurs par défaut)
 export function catalogue() {
   return {
@@ -2054,6 +2209,15 @@ const imagePng = (res, png) => {
   res.end(png);
 };
 
+// Les vidéos se lisent par morceaux : on peut y avancer, et Safari l'exige
+async function servirVideo(req, res, chemin) {
+  const st = await stat(chemin).catch(() => null);
+  if (!st) return res.writeHead(404).end("Introuvable");
+  const { debut, fin, entetes, code } = plageVideo(req.headers.range, st.size);
+  res.writeHead(code, { "content-type": "video/mp4", "cache-control": "no-cache", ...entetes });
+  if (code === 416) return res.end();
+  createReadStream(chemin, { start: debut, end: fin }).on("error", () => res.destroy()).pipe(res);
+}
 async function servirFichier(res, chemin) {
   try {
     const data = await readFile(chemin);
@@ -2141,6 +2305,22 @@ async function api(req, res, url) {
         return json(res, 200, await partagerTelephone(param, c, { auteur: c.auteur ?? "inconnu" }));
       }
       if (m === "DELETE") return json(res, 200, { ok: arreterPartage(param) });
+    }
+    if (sous === "video" && url.pathname.split("/")[5] === "apercu" && m === "GET") {
+      let o;
+      try { o = JSON.parse(url.searchParams.get("options") ?? "{}"); } catch { return json(res, 400, { erreur: "« options » doit être du JSON." }); }
+      planVideo(await charger(param), o);
+      const origine = `http://127.0.0.1:${portActif}`;
+      return imagePng(res, await avecProfil((tmp) => apercuVideo({ exe: chrome(), profil: join(tmp, "profil"), adresse: `${origine}/film.html?projet=${param}&options=${encodeURIComponent(JSON.stringify(o))}` })));
+    }
+    if (sous === "video") {
+      if (m === "GET") return json(res, 200, await videosProjet(param));
+      if (m === "DELETE") return json(res, 200, { ok: annulerVideo(param) });
+      if (m === "POST") {
+        const c = await corpsJson(req);
+        const { plan } = await creerVideos(param, c, { auteur: c.auteur ?? "inconnu" });
+        return json(res, 202, { ...(await videosProjet(param)), plan });
+      }
     }
     if (sous === "operations" && m === "POST") {
       const { ops, auteur = "inconnu", message = "", source = null } = await corpsJson(req);
@@ -2261,6 +2441,16 @@ async function api(req, res, url) {
       if (sous === "retenir") return json(res, 201, await retenirPropositions(param, c, meta));
     }
   }
+  if (route === "bilan") {
+    if (!param && m === "GET") return json(res, 200, await listeBilans());
+    if (param && !sous && m === "GET") return json(res, 200, await bilan(param));
+    if (param && sous === "apercu" && m === "GET") return imagePng(res, await apercuBilan(param));
+    if (param && sous === "exporter" && m === "POST") return json(res, 200, await exporterBilan(param));
+    if (param && !sous && m === "POST") {
+      const c = await corpsJson(req);
+      return json(res, 200, await noterBilan(param, c, { auteur: c.auteur ?? "inconnu" }));
+    }
+  }
   if (route === "projet-modele" && m === "POST") {
     const c = await corpsJson(req);
     return json(res, 201, await projetDuModele(c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
@@ -2295,6 +2485,7 @@ async function api(req, res, url) {
     if (!sous && m === "GET") return json(res, 200, await lireCollection(nom));
     if (nom.startsWith("stats-")) return json(res, 400, { erreur: "Les statistiques viennent d'Instagram : voir /api/statistiques." });
     if (nom === "comparaisons") return json(res, 400, { erreur: "Les comparaisons se modifient avec /api/comparaisons." });
+    if (nom === "bilans") return json(res, 400, { erreur: "Le mot d'un bilan se modifie avec /api/bilan/<mois>." });
     if (nom === "adaptations") return json(res, 400, { erreur: "Les adaptations se modifient avec /api/projets/<projet>/adaptations/<réseau>." });
     if (!sous && m === "POST") {
       const c = await corpsJson(req);
@@ -2451,6 +2642,7 @@ export function demarrer(port = PORT) {
       if (url.pathname.startsWith("/exports/")) {
         const [projet, ...fichier] = url.pathname.slice(9).split("/");
         const p = dans(DOSSIERS.exports, [fichier.length ? nomActuel(projet) : projet, ...fichier].join("/"));
+        if (p?.endsWith(".mp4")) return servirVideo(req, res, p);
         return p && /\.(png|jpg|pdf)$|newsletter\.zip$/.test(p) ? servirFichier(res, p) : res.writeHead(403).end();
       }
       const p = dans(DOSSIERS.public, url.pathname === "/" ? "index.html" : url.pathname.slice(1));

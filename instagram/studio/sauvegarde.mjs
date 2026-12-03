@@ -178,7 +178,7 @@ export function creerSauvegardes(studio) {
         for (const rel of await fichiers(DOSSIERS[racine])) {
           const chemin = `${racine}/${rel}`;
           if (admis(chemin)) await copier(chemin, join(DOSSIERS[racine], rel));
-          else if (!/(^|\/)(\.|thumbs\.db$|desktop\.ini$)/i.test(rel) && !(racine === "exports" && rel.endsWith(".zip"))) ignores.push(chemin); // les ZIP d'un export se refont d'un clic
+          else if (!/(^|\/)(\.|thumbs\.db$|desktop\.ini$)/i.test(rel) && !(racine === "exports" && /\.(zip|mp4)$|\/videos\.json$|_bilans/.test(rel))) ignores.push(chemin); // les ZIP, les vidéos et les bilans se refont d'un clic
         }
       }
       for (const u of citees) {

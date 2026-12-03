@@ -76,8 +76,8 @@ Les propositions non retenues ne laissent aucun fichier dans les projets.
 | PUB-01 | Aperçu « comme sur Instagram » | Carrousel à faire défiler dans un cadre de téléphone | S | Développé |
 | PUB-02 | Export ZIP et JPG | Tout télécharger d'un coup | S | Développé |
 | PUB-03 | Envoi vers le téléphone | QR code sur le réseau local pour récupérer images et légende (demande d'ouvrir le studio au réseau, avec un accès protégé) | M | Développé |
-| PUB-04 | Vidéo et Reels | Diapos animées exportées en MP4 | L | À faire |
+| PUB-04 | Vidéo et Reels | Diapos animées exportées en MP4 | L | Développé |
 | PUB-05 | Publication programmée | Nécessite un compte professionnel, un service connecté et des images accessibles en ligne | L | À faire |
 | PUB-06 | Statistiques | Rapporter les résultats Instagram sur chaque projet publié, garder chaque relevé et comparer ce qui marche | L | Développé |
 | PUB-07 | Adaptation à d'autres réseaux | Décliner un post pour LinkedIn ou une newsletter, texte et format compris | M | Développé |
-| PUB-08 | Bilan mensuel | Une page à partager : évolution des abonnés, meilleurs posts, rythme tenu | S à M | À faire |
+| PUB-08 | Bilan mensuel | Une page à partager : évolution des abonnés, meilleurs posts, rythme tenu | S à M | Développé |

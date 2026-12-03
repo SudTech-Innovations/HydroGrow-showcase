@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vidéo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Inter:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diapo.css">
+<style>
+html,body{margin:0;background:#08172b;overflow:hidden}
+#scene{position:relative;overflow:hidden}
+.plan{position:absolute;inset:0}
+/* Reel : Instagram couvre le bas (légende, nom, boutons) plus que sur une story */
+.reel .hg[data-format="story"]{--bas:360px}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<script type="module">
+// Une vidéo du projet, image par image : window.film.placer(vidéo, secondes). Sert à l'aperçu du studio
+// (dans un cadre) et au rendu du MP4 (video.mjs).
+import { monter } from "./animation.js";
+import { chargerMarque } from "./marque.js";
+import { TAILLE_MIN, tailleIdeale } from "./mesures.js";
+import { rendreDiapo } from "./modeles.js";
+import { planVideo, projetVideo } from "./video.js";
+
+const q = new URLSearchParams(location.search);
+const options = JSON.parse(q.get("options") ?? "{}");
+const scene = document.getElementById("scene");
+try {
+  const r = await fetch(`/api/projets/${q.get("projet")}`, { cache: "no-store" });
+  if (!r.ok) throw new Error("Projet introuvable.");
+  const [brut, marque] = await Promise.all([r.json(), chargerMarque()]);
+  const plan = planVideo(brut, options);
+  const p = projetVideo(brut, plan.type);
+  scene.style.cssText = `width:${plan.l}px;height:${plan.h}px`;
+  scene.className = plan.type;
+  const ctx = (n) => ({ ...marque, format: p.format ?? "portrait", pied: p.pied ?? "pagination", site: p.site ?? "hydrogrow.fr", decor: p.decor ?? "", page: n, total: p.diapos.length });
+  const numeros = plan.videos.flatMap((v) => v.segments.map((s) => s.n));
+  const rendus = Object.fromEntries(numeros.map((n) => [n, rendreDiapo(p.diapos[n - 1], ctx(n))]));
+
+  // Toutes les diapos une fois à l'écran : polices, images, et texte réduit là où il déborderait
+  scene.innerHTML = numeros.map((n) => `<div class="plan">${rendus[n]}</div>`).join("");
+  await document.fonts.ready;
+  const urls = new Set([...document.images].map((im) => im.src));
+  for (const el of scene.querySelectorAll("[style*='url(']")) urls.add(el.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]);
+  // Gardées : les images restent décodées quand la scène est remontée
+  window.images = [...urls].filter(Boolean).map((src) => Object.assign(new Image(), { src }));
+  await Promise.all(window.images.map((im) => im.decode().catch(() => {})));
+  const deborde = [];
+  const trop = (c) => c.scrollHeight > c.clientHeight + 2 || c.scrollWidth > c.clientWidth + 2;
+  scene.querySelectorAll(".hg").forEach((hg, i) => {
+    const c = hg.querySelector(".hg-corps");
+    if (!c || !trop(c)) return;
+    if (plan.type === "reel") c.style.zoom = (tailleIdeale(hg) || TAILLE_MIN) / 100;
+    if (trop(c)) deborde.push(numeros[i]);
+    rendus[numeros[i]] = hg.outerHTML;
+  });
+
+  let montee = -1, film;
+  window.film = {
+    plan, deborde,
+    placer(v, t) {
+      if (v !== montee) (film = monter(scene, plan.videos[v], rendus, { style: plan.style })), (montee = v);
+      return film.placer(t);
+    },
+  };
+  window.film.placer(0, 0);
+  document.body.dataset.pret = "1";
+} catch (e) {
+  document.body.dataset.erreur = e.message;
+}
+</script>
+</body>
+</html>

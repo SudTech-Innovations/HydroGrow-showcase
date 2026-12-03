@@ -560,6 +560,13 @@ export function creerStatistiques(studio) {
     };
   }
 
+  // Pour le bilan mensuel (PUB-08) : ce que lit la page, plus la portée par jour de chaque relevé
+  async function pourBilan() {
+    const s = await lire();
+    const id = s.compte?.id ?? s.historique.at(-1)?.compte ?? null;
+    return { ...s, relevesComplets: (await lireReleves(id)).map(({ releve, porteeParJour }) => ({ releve, porteeParJour })) };
+  }
+
   // La personne ou l'IA dit quel projet du studio correspond à une publication (« » = aucun,
   // null = rapprochement automatique). Le projet n'est pas modifié, publié ou non.
   async function lier(id, projet, meta) {
@@ -580,5 +587,5 @@ export function creerStatistiques(studio) {
   }
 
   const vignette = (id) => (/^\d+$/.test(String(id)) && existsSync(fichierVignette(id)) ? fichierVignette(id) : null);
-  return { connecter, deconnecter, actualiser, lire, lier, lireReleve, vignette };
+  return { connecter, deconnecter, actualiser, lire, lier, pourBilan, lireReleve, vignette };
 }

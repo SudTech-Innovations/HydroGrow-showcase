@@ -19,7 +19,7 @@
 //   node instagram/studio/assistant.mjs lecture <projet>    temps de lecture de chaque diapo (LEG-05)
 //   node instagram/studio/assistant.mjs mots-cles <projet> [fichier.json]     présence des mots-clés (LEG-06) ; avec { "motsCles": [ … ] } : les choisit
 //   node instagram/studio/assistant.mjs lexique <projet> [corriger]         unités et termes techniques (LEG-07) ; corriger : applique les corrections
-//   node instagram/studio/assistant.mjs adapter <projet> <linkedin|newsletter> [fichier.json | exporter]   adaptation à un autre réseau (PUB-08). Sans rien :
+//   node instagram/studio/assistant.mjs adapter <projet> <linkedin|newsletter> [fichier.json | exporter]   adaptation à un autre réseau (PUB-07). Sans rien :
 //                                                           contenu et vérifications ; avec { "contenu": { … }, "message" } : l'écrit ; exporter : PDF ou e-mail
 //   node instagram/studio/assistant.mjs medias [filtre]     photos : définition, étiquettes, usages, doublons, nom conseillé (GES-07)
 //                                                           filtre : medias, site, utilisees, inutilisees, doublons, automatiques, basses
@@ -34,6 +34,11 @@
 //   node instagram/studio/assistant.mjs comparer [id] [fichier.json | <proposition> [sortie.png]]   comparateur avant création (CRE-10). Sans rien : liste ;
 //                                                           id seul : sujet et directions ; { "propositions": [{ "nom", "angle", "plan" | "diapos" }] } : propose ;
 //                                                           id d'une proposition : planche de l'ébauche
+//   node instagram/studio/assistant.mjs video <projet> [plan | apercu [sortie.png] | creer | annuler] [fichier.json]   vidéos MP4 (PUB-04). Sans rien : état ;
+//                                                           options : { "type": "reel" | "diapos", "style": "calme" | "rythme", "diapos": [1, 2], "durees": { "1": 3.5 } }
+//                                                           creer : seulement si la personne le demande ; le rendu dure à peu près autant que la vidéo
+//   node instagram/studio/assistant.mjs bilan [mois] [fichier.json | exporter | sortie.png]   bilan mensuel (PUB-08). Sans rien : les mois ; AAAA-MM seul : les
+//                                                           chiffres ; { "texte" } : écrit le mot du mois ; exporter : PDF et image ; sortie.png : aperçu
 //   node instagram/studio/assistant.mjs chercher <mots> [tri]           recherche dans les projets
 //   node instagram/studio/assistant.mjs api <GET|POST|PUT|DELETE> <chemin> [fichier.json]
 //                                                           toute autre route (idées, séries, modèles, corbeille, téléphone… voir IA.md)
@@ -314,6 +319,36 @@ const commandes = {
     const f = resolve(sortie ?? join(tmpdir(), `ebauche-${quoi}.png`));
     writeFileSync(f, await api(`${chemin}/apercu?proposition=${encodeURIComponent(quoi)}`, { brut: true }));
     console.log(f);
+  },
+
+  async video([projet, action = "etat", ...reste]) {
+    const f = reste.find((x) => x.endsWith(".json")), options = { type: "reel", style: "calme", ...(f ? lireJson(f) : {}) };
+    const chemin = `projets/${projet}/video`;
+    if (action === "etat") return afficher(await api(chemin));
+    if (action === "annuler") return afficher(await api(chemin, { methode: "DELETE" }));
+    if (action === "plan") return afficher((await import("./public/video.js")).planVideo(await api(`projets/${projet}`), options));
+    if (action === "apercu") {
+      const sortie = resolve(reste.find((x) => x !== f) ?? join(tmpdir(), `video-${projet}.png`));
+      writeFileSync(sortie, await api(`${chemin}/apercu?${new URLSearchParams({ options: JSON.stringify(options) })}`, { brut: true }));
+      return console.log(sortie);
+    }
+    if (action !== "creer") throw new Error(`Action « ${action} » inconnue.`);
+    await signaler("crée une vidéo du post", projet, null);
+    let e = await api(chemin, { methode: "POST", corps: { ...options, auteur: NOM } });
+    if (e.plan.avertissements.length) afficher(e.plan.avertissements);
+    while (e.enCours) { await pause(1500); e = await api(chemin); }
+    if (e.erreur) throw new Error(e.erreur);
+    afficher(e);
+  },
+
+  async bilan([mois, quoi]) {
+    if (!mois) return afficher(await api("bilan"));
+    const chemin = `bilan/${mois}`;
+    if (!quoi) return afficher(await api(chemin));
+    if (quoi === "exporter") return afficher(await api(`${chemin}/exporter`, { methode: "POST", corps: { auteur: NOM } }));
+    if (quoi.endsWith(".json")) return afficher((await api(chemin, { methode: "POST", corps: { action: "ecrire", texte: lireJson(quoi).texte, auteur: NOM } })).texte);
+    writeFileSync(resolve(quoi), await api(`${chemin}/apercu`, { brut: true }));
+    console.log(resolve(quoi));
   },
 
   async chercher([q = "", tri = "date"]) {

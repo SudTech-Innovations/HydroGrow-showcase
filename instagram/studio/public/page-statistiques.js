@@ -50,7 +50,7 @@ function porteeParJour(jours, publications) {
     }).join("")}</div></figure>`;
 }
 
-export function pageStatistiques({ ouvrir }) {
+export function pageStatistiques({ ouvrir, bilan }) {
   let el = null, etat = null, tri = "date", mesure = "", occupe = false, reveil = 0;
 
   function htmlConnexion() {
@@ -189,7 +189,7 @@ export function pageStatistiques({ ouvrir }) {
 
   function construire(zone) {
     el = zone;
-    el.innerHTML = `<div class="page-tete"><h1>Statistiques</h1></div><div id="stats-zone"><p class="charge">Chargement…</p></div>`;
+    el.innerHTML = `<div class="page-tete"><h1>Statistiques</h1><button class="btn" data-bilan>Bilan mensuel</button></div><div id="stats-zone"><p class="charge">Chargement…</p></div>`;
     el.onsubmit = async (e) => {
       e.preventDefault();
       const champ = $("#stats-jeton", el), jeton = champ.value.trim(), bouton = e.target.querySelector("button");
@@ -220,6 +220,7 @@ export function pageStatistiques({ ouvrir }) {
       const b = e.target.closest("button");
       if (!b) return;
       const d = b.dataset;
+      if ("bilan" in d) return bilan();
       if ("actualiser" in d) {
         b.disabled = true;
         b.textContent = "Relevé en cours…";

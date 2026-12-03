@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Encodage</title>
+<body>
+<script type="module">
+// Page de travail de video.mjs : reçoit les images une à une et rend le MP4 par morceaux
+import { creerEncodeur } from "./encodeur.js";
+let mp4 = null;
+window.ouvrir = async (o) => void (window.encodeur = await creerEncodeur(o));
+window.finir = async () => (mp4 = await window.encodeur.finir()).length;
+window.tranche = (i, n) => new Promise((ok) => {
+  const f = new FileReader();
+  f.onload = () => ok(f.result.slice(f.result.indexOf(",") + 1));
+  f.readAsDataURL(new Blob([mp4.subarray(i, i + n)]));
+});
+document.body.dataset.pret = "1";
+</script>
+</body>
+</html>

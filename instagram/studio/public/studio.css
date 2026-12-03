@@ -736,7 +736,7 @@ button.puce-cal { border-width: 0 0 0 3px; border-style: solid; text-align: left
   .prochain { flex-direction: column; align-items: flex-start; }
 }
 
-/* ---------- Adaptation à d'autres réseaux (PUB-08) ---------- */
+/* ---------- Adaptation à d'autres réseaux (PUB-07) ---------- */
 .reseaux { display: flex; flex-direction: column; gap: 16px; }
 .reseaux-grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .reseaux-saisie, .reseaux-apercu { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -868,6 +868,9 @@ button.puce-cal { border-width: 0 0 0 3px; border-style: solid; text-align: left
   .nav > .marque { display: none; }
   #nav-pages, #nav-bas { flex-direction: row; gap: 0; margin: 0; }
   #nav-pages button, #nav-bas button { padding: 11px 8px; }
+  #nav-pages { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  #nav-pages button { flex: none; }
+  #nav-bas, .nav-creer { flex: none; }
   #creer { padding: 11px 12px; }
   #menu-creer { top: auto; bottom: calc(100% + 12px); max-height: calc(100vh - 90px); }
   .groupe-aide { display: none; }
@@ -903,6 +906,22 @@ button.puce-cal { border-width: 0 0 0 3px; border-style: solid; text-align: left
   .tel { width: 360px; max-width: 100%; padding: 0; border-radius: 0; box-shadow: none; }
   .ig-ecran, .ig-media, .story { width: 100%; border-radius: 0; }
 }
+
+/* Bilan mensuel (PUB-08) */
+.bilan-outils { display: flex; gap: 10px; align-items: center; }
+#page .bilan-outils select { width: auto; }
+#bilan-avis { display: grid; gap: 8px; margin-bottom: 16px; }
+.bilan-vue { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+.bilan-cote { position: sticky; top: 0; display: grid; gap: 12px; }
+.bilan-cote textarea { resize: vertical; min-height: 150px; }
+.bilan-ia { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.bilan-ia small { color: var(--doux); font-size: 12px; }
+.bilan-ia .btn { flex: none; margin-left: auto; }
+.bilan-sorties { display: grid; gap: 8px; border-top: 1px solid var(--trait); padding-top: 14px; }
+.bilan-sorties .btn { justify-content: center; }
+.bilan-page { max-width: 794px; min-height: 200px; border-radius: 14px; overflow: hidden; }
+.bilan-page iframe { display: block; border: 0; width: 794px; transform-origin: 0 0; }
+@media (max-width: 900px) { .bilan-vue { grid-template-columns: minmax(0, 1fr); } .bilan-cote { position: static; } .bilan-sorties { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
 
 /* Statistiques Instagram (PUB-06) */
 #page[data-page=statistiques] h2 { font-size: 20px; margin: 0 0 6px; }
@@ -1105,4 +1124,35 @@ button.mos-piece small, .mos-ligne small { color: var(--doux); font-size: 12px; 
   .cmp-grand { flex-direction: column; align-items: stretch; }
   .cmp-scene { justify-content: center; }
   .cmp-cote { flex: none; max-width: none; }
+}
+
+/* ---------- Vidéo (PUB-04) ---------- */
+.vid { display: grid; grid-template-columns: minmax(220px, 320px) minmax(0, 1fr); gap: 28px; align-items: start; }
+.vid-vue { position: sticky; top: 0; }
+.vid-cadre { position: relative; overflow: hidden; border-radius: 16px; background: var(--nuit); width: 100%; max-height: calc(100vh - 230px); margin: 0 auto; }
+.vid-cadre iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+.vid-lecture { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.vid-lecture input { flex: 1; min-width: 0; }
+.vid-reglages { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.vid-reglages .champ { margin: 0; }
+.vid-diapos, .vid-fichiers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.vid-diapos { max-height: 280px; overflow: auto; }
+.vid-diapos li { display: flex; align-items: center; gap: 10px; border-radius: 10px; padding: 4px 8px; }
+.vid-diapos li.actif { background: var(--profond); }
+.vid-diapos li.hors button, .vid-diapos li.hors label { opacity: .45; }
+.vid-diapos button { flex: 1; min-width: 0; text-align: left; background: none; border: 0; cursor: pointer; padding: 6px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.vid-diapos button b { display: inline-block; min-width: 20px; color: var(--vert); }
+.vid-diapos label { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--doux); flex: none; }
+.vid-diapos input[type=number] { width: 68px; padding: 5px 8px; }
+.vid-diapos input[type=checkbox] { flex: none; width: auto; }
+.vid-fichier { display: block; padding: 9px 12px; border-radius: 10px; background: var(--profond); font-size: 14px; text-decoration: none; color: inherit; }
+.vid-fichier:hover { outline: 1.5px solid var(--vert); }
+.vid-fichiers { margin-bottom: 10px; }
+.vid-cours progress { width: 100%; height: 10px; accent-color: var(--vert); }
+.vid-pied { align-items: center; justify-content: space-between; margin-top: 14px; }
+.vid-pied .doux { flex: 1 1 200px; font-size: 13px; }
+@media (max-width: 720px) {
+  .vid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .vid-vue { position: static; }
+  .vid-cadre { width: min(100%, 220px); }
 }
