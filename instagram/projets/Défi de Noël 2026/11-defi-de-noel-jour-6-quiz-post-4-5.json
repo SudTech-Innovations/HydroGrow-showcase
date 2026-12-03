@@ -1,20 +1,21 @@
 {
   "slug": "11-defi-de-noel-jour-6-quiz-post-4-5",
-  "version": 6,
+  "version": 11,
   "titre": "Défi de Noël · Jour 6 : quiz (post 4:5)",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "pret",
   "date": "2026-12-06",
   "origine": "7-defi-de-noel-jour-6-quiz",
   "decor": "hiver",
   "legende": {
-    "texte": "Vrai ou faux : sans terre, les plantes ont moins de vitamines ? Donnez votre avis en commentaire.\n\nC'est une question qui revient souvent. En hydroponie, les racines trouvent leurs nutriments dans l'eau, dosés selon les besoins de la plante.\n\nPour les vitamines, la variété, la conduite de la culture et la fraîcheur ont leur mot à dire. La réponse est dans le carrousel.\n\nAlors, vous aviez vu juste ?\n\nJour 6 du défi de Noël. Demain, un peu d'histoire.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "Les légumes cultivés en hydroponie, sans terre, ont-ils moins de vitamines ? Votre avis avant de faire défiler.\n\nLa réponse est faux : il n'y a pas de perte automatique. Deux études de 2025 le montrent bien.\n\n🌿 Basilic : plus de vitamine C en pleine terre que dans les deux systèmes sans terre comparés.\n🍅 Tomates et fraises : plus de vitamine C en hydroponie, sur un petit nombre d'exploitations au Kenya.\n\nTout dépend donc de la plante et de la façon de la cultiver.\n\nAlors, vous aviez vu juste ?\n\nSources : Plants, 2025 (doi 10.3390/plants14142179) ; Food Science & Nutrition, 2025 (doi 10.1002/fsn3.70403).\n\nJour 6 du défi de Noël. Demain, un peu d'histoire.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
       "quiz",
+      "vitamines",
       "HydroGrow"
     ],
     "variantes": []
@@ -29,8 +30,8 @@
         "jour": "6",
         "mois": "déc.",
         "sur": "Quiz du jour",
-        "titre": "Vrai ou *faux* ?",
-        "infos": "Sans terre, les plantes ont moins de vitamines.\nVotre avis ?\nRéponse à la diapo suivante",
+        "titre": "Moins de vitamines\n*sans terre* ?",
+        "infos": "Vrai ou faux ?\nLa réponse juste après",
         "pastille": "Défi de Noël · jour 6",
         "ornements": true,
         "taille": 100,
@@ -40,19 +41,41 @@
         "decorOpacite": 35,
         "decorFusion": "net"
       },
-      "alt": "Quiz du jour 6 : sans terre, les plantes ont-elles moins de vitamines ?"
+      "alt": "Quiz du jour 6 : les légumes cultivés sans terre ont-ils moins de vitamines ? En fond, de jeunes plantes dont les racines poussent dans un bocal d'eau."
     },
     {
       "id": "ncck839y",
-      "modele": "fetes-astuce",
+      "modele": "mythe",
       "champs": {
         "fond": "profond",
-        "cercles": "haut-gauche",
-        "sur": "La réponse : faux",
-        "icone": "valide",
-        "titre": "Pas de perte automatique",
-        "texte": "Les résultats des études varient selon la plante, la variété et la conduite de la culture. Aucune méthode ne l'emporte à tous les coups.",
-        "cartes": "Nutrition | Des minéraux bien dosés comptent plus que la terre.\nFraîcheur | Cueilli juste avant d'être mangé.",
+        "cercles": "bas-droite",
+        "sur": "La réponse",
+        "labelMythe": "Faux",
+        "mythe": "« Sans terre, les légumes ont moins de vitamines. »",
+        "labelRealite": "En réalité",
+        "realite": "Cela dépend\nde la *plante.*",
+        "texte": "Et de la façon de la cultiver.\nDeux exemples à la diapo suivante.",
+        "source": "",
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Réponse : faux. La teneur en vitamines dépend de la plante et de la façon de la cultiver."
+    },
+    {
+      "id": "ewfkt0dg",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Vitamine C",
+        "icone": "courbe",
+        "titre": "Deux études,\ndeux réponses",
+        "texte": "Sources : Plants, 2025,\net Food Science & Nutrition, 2025.",
+        "cartes": "Basilic | Plus de vitamine C en terre.\nTomates et fraises | Plus de vitamine C en hydroponie.",
         "ornements": true,
         "taille": 100,
         "decorImage": "",
@@ -61,7 +84,7 @@
         "decorOpacite": 100,
         "decorFusion": "net"
       },
-      "alt": "Réponse : faux. La teneur en vitamines varie selon la plante, la variété et la conduite de la culture."
+      "alt": "Vitamine C : une étude en trouve plus dans le basilic cultivé en terre, une autre plus dans les tomates et les fraises en hydroponie."
     },
     {
       "id": "kdtpwwgz",
@@ -69,8 +92,8 @@
       "champs": {
         "fond": "nuit",
         "cercles": "centre",
-        "titre": "Rendez-vous\n*demain.*",
-        "texte": "Enregistrez ce post pour suivre le défi jusqu'au 24.",
+        "titre": "Demain, un peu\nd’*histoire.*",
+        "texte": "Enregistrez ce post\npour suivre le défi jusqu'au 24.",
         "pastille": "Le blog : hydrogrow.fr",
         "ornements": true,
         "taille": 100,
@@ -80,7 +103,7 @@
         "decorOpacite": 100,
         "decorFusion": "net"
       },
-      "alt": "Rendez-vous demain ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+      "alt": "Demain, un peu d'histoire ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
     }
   ],
   "demandes": [],
@@ -94,5 +117,5 @@
       "quand": "2026-12-02T20:01:22.325Z"
     }
   ],
-  "modifie": "2026-12-02T20:02:22.900Z"
+  "modifie": "2026-12-03T20:55:39.741Z"
 }

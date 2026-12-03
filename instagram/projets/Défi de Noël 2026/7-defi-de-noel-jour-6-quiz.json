@@ -1,6 +1,6 @@
 {
   "slug": "7-defi-de-noel-jour-6-quiz",
-  "version": 9,
+  "version": 11,
   "titre": "Défi de Noël · Jour 6 : quiz",
   "format": "story",
   "pied": "aucun",
@@ -8,7 +8,7 @@
   "statut": "brouillon",
   "date": "2026-12-06",
   "legende": {
-    "texte": "Vrai ou faux : sans terre, les plantes ont moins de vitamines ? Faites votre choix avant de découvrir la réponse.\n\nUn indice : regardez du côté de la variété, de la nutrition et de la fraîcheur.\n\nJour 6 du défi de Noël. Demain, un peu d'histoire.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "Les légumes cultivés en hydroponie, sans terre, ont-ils moins de vitamines ? Faites votre choix avant la réponse.\n\nUn indice : le basilic et la tomate ne répondent pas de la même façon.\n\nSources : Plants, 2025 (doi 10.3390/plants14142179) ; Food Science & Nutrition, 2025 (doi 10.1002/fsn3.70403).\n\nJour 6 du défi de Noël. Demain, un peu d'histoire.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -27,8 +27,8 @@
         "jour": "6",
         "mois": "déc.",
         "sur": "Quiz du jour",
-        "titre": "Vrai ou *faux* ?",
-        "infos": "Sans terre, les plantes ont moins de vitamines.\nVotre avis ?\nRéponse ensuite",
+        "titre": "Moins de vitamines\n*sans terre* ?",
+        "infos": "Vrai ou faux ?\nLa réponse juste après",
         "pastille": "Défi de Noël · jour 6",
         "ornements": true,
         "decorImage": "/medias/defi-de-noel-jour-6-quiz.jpg",
@@ -37,26 +37,33 @@
         "decorOpacite": 35,
         "decorFusion": "net"
       },
-      "alt": "Quiz du jour 6 : sans terre, les plantes ont-elles moins de vitamines ?"
+      "alt": "Quiz du jour 6 : les légumes cultivés sans terre ont-ils moins de vitamines ? En fond, de jeunes plantes dont les racines poussent dans un bocal d'eau."
     },
     {
       "id": "bhp0mf9v",
-      "modele": "fetes-astuce",
+      "modele": "mythe",
       "champs": {
         "fond": "profond",
-        "cercles": "haut-gauche",
-        "sur": "La réponse : faux",
-        "icone": "valide",
-        "titre": "Pas de perte automatique",
-        "texte": "Selon les études, la teneur en vitamines dépend de la variété, de la nutrition et de la fraîcheur, pas de la terre elle-même.",
-        "cartes": "Nutrition | Des minéraux bien dosés comptent plus que la terre.\nFraîcheur | Cueilli juste avant d'être mangé.",
-        "ornements": true
+        "cercles": "bas-droite",
+        "sur": "La réponse",
+        "labelMythe": "Faux",
+        "mythe": "« Sans terre, les légumes ont moins de vitamines. »",
+        "labelRealite": "En réalité",
+        "realite": "Cela dépend\nde la *plante.*",
+        "texte": "Vitamine C : plus dans le basilic en terre, plus dans les tomates en hydroponie.",
+        "source": "Plants et Food Science & Nutrition, 2025",
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
       },
-      "alt": "Réponse : faux, la teneur en vitamines dépend de la nutrition et de la fraîcheur, pas de la terre."
+      "alt": "Réponse : faux. Selon deux études de 2025, la teneur en vitamine C dépend de la plante et de la façon de la cultiver."
     }
   ],
   "demandes": [],
-  "modifie": "2026-12-02T20:02:32.491Z",
+  "modifie": "2026-12-03T20:46:38.641Z",
   "decor": "hiver",
   "prompts": []
 }

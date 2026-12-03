@@ -1,0 +1,119 @@
+{
+  "slug": "13-defi-de-noel-jour-8-rouge-et-vert",
+  "version": 10,
+  "titre": "Défi de Noël · Jour 8 : rouge et vert",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "pret",
+  "date": "2026-12-08",
+  "legende": {
+    "texte": "Du rouge et du vert dans l'assiette de Noël, sans colorant : une salade Lollo Rossa et du basilic.\n\nLa Lollo Rossa est une laitue frisée originaire d'Italie. Son rouge vient des anthocyanes, des pigments naturels. Plus elle reçoit de lumière, plus elle en fabrique : en hydroponie, sous LED, la couleur se travaille donc aussi.\n\nLe basilic, lui, n'aime pas le froid. Sous 12 °C, ses feuilles s'abîment et brunissent. Gardez-le dans la cuisine, les tiges dans un verre d'eau.\n\n🥗 L'idée : la laitue en lit, le basilic déchiré à la main au dernier moment, un filet d'huile d'olive.\n\nEt sur votre table, quelles couleurs ?\n\nSources : Frontiers in Plant Science, 2020 (doi 10.3389/fpls.2020.598082) et 2023 (doi 10.3389/fpls.2023.1237577) ; Le Temps, « Lollo rosso, boucles rousses ».\n\nJour 8 du défi de Noël. Demain, une astuce d'hiver sur l'eau.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "basilic",
+      "salade",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "ahy6na1q",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "8",
+        "mois": "déc.",
+        "sur": "Palette de Noël",
+        "titre": "Du *rouge* et du vert\ndans l'assiette",
+        "infos": "Lollo Rossa et basilic\nSans colorant",
+        "pastille": "Défi de Noël · jour 8",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "/medias/defi-de-noel-jour-8-rouge-et-vert.jpg",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 40,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 8 : du rouge et du vert dans l'assiette avec la laitue Lollo Rossa et le basilic."
+    },
+    {
+      "id": "r8x57t4k",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Côté rouge",
+        "icone": "soleil",
+        "titre": "La lumière fait *rougir*",
+        "texte": "Son rouge vient de pigments naturels.\nSource : Frontiers in Plant Science, 2020.",
+        "cartes": "Plus de lumière | Plus de pigments dans les feuilles.\nUn peu de bleu | Sous LED, il renforce le rouge.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "La laitue Lollo Rossa rougit grâce aux anthocyanes, plus abondantes quand elle reçoit plus de lumière, surtout bleue."
+    },
+    {
+      "id": "djjk693f",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "bas-droite",
+        "sur": "Côté vert",
+        "icone": "temperature",
+        "titre": "Le basilic\ncraint le frigo",
+        "texte": "Sous 12 °C, ses feuilles brunissent.\nSource : Frontiers in Plant Science, 2023.",
+        "cartes": "Avant le repas | Les tiges dans un verre d'eau, en cuisine.\nAu service | Ajouté au dernier moment.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Sous 12 °C, les feuilles de basilic brunissent : gardez les tiges dans un verre d'eau et ajoutez-les au dernier moment."
+    },
+    {
+      "id": "9rbn9bnm",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Demain, une\nastuce d’*hiver.*",
+        "texte": "Enregistrez ce post\npour suivre le défi jusqu'au 24.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Demain, une astuce d'hiver ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "08czcihx",
+      "diapo": "ahy6na1q",
+      "texte": "Crée une photographie réaliste verticale au format 4:5, en haute définition. Plan serré sur une laitue Lollo Rossa très frisée, au cœur vert et aux bords rouge sombre, à côté d'un pied de basilic aux feuilles lisses et bien vertes. Les deux plantes poussent sans terre dans un bac hydroponique blanc, sous une douce rampe LED blanche. Une discrète branche de sapin et une petite guirlande chaude évoquent la table de Noël. Mur uni bleu nuit marine (#08172B), ombres bleu profond (#12305A), rouge et vert naturels, sans saturation. Image sombre et peu contrastée. La scène occupe seulement le bas et le bord droit ; le centre, la gauche et le haut restent presque unis, car du texte sera posé par-dessus. Faible profondeur de champ, sans aspect de banque d'images. Aucune personne, aucun écran, aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun filigrane.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-03T20:50:06.529Z"
+    }
+  ],
+  "modifie": "2026-12-03T21:05:11.937Z",
+  "decor": "hiver"
+}

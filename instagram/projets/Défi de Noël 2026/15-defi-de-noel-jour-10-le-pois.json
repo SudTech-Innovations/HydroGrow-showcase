@@ -1,0 +1,138 @@
+{
+  "slug": "15-defi-de-noel-jour-10-le-pois",
+  "version": 8,
+  "titre": "Défi de Noël · Jour 10 : le pois",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-10",
+  "legende": {
+    "texte": "Les pousses de pois se récoltent en 10 à 14 jours. Semées aujourd'hui, elles peuvent être prêtes pour le 24.\n\nOn mange la jeune tige, les feuilles et les vrilles, au goût de petit pois frais.\n\n1. Trempez les graines une nuit.\n2. Semez serré sur un support humide et couvrez trois à quatre jours.\n3. Découvrez, éclairez, gardez humide sans noyer.\n4. Coupez aux ciseaux propres, rincez et servez aussitôt.\n\nLe rythme dépend de la chaleur et de la lumière. Prenez du pois potager vendu pour les pousses : les graines du pois de senteur, une fleur, sont toxiques.\n\n🍽️ Sur un velouté, des saint-jacques ou une salade au citron. Vous les mettriez où ?\n\nSources : Oregon State University Extension (extension.oregonstate.edu, micropousses) ; Centre antipoison de Lille (cap.chu-lille.fr, pois de senteur).\n\nJour 10 du défi de Noël. Demain, direction l'espace.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "jeunespousses",
+      "micropousses",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "ez3ihylw",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "10",
+        "mois": "déc.",
+        "sur": "Focus plante",
+        "titre": "Semer aujourd'hui,\n*récolter* à Noël",
+        "infos": "La pousse de pois\nPrête en deux semaines environ",
+        "pastille": "Défi de Noël · jour 10",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 10 : la pousse de pois, à semer aujourd'hui pour la récolter à Noël."
+    },
+    {
+      "id": "pnbrz2sq",
+      "modele": "chiffre",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Le calendrier",
+        "chiffre": "10 à 14",
+        "unite": "jours",
+        "titre": "Du semis à la récolte, à l'intérieur.",
+        "texte": "Semées le 10 décembre, les pousses peuvent être prêtes pour le 24.",
+        "source": "Oregon State University Extension",
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "De 10 à 14 jours du semis à la récolte : semées le 10 décembre, les pousses peuvent être prêtes pour le 24."
+    },
+    {
+      "id": "gjyue7ht",
+      "modele": "fetes-cadeaux",
+      "champs": {
+        "fond": "profond",
+        "cercles": "bas-droite",
+        "sur": "La culture",
+        "titre": "Trois étapes,\n*deux semaines*",
+        "etapes": "Tremper | Les graines, une nuit dans l'eau.\nCouvrir | Trois à quatre jours, sur support humide.\nÉclairer | Près d'une fenêtre ou sous une lampe.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Trois étapes : tremper les graines une nuit, les couvrir trois à quatre jours, puis les éclairer."
+    },
+    {
+      "id": "mmo5qspm",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Avant de semer",
+        "icone": "valide",
+        "titre": "Choisir les\nbonnes graines",
+        "texte": "Tous les pois ne se mangent pas.\nSource : Centre antipoison de Lille.",
+        "cartes": "À choisir | Du pois potager, vendu pour les pousses.\nÀ écarter | Le pois de senteur, aux graines toxiques.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Choisir du pois potager vendu pour les pousses, jamais du pois de senteur, dont les graines sont toxiques."
+    },
+    {
+      "id": "jigz1u72",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Demain, direction\nl’*espace.*",
+        "texte": "Enregistrez ce post\npour votre prochain semis.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Demain, direction l'espace ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "k4oy91xa",
+      "diapo": "ez3ihylw",
+      "texte": "Crée une photographie réaliste verticale au format 4:5, en haute définition. Plan serré sur de jeunes pousses de pois potager, hautes d'une dizaine de centimètres, aux tiges tendres, petites feuilles rondes et fines vrilles, semées serré dans un plateau blanc peu profond sur un support de culture humide, sans terre. Devant, un petit bol en verre où trempent quelques pois secs. Douce lumière LED blanche, discrète branche de sapin et petite guirlande chaude. Mur uni bleu nuit marine (#08172B), ombres bleu profond (#12305A), vert naturel. Image sombre et peu contrastée. La scène occupe seulement le bas et le bord droit ; le centre, la gauche et le haut restent presque unis, car du texte sera posé par-dessus. Faible profondeur de champ, sans aspect de banque d'images. Aucune fleur, aucune gousse, aucune personne, aucun écran, aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun filigrane.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-03T20:50:06.607Z"
+    }
+  ],
+  "modifie": "2026-12-03T20:50:06.607Z",
+  "decor": "hiver"
+}

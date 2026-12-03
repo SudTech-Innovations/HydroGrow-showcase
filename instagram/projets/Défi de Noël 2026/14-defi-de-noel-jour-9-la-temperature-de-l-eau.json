@@ -1,0 +1,117 @@
+{
+  "slug": "14-defi-de-noel-jour-9-la-temperature-de-l-eau",
+  "version": 11,
+  "titre": "Défi de Noël · Jour 9 : la température de l'eau",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "pret",
+  "date": "2026-12-09",
+  "legende": {
+    "texte": "En hiver, l'eau du robinet arrive froide. En hydroponie, sa température compte : laissez-la se réchauffer.\n\nPourquoi ? Dans une solution trop froide, les racines travaillent moins bien et la plante ralentit.\n\n🌡️ Le repère : lors d'un essai de l'université Purdue sur des laitues, dans un air frais, la croissance était la meilleure avec une eau proche de 22 °C. Autour de 19 °C, le chauffage de l'eau était le plus rentable. Les besoins changent selon la plante.\n\n💧 Le geste : remplissez un récipient la veille, laissez-le dans la pièce, puis vérifiez au thermomètre.\n\nÀ quelle température est votre eau en ce moment ?\n\nSource : Purdue University, « Growing hydroponic lettuce using heated nutrient solution under cooler air temperature » (purdue.edu).\n\nJour 9 du défi de Noël. Demain, le focus plante : la pousse de pois.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "astucejardinage",
+      "hiver",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "zbqdpcoh",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "9",
+        "mois": "déc.",
+        "sur": "Astuce d'hiver",
+        "titre": "L'eau froide,\nça se *prépare*",
+        "infos": "La bonne température\nTrois gestes simples",
+        "pastille": "Défi de Noël · jour 9",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "/medias/defi-de-noel-jour-9-la-temperature-de-l-eau.jpg",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 50,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 9 : en hiver, l'eau froide se prépare avant d'aller dans le bac."
+    },
+    {
+      "id": "icsa550y",
+      "modele": "chiffre",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Le bon repère",
+        "chiffre": "19 à 22",
+        "unite": "°C",
+        "titre": "La bonne eau\npour une laitue, en hiver.",
+        "texte": "Trop froide, elle freine les racines.",
+        "source": "essai de l'université Purdue, sous air frais",
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Le bon repère : une solution entre 19 et 22 °C pour une laitue en hiver, d'après un essai de l'université Purdue."
+    },
+    {
+      "id": "3c7a6vlx",
+      "modele": "fetes-cadeaux",
+      "champs": {
+        "fond": "profond",
+        "cercles": "bas-droite",
+        "sur": "La routine",
+        "titre": "L'appoint\nen *3 gestes*",
+        "etapes": "La veille | Laisser un récipient d'eau dans la pièce.\nLe jour même | Vérifier au thermomètre, puis verser.\nTout l'hiver | Éloigner le bac du sol froid et des fenêtres.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "L'appoint en 3 gestes : préparer l'eau la veille, vérifier sa température, éloigner le bac du sol froid et des fenêtres."
+    },
+    {
+      "id": "20ugz3gv",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Demain, une pousse\n*express.*",
+        "texte": "Enregistrez ce post\npour votre prochain appoint.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Demain, une pousse express ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "sto5vqzr",
+      "diapo": "zbqdpcoh",
+      "texte": "Crée une photographie réaliste verticale au format 4:5, en haute définition. Plan serré sur une carafe en verre remplie d'eau claire, posée à température ambiante sur une table en bois sombre, avec une fine sonde de température en inox plongée dans l'eau. Juste derrière, une jeune laitue pousse sans terre dans un petit bac hydroponique blanc. Au bord droit, une fenêtre givrée montre un soir d'hiver ; une petite guirlande chaude éclaire doucement la pièce. Mur uni bleu nuit marine (#08172B), ombres bleu profond (#12305A). Image sombre et peu contrastée. La scène occupe seulement le bas et le bord droit ; le centre, la gauche et le haut restent presque unis, car du texte sera posé par-dessus. Faible profondeur de champ, sans aspect de banque d'images. Aucune personne, aucun écran, aucune graduation, aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun filigrane.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-03T20:50:06.575Z"
+    }
+  ],
+  "modifie": "2026-12-03T21:09:39.628Z",
+  "decor": "hiver"
+}

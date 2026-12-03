@@ -1,0 +1,119 @@
+{
+  "slug": "18-defi-de-noel-jour-13-anti-gaspi",
+  "version": 6,
+  "titre": "Défi de Noël · Jour 13 : anti-gaspi",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-13",
+  "legende": {
+    "texte": "Herbes aromatiques, version anti-gaspi : avec une plante en pot, on peut couper juste ce qu'il faut.\n\nEn France, chaque personne a jeté en moyenne 19 kg de nourriture comestible à la maison en 2024. Quelques brins ne changent pas tout, mais le geste est simple.\n\n✂️ Ciboulette : prélevez une partie de la touffe, à 5 cm environ de la base. Le reste continue de pousser.\n🌿 Aneth : commencez par les brins extérieurs.\n🧊 Surplus : ciselez, répartissez dans un bac à glaçons avec un peu d'eau, congelez. Un glaçon suffit pour une soupe ou une sauce.\n\nEn terre ou en hydroponie, le principe est le même.\n\nQuelle herbe finit le plus souvent oubliée dans votre frigo ?\n\nSources : SDES, « Déchets et gaspillage alimentaires en France en 2024 » ; University of Wisconsin Extension (ciboulette) ; Penn State Extension (congélation).\n\nJour 13 du défi de Noël. Demain, on vous pose la question.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "antigaspi",
+      "herbesaromatiques",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "eziwhj8k",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "13",
+        "mois": "déc.",
+        "sur": "Anti-gaspi",
+        "titre": "Couper juste\nce qu'il *faut*",
+        "infos": "Des herbes à la demande\nMoins de restes au frigo",
+        "pastille": "Défi de Noël · jour 13",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 13 : couper juste ce qu'il faut d'herbes fraîches."
+    },
+    {
+      "id": "nds34nu8",
+      "modele": "chiffre",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "En France, en 2024",
+        "chiffre": "19",
+        "unite": "kg",
+        "titre": "de nourriture comestible\njetée à la maison.",
+        "texte": "La moyenne par personne, sur un an.",
+        "source": "SDES, ministère de l'Écologie",
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "En France, en 2024, 19 kg de nourriture comestible ont été jetés à la maison par personne. Source : SDES."
+    },
+    {
+      "id": "fmzv5s0q",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "bas-droite",
+        "sur": "Les gestes",
+        "icone": "recolte",
+        "titre": "Cueillir, puis congeler",
+        "texte": "En pot, le reste continue de pousser.",
+        "cartes": "Ciboulette | Quelques brins, à 5 cm de la base.\nAneth | Les brins extérieurs d'abord.\nSurplus | Ciselé, puis congelé en bac à glaçons.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Couper quelques brins de ciboulette à 5 cm de la base, les brins extérieurs de l'aneth, et congeler le surplus en bac à glaçons."
+    },
+    {
+      "id": "5xbnhw5n",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Demain, à vous\nde *voter.*",
+        "texte": "Enregistrez ce post\npour l'après-réveillon.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Demain, à vous de voter ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "1b22nt1l",
+      "diapo": "eziwhj8k",
+      "texte": "Crée une photographie réaliste verticale au format 4:5, en haute définition. Plan serré sur une touffe de ciboulette bien fournie et un pied d'aneth aux feuilles très fines, dans deux petits pots sobres. Devant, sur une planche en bois sombre, une paire de ciseaux de cuisine, quelques brins fraîchement coupés et un petit bac à glaçons contenant des herbes ciselées prises dans la glace. Douce lumière de fenêtre en hiver, discrète branche de sapin et petite guirlande chaude. Mur uni bleu nuit marine (#08172B), ombres bleu profond (#12305A), verts naturels. Image sombre et peu contrastée. La scène occupe seulement le bas et le bord droit ; le centre, la gauche et le haut restent presque unis, car du texte sera posé par-dessus. Faible profondeur de champ, sans aspect de banque d'images. Aucun déchet, aucune personne, aucun écran, aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun filigrane.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-03T20:50:06.745Z"
+    }
+  ],
+  "modifie": "2026-12-03T20:50:06.745Z",
+  "decor": "hiver"
+}

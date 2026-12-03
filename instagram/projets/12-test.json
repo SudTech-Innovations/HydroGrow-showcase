@@ -1,0 +1,84 @@
+{
+  "slug": "12-test",
+  "version": 22,
+  "titre": "Test",
+  "format": "portrait",
+  "pied": "site",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "",
+  "legende": {
+    "texte": "L'avenir est local. 🌱 En hydroponie, il commence par une mesure bien lue.\n\nPour lire un niveau, posez l'éprouvette sur un support stable et placez vos yeux à la hauteur du liquide. Vu de haut ou de biais, le chiffre est faussé.\n\nCultivez-le avec HydroGrow.\n\n👉 hydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "cultiverlocal",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "5vqvqmvk",
+      "modele": "photo-annotee",
+      "champs": {
+        "fond": "nuit",
+        "sur": "Vu de près",
+        "titre": "L'avenir\nest *local.*",
+        "image": "/images/blog/hydroponie-ph.webp",
+        "posX": 50,
+        "posY": 50,
+        "zoom": 100,
+        "texte": "Cultivez-le avec HydroGrow.",
+        "taille": 100,
+        "reperes": [
+          {
+            "id": "demo1",
+            "type": "loupe",
+            "x": 50.4,
+            "y": 52.2,
+            "texte": "Le niveau se lit à hauteur d'œil",
+            "cote": "",
+            "bx": 78.2,
+            "by": 33.6,
+            "taille": 36,
+            "grossissement": 2.5
+          },
+          {
+            "id": "demo2",
+            "type": "pastille",
+            "x": 40.4,
+            "y": 79.9,
+            "texte": "Un support stable",
+            "cote": ""
+          },
+          {
+            "id": "lbv8trqh",
+            "type": "loupe",
+            "x": 57.7,
+            "y": 76.2,
+            "texte": "",
+            "cote": "",
+            "bx": 22.2,
+            "by": 32.1,
+            "taille": 38,
+            "grossissement": 2.5
+          }
+        ],
+        "reperesLegendes": "liste",
+        "photoRatio": 1.792,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Une éprouvette de liquide vert dans un support en bois, devant une fenêtre, avec deux détails agrandis : le niveau du liquide et le support."
+    }
+  ],
+  "demandes": [],
+  "prompts": [],
+  "modifie": "2026-12-03T20:44:58.069Z",
+  "anciensNoms": [
+    "12-nouveau-post"
+  ]
+}

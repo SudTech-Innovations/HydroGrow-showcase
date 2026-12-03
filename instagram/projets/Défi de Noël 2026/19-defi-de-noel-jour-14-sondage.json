@@ -1,0 +1,117 @@
+{
+  "slug": "19-defi-de-noel-jour-14-sondage",
+  "version": 6,
+  "titre": "Défi de Noël · Jour 14 : sondage",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-14",
+  "legende": {
+    "texte": "Quelle herbe aromatique est indispensable à votre réveillon : aneth, ciboulette, basilic ou coriandre ?\n\nVotez en commentaire avec son numéro :\n1. Aneth, avec le saumon fumé\n2. Ciboulette, sur les œufs ou dans une crème\n3. Basilic, avec la tomate ou en pesto\n4. Coriandre, avec des crevettes et du citron vert\n\nToutes les quatre se cultivent en hydroponie, et toutes gagnent à être ajoutées au dernier moment.\n\nUne autre a votre préférence ? Persil, menthe, estragon : on veut la connaître aussi.\n\nJour 14 du défi de Noël : deux semaines déjà.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "reveillon",
+      "herbesaromatiques",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "vx9p5fcp",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "14",
+        "mois": "déc.",
+        "sur": "À vous de voter",
+        "titre": "Votre herbe\ndu *réveillon* ?",
+        "infos": "Aneth\nCiboulette\nBasilic\nCoriandre",
+        "pastille": "Défi de Noël · jour 14",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 14 : quelle herbe pour le réveillon, aneth, ciboulette, basilic ou coriandre ?"
+    },
+    {
+      "id": "rnu3fmkb",
+      "modele": "fetes-cadeaux",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Les candidates",
+        "titre": "Votez 1, 2,\n3 ou *4*",
+        "etapes": "Aneth | Avec le saumon fumé.\nCiboulette | Sur les œufs ou dans une crème.\nBasilic | Avec la tomate ou en pesto.\nCoriandre | Avec des crevettes et du citron vert.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Votez : 1 pour l'aneth avec le saumon fumé, 2 pour la ciboulette sur les œufs, 3 pour le basilic avec la tomate, 4 pour la coriandre avec des crevettes."
+    },
+    {
+      "id": "9oereqxk",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "bas-droite",
+        "sur": "Le conseil",
+        "icone": "recolte",
+        "titre": "Toujours à la fin",
+        "texte": "À la cuisson, leur parfum s'en va vite.",
+        "cartes": "Plat chaud | Les ajouter hors du feu.\nPlat froid | Les ciseler juste avant de servir.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Conseil : ajouter ces herbes hors du feu sur un plat chaud, ou les ciseler juste avant de servir un plat froid."
+    },
+    {
+      "id": "jrhst49u",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Votre vote en\n*commentaire.*",
+        "texte": "Une autre herbe a votre préférence ?\nDites-le-nous aussi.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Donnez votre vote en commentaire et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "qs7n4oy5",
+      "diapo": "vx9p5fcp",
+      "texte": "Crée une photographie réaliste verticale au format 4:5, en haute définition. Plan serré sur quatre herbes aromatiques cultivées sans terre, côte à côte dans un même bac hydroponique blanc, de taille égale et faciles à distinguer : un aneth aux feuilles très fines, une ciboulette aux longues tiges droites, un basilic aux larges feuilles lisses et une coriandre aux feuilles plates et dentelées. Douce rampe LED blanche, discrète branche de sapin et petite guirlande chaude pour évoquer le réveillon. Mur uni bleu nuit marine (#08172B), ombres bleu profond (#12305A), verts naturels. Image sombre et peu contrastée. Le bac, vu de biais, occupe seulement le bas et le bord droit ; le centre, la gauche et le haut restent presque unis, car du texte sera posé par-dessus. Faible profondeur de champ, sans aspect de banque d'images. Aucune personne, aucun écran, aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun filigrane.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-03T20:50:06.794Z"
+    }
+  ],
+  "modifie": "2026-12-03T20:50:06.794Z",
+  "decor": "hiver"
+}

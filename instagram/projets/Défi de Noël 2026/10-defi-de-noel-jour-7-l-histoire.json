@@ -1,14 +1,14 @@
 {
   "slug": "10-defi-de-noel-jour-7-l-histoire",
-  "version": 4,
+  "version": 13,
   "titre": "Défi de Noël · Jour 7 : l'histoire",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "pret",
   "date": "2026-12-07",
   "legende": {
-    "texte": "Cultiver sans terre n'est pas une idée d'hier : les premières plantes en solution nutritive datent des années 1860.\n\nEn 1937, William Gericke fait paraître le mot « hydroponie ». Aujourd'hui, on l'a surtout connectée.\n\nJour 7 du défi de Noël : une semaine déjà.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "L'hydroponie a plus de 160 ans : dès 1860, un botaniste faisait pousser des plantes sans terre.\n\nJulius von Sachs montre alors que de l'eau et des minéraux dissous suffisent à mener une plante jusqu'à la graine. Un autre Allemand, Wilhelm Knop, met au point une solution nutritive restée célèbre.\n\nEn 1937, William Gericke, de l'université de Californie, publie le mot « hydroponie » dans la revue Science. Il vient du grec : hydro pour l'eau, ponos pour le travail. Son collègue William Setchell le lui avait soufflé.\n\nUn an plus tard, la presse scientifique raconte un potager sans terre sur l'atoll de Wake, une escale de la Pan Am où la terre manquait.\n\nVous la pensiez plus récente ?\n\nSources : W. F. Gericke, Science, 1937 (doi 10.1126/science.85.2198.177) ; Science News, 14 mai 1938 ; Wikipédia, « Hydroponics ».\n\nJour 7 du défi de Noël : une semaine déjà. Demain, du rouge et du vert.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -28,42 +28,53 @@
         "jour": "7",
         "mois": "déc.",
         "sur": "Le saviez-vous ?",
-        "titre": "Une *idée* plus vieille\nqu'on le croit",
-        "infos": "Vers 1860 : les premières solutions\n1937 : le mot « hydroponie »\nÎle de Wake : des légumes sans terre\nAujourd'hui : connectée",
+        "titre": "L'hydroponie a plus\nde *160 ans*",
+        "infos": "Née au laboratoire\nCultivée sur un atoll",
         "pastille": "Défi de Noël · jour 7",
-        "ornements": true
+        "ornements": true,
+        "decorImage": "/medias/defi-de-noel-jour-7-l-histoire.jpg",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 40,
+        "decorFusion": "net"
       },
-      "alt": "Calendrier de l'Avent, jour 7 : l'hydroponie est plus ancienne qu'on le croit."
+      "alt": "Calendrier de l'Avent, jour 7 : l'hydroponie a plus de 160 ans."
     },
     {
       "id": "qukp1s5s",
-      "modele": "fetes-astuce",
+      "modele": "chiffre",
       "champs": {
         "fond": "nuit",
         "cercles": "haut-droite",
-        "sur": "XIXᵉ siècle",
-        "icone": "horloge",
-        "titre": "Cultiver dans l'eau, dès 1860",
-        "texte": "Des botanistes allemands, Sachs puis Knop, font pousser des plantes dans une solution nutritive.",
-        "cartes": "Avant | On croyait la terre indispensable.\nEnsuite | On prouve que les minéraux dissous suffisent.",
-        "ornements": true
+        "sur": "Au laboratoire",
+        "chiffre": "1860",
+        "unite": "",
+        "titre": "Des plantes poussent sans terre, jusqu'à la graine.",
+        "texte": "Le botaniste allemand Julius von Sachs les nourrit avec de l'eau et des minéraux dissous.",
+        "source": "écrits de Julius von Sachs",
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
       },
-      "alt": "Vers 1860, les botanistes Sachs et Knop font pousser des plantes dans une solution nutritive."
+      "alt": "1860 : le botaniste Julius von Sachs publie des essais où des plantes poussent sans terre, dans de l'eau et des minéraux dissous."
     },
     {
       "id": "wl8vbq6q",
       "modele": "fetes-astuce",
       "champs": {
         "fond": "profond",
-        "cercles": "haut-gauche",
-        "sur": "XXᵉ siècle",
-        "icone": "cube",
-        "titre": "Du laboratoire à l'assiette",
-        "texte": "En 1937, le mot « hydroponie » paraît dans la revue Science, sous la plume de William Gericke. Dans les années 1930, la Pan Am cultive des légumes sans terre sur l'île de Wake.",
-        "cartes": "1937 | Le mot « hydroponie » apparaît.\nÎle de Wake | Des légumes frais sur un îlot aride.",
+        "cercles": "bas-droite",
+        "sur": "Au XXᵉ siècle",
+        "icone": "calendrier",
+        "titre": "Du laboratoire\nà l'assiette",
+        "texte": "La culture sans terre sort des universités.",
+        "cartes": "1937 | « Hydroponie » paraît dans la revue Science.\n1938 | Un potager sans terre sur l'atoll de Wake.",
         "ornements": true
       },
-      "alt": "En 1937, le mot hydroponie paraît dans la revue Science ; des légumes sont cultivés sans terre sur l'île de Wake."
+      "alt": "1937 : le mot hydroponie paraît dans la revue Science. 1938 : un potager sans terre est installé sur l'atoll de Wake."
     },
     {
       "id": "gikhafxf",
@@ -71,15 +82,25 @@
       "champs": {
         "fond": "nuit",
         "cercles": "centre",
-        "titre": "Rendez-vous\n*demain.*",
-        "texte": "Enregistrez ce post pour suivre le défi jusqu'au 24.",
+        "titre": "Demain, du *rouge*\net du vert.",
+        "texte": "Enregistrez ce post\npour suivre le défi jusqu'au 24.",
         "pastille": "Le blog : hydrogrow.fr",
         "ornements": true
       },
-      "alt": "Rendez-vous demain ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+      "alt": "Demain, du rouge et du vert ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
     }
   ],
   "demandes": [],
-  "modifie": "2026-12-01T19:24:13.923Z",
-  "decor": "hiver"
+  "modifie": "2026-12-03T21:01:30.104Z",
+  "decor": "hiver",
+  "prompts": [
+    {
+      "id": "rme9z5hh",
+      "diapo": "js15is9a",
+      "texte": "Crée une photographie réaliste verticale au format 4:5, en haute définition. Plan serré, dans un laboratoire de botanique du dix-neuvième siècle : un jeune plant de maïs tenu par un bouchon de liège pousse dans un grand bocal de verre ancien rempli d'eau claire, ses racines blanches bien visibles. Le bocal est posé sur une paillasse en bois sombre, près d'une petite fiole et d'une discrète branche de sapin. Douce lumière de fenêtre en hiver. Mur uni bleu nuit marine (#08172B), ombres bleu profond (#12305A), feuillage vert naturel. Image sombre et peu contrastée. La scène occupe seulement le bas et le bord droit ; le centre, la gauche et le haut restent presque unis, car du texte sera posé par-dessus. Faible profondeur de champ, sans aspect de banque d'images. Aucune personne, aucun objet moderne, aucune étiquette, aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun filigrane.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-03T20:50:06.478Z"
+    }
+  ]
 }
