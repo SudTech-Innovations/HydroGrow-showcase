@@ -122,6 +122,15 @@ export async function partager(slug, contenu, { surVisite = () => {}, surFin = (
   partages.set(jeton, p);
   return decrire(jeton, p);
 }
+export function renommerPartage(slug, nouveau) {
+  const t = trouver(slug);
+  if (!t) return;
+  const p = t[1];
+  clearTimeout(p.minuterie);
+  p.slug = nouveau;
+  p.minuterie = setTimeout(() => arreterPartage(nouveau), Math.max(0, p.fin - Date.now()));
+  p.minuterie.unref();
+}
 export async function partageDe(slug) {
   const t = trouver(slug);
   return t ? decrire(...t) : null;

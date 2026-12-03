@@ -141,6 +141,8 @@ L'enregistrement est automatique.
 | `instagram/exports/<projet>/*.jpg, *.zip` | Copies faites à la demande. |
 | `instagram/exports/<projet>/linkedin.*, newsletter.*` | Le post adapté à un autre réseau. |
 
+`<projet>` est le numéro du post suivi de son titre : `12-mon-titre`. Quand vous changez le titre, le fichier prend le nouveau nom quelques secondes plus tard, avec son historique et ses images exportées. Le numéro ne change pas, et les liens entre projets sont gardés. Un projet publié garde son nom. Ne renommez pas ces fichiers dans l'explorateur : l'historique et les images ne suivraient pas.
+
 Tout `instagram/exports/` est local et exclu de git : le studio le refait à la demande.
 
 | Fichier | Contenu |

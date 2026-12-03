@@ -19,6 +19,7 @@ La colonne « Statut » indique ce qui a été développé (les 1er et 2 décemb
 | GES-07 | Pages du studio et gestion des médias | Barre latérale (Accueil, Projets, Idées, Médias, Modèles, Corbeille) et bouton « Créer ». Page Médias : renommer une photo sans casser les projets, la remplacer partout, fusionner les doublons, la supprimer avec une corbeille de 30 jours | L | Développé |
 | GES-08 | Projets publiés protégés | Un projet au statut « Publié » est en lecture seule pour les IA (MCP, ligne de commande, API) : seule la personne le modifie, dans le studio | S | Développé |
 | GES-09 | Import et export de toutes les données | Sauvegarder absolument tout (images, textes, révisions) dans une seule archive, et la réimporter pour restaurer le studio ou le déplacer sur un autre poste. Détails ci-dessous | M à L | Développé |
+| GES-10 | Nom des fichiers selon le titre | Quand le titre d'un projet change, son fichier prend le nouveau nom, avec son historique, ses images exportées et ses liens. Un projet publié garde le sien | S | Développé |
 
 ### Détail de GES-09 : import et export des données
 

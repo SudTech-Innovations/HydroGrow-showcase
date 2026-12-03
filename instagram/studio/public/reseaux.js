@@ -229,6 +229,8 @@ async function exporter(bouton) {
   } finally { bouton.disabled = false; }
 }
 
+export const nomReseaux = (slug, nouveau) => f?.projet.slug === slug && (f.projet.slug = nouveau);
+
 // Événement « adaptation » : une IA ou un autre onglet vient d'écrire
 export async function surAdaptation(e, ouvrir) {
   if (e.source === CLIENT) return;

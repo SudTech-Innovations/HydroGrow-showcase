@@ -93,6 +93,8 @@ Le studio tourne sur `http://127.0.0.1:4400` et ne répond qu'à cet ordinateur.
 
 Une requête qui modifierait un projet publié reçoit une erreur 423, et rien n'est changé. L'auteur `humain` est réservé au studio : une IA ou un script ne doit jamais l'utiliser.
 
+`<projet>` est le nom du fichier (`12-mon-titre`). Il suit le titre quelques secondes après un changement, sauf pour un projet publié. L'ancien nom reste accepté partout : le projet garde la liste dans `anciensNoms`. Le flux `/api/evenements` annonce `{ type: "renomme", slug, nouveau, titre }`.
+
 | Méthode | Chemin | Rôle |
 |---|---|---|
 | GET | `/api/projets` | Liste des projets. |
@@ -190,4 +192,4 @@ Toutes les diapos acceptent une image de décor derrière le texte : `decorImage
 
 ### Modifier directement les fichiers
 
-Une IA peut aussi modifier `instagram/projets/<projet>.json` (ou `instagram/projets/<groupe>/<projet>.json`) à la main : le studio le voit et se met à jour. Dans ce cas, la fusion fine n'a pas lieu. Si vous éditez le même projet au même moment, l'API reste préférable.
+Une IA peut aussi modifier `instagram/projets/<projet>.json` (ou `instagram/projets/<groupe>/<projet>.json`) à la main : le studio le voit et se met à jour. Dans ce cas, la fusion fine n'a pas lieu. Si vous éditez le même projet au même moment, l'API reste préférable. Ne renommez pas le fichier : changez le titre, le studio s'en charge.

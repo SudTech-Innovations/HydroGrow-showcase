@@ -41,7 +41,7 @@ async function fichiers(base, sous = "") {
   return out;
 }
 // Windows refuse parfois un déplacement pendant quelques instants (antivirus, indexation)
-async function deplacer(de, vers) {
+export async function deplacer(de, vers) {
   for (let i = 0; ; i++) {
     try { return await rename(de, vers); }
     catch (e) {
@@ -349,8 +349,16 @@ export function creerSauvegardes(studio) {
     return { adresses, copies, renommees, identiques };
   }
 
-  const comparable = (p) => stable({ ...p, slug: undefined, version: undefined, modifie: undefined, groupe: undefined });
+  const comparable = (p) => stable({ ...p, slug: undefined, version: undefined, modifie: undefined, groupe: undefined, anciensNoms: undefined });
   const resume = (p, groupe) => ({ titre: p.titre ?? "", statut: p.statut ?? "brouillon", date: p.date ?? "", modifie: p.modifie ?? null, diapos: p.diapos?.length ?? 0, groupe });
+
+  // Sous quel nom un projet de l'archive existe ici : il a pu être renommé depuis, d'un côté ou de l'autre (GES-10)
+  function nomIci(slug, manifeste, anciens = []) {
+    const libre = (s) => !Object.keys(manifeste.fichiers).some((n) => n.startsWith("projets/") && n.endsWith(`/${s}.json`));
+    const connu = (s) => studio.groupeDe(s) !== undefined;
+    if (connu(slug)) return slug;
+    return [studio.nomActuel(slug), ...anciens.filter((a) => typeof a === "string" && studio.SLUG.test(a))].find((s) => s !== slug && connu(s) && libre(s)) ?? slug;
+  }
 
   // etat : nouveau | identique | different | supprime (dans la corbeille d'ici) | illisible
   async function planProjets(zip, manifeste, adresses) {
@@ -364,15 +372,17 @@ export function creerSauvegardes(studio) {
         out.push({ slug, etat: "illisible", archive: { titre: slug, groupe } });
         continue;
       }
-      const local = studio.groupeDe(slug);
-      const actuel = local === undefined ? null : await readFile(studio.fichierProjet(slug, local), "utf8").then(JSON.parse).catch(() => ({}));
+      const cible = nomIci(slug, manifeste, Array.isArray(p.anciensNoms) ? p.anciensNoms : []);
+      const local = studio.groupeDe(cible);
+      const actuel = local === undefined ? null : await readFile(studio.fichierProjet(cible, local), "utf8").then(JSON.parse).catch(() => ({}));
       const etat = actuel ? (comparable(actuel) === comparable(p) ? "identique" : "different") : corbeille.has(slug) ? "supprime" : "nouveau";
-      out.push({ slug, etat, archive: resume(p, groupe), ...(actuel ? { ici: resume(actuel, local) } : {}), projet: p, actuel });
+      out.push({ slug, cible, etat, archive: resume(p, groupe), ...(actuel ? { ici: resume(actuel, local) } : {}), projet: p, actuel });
     }
     return out.sort((a, b) => a.slug.localeCompare(b.slug, "fr", { numeric: true }));
   }
 
-  async function planBibliotheque(zip, manifeste, adresses) {
+  async function planBibliotheque(zip, manifeste, adresses, projets) {
+    const noms = new Map(projets.map((p) => [p.slug, p.cible ?? p.slug]));
     const out = {};
     for (const nom of Object.keys(studio.COLLECTIONS)) {
       if (!manifeste.fichiers[`bibliotheque/${nom}.json`]) continue;
@@ -381,6 +391,11 @@ export function creerSauvegardes(studio) {
       try { l = suivre(lireJson(brut), adresses); } catch { continue; }
       const locaux = new Map((await studio.lireCollection(nom)).map((x) => [x.id, x]));
       l = (Array.isArray(l) ? l : []).filter((x) => x?.id);
+      if (nom === "adaptations" || nom === "stats-publications")
+        l = l.map((x) => {
+          const projet = noms.get(x.projet) ?? x.projet;
+          return projet === x.projet ? x : { ...x, projet, ...(nom === "adaptations" ? { id: `${projet}--${x.reseau}` } : {}) };
+        });
       out[nom] = { nouveaux: l.filter((x) => !locaux.has(x.id)), differents: l.filter((x) => locaux.has(x.id) && stable(x) !== stable(locaux.get(x.id))) };
     }
     return out;
@@ -403,11 +418,11 @@ export function creerSauvegardes(studio) {
       await verifierArchive(zip, m);
       const photos = await planPhotos(m);
       const projets = await planProjets(zip, m, photos.adresses);
-      const biblio = await planBibliotheque(zip, m, photos.adresses);
+      const biblio = await planBibliotheque(zip, m, photos.adresses, projets);
       return {
         archive: nom, cree: m.cree, par: m.par, taille: (await stat(c)).size, avecExports: !!m.avecExports,
         contenu: m.contenu, ici: await etatIci(),
-        projets: projets.map(({ projet, actuel, ...p }) => ({ ...p, ...(p.etat === "different" && studio.protege(actuel, meta) ? { lectureSeule: true } : {}) })),
+        projets: projets.map(({ projet, actuel, cible, ...p }) => ({ ...p, ...(cible && cible !== p.slug ? { nomIci: cible } : {}), ...(p.etat === "different" && studio.protege(actuel, meta) ? { lectureSeule: true } : {}) })),
         photos: { nouvelles: photos.copies.length, identiques: photos.identiques, renommees: photos.renommees },
         bibliotheque: Object.fromEntries(Object.entries(biblio).map(([k, v]) => [k, { nouveaux: v.nouveaux.length, differents: v.differents.map((x) => x.nom ?? x.texte ?? x.id) }])),
       };
@@ -464,7 +479,7 @@ export function creerSauvegardes(studio) {
     if (inconnus.length) throw refus(`Projet absent de l'archive : ${inconnus.join(", ")}.`, 404);
     const decision = (p) => (p.etat === "nouveau" ? "archive" : ["different", "supprime"].includes(p.etat) ? choix[p.slug] ?? "garder" : "garder");
     studio.refuserSiPublie(projets.filter((p) => p.etat === "different" && decision(p) === "archive").map((p) => p.actuel), meta);
-    const biblio = await planBibliotheque(zip, m, adresses);
+    const biblio = await planBibliotheque(zip, m, adresses, projets);
     const securite = (await ecrireArchive({ avantImport: true }, meta)).nom;
     const bilan = {
       mode: "fusionner", securite,
@@ -510,16 +525,19 @@ export function creerSauvegardes(studio) {
       if (p.etat === "illisible") continue;
       if (p.etat === "identique" || d === "garder") {
         if (p.etat === "identique") bilan.projets.identiques++;
-        else bilan.projets.gardes.push(p.slug);
-        noms.set(p.slug, p.slug);
+        else bilan.projets.gardes.push(p.cible);
+        noms.set(p.slug, p.cible);
         continue;
       }
-      let slug = p.slug;
+      let slug = p.cible;
       const ecrit = { ...p.projet };
+      if (p.actuel) ecrit.anciensNoms = [...new Set([...(p.actuel.anciensNoms ?? []), ...(ecrit.anciensNoms ?? []), p.slug])].filter((x) => x !== slug).slice(0, 20);
+      if (!ecrit.anciensNoms?.length) delete ecrit.anciensNoms;
       if (d === "deux") {
         const pris = [...studio.indexer().keys(), ...studio.slugsCorbeille(), ...projets.map((x) => x.slug)];
         slug = `${Math.max(0, ...pris.map((s) => parseInt(s) || 0)) + 1}-${p.slug.replace(/^\d+-/, "").slice(0, 60)}`;
         ecrit.titre = `${ecrit.titre ?? p.slug} (importé)`;
+        delete ecrit.anciensNoms; // ils restent au projet d'ici
       }
       if (d === "archive" && p.actuel) {
         ecrit.version = Math.max(p.actuel.version ?? 1, ecrit.version ?? 1) + 1;
@@ -537,7 +555,7 @@ export function creerSauvegardes(studio) {
 
     for (const n of tous.filter((x) => /^corbeille\/[^/]+\.json$/.test(x))) {
       const slug = n.slice(10, -5), cible = join(DOSSIERS.corbeille, `${slug}.json`);
-      if (studio.groupeDe(slug) !== undefined || existsSync(cible)) continue;
+      if (studio.groupeDe(studio.nomActuel(slug)) !== undefined || existsSync(cible)) continue;
       const v = await lireObjet(n);
       if (!v?.projet) continue;
       await poser(cible, jsonTexte(v), date(n));
@@ -553,7 +571,8 @@ export function creerSauvegardes(studio) {
     // Les versions qui manquent rejoignent l'historique : même un projet gardé retrouve celles de l'archive
     for (const n of tous.filter((x) => x.startsWith("historique/"))) {
       const [, origine, f] = n.split("/"), slug = noms.get(origine);
-      if (!slug || (slug === origine && studio.protege(projets.find((x) => x.slug === origine)?.actuel, meta))) continue;
+      const p = projets.find((x) => x.slug === origine);
+      if (!slug || (p && slug === p.cible && studio.protege(p.actuel, meta))) continue;
       const cible = join(DOSSIERS.historique, slug, f);
       if (existsSync(cible)) continue;
       const v = await lireObjet(n);
@@ -561,10 +580,11 @@ export function creerSauvegardes(studio) {
       await poser(cible, JSON.stringify(v), date(n));
       bilan.versions++;
     }
-    const repris = new Set([...bilan.projets.ajoutes, ...bilan.projets.remplaces]);
-    for (const slug of repris) if (tous.some((n) => n.startsWith(`exports/${slug}/`))) await rm(join(DOSSIERS.exports, slug), { recursive: true, force: true });
+    const reprisIci = [...bilan.projets.ajoutes, ...bilan.projets.remplaces];
+    const repris = new Map([...noms].filter(([, ici]) => reprisIci.includes(ici))); // nom dans l'archive → nom ici
+    for (const [slug, ici] of repris) if (tous.some((n) => n.startsWith(`exports/${slug}/`))) await rm(join(DOSSIERS.exports, ici), { recursive: true, force: true });
     for (const n of tous.filter((x) => x.startsWith("exports/"))) {
-      const l = n.split("/"), cible = join(DOSSIERS.exports, ...l.slice(1));
+      const l = n.split("/"), cible = l.length === 3 ? join(DOSSIERS.exports, repris.get(l[1]) ?? l[1], l[2]) : join(DOSSIERS.exports, l[1]);
       if (!(l.length === 3 ? repris.has(l[1]) : !existsSync(cible))) continue;
       await poser(cible, await zip.lire(n), date(n));
       if (!n.endsWith(".md")) bilan.exports++;

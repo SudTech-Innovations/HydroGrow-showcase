@@ -99,6 +99,8 @@ export async function fenetreTelephone(slug, { sauver = async () => {}, existant
 }
 const etatVisites = (n) => (n ? "Page ouverte sur le téléphone." : "En attente du téléphone…");
 
+export const nomPartage = (slug, nouveau) => affiche?.slug === slug && (affiche.slug = nouveau);
+
 // Événements « partage » reçus du serveur
 export function surPartage(e) {
   if (e.ouvert && e.auteur !== "humain") return toast(`${e.auteur} a préparé l'envoi de « ${e.titre} » vers le téléphone`, { libelle: "Afficher le QR code", fn: () => fenetreTelephone(e.slug, { existant: true }) }, 15000);

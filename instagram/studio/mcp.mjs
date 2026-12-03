@@ -23,8 +23,9 @@ function studio() {
     try {
       await fetch(`${URL_STUDIO}/api/presence`);
     } catch {
-      const { demarrer } = await import("./serveur.mjs");
+      const { demarrer, rattraperNoms } = await import("./serveur.mjs");
       await demarrer(Number(new URL(URL_STUDIO).port || 4400));
+      await rattraperNoms();
       process.stderr.write(`Studio démarré sur ${URL_STUDIO}\n`);
     }
   })();
@@ -111,6 +112,7 @@ Une diapo se désigne par son id (stable, conseillé) ou par sa position (1 = pr
 - { "op": "variantes", "valeur": ["accroche 1", "accroche 2", …] }   accroches proposées à la personne (onglet Légende), voir aussi proposer_accroches
 - { "op": "prompt", "diapo": id, "texte": "…", "position": "fond" } / { "op": "retirer-prompt", "id": "…" }   prompts d'image ; préférez images_ia
 - { "op": "demander", "type": "accroches"|"relecture"|"autre", "consigne": "…" } / { "op": "traiter", "id": "…" }   demandes adressées à l'IA
+- Le nom du projet (son identifiant et son fichier, « 12-mon-titre ») suit le titre quelques secondes après un changement, sauf s'il est publié ; l'ancien nom marche toujours. Ne renommez pas les fichiers vous-même.
 - Champs de projet en plus (op "projet") : serie, numero (épisode d'une série), origine (projet décliné).`;
 
 const PLAN_DOC = `Plan écrit : un bloc par diapo, blocs séparés par une ligne « --- ».
@@ -168,7 +170,7 @@ const OUTILS = [
     async run({ projet }) {
       await signaler("lit le projet", projet, null);
       const p = await api(`projets/${projet}`);
-      return texte({ ...resumeProjet(p), personne: await humainSur(projet) });
+      return texte({ ...resumeProjet(p), personne: await humainSur(p.slug) });
     },
   },
   {
@@ -682,7 +684,10 @@ Ne remplacez, ne fusionnez et ne supprimez que si la personne le demande. L'effa
       required: ["action"],
     },
     async run({ action, projet, id, reponse }) {
-      if (action === "lister") return texte((await api("demandes")).filter((d) => !projet || d.projet === projet));
+      if (action === "lister") {
+        if (projet) projet = (await api(`projets/${projet}`)).slug; // l'ancien nom d'un projet marche aussi
+        return texte((await api("demandes")).filter((d) => !projet || d.projet === projet));
+      }
       if (action === "traiter") {
         const msg = reponse ?? "Demande traitée.";
         const demande = (await api("demandes")).find((d) => d.id === id);
@@ -948,6 +953,7 @@ Pour assister : appelez etat_studio pour voir où elle en est, catalogue pour co
 RÈGLE ABSOLUE : un projet au statut « publie » est en lecture seule. Ne le modifiez jamais, même si la personne le demande : ni contenu, ni légende, ni statut, ni date, ni groupe, ni archivage, ni suppression, ni restauration de version, ni photo qu'il utilise. Vous pouvez le lire, en voir l'aperçu, le vérifier, l'exporter si elle le demande, le dupliquer, le décliner ou l'adapter à un autre réseau. Le studio refuse le reste : dites-le à la personne, qui peut le modifier ou changer son statut elle-même, et ne contournez pas ce refus (fichier du projet, API, autre auteur). Ne passez un projet en « publie » que si elle le demande : vous ne pourrez plus y revenir.
 Travaillez à côté d'elle, pas à sa place : ne touchez pas au champ qu'elle est en train d'éditer, proposez par envoyer_message quand un changement est discutable, et n'exportez que si elle le demande.
 Si etat_studio signale des demandesEnAttente (accroches, relecture, image, adaptation), traitez-les : proposer_accroches pour les accroches ; images_ia (contexte puis proposer) pour un prompt d'image ; adapter_reseau (lire puis ecrire) pour une adaptation ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
+Nom d'un projet : son identifiant (« 12-mon-titre », aussi le nom du fichier) suit le titre quelques secondes après un changement, sauf s'il est publié. L'ancien marche toujours. Ne renommez jamais un fichier de projet vous-même.
 Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags), organiser_projet (dupliquer, archiver, mettre à la corbeille) et corbeille, modeles (diapos et carrousels enregistrés par la personne), grille_profil (alternance des fonds sur le profil).
 Sauvegardes : sauvegardes crée, liste, compare et fusionne des archives de toutes les données ; ne fusionnez que si la personne le demande.
 Sortie : exporter_projet (PNG, JPG, ZIP) et envoyer_telephone (QR code), seulement si la personne le demande ; adapter_reseau réécrit un post pour LinkedIn ou une newsletter, sans toucher au projet.

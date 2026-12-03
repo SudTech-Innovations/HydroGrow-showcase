@@ -3,7 +3,7 @@
 //   node instagram/studio/exporter.mjs --tous            → tous les projets
 //   node instagram/studio/exporter.mjs --prets           → ceux au statut « prêt »
 // Options : --jpg (ajoute les JPG à côté des PNG), --zip (ajoute une archive avec la légende)
-import { demarrer, ecrireArchive, exporter, exporterJpg, listeProjets } from "./serveur.mjs";
+import { demarrer, ecrireArchive, exporter, exporterJpg, listeProjets, nomActuel } from "./serveur.mjs";
 
 const args = process.argv.slice(2);
 if (!args.length) {
@@ -11,7 +11,7 @@ if (!args.length) {
   process.exit(1);
 }
 
-let slugs = args.filter((a) => !a.startsWith("--"));
+let slugs = args.filter((a) => !a.startsWith("--")).map(nomActuel);
 if (args.includes("--tous") || args.includes("--prets")) {
   // Les projets rangés dans un groupe (sous-dossier) sont compris
   for (const p of await listeProjets()) if (!p.archive && (args.includes("--tous") || p.statut === "pret")) slugs.push(p.slug);

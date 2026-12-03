@@ -10,7 +10,7 @@
 // Voir IA.md pour l'API.
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, watch } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, watch } from "node:fs";
 import { copyFile, readFile, writeFile, unlink, readdir, mkdir, rename, rm, rmdir, stat, utimes } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -27,8 +27,8 @@ import { analyserLexique, corrigerProjet } from "./public/lexique.js";
 import { RESEAUX, corrigerAdaptation, empreinteSource, estReseau, nettoyerContenu, newsletterHtml, newsletterTexte, proposer, textePret, verifierAdaptation, visuels } from "./public/adaptation.js";
 import { nomAutomatique, nomConseille, nomFichier } from "./public/medias.js";
 import { REPERES_MAX, nettoyerReperes, numeros } from "./public/reperes.js";
-import { creerSauvegardes } from "./sauvegarde.mjs";
-import { arreterPartage, partageDe, partager, zip } from "./transfert.mjs";
+import { creerSauvegardes, deplacer as deplacerFichier } from "./sauvegarde.mjs";
+import { arreterPartage, partageDe, partager, renommerPartage, zip } from "./transfert.mjs";
 
 const ici = dirname(fileURLToPath(import.meta.url));
 export const DOSSIERS = {
@@ -92,7 +92,7 @@ function presencesActives() {
 }
 function signaler(p) {
   const qui = String(p.qui ?? "inconnu").slice(0, 40);
-  const v = { qui, ia: p.ia ?? qui !== "humain", projet: p.projet ?? null, diapo: p.diapo ?? null, numero: p.numero ?? null, onglet: p.onglet ?? null, champ: p.champ ?? null, activite: p.activite ? String(p.activite).slice(0, 140) : "", quand: Date.now() };
+  const v = { qui, ia: p.ia ?? qui !== "humain", projet: nomActuel(p.projet) ?? null, diapo: p.diapo ?? null, numero: p.numero ?? null, onglet: p.onglet ?? null, champ: p.champ ?? null, activite: p.activite ? String(p.activite).slice(0, 140) : "", quand: Date.now() };
   presences.set(qui, v);
   diffuser({ type: "presence", presences: presencesActives() });
   return v;
@@ -225,6 +225,7 @@ export async function charger(slug) {
   catch { throw Object.assign(new Error(`Projet « ${slug} » introuvable.`), { code: 404 }); }
   const p = assurerIds(JSON.parse(brut));
   p.slug = slug;
+  if (p.origine) p.origine = nomActuel(p.origine);
   p.version ??= 1;
   return p;
 }
@@ -243,6 +244,99 @@ async function refuserSiPhotoPubliee(urls, meta) {
   if (meta.auteur === "humain") return;
   const tous = await Promise.all([...indexer().keys()].map((s) => charger(s).catch(() => null)));
   refuserSiPublie(tous.filter((p) => p && urls.some((u) => cite(JSON.stringify(p), u))), meta);
+}
+
+// ---------- Nom des fichiers (GES-10) ----------
+// Le nom d'un projet est « numéro-titre ». Quand le titre change, le fichier, l'historique et les
+// images exportées suivent ; le numéro reste. Le projet garde ses anciens noms (anciensNoms) : un
+// lien, une page ouverte ou une sauvegarde qui les emploie le retrouve. Un projet publié garde le sien.
+
+let anciens = null; // ancien nom → nom actuel, relu dans les projets au besoin
+function nomsAnciens() {
+  if (anciens) return anciens;
+  anciens = new Map();
+  for (const [slug, groupe] of [...indexer()])
+    try { for (const a of JSON.parse(readFileSync(fichierProjet(slug, groupe), "utf8")).anciensNoms ?? []) anciens.set(a, slug); } catch {}
+  return anciens;
+}
+export const nomActuel = (slug) => (!slug || groupeDe(slug) !== undefined ? slug : nomsAnciens().get(slug) ?? slug);
+
+// Le nom que le titre demande, ou le nom actuel s'il convient déjà
+function nomVoulu(slug, p) {
+  const n = slug.match(/^\d+(?=-)/)?.[0]; // sans numéro : le fichier a été nommé à la main
+  if (!n || !String(p.titre ?? "").trim() || p.statut === "publie") return slug;
+  const voulu = `${n}-${slugifier(p.titre)}`;
+  const pris = (s) => groupeDe(s) !== undefined || [fichierCorbeille(s), dossierVersions(s), join(DOSSIERS.exports, s)].some((x) => existsSync(x));
+  let nom = voulu;
+  for (let i = 2; nom !== slug && pris(nom); i++) nom = `${voulu}-${i}`;
+  return nom;
+}
+
+// On attend que le titre ne bouge plus : il s'enregistre pendant la frappe
+const DELAI_NOM = Number(process.env.DELAI_NOM ?? 5000);
+const nomsPrevus = new Map(); // slug → { titre, minuterie }
+function planifierNom(slug, p) {
+  const prevu = nomsPrevus.get(slug);
+  if (prevu && prevu.titre === p.titre && p.statut !== "publie") return;
+  clearTimeout(prevu?.minuterie);
+  nomsPrevus.delete(slug);
+  if (nomVoulu(slug, p) === slug) return;
+  const suivant = { titre: p.titre };
+  const armer = (ms) => (suivant.minuterie = setTimeout(essayer, ms)).unref();
+  const essayer = () => {
+    if (porte || ecritures) return armer(1000); // un export en cours peut durer : ne pas bloquer les autres
+    nomsPrevus.delete(slug);
+    exclusif(() => suivreTitre(slug)).catch((e) => console.error(`« ${slug} » garde son nom : ${e.message}`)); // réessayé à la prochaine modification
+  };
+  nomsPrevus.set(slug, suivant);
+  armer(DELAI_NOM);
+}
+
+// Au lancement du studio : un titre a pu changer juste avant son arrêt, ou dans un fichier pendant qu'il était fermé
+export async function rattraperNoms() {
+  for (const p of await listeProjets()) planifierNom(p.slug, p);
+}
+
+// À appeler sous exclusif() : aucune écriture ni aucun export en cours
+async function suivreTitre(slug) {
+  const groupe = groupeDe(slug);
+  if (groupe === undefined) return;
+  const p = JSON.parse(await readFile(fichierProjet(slug, groupe), "utf8"));
+  const nouveau = nomVoulu(slug, p);
+  if (nouveau === slug) return;
+  const cible = fichierProjet(nouveau, groupe), faits = [];
+  const bouger = async (de, vers) => {
+    if (!existsSync(de)) return;
+    await deplacerFichier(de, vers);
+    faits.push([vers, de]);
+  };
+  // version et modifie ne bougent pas : le contenu est le même, les images exportées restent à jour
+  Object.assign(p, { slug: nouveau, anciensNoms: [...new Set([slug, ...(p.anciensNoms ?? [])])].filter((x) => x !== nouveau).slice(0, 20) });
+  const texte = JSON.stringify(p, null, 2) + "\n";
+  try {
+    await bouger(dossierVersions(slug), dossierVersions(nouveau));
+    await bouger(join(DOSSIERS.exports, slug), join(DOSSIERS.exports, nouveau));
+    for (const f of ["png", "jpg"]) await bouger(join(DOSSIERS.exports, nouveau, `${slug}-${f}.zip`), join(DOSSIERS.exports, nouveau, `${nouveau}-${f}.zip`));
+    derniersEcrits.set(nouveau, texte);
+    await writeFile(cible, texte);
+    await unlink(fichierProjet(slug, groupe));
+  } catch (e) {
+    derniersEcrits.delete(nouveau);
+    if (existsSync(fichierProjet(slug, groupe))) await unlink(cible).catch(() => {});
+    for (const [de, vers] of faits.reverse()) await deplacerFichier(de, vers).catch(() => {});
+    throw e;
+  }
+  emplacements.delete(slug);
+  emplacements.set(nouveau, groupe);
+  derniersEcrits.delete(slug);
+  anciens = null;
+  renommerPartage(slug, nouveau);
+  for (const v of presences.values()) if (v.projet === slug) v.projet = nouveau;
+  for (const nom of ["adaptations"])
+    if ((await lireCollection(nom)).some((x) => x.projet === slug))
+      await modifierCollection(nom, (l) => l.map((x) => (x.projet !== slug ? x : { ...x, projet: nouveau, ...(nom === "adaptations" ? { id: `${nouveau}--${x.reseau}` } : {}) })));
+  diffuser({ type: "renomme", slug, nouveau, titre: p.titre });
+  diffuser({ type: "presence", presences: presencesActives() });
 }
 
 // ---------- Historique des versions (EDI-05) ----------
@@ -351,6 +445,8 @@ async function ecrire(slug, p, { auteur = "inconnu", message = "", source = null
   }
   await writeFile(fichierProjet(slug, g), texte);
   emplacements.set(slug, g);
+  if (p.anciensNoms?.length) anciens = null;
+  planifierNom(slug, p);
   if (!discret) await instantane(slug, p, { auteur, message, jalon, avant }).catch(() => {});
   diffuser({ type: "projet", slug, version: p.version, auteur, message, source, ops });
   return p;
@@ -373,7 +469,7 @@ export async function listeProjets() {
   for (const [slug, groupe] of [...indexer()]) {
     try {
       const p = JSON.parse(await readFile(fichierProjet(slug, groupe), "utf8"));
-      liste.push({ ...resumeListe(p, slug), groupe });
+      liste.push({ ...resumeListe(p, slug), ...(p.origine ? { origine: nomActuel(p.origine) } : {}), groupe });
     } catch {}
   }
   return liste;
@@ -872,7 +968,7 @@ export const exporterAdaptation = (slug, reseau) => sousVerrou(`export:${slug}`,
 });
 
 const slugifier = (s) =>
-  String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(.{0,50})(-.*)?$/, "$1") || "post";
+  String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(.{0,50})(-.*)?$/, "$1").slice(0, 70) || "post";
 
 // Crée un projet depuis un titre, un plan écrit, un article du blog ou une liste de diapos
 export async function creerProjet({ titre, format = "portrait", pied, plan, article, diapos, legende, statut = "brouillon", date = "", serie, numero, origine, decor, groupe, motsCles } = {}, meta = {}) {
@@ -922,11 +1018,14 @@ function surveillerFichiers() {
       clearTimeout(delais.get(slug));
       delais.set(slug, setTimeout(async () => {
         const texte = await readFile(fichierProjet(slug), "utf8").catch(() => null);
-        if (texte == null || texte === derniersEcrits.get(slug)) return;
+        if (texte === derniersEcrits.get(slug)) return;
+        anciens = null;
+        if (texte == null) return;
         derniersEcrits.set(slug, texte);
         try {
           const p = JSON.parse(texte);
           diffuser({ type: "projet", slug, version: p.version ?? 0, auteur: "fichier", message: "Le fichier du projet a été modifié." });
+          planifierNom(slug, p);
         } catch {}
       }, 150));
     });
@@ -1657,12 +1756,15 @@ async function oublierTout() {
   remplacements++;
   for (const slug of emplacements.keys()) arreterPartage(slug);
   for (const m of [renommages, cacheDimensions, cacheEmpreintes, derniersEcrits]) m.clear();
+  for (const n of nomsPrevus.values()) clearTimeout(n.minuterie);
+  nomsPrevus.clear();
+  anciens = null;
   for (const [slug, groupe] of indexer()) derniersEcrits.set(slug, await readFile(fichierProjet(slug, groupe), "utf8").catch(() => ""));
 }
 
 export const sauvegardes = creerSauvegardes({
   DOSSIERS, SLUG, ID_VERSION, IMAGES, RESERVES, COLLECTIONS, REGLAGES,
-  refus, exclusif, diffuser, ecrire, indexer, groupeDe, fichierProjet, refuserSiPublie, protege, slugsCorbeille, nomsCorbeille,
+  refus, exclusif, diffuser, ecrire, indexer, groupeDe, fichierProjet, refuserSiPublie, protege, slugsCorbeille, nomsCorbeille, nomActuel,
   parPoids, empreinte, cheminBrut, imageExiste, lireEtiquettes, ecrireEtiquettes, lireCollection, modifierCollection, oublierTout,
   oublierRenommage: (url) => renommages.delete(url),
 });
@@ -1714,7 +1816,8 @@ async function servirFichier(res, chemin) {
 }
 
 async function api(req, res, url) {
-  const [, , route, param, sous] = url.pathname.split("/");
+  let [, , route, param, sous] = url.pathname.split("/");
+  if (route === "projets" || route === "exporter") param = nomActuel(param); // une page ou une IA peut encore employer l'ancien nom
   const m = req.method;
 
   if (route === "evenements" && m === "GET") {
@@ -1727,7 +1830,7 @@ async function api(req, res, url) {
   // Message libre d'un éditeur à l'autre (ex. une IA qui propose quelque chose)
   if (route === "evenements" && m === "POST") {
     const e = await corpsJson(req);
-    diffuser({ type: "message", auteur: String(e.auteur ?? "IA"), texte: String(e.texte ?? "").slice(0, 400), projet: e.projet ?? null, diapo: e.diapo ?? null });
+    diffuser({ type: "message", auteur: String(e.auteur ?? "IA"), texte: String(e.texte ?? "").slice(0, 400), projet: nomActuel(e.projet) ?? null, diapo: e.diapo ?? null });
     return json(res, 200, { ok: true });
   }
   if (route === "presence") {
@@ -1763,6 +1866,7 @@ async function api(req, res, url) {
         const ancien = await charger(param).catch(() => null);
         refuserSiPublie([ancien], { auteur: String(req.headers["x-auteur"] ?? "inconnu") });
         p.version = (ancien?.version ?? 0) + 1;
+        if (ancien?.anciensNoms) p.anciensNoms = ancien.anciensNoms;
         return ecrire(param, p, { auteur: String(req.headers["x-auteur"] ?? "inconnu"), source: req.headers["x-source"] ?? null, message: "Projet remplacé.", groupe: decodeURIComponent(req.headers["x-groupe"] ?? ""), avant: ancien });
       });
       return json(res, 200, { ok: true, version: r.version });
@@ -1894,7 +1998,7 @@ async function api(req, res, url) {
   }
   if (route === "deplacer" && m === "POST") {
     const c = await corpsJson(req);
-    return json(res, 200, await deplacerProjets(c.projets, c.groupe ?? "", { auteur: c.auteur ?? "inconnu" }));
+    return json(res, 200, await deplacerProjets(Array.isArray(c.projets) ? c.projets.map(nomActuel) : c.projets, c.groupe ?? "", { auteur: c.auteur ?? "inconnu" }));
   }
   if (route === "calendrier" && m === "GET") return json(res, 200, await calendrier(Object.fromEntries(url.searchParams)));
   if (route === "reglages") {
@@ -1914,6 +2018,7 @@ async function api(req, res, url) {
       const c = await corpsJson(req);
       meta.auteur = c.auteur ?? meta.auteur;
       delete c.auteur;
+      if (c.depuis) c.depuis = nomActuel(c.depuis);
       return json(res, 201, nom === "series" ? await creerSerie(c, meta) : nom === "modeles" && c.depuis ? await enregistrerModele(c, meta) : await ajouterElement(nom, nom === "idees" ? { ...c, par: meta.auteur } : c, meta));
     }
     if (sous && m === "PUT") {
@@ -2003,7 +2108,7 @@ async function api(req, res, url) {
     // Le nom est encodé (accents) ; x-projet : projet depuis lequel la photo est importée
     let nom = String(req.headers["x-nom"] ?? "image");
     try { nom = decodeURIComponent(nom); } catch {}
-    return json(res, 200, await importerMedia(nom, await corpsRequete(req), { projet: String(req.headers["x-projet"] ?? "") }, { auteur: String(req.headers["x-auteur"] ?? "inconnu") }));
+    return json(res, 200, await importerMedia(nom, await corpsRequete(req), { projet: nomActuel(String(req.headers["x-projet"] ?? "")) }, { auteur: String(req.headers["x-auteur"] ?? "inconnu") }));
   }
 
   if (route === "blog" && m === "GET") return json(res, 200, await articles());
@@ -2047,7 +2152,8 @@ export function demarrer(port = PORT) {
         return p ? servirFichier(res, p) : res.writeHead(403).end();
       }
       if (url.pathname.startsWith("/exports/")) {
-        const p = dans(DOSSIERS.exports, url.pathname.slice(9));
+        const [projet, ...fichier] = url.pathname.slice(9).split("/");
+        const p = dans(DOSSIERS.exports, [fichier.length ? nomActuel(projet) : projet, ...fichier].join("/"));
         return p && /\.(png|jpg|pdf)$|newsletter\.zip$/.test(p) ? servirFichier(res, p) : res.writeHead(403).end();
       }
       const p = dans(DOSSIERS.public, url.pathname === "/" ? "index.html" : url.pathname.slice(1));
@@ -2068,5 +2174,6 @@ export function demarrer(port = PORT) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await demarrer();
+  await rattraperNoms();
   console.log(`Studio Instagram HydroGrow : http://localhost:${PORT}`);
 }

@@ -10,9 +10,9 @@ import { annotateur } from "./annotateur.js";
 import { MOTS_CLES_MAX, analyserLecture, analyserMotsCles, dureeLisible, nettoyerMotsCles } from "./analyse.js";
 import { correspond, definitionLisible, importerFichiers, pageMedias } from "./page-medias.js";
 import { ageSauvegarde, pageSauvegardes, sauvegarder } from "./page-sauvegardes.js";
-import { choisirReseau, fenetreReseaux, surAdaptation } from "./reseaux.js";
+import { choisirReseau, fenetreReseaux, nomReseaux, surAdaptation } from "./reseaux.js";
 import { REGLES_LEXIQUE, corrigerProjet } from "./lexique.js";
-import { fenetreExport, fenetreTelephone, surPartage } from "./publier.js";
+import { fenetreExport, fenetreTelephone, nomPartage, surPartage } from "./publier.js";
 import { $, $$, api, dateCourte, envoyer, esc, fermerModale, marque, ouvrirModale, svgIcone, toast, vignette } from "./outils.js";
 
 let projet = null;
@@ -222,6 +222,23 @@ function rendrePresences() {
   });
 }
 
+// Le fichier d'un projet a pris le nom de son nouveau titre (GES-10) : rien d'autre n'a changé
+function suivreNom({ slug, nouveau }) {
+  nomPartage(slug, nouveau);
+  nomReseaux(slug, nouveau);
+  if (!projet) return;
+  const suivre = (p) => {
+    if (p?.slug === slug) p.slug = nouveau;
+    if (p?.origine === slug) p.origine = nouveau;
+    return p;
+  };
+  suivre(projet);
+  suivre(base);
+  historique = historique.map((s) => JSON.stringify(suivre(JSON.parse(s))));
+  futur = futur.map((s) => JSON.stringify(suivre(JSON.parse(s))));
+  if (projet.slug === nouveau) history.replaceState(null, "", `/?projet=${nouveau}`);
+}
+
 function ecouter() {
   const es = new EventSource("/api/evenements");
   let rafraichirAccueil;
@@ -257,6 +274,10 @@ function ecouter() {
     if (e.type === "collection" && e.nom === "modeles" && projet) return chargerModeles().then(() => rechargerModeles?.());
     if (e.type === "groupes" && projet) chargerGroupes();
     if (e.type === "collection" && e.nom === "medias") rechargerMediatheque?.(), projet && chargerAbsentes();
+    if (e.type === "renomme") {
+      suivreNom(e);
+      if (projet) return chargerAutres().then(remplirLiens);
+    }
     if (e.type === "deplace" && projet && e.slug === projet.slug) {
       projet.groupe = e.groupe;
       if (base) base.groupe = e.groupe;
@@ -1340,7 +1361,7 @@ async function ouvrir(slug) {
   courant = 0;
   historique = [];
   futur = [];
-  history.replaceState(null, "", `/?projet=${slug}`);
+  history.replaceState(null, "", `/?projet=${projet.slug}`);
   absentes = [];
   chargerAbsentes();
   document.body.classList.remove("hors-editeur");
