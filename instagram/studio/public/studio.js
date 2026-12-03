@@ -10,6 +10,8 @@ import { annotateur } from "./annotateur.js";
 import { MOTS_CLES_MAX, analyserLecture, analyserMotsCles, dureeLisible, nettoyerMotsCles } from "./analyse.js";
 import { correspond, definitionLisible, importerFichiers, pageMedias } from "./page-medias.js";
 import { ageSauvegarde, pageSauvegardes, sauvegarder } from "./page-sauvegardes.js";
+import { pageStatistiques } from "./page-statistiques.js";
+import { nombre, pourcent, tauxEngagement } from "./stats.js";
 import { choisirReseau, fenetreReseaux, nomReseaux, surAdaptation } from "./reseaux.js";
 import { REGLES_LEXIQUE, corrigerProjet } from "./lexique.js";
 import { fenetreExport, fenetreTelephone, nomPartage, surPartage } from "./publier.js";
@@ -249,6 +251,7 @@ function ecouter() {
       journal({ auteur: e.auteur, texte: e.texte });
       return toast(`${nom(e.auteur)} : ${e.texte}`, e.projet && e.projet !== projet?.slug ? { libelle: "Ouvrir", fn: () => ouvrir(e.projet) } : null, 8000);
     }
+    if (e.type === "statistiques" && projet) return chargerStats().then(remplirLiens);
     if (e.type === "collection" && e.nom === "series") api("collections/series").then((l) => ((series = l), remplirLiens()), () => {});
     if (e.type === "collection" && (e.nom === "blocs" || e.nom === "groupes")) chargerFavoris().then(() => projet && !$("#onglet-legende").hidden && rendreLegende());
     if (e.type === "partage") return surPartage(e);
@@ -276,7 +279,7 @@ function ecouter() {
     if (e.type === "collection" && e.nom === "medias") rechargerMediatheque?.(), projet && chargerAbsentes();
     if (e.type === "renomme") {
       suivreNom(e);
-      if (projet) return chargerAutres().then(remplirLiens);
+      if (projet) return Promise.all([chargerAutres(), chargerStats()]).then(remplirLiens);
     }
     if (e.type === "deplace" && projet && e.slug === projet.slug) {
       projet.groupe = e.groupe;
@@ -342,6 +345,7 @@ const PAGES = {
   idees: { nom: "Idées", icone: trait('<path d="M9 18h6M10 21h4"/><path d="M8.6 15.5a6.5 6.5 0 1 1 6.8 0V18H8.6z"/>'), nb: () => idees.length, construire: (el) => (el.innerHTML = `<div id="idees" class="page-idees"></div>`), rendre: rendreIdees },
   medias: { nom: "Médias", icone: trait('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>'), nb: () => nbMedias, construire: (el) => medias.construire(el), rendre: () => medias.charger() },
   modeles: { nom: "Modèles", icone: trait('<rect x="3.5" y="3.5" width="17" height="6" rx="1.5"/><rect x="3.5" y="13" width="7" height="7.5" rx="1.5"/><rect x="14" y="13" width="6.5" height="7.5" rx="1.5"/>'), nb: () => modeles.length, construire: construireModeles, rendre: rendreModeles },
+  statistiques: { nom: "Statistiques", icone: trait('<path d="M4 4v16h16"/><path d="M8 16v-4M12.500 16V8M17 16v-6"/>'), construire: (el) => statistiques.construire(el), rendre: () => statistiques.charger() },
   sauvegardes: { nom: "Sauvegardes", icone: trait('<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M12 11.500v5.500M9.500 14.500L12 17l2.500-2.500"/>'), bas: true, construire: (el) => sauvegardes.construire(el), rendre: () => sauvegardes.charger() },
   corbeille: { nom: "Corbeille", icone: trait('<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'), nb: () => nbCorbeille, bas: true, construire: construireCorbeille, rendre: rendreCorbeille },
 };
@@ -355,6 +359,7 @@ const CREATIONS = [
   ["modele", "valide", "Depuis mes modèles", "Repartir d'une diapo ou d'un carrousel enregistré."],
 ];
 const sauvegardes = pageSauvegardes();
+const statistiques = pageStatistiques({ ouvrir: (slug) => ouvrir(slug) });
 const medias = pageMedias({ choisirImage: (actuelle, fn) => choisirImage(actuelle, fn) });
 
 function rendreNav() {
@@ -1357,6 +1362,7 @@ async function ouvrir(slug) {
   base = structuredClone(projet);
   mesuresDiapos = {};
   chargerAutres().then(() => projet && (rendreVerifications(), remplirLiens()));
+  chargerStats().then(remplirLiens);
   chargerGroupes();
   courant = 0;
   historique = [];
@@ -1390,11 +1396,24 @@ function remplirEntete() {
 }
 
 // Série et projet d'origine, au-dessus de l'aperçu
+// Résultats Instagram du projet ouvert (PUB-06), s'il correspond à une publication relevée
+let publicationsIg = [];
+const chargerStats = () => api("statistiques").then((s) => (publicationsIg = s.publications), () => {});
+function puceStats() {
+  return publicationsIg
+    .filter((x) => x.projet === projet.slug)
+    .map((x) => {
+      const m = x.mesures ?? {};
+      const chiffres = [m.portee != null && `portée ${nombre(m.portee)}`, m.jaime != null && `${nombre(m.jaime)} j'aime`, m.enregistrements != null && `${nombre(m.enregistrements)} enregistr.`, tauxEngagement(m) != null && `engagement ${pourcent(tauxEngagement(m))}`].filter(Boolean);
+      return `<button class="puce" data-action="statistiques" title="Voir la page Statistiques">Instagram${x.date ? `, ${dateCourte(x.date.slice(0, 10), { day: "numeric", month: "short" })}` : ""} : ${chiffres.join(" · ") || "pas encore de chiffres"}</button>`;
+    });
+}
 function remplirLiens() {
   if (!projet) return;
   const origine = projet.origine && autresProjets.find((a) => a.slug === projet.origine);
   const declinaisons = autresProjets.filter((a) => a.origine === projet.slug);
   $("#liens-projet").innerHTML = [
+    ...puceStats(),
     projet.archive ? `<button class="puce" data-action="desarchiver" title="Ce projet est archivé : cliquez pour le remettre à l'accueil">Archivé · sortir des archives</button>` : "",
     projet.serie ? `<button class="puce" data-action="serie" title="Série">${esc(series.find((x) => x.id === projet.serie)?.nom ?? "Série")}${projet.numero ? ` · n°${projet.numero}` : ""}</button>` : "",
     projet.origine ? `<button class="puce" data-ouvrir-projet="${esc(projet.origine)}" title="Ouvrir le post d'origine">Déclinaison de « ${esc(origine?.titre ?? projet.origine)} »</button>` : "",
@@ -2504,6 +2523,7 @@ document.addEventListener("click", (e) => {
     "ajuster-diapo": () => ajusterDiapo(),
     "ajuster-tout": ajusterTout,
     versions: fenetreVersions,
+    statistiques: () => accueil("statistiques"),
     precedente: () => courant > 0 && (courant--, rafraichir({ inspecteur: true })),
     suivante: () => courant < projet.diapos.length - 1 && (courant++, rafraichir({ inspecteur: true })),
     annuler,

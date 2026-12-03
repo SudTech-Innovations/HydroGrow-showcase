@@ -6,3 +6,7 @@ corbeille/
 exports/
 # Archives de toutes les données (GES-09) : à garder ailleurs que sur ce poste
 sauvegardes/
+# Jeton d'accès Instagram (PUB-06) : un secret, à ne jamais publier
+prive/
+# Chiffres relevés sur Instagram : propres au compte, compris dans les sauvegardes
+bibliotheque/stats-*.json

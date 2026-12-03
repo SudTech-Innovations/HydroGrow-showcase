@@ -28,6 +28,7 @@ import { RESEAUX, corrigerAdaptation, empreinteSource, estReseau, nettoyerConten
 import { nomAutomatique, nomConseille, nomFichier } from "./public/medias.js";
 import { REPERES_MAX, nettoyerReperes, numeros } from "./public/reperes.js";
 import { creerSauvegardes, deplacer as deplacerFichier } from "./sauvegarde.mjs";
+import { creerStatistiques } from "./statistiques.mjs";
 import { arreterPartage, partageDe, partager, renommerPartage, zip } from "./transfert.mjs";
 
 const ici = dirname(fileURLToPath(import.meta.url));
@@ -44,6 +45,7 @@ export const DOSSIERS = {
   historique: resolve(ici, "../historique"), // versions successives des projets (EDI-05), hors git
   corbeille: resolve(ici, "../corbeille"), // projets et médias supprimés, récupérables 30 jours (GES-03, GES-07), hors git
   sauvegardes: resolve(ici, "../sauvegardes"), // archives de toutes les données (GES-09), hors git
+  prive: resolve(ici, "../prive"), // jeton Instagram (PUB-06) : hors git et hors sauvegardes
 };
 for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports, DOSSIERS.bibliotheque, DOSSIERS.historique, DOSSIERS.corbeille, DOSSIERS.sauvegardes]) mkdirSync(d, { recursive: true });
 
@@ -332,7 +334,7 @@ async function suivreTitre(slug) {
   anciens = null;
   renommerPartage(slug, nouveau);
   for (const v of presences.values()) if (v.projet === slug) v.projet = nouveau;
-  for (const nom of ["adaptations"])
+  for (const nom of ["adaptations", "stats-publications"])
     if ((await lireCollection(nom)).some((x) => x.projet === slug))
       await modifierCollection(nom, (l) => l.map((x) => (x.projet !== slug ? x : { ...x, projet: nouveau, ...(nom === "adaptations" ? { id: `${nouveau}--${x.reseau}` } : {}) })));
   diffuser({ type: "renomme", slug, nouveau, titre: p.titre });
@@ -603,6 +605,8 @@ export const COLLECTIONS = {
   blocs: "Blocs de légende favoris (LEG-02) : { id, nom, texte }",
   groupes: "Groupes de hashtags favoris (LEG-02) : { id, nom, hashtags: [] }",
   modeles: "Mes modèles (CRE-03) : { id, nom, type: diapo | carrousel, format, pied, decor, diapos, legende }",
+  "stats-publications": "Statistiques Instagram par publication (PUB-06), en lecture seule : { id, compte, date, type, texte, lien, vignette, mesures, releve, projet?, choisi? }",
+  "stats-compte": "Relevés quotidiens du compte Instagram (PUB-06), en lecture seule : { id, compte, jour, abonnes, suivis, publications, periodes: { j7, j28, avant28 } }",
   adaptations: "Posts adaptés à d'autres réseaux (PUB-08) : { id: <projet>--<réseau>, projet, reseau, contenu, auteur, modifie, source, precedent?, demande? }",
 };
 const fichierCollection = (nom) => join(DOSSIERS.bibliotheque, `${nom}.json`);
@@ -1769,6 +1773,23 @@ export const sauvegardes = creerSauvegardes({
   oublierRenommage: (url) => renommages.delete(url),
 });
 
+// ---------- Statistiques Instagram (PUB-06) ----------
+
+async function textesProjets() {
+  const liste = [];
+  for (const [slug, groupe] of [...indexer()]) {
+    try {
+      const p = JSON.parse(await readFile(fichierProjet(slug, groupe), "utf8"));
+      liste.push({ slug, legende: p.legende?.texte ?? "", date: p.date ?? "", statut: p.statut ?? "brouillon" });
+    } catch {}
+  }
+  return liste;
+}
+export const statistiques = creerStatistiques({
+  DOSSIERS, refus, diffuser, ecriture, lireCollection, modifierCollection, listeProjets, textesProjets,
+  existe: (slug) => SLUG.test(slug) && groupeDe(slug) !== undefined,
+});
+
 // Description des modèles pour une IA (champs, types, options, valeurs par défaut)
 export function catalogue() {
   return {
@@ -2013,6 +2034,7 @@ async function api(req, res, url) {
     const nom = param;
     const meta = { auteur: String(req.headers["x-auteur"] ?? "inconnu") };
     if (!sous && m === "GET") return json(res, 200, await lireCollection(nom));
+    if (nom.startsWith("stats-")) return json(res, 400, { erreur: "Les statistiques viennent d'Instagram : voir /api/statistiques." });
     if (nom === "adaptations") return json(res, 400, { erreur: "Les adaptations se modifient avec /api/projets/<projet>/adaptations/<réseau>." });
     if (!sous && m === "POST") {
       const c = await corpsJson(req);
@@ -2059,6 +2081,16 @@ async function api(req, res, url) {
   }
 
   if (route === "images" && m === "GET") return json(res, 200, await images());
+
+  if (route === "statistiques") {
+    if (!param && m === "GET") return json(res, 200, await statistiques.lire());
+    const c = m === "GET" ? {} : await corpsJson(req);
+    const meta = { auteur: c.auteur ?? decodeURIComponent(String(req.headers["x-auteur"] ?? "inconnu")) };
+    if (param === "connexion" && m === "POST") return json(res, 200, await statistiques.connecter(c.jeton, meta));
+    if (param === "connexion" && m === "DELETE") return json(res, 200, await statistiques.deconnecter(meta));
+    if (param === "actualiser" && m === "POST") return json(res, 200, await statistiques.actualiser(meta));
+    if (param === "lien" && m === "PUT") return json(res, 200, await statistiques.lier(c.publication, nomActuel(c.projet) ?? null, meta));
+  }
 
   if (route === "sauvegardes") {
     const recue = param === "analyser" && /zip|octet-stream/.test(req.headers["content-type"] ?? ""); // l'archive elle-même, sinon son nom en JSON
@@ -2131,8 +2163,8 @@ export function demarrer(port = PORT) {
       if (url.pathname.startsWith("/api/")) {
         const route = url.pathname.split("/")[2];
         if (req.method === "GET" || ["evenements", "presence"].includes(route)) return await api(req, res, url);
-        // Les sauvegardes se réservent elles-mêmes l'accès ; un autre site ouvert dans le navigateur ne peut pas en lancer
-        if (route === "sauvegardes") {
+        // Sauvegardes et statistiques se réservent elles-mêmes l'accès ; un autre site ouvert dans le navigateur ne peut pas les lancer
+        if (route === "sauvegardes" || route === "statistiques") {
           if (req.headers.origin && !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(req.headers.origin)) return json(res, 403, { erreur: "Demande refusée : elle ne vient pas du studio." });
           return await api(req, res, url);
         }
@@ -2166,6 +2198,12 @@ export function demarrer(port = PORT) {
   corbeille().catch(() => {}); // efface les projets et photos supprimés depuis plus de 30 jours
   corbeilleMedias().catch(() => {});
   sauvegardes.menage().catch(() => {}); // restes d'un import interrompu
+  // Statistiques Instagram : relevées au lancement puis tant que le studio tourne, quand elles ont vieilli
+  const relever = () => statistiques.actualiserSiBesoin().catch(() => {}); // l'erreur s'affiche dans la page
+  const minuterie = setInterval(relever, 36e5);
+  minuterie.unref();
+  serveur.once("listening", relever);
+  serveur.once("close", () => clearInterval(minuterie));
   return new Promise((ok, ko) => {
     serveur.once("error", ko);
     serveur.listen(port, "127.0.0.1", () => ok(serveur));

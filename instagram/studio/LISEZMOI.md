@@ -31,7 +31,7 @@ Le bouton vert « Créer », en haut de la barre latérale, réunit tous les poi
 
 ## Les pages du studio
 
-La barre latérale mène à sept pages : Accueil, Projets, Idées, Médias, Modèles, Sauvegardes et Corbeille. Elle disparaît dans l'éditeur, qui vous ramène ensuite à la page d'où vous venez.
+La barre latérale mène à huit pages : Accueil, Projets, Idées, Médias, Modèles, Statistiques, Sauvegardes et Corbeille. Elle disparaît dans l'éditeur, qui vous ramène ensuite à la page d'où vous venez.
 
 ### Accueil
 
@@ -67,9 +67,27 @@ Les images du site s'utilisent et s'étiquettent, mais ne se renomment pas et ne
 
 Les diapos et carrousels que vous avez enregistrés. Cliquez un modèle pour en faire un nouveau projet.
 
+### Statistiques
+
+Les résultats Instagram du compte : abonnés et leur courbe, portée, vues, interactions sur 28 jours, puis chaque publication avec ses chiffres. Le studio ne fait que lire : il ne publie rien.
+
+Pour connecter le compte, une seule fois :
+
+1. Passez le compte Instagram en **professionnel** (entreprise ou créateur).
+2. Sur [developers.facebook.com](https://developers.facebook.com/apps/), créez une application de type **Business** et ajoutez-lui Instagram.
+3. Dans « API setup with Instagram business login », ajoutez votre compte avec les autorisations `instagram_business_basic` et `instagram_business_manage_insights`.
+4. Cliquez sur **Generate token**, copiez le jeton et collez-le dans la page Statistiques.
+
+Pour votre propre compte, aucune validation par Meta n'est demandée, et aucun serveur n'est nécessaire.
+
+- **Quand les chiffres sont relevés** : au lancement du studio, puis toutes les 12 heures tant qu'il tourne, et avec « Actualiser ». La courbe des abonnés n'a de points que pour les jours où le studio a tourné.
+- **Le jeton** vaut 60 jours et le studio le prolonge tout seul. S'il reste fermé plus de 60 jours, générez-en un nouveau. Le jeton reste dans `instagram/prive/`, hors git et hors sauvegardes.
+- **Lien avec les projets** : une publication est associée au projet dont la légende commence de la même façon. La liste déroulante permet de corriger. Les chiffres s'affichent aussi en haut de l'éditeur du projet.
+- **Limites** : jusqu'à 200 publications ; celles de plus de 90 jours gardent leur dernier relevé complet ; les stories ne sont pas relevées ; Instagram peut compter avec 48 heures de retard et ne donne pas certains chiffres sous 100 abonnés.
+
 ### Sauvegardes
 
-Une sauvegarde est un fichier ZIP qui contient tout : projets et groupes, photos (y compris celles du site que vos projets utilisent), idées, séries, modèles, favoris, réglages, historique des révisions et corbeille. Les images exportées sont en option.
+Une sauvegarde est un fichier ZIP qui contient tout : projets et groupes, photos (y compris celles du site que vos projets utilisent), idées, séries, modèles, favoris, réglages, statistiques relevées, historique des révisions et corbeille. Les images exportées sont en option. Le jeton Instagram n'y est jamais : après un changement d'ordinateur, reconnectez le compte.
 
 - **Sauvegarder et télécharger** : le navigateur télécharge l'archive, à ranger ailleurs que sur cet ordinateur. Une copie reste dans `instagram/sauvegardes` (les 5 plus récentes). L'accueil vous le rappelle après 7 jours sans sauvegarde.
 - **Importer** : choisissez ou déposez une archive. Le studio vérifie qu'elle est complète et la compare à vos données ; rien ne change avant votre confirmation.
@@ -149,6 +167,8 @@ Tout `instagram/exports/` est local et exclu de git : le studio le refait à la 
 |---|---|
 | `instagram/medias/` | Les photos importées. Renommez-les dans la page « Médias », pas dans l'explorateur : les projets ne suivraient pas. |
 | `instagram/bibliotheque/` | Banque d'idées, séries, blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`), mes modèles (`modeles.json`), posts adaptés à LinkedIn ou à une newsletter (`adaptations.json`). |
+| `instagram/bibliotheque/stats-*.json` | Les chiffres relevés sur Instagram. Exclus de git, compris dans les sauvegardes. |
+| `instagram/prive/` | Le jeton d'accès Instagram. Secret : exclu de git et des sauvegardes. |
 | `instagram/historique/<projet>/` | Les versions successives de chaque projet. Ce dossier est local : il est exclu de git. |
 | `instagram/sauvegardes/` | Les archives de toutes les données. Ce dossier est local : il est exclu de git. |
 | `instagram/corbeille/` | Les projets et les photos (`medias/`) supprimés depuis moins de 30 jours. Ce dossier est local : il est exclu de git. |

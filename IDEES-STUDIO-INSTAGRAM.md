@@ -83,5 +83,5 @@ Pistes : rappeler automatiquement les contraintes de la charte dans chaque promp
 | PUB-03 | Envoi vers le téléphone | QR code sur le réseau local pour récupérer images et légende (demande d'ouvrir le studio au réseau, avec un accès protégé) | M | Développé |
 | PUB-04 | Vidéo et Reels | Diapos animées exportées en MP4 | L | À faire |
 | PUB-05 | Publication programmée | Nécessite un compte professionnel, un service connecté et des images accessibles en ligne | L | À faire |
-| PUB-06 | Statistiques | Rapporter les résultats Instagram sur chaque projet publié | L | À faire |
+| PUB-06 | Statistiques | Rapporter les résultats Instagram sur chaque projet publié | L | Développé |
 | PUB-08 | Adaptation à d'autres réseaux | Décliner un post pour LinkedIn ou une newsletter, texte et format compris | M | Développé |
