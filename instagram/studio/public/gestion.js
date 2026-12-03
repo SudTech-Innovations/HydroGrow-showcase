@@ -4,6 +4,7 @@
 // profil (GES-02), copie et archivage (GES-03), modèles enregistrés (CRE-03).
 import { FONDS, MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
 import { textesReperes } from "./reperes.js";
+import { pieceDe } from "./mosaique.js";
 
 // ---------- Texte ----------
 
@@ -46,6 +47,7 @@ export function resumeListe(p, slug = p.slug) {
     demandes: p.demandes?.length ?? 0,
     archive: !!p.archive,
     theme: p.theme ?? "",
+    mosaique: p.mosaique ?? "",
     sujet: sujetProjet(p),
     texte: texteProjet(p),
   };
@@ -73,7 +75,7 @@ export function similarite(a, b) {
 export function sujetsProches(p, autres, seuil = 0.34) {
   const s = sujetProjet(p);
   return autres
-    .filter((a) => a.slug !== p.slug && a.origine !== p.slug && p.origine !== a.slug && !(p.origine && a.origine === p.origine) && !(p.serie && a.serie === p.serie))
+    .filter((a) => a.slug !== p.slug && a.origine !== p.slug && p.origine !== a.slug && !(p.origine && a.origine === p.origine) && !(p.serie && a.serie === p.serie) && !(p.mosaique && a.mosaique === p.mosaique))
     .map((a) => ({ ...a, ...similarite(s, a.sujet ?? a.titre) }))
     .filter((a) => a.score >= seuil && a.communs.length >= 2)
     .sort((x, y) => y.score - x.score);
@@ -184,14 +186,15 @@ export function grilleProfil(liste) {
   const jour = (p) => p.date || (p.statut === "publie" ? String(p.modifie ?? "").slice(0, 10) : "");
   const cases = posts
     .filter(jour)
-    .sort((a, b) => jour(b).localeCompare(jour(a)) || (b.statut === "publie") - (a.statut === "publie") || b.slug.localeCompare(a.slug, "fr", { numeric: true }))
+    // Le même jour : les morceaux d'une mosaïque dans leur ordre (CRE-09), puis ce qui n'est pas encore sorti, donc plus récent
+    .sort((a, b) => jour(b).localeCompare(jour(a)) || (a.mosaique && a.mosaique === b.mosaique ? pieceDe(a) - pieceDe(b) : 0) || (a.statut === "publie") - (b.statut === "publie") || b.slug.localeCompare(a.slug, "fr", { numeric: true }))
     .map((p, i) => ({ ...p, jour: jour(p), ligne: Math.floor(i / 3) + 1, colonne: (i % 3) + 1, fond: fondCouverture(p.apercu) }));
   // Voisins (à côté ou au-dessus) au même fond, si l'un des deux peut encore changer
   const voisins = [];
   cases.forEach((c, i) => {
     for (const j of [i % 3 < 2 ? i + 1 : -1, i + 3]) {
       const v = cases[j];
-      if (v && c.fond && v.fond === c.fond && (c.statut !== "publie" || v.statut !== "publie")) voisins.push({ a: c.slug, b: v.slug, fond: c.fond, nomFond: NOMS_FONDS[c.fond] ?? c.fond, sens: j === i + 1 ? "côte à côte" : "l'un au-dessus de l'autre" });
+      if (v && c.fond && v.fond === c.fond && !(c.mosaique && c.mosaique === v.mosaique) && (c.statut !== "publie" || v.statut !== "publie")) voisins.push({ a: c.slug, b: v.slug, fond: c.fond, nomFond: NOMS_FONDS[c.fond] ?? c.fond, sens: j === i + 1 ? "côte à côte" : "l'un au-dessus de l'autre" });
     }
   });
   return { cases, voisins, sansDate: posts.filter((p) => !jour(p)) };

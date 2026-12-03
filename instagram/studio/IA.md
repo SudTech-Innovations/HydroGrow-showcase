@@ -65,6 +65,8 @@ Outils disponibles :
 | `corbeille` | Lister et restaurer les projets supprimés (pour les photos, voir `mediatheque`). L'effacement définitif reste réservé à la personne, dans le studio. |
 | `modeles` | Diapos et carrousels enregistrés (« Mes modèles ») : lister, lire, enregistrer, créer un projet, insérer, renommer, supprimer. |
 | `grille_profil` | Grille du profil une fois les posts datés publiés, et couvertures voisines au même fond. |
+| `mosaique` | Mosaïque de profil : lister (ordre de publication, raccord, ligne décalée), créer les trois projets, voir les trois vignettes côte à côte, accorder les morceaux. |
+| `comparateur` | Plusieurs ébauches d'un même sujet avant toute création : lire la demande, proposer, voir une ébauche, en écarter, ouvrir une comparaison, créer celles que la personne retient. |
 | `envoyer_message` | Un message affiché dans le studio. |
 | `signaler` | Ce que l'IA est en train de faire. |
 | `lister_articles`, `lister_images` | Articles du blog et images disponibles. |
@@ -85,10 +87,10 @@ Outils disponibles :
 | `mots_cles` | Mots-clés du post : présence dans les 2 premières phrases de la légende et sur la couverture ; les choisir, ou revenir aux mots déduits. |
 | `lexique` | Unités et termes techniques : vérifier un post, le corriger, ou contrôler un texte avant de l'écrire. |
 | `adapter_reseau` | Le post pour LinkedIn ou une newsletter : lire la proposition, écrire, corriger le lexique, voir les diapos adaptées, exporter (seulement si la personne le demande). |
-| `demandes` | Les demandes faites à l'IA depuis le studio (accroches, relecture, prompt d'image, adaptation) : lister, traiter. |
+| `demandes` | Les demandes faites à l'IA depuis le studio (accroches, relecture, prompt d'image, adaptation, ébauches à comparer, mise au propre d'une ébauche retenue) : lister, traiter. |
 | `proposer_accroches` | Plusieurs accroches de légende, affichées dans l'onglet Légende pour que la personne choisisse. |
 
-Quand la personne clique sur « Demander des accroches à l'IA », « Demander une relecture à l'IA », « Rédiger le prompt avec l'IA » (onglet Images IA) ou « Demander à l'IA de rédiger » (fenêtre « Autres réseaux… »), la demande est enregistrée et `etat_studio` la signale (`demandesEnAttente`). L'IA ne la voit qu'à sa prochaine action : dites-lui par exemple « traite les demandes du studio ».
+Quand la personne clique sur « Demander des accroches à l'IA », « Demander une relecture à l'IA », « Rédiger le prompt avec l'IA » (onglet Images IA) ou « Demander à l'IA de rédiger » (fenêtre « Autres réseaux… ») ou « Demander à l'IA » (page Comparateur), la demande est enregistrée et `etat_studio` la signale (`demandesEnAttente`). L'IA ne la voit qu'à sa prochaine action : dites-lui par exemple « traite les demandes du studio ».
 
 ### N'importe quel programme : l'API HTTP
 
@@ -123,6 +125,13 @@ Une requête qui modifierait un projet publié reçoit une erreur 423, et rien n
 | POST | `/api/corbeille/<projet>/restaurer` | `{ auteur }` : le projet revient dans son groupe. |
 | DELETE | `/api/corbeille/<projet>` | Efface définitivement un projet supprimé et son historique. |
 | GET | `/api/profil` | `{ cases, voisins, sansDate }` : grille du profil. |
+| GET / POST | `/api/mosaiques` | Mosaïques de profil et leur état ; POST `{ titre, image?, posX?, posY?, zoom?, voile?, fond?, cercles?, textes?: [{ sur, titre, texte }], legendes?, hashtags?, date?, ecart?, groupe?, auteur }` crée les trois projets. `textes` et `legendes` vont de gauche à droite. |
+| GET | `/api/mosaiques/<id>`, `/api/mosaiques/<id>/apercu` | Une mosaïque ; ses trois vignettes en PNG. |
+| POST | `/api/mosaiques/accorder` | `{ projet, auteur }` : recopie le visuel de ce morceau sur les autres, sauf ceux publiés. |
+| GET / POST | `/api/comparaisons` | Comparaisons en cours ; POST `{ sujet, consigne?, format?, nombre?, ia?, auteur }` en ouvre une. `ia: false` : le studio propose tout de suite ses mises en page, à compléter. |
+| GET / DELETE | `/api/comparaisons/<id>` | Une comparaison et ses propositions ; DELETE l'abandonne. |
+| GET | `/api/comparaisons/<id>/apercu?proposition=<id>` | Planche d'une proposition en PNG. |
+| POST | `/api/comparaisons/<id>/<action>` | `proposer` : `{ propositions: [{ id?, nom, angle, titre?, plan \| diapos, legende?, pied?, decor? }] }`. `ecarter` : `{ proposition }`. `autres` : `{ nombre, consigne?, ia? }`. `traiter` : clôt la demande. `retenir` : `{ propositions: [id], finition?, groupe?, date? }` crée les projets et efface le reste. |
 | POST | `/api/projet-modele` | `{ modele, titre?, format?, date?, groupe?, auteur }` : nouveau projet depuis un modèle enregistré. |
 | POST | `/api/projets/<projet>/inserer-modele` | `{ modele, apres?, auteur }` : ajoute les diapos d'un modèle. |
 | GET / POST | `/api/groupes` | `{ groupes: [{ nom, projets }], sansGroupe }` ; création avec `{ nom }`. |

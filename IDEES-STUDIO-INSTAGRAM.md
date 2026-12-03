@@ -35,8 +35,8 @@ La colonne « Statut » indique ce qui a été développé (du 1er au 3 décembr
 | CRE-06 | Annotateur de photo technique (loupe et légendes) | Ajouter des pastilles numérotées (1), (2), (3) ou un cercle de zoom agrandi sur un détail précis d'une photo (soudure, racine, capteur) | M | Développé |
 | CRE-07 | Prompts d'image pour décorer le post | Nouveau menu « Images IA » qui fournit un prompt prêt à coller dans un générateur d'images, pour créer le décor ou le visuel d'une diapo, puis à importer dans la médiathèque. Deux modes, détaillés ci-dessous | M | Développé |
 | CRE-08 | Décors des autres saisons | Printemps, été et automne, sur le principe du décor « Hiver » | M | Développé |
-| CRE-09 | Mosaïque de profil | Un grand visuel découpé en trois publications qui se rejoignent sur la grille, en tenant compte du recadrage des vignettes et de l'ordre de publication | M | À faire |
-| CRE-10 | Comparateur avant création | Depuis le bouton « Créer », obtenir plusieurs propositions visuelles d'un même sujet, les explorer, puis ne créer que celles qu'on retient. Détails ci-dessous | M à L | À faire |
+| CRE-09 | Mosaïque de profil | Un grand visuel découpé en trois publications qui se rejoignent sur la grille, en tenant compte du recadrage des vignettes et de l'ordre de publication | M | Développé |
+| CRE-10 | Comparateur avant création | Depuis le bouton « Créer », obtenir plusieurs propositions visuelles d'un même sujet, les explorer, puis ne créer que celles qu'on retient. Détails ci-dessous | M à L | Développé |
 
 ### Détail de CRE-10 : comparateur avant création
 

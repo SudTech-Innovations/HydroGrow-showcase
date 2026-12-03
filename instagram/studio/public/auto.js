@@ -1,6 +1,7 @@
 // Génération automatique et semi-automatique, légende et vérifications de charte.
 import { MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
-import { sujetsProches } from "./gestion.js";
+import { grilleProfil, resumeListe, sujetsProches } from "./gestion.js";
+import { PIECES, etatMosaique, numeroPiece, phraseAlignement } from "./mosaique.js";
 import { analyserLecture, analyserMotsCles, dureeLisible } from "./analyse.js";
 import { analyserLexique, resumerCorrections } from "./lexique.js";
 import { nettoyerReperes, numeros, textesReperes } from "./reperes.js";
@@ -228,7 +229,7 @@ export function altAuto(d) {
   const brut = (s) => String(s ?? "").replace(/\*/g, "").replace(/\n/g, " ").trim();
   const c = d.champs;
   const titre = brut(c.titre || c.citation || c.question || c.mythe || c.legende);
-  const fond = { "couverture-photo": "Photo de culture hydroponique", photo: "Photo", "photo-annotee": "Photo annotée", "fetes-couverture": "Photo de saison", fetes: c.visuel === "photo" ? "Photo dans une carte" : "Sapin dessiné en points", "avant-apres": `Deux photos avant / après (${brut(c.labelAvant)} et ${brut(c.labelApres)})`, equipe: `Portrait de ${brut(c.nom)}, ${brut(c.role)}`, graphique: `Graphique (${c.type ?? "courbe"}) des valeurs ${brut(c.unite)}`, app: "Carte de l'application HydroGrow", notifications: "Notifications de l'application HydroGrow", chiffre: `Chiffre clé ${brut(c.chiffre)} ${brut(c.unite)}` }[d.modele];
+  const fond = { mosaique: `${c.image ? "Photo" : "Cercles concentriques"} en trois publications, partie ${PIECES[numeroPiece(c.partie)].toLowerCase()}`, "couverture-photo": "Photo de culture hydroponique", photo: "Photo", "photo-annotee": "Photo annotée", "fetes-couverture": "Photo de saison", fetes: c.visuel === "photo" ? "Photo dans une carte" : "Sapin dessiné en points", "avant-apres": `Deux photos avant / après (${brut(c.labelAvant)} et ${brut(c.labelApres)})`, equipe: `Portrait de ${brut(c.nom)}, ${brut(c.role)}`, graphique: `Graphique (${c.type ?? "courbe"}) des valeurs ${brut(c.unite)}`, app: "Carte de l'application HydroGrow", notifications: "Notifications de l'application HydroGrow", chiffre: `Chiffre clé ${brut(c.chiffre)} ${brut(c.unite)}` }[d.modele];
   // Légendes des pastilles et des loupes (CRE-06)
   const reperes = c.image && !(d.modele === "fetes" && c.visuel !== "photo") ? textesReperes(c).map((t) => brut(t).replace(/[.]$/, "")) : [];
   const detail = reperes.length ? ` Détails repérés : ${reperes.join(" ; ")}.` : "";
@@ -438,7 +439,7 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
 
   // Hashtags répétés d'un post à l'autre (LEG-02)
   const recents = autres
-    .filter((a) => a.slug !== projet.slug && a.origine !== projet.slug && projet.origine !== a.slug && (a.hashtags ?? []).length)
+    .filter((a) => a.slug !== projet.slug && a.origine !== projet.slug && projet.origine !== a.slug && !(projet.mosaique && a.mosaique === projet.mosaique) && (a.hashtags ?? []).length)
     .sort((a, b) => (b.date || b.modifie || "").localeCompare(a.date || a.modifie || ""))
     .slice(0, 5);
   const cle = (l) => [...l].map((t) => t.toLowerCase()).sort().join(" ");
@@ -450,6 +451,13 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
       .map((t) => [t, recents.filter((a) => a.hashtags.some((h) => h.toLowerCase() === t.toLowerCase())).length])
       .filter(([, nb]) => nb >= 3);
     if (uses.length) add("conseil", `Hashtag${uses.length > 1 ? "s" : ""} déjà très utilisé${uses.length > 1 ? "s" : ""} : ${uses.map(([t, nb]) => `#${t} (${nb} des ${recents.length} derniers posts)`).join(", ")}.`);
+  }
+  // Mosaïque de profil (CRE-09)
+  if (projet.mosaique && autres.length) {
+    const l = [...autres.filter((a) => a.slug !== projet.slug), resumeListe(projet)];
+    const e = etatMosaique(projet.mosaique, l, grilleProfil(l).cases);
+    for (const t of e.problemes) add("attention", `Mosaïque : ${t}`);
+    if (e.alignee === false) add("conseil", `Mosaïque : ${phraseAlignement(e)}`);
   }
   // Sujet trop proche d'un autre post (LEG-03)
   const proche = sujetsProches(projet, autres)[0];

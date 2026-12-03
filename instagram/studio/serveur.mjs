@@ -22,6 +22,8 @@ import { CHAMPS_DECOR, FONDS, FORMATS, ICONES, MODELES, nouvelId } from "./publi
 import { aujourdhui, copieProjet, decliner, diaposDuModele, episodeSuivant, filtrerProjets, grilleProfil, modeleDepuisProjet, planning, projetDepuisModele, projetEpisode, resumeListe, serieDepuisProjet, trierProjets } from "./public/gestion.js";
 import { THEMES_DEPART, equilibreSujets, nettoyerTheme } from "./public/sujets.js";
 import { datesCles, datesMasquees, estJour, nettoyerDateCle } from "./public/dates-cles.js";
+import { CHAMPS_MOSAIQUE, etatMosaique, listeMosaiques, phraseAlignement, projetsMosaique } from "./public/mosaique.js";
+import { CONSIGNE_FINITION, DIRECTIONS, NOMBRE_MAX, ebauche, nettoyerDemande, nettoyerProposition, projetDe, semblables } from "./public/comparateur.js";
 import { CONTENU_DECORS } from "./public/decor.js";
 import { champsDecor, contextePrompt, positionConseillee } from "./public/images-ia.js";
 import { analyserLecture, analyserMotsCles, nettoyerMotsCles } from "./public/analyse.js";
@@ -458,15 +460,72 @@ async function ecrire(slug, p, { auteur = "inconnu", message = "", source = null
 }
 
 // Applique des opérations sur la dernière version, sans écraser les autres éditeurs
-export function modifierProjet(slug, ops, meta = {}) {
-  return sousVerrou(slug, async () => {
-    const courant = await charger(slug);
+export async function modifierProjet(slug, ops, meta = {}) {
+  let avant;
+  const r = await sousVerrou(slug, async () => {
+    const courant = (avant = await charger(slug));
     refuserSiPublie([courant], meta);
     const erreurs = [];
     const nouveau = appliquer(courant, ops, { erreurs });
     nouveau.version = courant.version + 1;
     return { projet: await ecrire(slug, nouveau, { ...meta, ops, avant: courant }), erreurs };
   });
+  if (r.projet.mosaique && !meta.accord && visuelMosaique(avant) !== visuelMosaique(r.projet)) await accorderMosaique(slug, meta);
+  return r;
+}
+
+// ---------- Mosaïque de profil (CRE-09) ----------
+// Trois projets liés par le champ « mosaique ». Le visuel (photo, cadrage, fond) est le même pour
+// tous : le changer dans l'un le change dans les autres, sauf s'ils sont publiés.
+
+const morceau = (p) => p.diapos.find((d) => d.modele === "mosaique");
+const visuelMosaique = (p) => JSON.stringify([p.format, ...CHAMPS_MOSAIQUE.map((c) => morceau(p)?.champs[c])]);
+export async function accorderMosaique(slug, meta = {}) {
+  const p = await charger(slug);
+  const source = morceau(p);
+  if (!p.mosaique || !source) throw refus("Ce projet n'est pas un morceau de mosaïque.");
+  const valeurs = Object.fromEntries(CHAMPS_MOSAIQUE.map((c) => [c, source.champs[c]]));
+  const accordes = [], publies = [];
+  for (const r of (await listeProjets()).filter((x) => x.mosaique === p.mosaique && x.slug !== p.slug)) {
+    const q = await charger(r.slug);
+    const d = morceau(q);
+    if (!d || visuelMosaique(q) === visuelMosaique(p)) continue;
+    if (q.statut === "publie") { publies.push(q.titre); continue; }
+    await modifierProjet(q.slug, [{ op: "projet", champ: "format", valeur: p.format }, { op: "champs", diapo: d.id, valeurs }], { auteur: meta.auteur, accord: true, message: `Mosaïque accordée à « ${p.titre} ».` });
+    accordes.push(q.slug);
+  }
+  return { projet: p.slug, accordes, ...(publies.length ? { publies, attention: "Les morceaux déjà publiés n'ont pas changé : sur Instagram, la mosaïque ne se raccorde plus. Pour la réparer, accordez les autres sur le morceau publié." } : {}) };
+}
+export async function mosaiques() {
+  const l = await listeProjets();
+  return listeMosaiques(l, grilleProfil(l).cases).map((e) => ({ ...e, alignement: phraseAlignement(e) }));
+}
+export async function mosaique(id) {
+  const l = await listeProjets();
+  if (!l.some((p) => p.mosaique === id)) throw refus(`Mosaïque « ${id} » introuvable.`, 404);
+  const e = etatMosaique(id, l, grilleProfil(l).cases);
+  return { ...e, alignement: phraseAlignement(e) };
+}
+// Le visuel tel qu'on le verra sur le profil (trois vignettes 3:4 et leurs intervalles), en PNG
+export async function apercuMosaique(id) {
+  await mosaique(id);
+  return avecProfil(async (tmp) => {
+    const png = join(tmp, "mosaique.png");
+    await capturer(`http://127.0.0.1:${portActif}/rendu.html?mosaique=${encodeURIComponent(id)}`, 1088, 480, png);
+    return readFile(png);
+  });
+}
+export async function creerMosaique({ groupe = "", ...m } = {}, meta = {}) {
+  if (!String(m.titre ?? "").trim()) throw refus("Donnez un titre à la mosaïque.");
+  if (m.date && !estJour(m.date)) throw refus("Date au format AAAA-MM-JJ.");
+  if (m.image && !imageExiste(m.image)) throw refus(`Image « ${m.image} » introuvable dans la médiathèque.`, 404);
+  const champs = Object.fromEntries(MODELES.mosaique.champs.map((c) => [c.id, c.options]));
+  for (const c of ["voile", "fond", "cercles"]) if (m[c] && !Object.hasOwn(champs[c], m[c])) throw refus(`${c} : « ${m[c]} » inconnu (${Object.keys(champs[c]).join(", ")}).`);
+  const id = nouvelId();
+  const crees = [];
+  // Dans l'ordre de publication : le numéro des fichiers le suit
+  for (const p of projetsMosaique(m, id)) crees.push((await creerProjet({ ...p, groupe }, meta)).slug);
+  return { ...(await mosaique(id)), crees, ordreDePublication: crees };
 }
 
 export async function listeProjets() {
@@ -612,6 +671,7 @@ export const COLLECTIONS = {
   modeles: "Mes modèles (CRE-03) : { id, nom, type: diapo | carrousel, format, pied, decor, diapos, legende }",
   "stats-publications": "Statistiques Instagram par publication (PUB-06), en lecture seule : { id, compte, date, type, texte, lien, diapos, mesures, details, releve, projet?, choisi? }",
   "stats-compte": "Relevés quotidiens du compte Instagram (PUB-06), en lecture seule : { id, compte, jour, abonnes, suivis, publications, periodes: { j7, j28, avant28 }, details }. Le détail de chaque relevé est dans instagram/releves",
+  comparaisons: "Comparateur avant création (CRE-10) : { id, sujet, consigne, format, nombre, propositions: [{ id, nom, angle, titre, pied, decor, diapos, legende?, auteur }], demande? }. Se modifie avec /api/comparaisons",
   adaptations: "Posts adaptés à d'autres réseaux (PUB-08) : { id: <projet>--<réseau>, projet, reseau, contenu, auteur, modifie, source, precedent?, demande? }",
 };
 // Collections dont les éléments sont vérifiés à chaque écriture
@@ -757,12 +817,141 @@ export async function demandesEnAttente() {
     if (p?.statut === "publie") continue; // en lecture seule : l'IA ne pourrait pas y répondre
     for (const d of p?.demandes ?? []) out.push({ projet: r.slug, titre: p.titre, ...d });
   }
+  // Comparateur : des ébauches à préparer, sans créer de projet
+  for (const c of await lireCollection("comparaisons")) {
+    if (c.demande) out.push({ type: "comparateur", comparaison: c.id, titre: c.sujet, format: c.format, manque: Math.max(1, c.nombre - c.propositions.length), ...c.demande, ...(c.consigne ? { consigne: c.consigne } : {}) });
+  }
   // Adaptations à un autre réseau : possibles même sur un projet publié, qui n'est pas modifié
   for (const a of await lireCollection("adaptations")) {
     const p = a.demande && groupeDe(a.projet) !== undefined ? await charger(a.projet).catch(() => null) : null;
     if (p) out.push({ projet: a.projet, titre: p.titre, type: "adaptation", reseau: a.reseau, ...a.demande });
   }
   return out;
+}
+
+// ---------- Comparateur avant création (CRE-10) ----------
+// Les ébauches restent dans la bibliothèque. Un projet n'existe que pour celles que la personne retient.
+
+const trouverComparaison = (l, id) => {
+  const c = l.find((x) => x.id === id);
+  if (!c) throw refus(`Comparaison « ${id ?? ""} » introuvable : elle a peut-être déjà été terminée.`, 404);
+  return c;
+};
+export const lireComparaison = async (id) => trouverComparaison(await lireCollection("comparaisons"), id);
+async function changerComparaison(id, fn, meta) {
+  let c;
+  await modifierCollection("comparaisons", async (l) => {
+    c = trouverComparaison(l, id);
+    await fn(c, l);
+  }, meta);
+  return c;
+}
+const nouvelleDemande = () => ({ id: nouvelId(), quand: new Date().toISOString() });
+
+function formerProposition(p, c, meta) {
+  const erreurs = [];
+  const ops = p?.plan ? [{ op: "plan", texte: p.plan }] : (Array.isArray(p?.diapos) ? p.diapos : []).map((d) => ({ ...d, op: "ajouter" }));
+  const { diapos } = appliquer({ diapos: [] }, ops, { erreurs });
+  if (erreurs.length) throw refus(`Proposition « ${p?.nom ?? ""} » : ${erreurs.join(" ; ")}.`);
+  const absentes = imagesAbsentes({ diapos });
+  if (absentes.length) throw refus(`Proposition « ${p.nom ?? ""} » : image introuvable (${absentes.join(", ")}). Choisissez-la avec mediatheque ou lister_images.`);
+  if (p.decor && !Object.hasOwn(CONTENU_DECORS, p.decor)) throw refus(`Décor « ${p.decor} » inconnu (${Object.keys(CONTENU_DECORS).filter(Boolean).join(", ")}).`);
+  return { id: nouvelId(), ...nettoyerProposition(p, diapos, c), auteur: meta.auteur ?? "inconnu", quand: new Date().toISOString() };
+}
+// Ébauches du studio, sans IA : les directions pas encore montrées d'abord
+function ebauchesStudio(c, n, meta) {
+  const vues = new Set(c.propositions.map((p) => p.direction));
+  return [...DIRECTIONS.filter((d) => !vues.has(d.id)), ...DIRECTIONS.filter((d) => vues.has(d.id))].slice(0, n).map((d) => formerProposition(ebauche(d, c), c, { ...meta, auteur: "Studio" }));
+}
+
+// ia : true = l'IA prépare les ébauches (demande en attente) ; false = le studio propose ses mises en page
+export async function creerComparaison({ ia = true, ...d } = {}, meta = {}) {
+  const c = { ...nettoyerDemande(d), propositions: [] };
+  if (ia) c.demande = nouvelleDemande();
+  else c.propositions = ebauchesStudio(c, c.nombre, meta);
+  return ajouterElement("comparaisons", c, { ...meta, message: `Comparateur : « ${c.sujet} »` });
+}
+// propositions : [{ id? (remplace), nom, angle, titre?, diapos | plan, legende?, pied?, decor? }]
+export async function proposerEbauches(id, { propositions } = {}, meta = {}) {
+  const recues = (Array.isArray(propositions) ? propositions : [propositions]).filter(Boolean);
+  if (!recues.length) throw refus("Donnez au moins une proposition.");
+  const ressemblances = [];
+  let ids = [];
+  const c = await changerComparaison(id, (x) => {
+    ids = recues.map((p) => {
+      const n = formerProposition(p, x, meta);
+      const k = p.id ? x.propositions.findIndex((y) => y.id === p.id) : -1;
+      if (p.id && k < 0) throw refus(`Proposition « ${p.id} » introuvable.`, 404);
+      if (k >= 0) x.propositions[k] = { ...n, id: p.id };
+      else x.propositions.push(n);
+      const proches = semblables({ ...n, id: p.id ?? n.id }, x.propositions);
+      if (proches.length) ressemblances.push(`« ${n.nom} » ouvre sur le même modèle et le même fond que « ${proches.join(" », « ")} » : changez-en pour que la comparaison serve.`);
+      return p.id ?? n.id;
+    });
+    if (x.propositions.length > NOMBRE_MAX) throw refus(`${NOMBRE_MAX} propositions au plus par comparaison.`);
+    if (x.propositions.length >= x.nombre) delete x.demande;
+  }, { ...meta, message: `${recues.length} proposition${recues.length > 1 ? "s" : ""} pour « ${(await lireComparaison(id)).sujet} »` });
+  return { comparaison: id, propositions: ids, recues: c.propositions.length, demandees: c.nombre, ...(ressemblances.length ? { ressemblances } : {}) };
+}
+export const ecarterProposition = (id, proposition, meta = {}) =>
+  changerComparaison(id, (c) => {
+    const avant = c.propositions.length;
+    c.propositions = c.propositions.filter((p) => p.id !== proposition);
+    if (c.propositions.length === avant) throw refus(`Proposition « ${proposition ?? ""} » introuvable.`, 404);
+    if (!c.demande) c.nombre = Math.max(1, c.propositions.length);
+  }, meta);
+export const autresPropositions = (id, { nombre = 2, consigne, ia = true } = {}, meta = {}) =>
+  changerComparaison(id, (c) => {
+    const n = Math.min(Math.max(1, Math.round(Number(nombre)) || 2), NOMBRE_MAX - c.propositions.length);
+    if (n < 1) throw refus(`${NOMBRE_MAX} propositions au plus : écartez-en avant d'en demander d'autres.`);
+    if (consigne != null) c.consigne = String(consigne).trim().slice(0, 600);
+    c.nombre = c.propositions.length + n;
+    if (ia) c.demande = nouvelleDemande();
+    else (c.propositions.push(...ebauchesStudio(c, n, meta)), delete c.demande);
+  }, meta);
+export const cloreDemandeComparaison = (id, meta = {}) => changerComparaison(id, (c) => (delete c.demande, (c.nombre = Math.max(1, c.propositions.length))), meta);
+export async function abandonnerComparaison(id, meta = {}) {
+  const c = await lireComparaison(id);
+  await retirerElement("comparaisons", id, meta);
+  return c; // pour pouvoir annuler
+}
+// Les ébauches retenues deviennent des projets, avec une demande de mise au propre ; les autres disparaissent
+export async function retenirPropositions(id, { propositions, finition = true, groupe = "", date = "" } = {}, meta = {}) {
+  let c;
+  await modifierCollection("comparaisons", (l) => {
+    c = trouverComparaison(l, id);
+    const voulues = [propositions].flat().filter(Boolean);
+    const inconnue = voulues.find((x) => !c.propositions.some((p) => p.id === x));
+    if (!voulues.length || inconnue) throw refus(inconnue ? `Proposition « ${inconnue} » introuvable.` : "Choisissez au moins une proposition.");
+    c = { ...c, propositions: c.propositions.filter((p) => voulues.includes(p.id)) };
+    return l.filter((x) => x.id !== id); // retirée d'abord : un double clic ne crée pas deux fois les projets
+  }, { ...meta, message: "Comparaison terminée" });
+  const crees = [];
+  try {
+    for (const p of c.propositions) {
+      const base = projetDe(c, p);
+      const titre = c.propositions.filter((x) => projetDe(c, x).titre === base.titre).length > 1 ? `${base.titre} · ${p.nom}` : base.titre;
+      const cree = await creerProjet({ ...base, titre, groupe, date }, meta);
+      if (finition) await modifierProjet(cree.slug, [{ op: "demander", type: "finition", consigne: [CONSIGNE_FINITION, c.consigne && `Précisions de la personne : ${c.consigne}`].filter(Boolean).join(" ") }], { ...meta, message: "Mise au propre demandée à l'IA." });
+      crees.push({ projet: cree.slug, titre });
+    }
+  } catch (e) {
+    // Rien n'est perdu : ce qui n'a pas pu être créé revient dans le comparateur
+    await modifierCollection("comparaisons", (l) => void l.push({ ...c, propositions: c.propositions.slice(crees.length) }), meta);
+    throw e;
+  }
+  return { crees };
+}
+export async function apercuProposition(id, proposition) {
+  const c = await lireComparaison(id);
+  const p = c.propositions.find((x) => x.id === proposition);
+  if (!p) throw refus(`Proposition « ${proposition ?? ""} » introuvable.`, 404);
+  const t = taillePlanche({ format: c.format, diapos: p.diapos });
+  return avecProfil(async (tmp) => {
+    const png = join(tmp, "apercu.png");
+    await capturer(`http://127.0.0.1:${portActif}/rendu.html?comparaison=${encodeURIComponent(id)}&proposition=${encodeURIComponent(proposition)}&planche=${t.larg}`, t.l, t.h, png);
+    return readFile(png);
+  });
 }
 
 // Prompts d'image (CRE-07). Une diapo se désigne par son id ou son numéro.
@@ -1005,7 +1194,7 @@ const slugifier = (s) =>
   String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(.{0,50})(-.*)?$/, "$1").slice(0, 70) || "post";
 
 // Crée un projet depuis un titre, un plan écrit, un article du blog ou une liste de diapos
-export async function creerProjet({ titre, format = "portrait", pied, plan, article, diapos, legende, statut = "brouillon", date = "", serie, numero, origine, decor, groupe, motsCles, theme } = {}, meta = {}) {
+export async function creerProjet({ titre, format = "portrait", pied, plan, article, diapos, legende, statut = "brouillon", date = "", serie, numero, origine, decor, groupe, motsCles, theme, mosaique } = {}, meta = {}) {
   let base = { titre: titre ?? "Nouveau post", diapos: [], legende: null };
   if (article) {
     const a = (await articles()).find((x) => x.slug === article);
@@ -1023,7 +1212,7 @@ export async function creerProjet({ titre, format = "portrait", pied, plan, arti
   while (pris.includes(slug)) slug += "-2";
   const p = assurerIds({
     slug, version: 1, titre: base.titre, format, pied: pied ?? (base.diapos.length > 1 ? "pagination" : "site"), site: "hydrogrow.fr", statut, date,
-    ...(serie ? { serie, numero: numero ?? null } : {}), ...(origine ? { origine } : {}), ...(decor ? { decor } : {}), ...(motsCles?.length ? { motsCles: nettoyerMotsCles(motsCles) } : {}), ...(theme ? { theme } : {}),
+    ...(serie ? { serie, numero: numero ?? null } : {}), ...(origine ? { origine } : {}), ...(decor ? { decor } : {}), ...(motsCles?.length ? { motsCles: nettoyerMotsCles(motsCles) } : {}), ...(theme ? { theme } : {}), ...(mosaique ? { mosaique: String(mosaique).replace(/[^\w-]/g, "").slice(0, 40) } : {}),
     legende: legende ?? base.legende ?? { texte: "", hashtags: ["hydroponie", "HydroGrow"] },
     diapos: base.diapos,
   });
@@ -1309,10 +1498,10 @@ async function changerAdresse(ancien, nouveau, { copies = true, discret = true, 
       await ecrire(slug, p, { auteur: meta.auteur ?? "inconnu", source: meta.source ?? null, message, ops, discret, avant: courant });
       projets.push({ projet: slug, titre: p.titre, statut: p.statut });
     });
-  for (const nom of ["modeles", "series"]) {
+  for (const nom of ["modeles", "series", "comparaisons"]) {
     if (!cite(JSON.stringify(await lireCollection(nom)), ancien)) continue;
     await modifierCollection(nom, (l) => {
-      modeles.push(...l.filter((x) => cite(JSON.stringify(x), ancien)).map((x) => x.nom));
+      modeles.push(...l.filter((x) => cite(JSON.stringify(x), ancien)).map((x) => x.nom ?? x.sujet));
       return JSON.parse(remplacerAdresse(JSON.stringify(l), ancien, nouveau));
     }, meta);
   }
@@ -1860,6 +2049,11 @@ const json = (res, code, data) => {
   res.end(JSON.stringify(data));
 };
 
+const imagePng = (res, png) => {
+  res.writeHead(200, { "content-type": "image/png", "cache-control": "no-store" });
+  res.end(png);
+};
+
 async function servirFichier(res, chemin) {
   try {
     const data = await readFile(chemin);
@@ -2038,6 +2232,35 @@ async function api(req, res, url) {
     if (param && !sous && m === "DELETE") return json(res, 200, await effacerDefinitivement(param));
   }
   if (route === "profil" && m === "GET") return json(res, 200, grilleProfil(await listeProjets()));
+  if (route === "mosaiques") {
+    if (!param && m === "GET") return json(res, 200, await mosaiques());
+    if (!param && m === "POST") {
+      const c = await corpsJson(req);
+      return json(res, 201, await creerMosaique(c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+    }
+    if (param === "accorder" && m === "POST") {
+      const c = await corpsJson(req);
+      return json(res, 200, await accorderMosaique(nomActuel(c.projet), { auteur: c.auteur ?? "inconnu" }));
+    }
+    if (param && !sous && m === "GET") return json(res, 200, await mosaique(param));
+    if (param && sous === "apercu" && m === "GET") return imagePng(res, await apercuMosaique(param));
+  }
+  if (route === "comparaisons") {
+    if (!param && m === "GET") return json(res, 200, await lireCollection("comparaisons"));
+    if (param && !sous && m === "GET") return json(res, 200, await lireComparaison(param));
+    if (param && sous === "apercu" && m === "GET") return imagePng(res, await apercuProposition(param, url.searchParams.get("proposition")));
+    if (param && !sous && m === "DELETE") return json(res, 200, await abandonnerComparaison(param, { auteur: String(req.headers["x-auteur"] ?? "inconnu") }));
+    if (m === "POST") {
+      const c = await corpsJson(req);
+      const meta = { auteur: c.auteur ?? "inconnu", source: c.source ?? null };
+      if (!param) return json(res, 201, await creerComparaison(c, meta));
+      if (sous === "proposer") return json(res, 200, await proposerEbauches(param, c, meta));
+      if (sous === "ecarter") return json(res, 200, await ecarterProposition(param, c.proposition, meta));
+      if (sous === "autres") return json(res, 200, await autresPropositions(param, c, meta));
+      if (sous === "traiter") return json(res, 200, await cloreDemandeComparaison(param, meta));
+      if (sous === "retenir") return json(res, 201, await retenirPropositions(param, c, meta));
+    }
+  }
   if (route === "projet-modele" && m === "POST") {
     const c = await corpsJson(req);
     return json(res, 201, await projetDuModele(c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
@@ -2071,6 +2294,7 @@ async function api(req, res, url) {
     const meta = { auteur: String(req.headers["x-auteur"] ?? "inconnu") };
     if (!sous && m === "GET") return json(res, 200, await lireCollection(nom));
     if (nom.startsWith("stats-")) return json(res, 400, { erreur: "Les statistiques viennent d'Instagram : voir /api/statistiques." });
+    if (nom === "comparaisons") return json(res, 400, { erreur: "Les comparaisons se modifient avec /api/comparaisons." });
     if (nom === "adaptations") return json(res, 400, { erreur: "Les adaptations se modifient avec /api/projets/<projet>/adaptations/<réseau>." });
     if (!sous && m === "POST") {
       const c = await corpsJson(req);

@@ -12,6 +12,7 @@ import { readFile } from "node:fs/promises";
 import { basename, extname } from "node:path";
 import { createInterface } from "node:readline";
 import { MODELES } from "./public/modeles.js";
+import { DIRECTIONS } from "./public/comparateur.js";
 import { MESURES_IMPACT, analyserImpact, mesuresDisponibles, tauxEngagement, trierPublications } from "./public/stats.js";
 
 const URL_STUDIO = (process.env.STUDIO_URL ?? "http://127.0.0.1:4400").replace(/\/$/, "");
@@ -81,6 +82,7 @@ const resumeProjet = (p) => ({
   date: p.date,
   ...(p.serie ? { serie: p.serie, numero: p.numero } : {}),
   ...(p.origine ? { declinaisonDe: p.origine } : {}),
+  ...(p.mosaique ? { mosaique: p.mosaique } : {}),
   ...(p.groupe ? { groupe: p.groupe } : {}),
   ...(p.archive ? { archive: true } : {}),
   legende: p.legende,
@@ -150,7 +152,7 @@ const OUTILS = [
         studio: URL_STUDIO,
         personne: h ? { projet: h.projet, diapo: h.numero, diapoId: h.diapo, onglet: h.onglet, champ: h.champ } : "studio fermé dans le navigateur",
         autresIA: presences.filter((p) => p.ia && p.qui !== NOM).map((p) => ({ qui: p.qui, projet: p.projet, activite: p.activite })),
-        ...(demandes.length ? { demandesEnAttente: demandes, aFaire: "La personne attend une réponse : voir l'outil demandes (accroches → proposer_accroches, relecture → relire puis demandes action traiter, image → images_ia contexte puis proposer, adaptation → adapter_reseau lire puis ecrire)." } : {}),
+        ...(demandes.length ? { demandesEnAttente: demandes, aFaire: "La personne attend une réponse : voir l'outil demandes (accroches → proposer_accroches, relecture → relire puis demandes action traiter, image → images_ia contexte puis proposer, adaptation → adapter_reseau lire puis ecrire, comparateur → comparateur lire puis proposer, finition → mettre le projet au propre avec modifier_projet, puis demandes action traiter)." } : {}),
         idees: idees.length,
         ...(projets.some((p) => p.archive) ? { projetsArchives: projets.filter((p) => p.archive).length } : {}),
         projets: projets.filter((p) => !p.archive).map(({ slug, titre, statut, date, format, diapos, serie, numero, groupe }) => ({ projet: slug, titre, statut, ...(statut === "publie" ? { lectureSeule: true } : {}), date, format, diapos, ...(groupe ? { groupe } : {}), ...(serie ? { serie, numero } : {}) })),
@@ -381,6 +383,115 @@ const OUTILS = [
         memesFonds: g.voisins.map(({ a, b, fond, sens }) => ({ projets: [a, b], fond, sens })),
         sansDate: g.sansDate.map((p) => ({ projet: p.slug, titre: p.titre, statut: p.statut })),
       });
+    },
+  },
+  {
+    name: "mosaique",
+    description: `Mosaïque de profil : un grand visuel découpé en trois publications qui se rejoignent sur la grille (recadrage 3:4 des vignettes compris). Actions :
+- lister : les mosaïques, leurs morceaux, l'ordre de publication et les problèmes (raccord, post intercalé, dates, ligne décalée).
+- creer : crée les trois projets (droite, centre, gauche : l'ordre de publication). Photo conseillée : environ 3100 × 1350 px. Sans image : fond et cercles de la charte. Seulement si la personne demande une mosaïque.
+- apercu : image des trois vignettes côte à côte, comme sur le profil.
+- accorder : recopie la photo, le cadrage et le fond d'un morceau (projet) sur les autres. Se fait déjà seul quand on modifie un morceau ; sert après une restauration de version. Si un morceau est déjà publié, donnez-le comme projet : il ne change pas, les autres le suivent.
+Les textes, la légende et la date se changent ensuite projet par projet (modifier_projet, replanifier). Un morceau publié n'est jamais modifié : évitez alors de changer le visuel des autres.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["lister", "creer", "apercu", "accorder"] },
+        id: { type: "string", description: "apercu : id de la mosaïque" },
+        projet: { type: "string", description: "accorder : le morceau à recopier sur les autres" },
+        titre: { type: "string", description: "creer : titre commun (pour retrouver les projets, pas écrit sur l'image)" },
+        image: { type: "string", description: "creer : adresse de la photo (/medias/… ou /images/…), absente = fond et cercles" },
+        posX: { type: "number", description: "Cadrage horizontal, 0 à 100" },
+        posY: { type: "number", description: "Cadrage vertical, 0 à 100" },
+        zoom: { type: "number", description: "100 à 200" },
+        voile: { type: "string", enum: ["aucun", "leger", "normal", "fort"], description: "Absent = normal s'il y a des textes, sinon aucun" },
+        fond: { type: "string", enum: ["nuit", "profond", "bleu", "brume"] },
+        cercles: { type: "string", enum: ["centre", "gauche", "droite", "aucun"] },
+        textes: { type: "array", maxItems: 3, description: "De gauche à droite", items: { type: "object", properties: { sur: { type: "string" }, titre: { type: "string" }, texte: { type: "string" } } } },
+        legendes: { type: "array", maxItems: 3, items: { type: "string" }, description: "Légendes, de gauche à droite" },
+        hashtags: { type: "array", items: { type: "string" } },
+        date: { type: "string", description: "Première publication (la partie droite), AAAA-MM-JJ" },
+        ecart: { type: "integer", description: "Jours entre deux publications (0 = le même jour)" },
+        groupe: { type: "string" },
+      },
+      required: ["action"],
+    },
+    async run({ action, id, projet, ...m }) {
+      if (action === "lister") return texte(await api("mosaiques"));
+      if (action === "apercu") {
+        if (!id) throw new Error("Donnez l'id de la mosaïque (action lister).");
+        const png = await api(`mosaiques/${encodeURIComponent(id)}/apercu`, { brut: true });
+        return { content: [{ type: "image", data: png.toString("base64"), mimeType: "image/png" }] };
+      }
+      if (action === "creer") {
+        await signaler("crée une mosaïque de profil", null, null);
+        return texte(await api("mosaiques", { methode: "POST", corps: { ...m, auteur: NOM } }));
+      }
+      if (action === "accorder") return texte(await api("mosaiques/accorder", { methode: "POST", corps: { projet, auteur: NOM } }));
+      throw new Error(`Action « ${action} » inconnue.`);
+    },
+  },
+  {
+    name: "comparateur",
+    description: `Comparateur avant création : plusieurs ébauches d'un même sujet, que la personne compare dans la page « Comparateur » avant de retenir les siennes. Aucun projet n'est créé par vos propositions. Actions :
+- lister : les comparaisons en cours.
+- lire (id) : sujet, précisions, nombre attendu, propositions déjà faites, et des directions visuelles pour vous inspirer.
+- proposer (id, propositions) : vos ébauches. Rapides mais lisibles : vrais titres, peu de texte, 3 à 6 diapos. Elles doivent être vraiment différentes : autre modèle de couverture, autre fond, autre angle. Donnez « plan » ou « diapos » comme dans creer_projet ; précisez tous les champs de texte des modèles, sinon leurs exemples s'affichent. Avec l'id d'une proposition : la remplace.
+- apercu (id, proposition) : planche de l'ébauche, cadre rouge = texte qui déborde.
+- ecarter (id, proposition) : retire une de vos ébauches.
+- lancer (sujet, consigne, format, nombre) : ouvre une comparaison quand la personne demande plusieurs versions en discutant avec vous.
+- retenir (id, retenues) : crée les projets des ébauches retenues et efface les autres. Seulement si la personne vous dit lesquelles garder ; sinon elle le fait dans le studio. Mettez-les ensuite au propre : c'est la demande « finition ».`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["lister", "lire", "proposer", "apercu", "ecarter", "lancer", "retenir"] },
+        id: { type: "string", description: "id de la comparaison" },
+        proposition: { type: "string", description: "id d'une proposition (apercu, ecarter)" },
+        propositions: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string", description: "Proposition à remplacer" },
+              nom: { type: "string", description: "Nom court de la direction, ex. « Question d'abonné »" },
+              angle: { type: "string", description: "Ce que cette version a de particulier, en une phrase" },
+              titre: { type: "string", description: "Titre du projet si elle est retenue (le sujet par défaut)" },
+              plan: { type: "string" },
+              diapos: { type: "array", items: { type: "object", properties: { modele: { type: "string" }, champs: { type: "object" }, alt: { type: "string" } }, required: ["modele"] } },
+              legende: { type: "object", properties: { texte: { type: "string" }, hashtags: { type: "array", items: { type: "string" } } } },
+              decor: { type: "string", enum: ["", "printemps", "ete", "automne", "hiver"] },
+              pied: { type: "string", enum: ["pagination", "site", "logo", "aucun"] },
+            },
+            required: ["nom"],
+          },
+        },
+        retenues: { type: "array", items: { type: "string" }, description: "retenir : ids des propositions choisies par la personne" },
+        sujet: { type: "string" },
+        consigne: { type: "string" },
+        format: { type: "string", enum: ["portrait", "carre", "story"] },
+        nombre: { type: "integer", description: "2 à 8, 4 par défaut" },
+      },
+      required: ["action"],
+    },
+    async run({ action, id, proposition, propositions, retenues, ...d }) {
+      const resumer = (c) => ({ id: c.id, sujet: c.sujet, consigne: c.consigne, format: c.format, demandees: c.nombre, attendVosPropositions: !!c.demande, propositions: c.propositions.map((p) => ({ id: p.id, nom: p.nom, angle: p.angle, auteur: p.auteur, couverture: p.diapos[0].modele, fond: p.diapos[0].champs.fond ?? "photo", diapos: p.diapos.length })) });
+      if (action === "lister") return texte((await api("comparaisons")).map(resumer));
+      if (action === "lancer") return texte(resumer(await api("comparaisons", { methode: "POST", corps: { ...d, auteur: NOM } })));
+      if (!id) throw new Error("Donnez l'id de la comparaison (action lister).");
+      const chemin = `comparaisons/${encodeURIComponent(id)}`;
+      if (action === "lire") {
+        const c = await api(chemin);
+        await signaler(`prépare des ébauches sur « ${c.sujet} »`, null, null);
+        return texte({ ...resumer(c), contenus: c.propositions.map((p) => ({ id: p.id, diapos: p.diapos.map((x) => ({ modele: x.modele, champs: Object.fromEntries(Object.entries(x.champs).filter(([k, v]) => typeof v === "string" && v && !k.startsWith("decor"))) })) })), directions: DIRECTIONS.map(({ id, nom, pour }) => ({ id, nom, pour })), planEcrit: PLAN_DOC });
+      }
+      if (action === "proposer") return texte(await api(`${chemin}/proposer`, { methode: "POST", corps: { propositions, auteur: NOM } }));
+      if (action === "apercu") {
+        const png = await api(`${chemin}/apercu?${encoder({ proposition })}`, { brut: true });
+        return { content: [{ type: "image", data: png.toString("base64"), mimeType: "image/png" }] };
+      }
+      if (action === "ecarter") return texte(resumer(await api(`${chemin}/ecarter`, { methode: "POST", corps: { proposition, auteur: NOM } })));
+      if (action === "retenir") return texte({ ...(await api(`${chemin}/retenir`, { methode: "POST", corps: { propositions: retenues, auteur: NOM } })), aFaire: "Mettez chaque projet au propre (demande « finition »), puis demandes action traiter." });
+      throw new Error(`Action « ${action} » inconnue.`);
     },
   },
   {
@@ -760,7 +871,7 @@ Ne remplacez, ne fusionnez et ne supprimez que si la personne le demande. L'effa
   },
   {
     name: "demandes",
-    description: "Demandes que la personne adresse à l'IA depuis le studio (bouton « Demander à l'IA ») : accroches de légende (répondre avec proposer_accroches), relecture des textes (corriger avec modifier_projet ou proposer par envoyer_message), image (prompt pour une diapo : images_ia contexte puis proposer), adaptation (texte LinkedIn ou newsletter, champ reseau : adapter_reseau lire puis ecrire, qui clôt la demande), ou autre. Actions : lister (tous projets) ; traiter (retire la demande, avec une réponse affichée à la personne).",
+    description: "Demandes que la personne adresse à l'IA depuis le studio (bouton « Demander à l'IA ») : accroches de légende (répondre avec proposer_accroches), relecture des textes (corriger avec modifier_projet ou proposer par envoyer_message), image (prompt pour une diapo : images_ia contexte puis proposer), adaptation (texte LinkedIn ou newsletter, champ reseau : adapter_reseau lire puis ecrire, qui clôt la demande), comparateur (ébauches d'un sujet, sans projet : comparateur lire puis proposer), finition (ébauche retenue : mettre le projet au propre avec modifier_projet, vérifier, puis traiter), ou autre. Actions : lister (tous projets) ; traiter (retire la demande, avec une réponse affichée à la personne).",
     inputSchema: {
       type: "object",
       properties: { action: { type: "string", enum: ["lister", "traiter"] }, projet: { type: "string" }, id: { type: "string" }, reponse: { type: "string", description: "traiter : message affiché à la personne" } },
@@ -779,6 +890,11 @@ Ne remplacez, ne fusionnez et ne supprimez que si la personne le demande. L'effa
         if (adaptation) {
           await api(`projets/${adaptation.projet}/adaptations/${adaptation.reseau}`, { methode: "POST", corps: { action: "traiter", auteur: NOM } });
           if (reponse) await api("evenements", { methode: "POST", corps: { auteur: NOM, texte: reponse, projet: adaptation.projet } });
+          return texte("Demande traitée.");
+        }
+        if (demande.type === "comparateur") {
+          await api(`comparaisons/${demande.comparaison}/traiter`, { methode: "POST", corps: { auteur: NOM } });
+          if (reponse) await api("evenements", { methode: "POST", corps: { auteur: NOM, texte: reponse } });
           return texte("Demande traitée.");
         }
         projet ??= demande.projet;
@@ -1085,9 +1201,9 @@ const INSTRUCTIONS = `Ce serveur pilote le Studio Instagram HydroGrow, que la pe
 Pour assister : appelez etat_studio pour voir où elle en est, catalogue pour connaître les modèles, lire_projet avant de modifier, puis modifier_projet avec un message clair. Vérifiez votre travail avec apercu et verifier_projet.
 RÈGLE ABSOLUE : un projet au statut « publie » est en lecture seule. Ne le modifiez jamais, même si la personne le demande : ni contenu, ni légende, ni statut, ni date, ni groupe, ni archivage, ni suppression, ni restauration de version, ni photo qu'il utilise. Vous pouvez le lire, en voir l'aperçu, le vérifier, l'exporter si elle le demande, le dupliquer, le décliner ou l'adapter à un autre réseau. Le studio refuse le reste : dites-le à la personne, qui peut le modifier ou changer son statut elle-même, et ne contournez pas ce refus (fichier du projet, API, autre auteur). Ne passez un projet en « publie » que si elle le demande : vous ne pourrez plus y revenir.
 Travaillez à côté d'elle, pas à sa place : ne touchez pas au champ qu'elle est en train d'éditer, proposez par envoyer_message quand un changement est discutable, et n'exportez que si elle le demande.
-Si etat_studio signale des demandesEnAttente (accroches, relecture, image, adaptation), traitez-les : proposer_accroches pour les accroches ; images_ia (contexte puis proposer) pour un prompt d'image ; adapter_reseau (lire puis ecrire) pour une adaptation ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
+Si etat_studio signale des demandesEnAttente (accroches, relecture, image, adaptation, comparateur, finition), traitez-les : proposer_accroches pour les accroches ; images_ia (contexte puis proposer) pour un prompt d'image ; adapter_reseau (lire puis ecrire) pour une adaptation ; comparateur (lire puis proposer) pour des ébauches à comparer, sans créer de projet ; pour une finition, complétez les textes, la mise en page et la légende du projet, vérifiez-le, puis demandes action traiter ; pour une relecture, lisez le projet, corrigez avec modifier_projet ce qui est sûr (orthographe) et proposez le reste, puis demandes action traiter.
 Nom d'un projet : son identifiant (« 12-mon-titre », aussi le nom du fichier) suit le titre quelques secondes après un changement, sauf s'il est publié. L'ancien marche toujours. Ne renommez jamais un fichier de projet vous-même.
-Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, dates_cles (saisons, salons, journées mondiales, et les idées qu'on en tire), equilibre_sujets (thèmes délaissés ou répétés : à consulter avant de proposer un sujet), idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags), organiser_projet (dupliquer, archiver, mettre à la corbeille) et corbeille, modeles (diapos et carrousels enregistrés par la personne), grille_profil (alternance des fonds sur le profil).
+Gestion : rechercher_projets, groupes (dossiers où ranger les publications), calendrier et replanifier, dates_cles (saisons, salons, journées mondiales, et les idées qu'on en tire), equilibre_sujets (thèmes délaissés ou répétés : à consulter avant de proposer un sujet), idees (banque d'idées), series (épisodes numérotés), decliner_projet (story ou carré depuis un post), favoris (blocs de légende, groupes de hashtags), organiser_projet (dupliquer, archiver, mettre à la corbeille) et corbeille, modeles (diapos et carrousels enregistrés par la personne), grille_profil (alternance des fonds sur le profil), mosaique (un grand visuel en trois publications qui se rejoignent sur le profil), comparateur (plusieurs versions d'un sujet à comparer avant de créer).
 Sauvegardes : sauvegardes crée, liste, compare et fusionne des archives de toutes les données ; ne fusionnez que si la personne le demande.
 Statistiques : statistiques lit et compare les résultats Instagram déjà relevés (compte et publications) ; interroger Instagram (« Actualiser ») et connecter le compte sont réservés à la personne.
 Sortie : exporter_projet (PNG, JPG, ZIP) et envoyer_telephone (QR code), seulement si la personne le demande ; adapter_reseau réécrit un post pour LinkedIn ou une newsletter, sans toucher au projet.
@@ -1107,7 +1223,7 @@ async function traiter(m) {
     return repondre(id, {
       protocolVersion: params?.protocolVersion ?? "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.11.0" },
+      serverInfo: { name: "studio-instagram-hydrogrow", version: "1.12.0" },
       instructions: INSTRUCTIONS,
     });
   }

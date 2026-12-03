@@ -108,10 +108,12 @@ async function contraste(hg) {
     // Même calcul que background-size: cover et background-position, puis le zoom (scale autour du point cadré)
     const [px, py] = photo.style.backgroundPosition.split(" ").map((v) => (v ? parseFloat(v) / 100 : 0.5));
     const z = zoomPhoto(photo);
-    const s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+    // Une mosaïque (CRE-09) ne montre qu'une partie d'une photo plus large que la diapo
+    const L = photo.offsetWidth || W, x0 = photo.offsetLeft;
+    const s = Math.max(L / im.naturalWidth, H / im.naturalHeight);
     const sw = im.naturalWidth * s, sh = im.naturalHeight * s;
-    const ox = px * W, oy = py * H;
-    g.drawImage(im, (ox + z * ((W - sw) * px - ox)) * r, (oy + z * ((H - sh) * py - oy)) * r, sw * z * r, sh * z * r);
+    const ox = px * L, oy = py * H;
+    g.drawImage(im, (x0 + ox + z * ((L - sw) * px - ox)) * r, (oy + z * ((H - sh) * py - oy)) * r, sw * z * r, sh * z * r);
     const voile = opaciteVoile(hg.querySelector(":scope > .hg-voile, :scope > .hg-voile-bas"));
     for (let y = 0; y < cv.height; y++) {
       g.fillStyle = `rgba(8,23,43,${voile(y / cv.height)})`;

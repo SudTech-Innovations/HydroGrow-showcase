@@ -4,6 +4,7 @@
 // Un thème : { id, nom, mots: [] }. Le thème d'un post est déduit de ses mots, sauf si la personne
 // (ou une IA) l'a choisi : champ « theme » du projet.
 import { ajouterJours, aujourdhui, enVue, normaliser } from "./gestion.js";
+import { pieceDe } from "./mosaique.js";
 
 export const THEMES_DEPART = [
   { id: "nutrition", nom: "Eau et nutrition", mots: ["pH", "EC", "eau", "nutriment", "nutrition", "solution nutritive", "engrais", "conductivité", "oxygène", "racine", "carence", "calcaire"] },
@@ -65,7 +66,10 @@ export function equilibreSujets(liste, { themes = THEMES_DEPART, jours = 90, ide
   jours = Math.max(7, Math.min(3650, Number(jours) || 90));
   const depuis = ajouterJours(auj, -jours);
   const parNom = new Map(liste.map((p) => [p.slug, p]));
-  const visibles = liste.filter((p) => enVue(p) && p.statut !== "idee" && !(p.origine && parNom.has(p.origine) && enVue(parNom.get(p.origine))));
+  // Une mosaïque (CRE-09) compte pour un post : son premier morceau publié
+  const compte = (p) => enVue(p) && p.statut !== "idee";
+  const doublon = (p) => p.mosaique && liste.some((q) => q.mosaique === p.mosaique && compte(q) && pieceDe(q) > pieceDe(p));
+  const visibles = liste.filter((p) => compte(p) && !doublon(p) && !(p.origine && parNom.has(p.origine) && enVue(parNom.get(p.origine))));
   const posts = visibles.map((p) => {
     const jour = p.date || (p.statut === "publie" ? String(p.modifie ?? "").slice(0, 10) : "");
     const { id, choisi } = themeDe(p, themes);

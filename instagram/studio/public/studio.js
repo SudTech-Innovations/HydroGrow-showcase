@@ -12,6 +12,9 @@ import { correspond, definitionLisible, importerFichiers, pageMedias } from "./p
 import { ageSauvegarde, pageSauvegardes, sauvegarder } from "./page-sauvegardes.js";
 import { pageStatistiques } from "./page-statistiques.js";
 import { vueDates } from "./vue-dates.js";
+import { vueMosaique } from "./vue-mosaique.js";
+import { listeMosaiques, pieceDe, PIECES, phraseAlignement } from "./mosaique.js";
+import { pageComparateur } from "./page-comparateur.js";
 import { vueSujets } from "./vue-sujets.js";
 import { nombre, pourcent, tauxEngagement } from "./stats.js";
 import { choisirReseau, fenetreReseaux, nomReseaux, surAdaptation } from "./reseaux.js";
@@ -276,6 +279,7 @@ function ecouter() {
     }
     if (e.type === "collection" && e.nom === "modeles" && projet) return chargerModeles().then(() => rechargerModeles?.());
     if (e.type === "groupes" && projet) chargerGroupes();
+    if (e.type === "collection" && e.nom === "comparaisons" && e.auteur !== "humain" && /^\d/.test(e.message)) toast(`${nom(e.auteur)} : ${e.message}`, page === "comparateur" && !projet ? null : { libelle: "Comparer", fn: () => accueil("comparateur") }, 8000);
     if (e.type === "collection" && e.nom === "medias") rechargerMediatheque?.(), projet && chargerAbsentes();
     if (e.type === "renomme") {
       suivreNom(e);
@@ -331,7 +335,7 @@ const ABREV = { portrait: "4:5", carre: "1:1", story: "Story" };
 const vue = { mode: lireLocal("vue", "liste"), cal: lireLocal("cal", "mois"), ref: aujourdhui(), q: "", statut: "tous", format: "tous", hashtag: "", serie: "toutes", tri: lireLocal("tri", "date"), groupe: lireLocal("groupe", "tous") };
 let listeAccueil = [], series = [], idees = [], reglagesStudio = { rythme: 2 };
 let themes = [], datesPerso = []; // thèmes (GES-11) et dates clés ajoutées (GES-12)
-let nbCorbeille = 0, nbMedias = 0;
+let nbCorbeille = 0, nbMedias = 0, nbComparaisons = 0;
 let page = "accueil"; // page affichée hors de l'éditeur : voir PAGES
 let groupesStudio = []; // groupes de publications (GES-06) : les sous-dossiers de instagram/projets
 
@@ -346,15 +350,19 @@ const PAGES = {
   idees: { nom: "Idées", icone: trait('<path d="M9 18h6M10 21h4"/><path d="M8.6 15.5a6.5 6.5 0 1 1 6.8 0V18H8.6z"/>'), nb: () => idees.length, construire: (el) => (el.innerHTML = `<div id="idees" class="page-idees"></div>`), rendre: rendreIdees },
   medias: { nom: "Médias", icone: trait('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>'), nb: () => nbMedias, construire: (el) => medias.construire(el), rendre: () => medias.charger() },
   modeles: { nom: "Modèles", icone: trait('<rect x="3.5" y="3.5" width="17" height="6" rx="1.5"/><rect x="3.5" y="13" width="7" height="7.5" rx="1.5"/><rect x="14" y="13" width="6.5" height="7.5" rx="1.5"/>'), nb: () => modeles.length, construire: construireModeles, rendre: rendreModeles },
+  // Dans la barre latérale seulement s'il y a une comparaison en cours (CRE-10)
+  comparateur: { nom: "Comparateur", icone: trait('<rect x="3" y="5" width="7.500" height="14" rx="1.500"/><rect x="13.500" y="5" width="7.500" height="14" rx="1.500"/>'), nb: () => nbComparaisons, cachee: () => !nbComparaisons && page !== "comparateur", construire: (el) => comparateur.construire(el), rendre: () => comparateur.charger() },
   statistiques: { nom: "Statistiques", icone: trait('<path d="M4 4v16h16"/><path d="M8 16v-4M12.500 16V8M17 16v-6"/>'), construire: (el) => statistiques.construire(el), rendre: () => statistiques.charger() },
   sauvegardes: { nom: "Sauvegardes", icone: trait('<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M12 11.500v5.500M9.500 14.500L12 17l2.500-2.500"/>'), bas: true, construire: (el) => sauvegardes.construire(el), rendre: () => sauvegardes.charger() },
   corbeille: { nom: "Corbeille", icone: trait('<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'), nb: () => nbCorbeille, bas: true, construire: construireCorbeille, rendre: rendreCorbeille },
 };
 const CREATIONS = [
   ["article", "idee", "Depuis un article", "Un article du blog devient un carrousel et sa légende."],
+  ["comparateur", "", "Comparateur", "Plusieurs versions d'un même sujet, à comparer avant de créer."],
   ["plan", "courbe", "Depuis un plan écrit", "Écrivez le fond, le studio met en page."],
   ["carrousel", "cube", "Carrousel vierge", "Couverture, une fiche et une fin, à remplir."],
   ["unique", "soleil", "Post unique", "Une seule image : annonce, photo, chiffre clé."],
+  ["mosaique", "ville", "Mosaïque de profil", "Un grand visuel découpé en trois publications."],
   ["story", "wifi", "Story", "1080 × 1920, avec les zones sûres d'Instagram."],
   ["serie", "calendrier", "Épisode de série", "Le numéro suivant d'un rendez-vous régulier."],
   ["modele", "valide", "Depuis mes modèles", "Repartir d'une diapo ou d'un carrousel enregistré."],
@@ -363,6 +371,8 @@ const sauvegardes = pageSauvegardes();
 const statistiques = pageStatistiques({ ouvrir: (slug) => ouvrir(slug) });
 const dates = vueDates({ donnees: () => ({ perso: datesPerso, masquees: reglagesStudio.datesMasquees ?? [], idees, projets: listeAccueil }), creerPost: ({ titre, date }) => creer({ titre, date, diapos: [diapo("couverture", { titre }), diapo("fiche", { titre: "Premier point" }), diapo("fin")] }) });
 const sujets = vueSujets({ donnees: () => ({ projets: listeAccueil, themes, idees }), redessiner: () => rendreResultats() });
+const mosaiques = vueMosaique({ choisirImage: (actuelle, fn) => choisirImage(actuelle, fn), projets: () => listeAccueil, groupe: () => groupeCourant(), source: CLIENT });
+const comparateur = pageComparateur({ ia: () => presences.find((p) => p.ia), ouvrir: (slug) => ouvrir(slug), groupe: () => groupeCourant(), source: CLIENT, redessiner: (n) => { if (n !== nbComparaisons) (nbComparaisons = n), rendreNav(); } });
 const medias = pageMedias({ choisirImage: (actuelle, fn) => choisirImage(actuelle, fn) });
 
 function rendreNav() {
@@ -371,10 +381,10 @@ function rendreNav() {
   if (!$("#nav-pages", nav))
     nav.innerHTML = `<button class="marque" data-page="accueil" title="Accueil du studio"><img src="/images/logo-icon.svg" alt=""><span>Studio <b>Instagram</b></span></button>
       <div class="nav-creer"><button class="btn principal plein" id="creer" aria-haspopup="menu" aria-expanded="false" aria-label="Créer"><i>+</i><span>Créer</span></button>
-        <div id="menu-creer" role="menu" hidden>${CREATIONS.map(([k, ic, nom, aide]) => `<button role="menuitem" data-creer="${k}"><span class="ic">${svgIcone(ic)}</span><span><b>${nom}</b><small>${aide}</small></span></button>`).join("")}</div></div>
+        <div id="menu-creer" role="menu" hidden>${CREATIONS.map(([k, ic, nom, aide]) => `<button role="menuitem" data-creer="${k}"><span class="ic">${k === "comparateur" ? PAGES.comparateur.icone : svgIcone(ic)}</span><span><b>${nom}</b><small>${aide}</small></span></button>`).join("")}</div></div>
       <div id="nav-pages"></div><div id="nav-bas"></div>`;
   const focus = document.activeElement?.closest?.("#nav-pages, #nav-bas") ? document.activeElement.dataset.page : null;
-  $("#nav-pages", nav).innerHTML = Object.entries(PAGES).filter(([, p]) => !p.bas).map(bouton).join("");
+  $("#nav-pages", nav).innerHTML = Object.entries(PAGES).filter(([, p]) => !p.bas && !p.cachee?.()).map(bouton).join("");
   $("#nav-bas", nav).innerHTML = Object.entries(PAGES).filter(([, p]) => p.bas).map(bouton).join("");
   if (focus) $(`[data-page="${focus}"]:not(.marque)`, nav)?.focus();
 }
@@ -412,11 +422,12 @@ async function accueil(cible) {
   signalerPlusTard();
   rendrePresences();
   const voulue = page;
-  let g, c, cm, im;
-  [listeAccueil, series, idees, reglagesStudio, themes, datesPerso, g, c, cm, im] = await Promise.all([
+  let g, c, cm, im, cp;
+  [listeAccueil, series, idees, reglagesStudio, themes, datesPerso, g, c, cm, im, cp] = await Promise.all([
     api("projets"), api("collections/series"), api("collections/idees"), api("reglages"), api("collections/themes"), api("collections/dates"), api("groupes").catch(() => ({ groupes: [] })),
-    api("corbeille").catch(() => []), api("medias/corbeille").catch(() => []), api("images").catch(() => ({ medias: [] })), chargerModeles(),
+    api("corbeille").catch(() => []), api("medias/corbeille").catch(() => []), api("images").catch(() => ({ medias: [] })), api("comparaisons").catch(() => []), chargerModeles(),
   ]);
+  nbComparaisons = cp.length;
   supprimes = { projets: c, medias: cm };
   nbCorbeille = c.length + cm.length;
   nbMedias = im.medias.length;
@@ -881,6 +892,9 @@ function profilHtml() {
     <div class="profil-notes">
       <h3>Alternance des fonds</h3>
       ${g.voisins.length ? `<p class="aide-onglet">Ces couvertures voisines ont le même fond. Changez le fond de l'une, ou échangez deux dates en glissant un post à venir sur un autre.</p><ul class="verifs">${g.voisins.slice(0, 8).map((v) => `<li class="conseil"><b>${esc(v.nomFond)} · ${v.sens}</b>${esc(titre(v.a))}<br>${esc(titre(v.b))}</li>`).join("")}</ul>${g.voisins.length > 8 ? `<p class="aide-onglet">… et ${g.voisins.length - 8} autre${g.voisins.length > 9 ? "s" : ""}.</p>` : ""}` : `<p class="aide-onglet">Les fonds alternent bien : aucune couverture à venir n'a le même fond que sa voisine.</p>`}
+      <h3>Mosaïques</h3>
+      ${listeMosaiques(listeAccueil, g.cases).map((m) => `<div class="mos-ligne"><button class="btn lien" data-mosaique="${esc(m.id)}">${esc(m.titre)}</button><small>${esc(m.problemes[0] ?? phraseAlignement(m))}</small></div>`).join("")}
+      <button class="btn" data-mosaique="">Créer une mosaïque</button>
       <p class="aide-onglet">La grille montre le profil une fois tous les posts datés publiés. Les stories et les idées n'y figurent pas. Instagram rogne les couvertures en 3:4.</p>
       ${g.sansDate.length ? `<h3>Sans date <span class="compte">(${g.sansDate.length})</span></h3><div class="puces">${g.sansDate.map((p) => `<button class="puce" data-ouvrir="${p.slug}">${esc(p.titre)}</button>`).join("")}</div>` : ""}
     </div>
@@ -1070,6 +1084,8 @@ $("#accueil").addEventListener("click", async (e) => {
   if (carte) return e.target.dataset.carte && actionCarte(carte.dataset.pour, e.target.dataset.carte);
   if (e.target.closest("[data-ouvrir-creer]")) return menuCreer(true);
   if (dates.clic(e)) return;
+  const mos = e.target.closest("[data-mosaique]");
+  if (mos) return mos.dataset.mosaique ? mosaiques.etat(mos.dataset.mosaique) : mosaiques.creation();
   if (e.target.closest("[data-dates-cles]")) return ecrireLocal("dates-cles", lireLocal("dates-cles", "1") === "1" ? "0" : "1"), rendreResultats();
   const av = e.target.closest("[data-aller-vue]");
   if (av) return allerVue(av.dataset.allerVue);
@@ -1125,6 +1141,8 @@ function lancerCreation(type) {
   if (type === "plan") return editerPlan(null);
   if (type === "serie") return fenetreSeries();
   if (type === "modele") return accueil("modeles");
+  if (type === "comparateur") return accueil("comparateur").then(() => $(".cmp-form input")?.focus());
+  if (type === "mosaique") return mosaiques.creation();
   if (type === "carrousel")
     return creer({ titre: "Nouveau carrousel", diapos: [diapo("couverture-photo"), diapo("fiche"), diapo("fin")] });
   if (type === "unique") return creer({ titre: "Nouveau post", pied: "site", diapos: [diapo("couverture", { sur: "", logoHaut: false })] });
@@ -1424,6 +1442,8 @@ function remplirLiens() {
   const declinaisons = autresProjets.filter((a) => a.origine === projet.slug);
   $("#liens-projet").innerHTML = [
     ...puceStats(),
+    projet.mosaique ? `<button class="puce" data-action="mosaique" title="Voir les trois morceaux et leur ordre de publication">Mosaïque${pieceDe({ mosaique: projet.mosaique, apercu: projet.diapos[0] }) ? ` · ${PIECES[pieceDe({ mosaique: projet.mosaique, apercu: projet.diapos[0] })].toLowerCase()}` : ""}</button>` : "",
+    ...(projet.demandes ?? []).filter((d) => d.type === "finition").map((d) => `<button class="puce" data-annuler-demande="${esc(d.id)}" title="${esc(d.consigne)} Cliquez pour annuler.">Mise au propre demandée à l'IA ✕</button>`),
     projet.archive ? `<button class="puce" data-action="desarchiver" title="Ce projet est archivé : cliquez pour le remettre à l'accueil">Archivé · sortir des archives</button>` : "",
     projet.serie ? `<button class="puce" data-action="serie" title="Série">${esc(series.find((x) => x.id === projet.serie)?.nom ?? "Série")}${projet.numero ? ` · n°${projet.numero}` : ""}</button>` : "",
     projet.origine ? `<button class="puce" data-ouvrir-projet="${esc(projet.origine)}" title="Ouvrir le post d'origine">Déclinaison de « ${esc(origine?.titre ?? projet.origine)} »</button>` : "",
@@ -1705,6 +1725,8 @@ function cadrageSous(x, y) {
   const hg = $("#apercu .hg");
   const d = projet?.diapos[courant];
   if (!hg || !d) return null;
+  const v = hg.getBoundingClientRect();
+  if (x < v.left || x > v.right || y < v.top || y > v.bottom) return null; // la photo d'une mosaïque dépasse de la diapo
   return cadrages(d, hg).find((c) => {
     const r = c.el.getBoundingClientRect();
     return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
@@ -1848,7 +1870,7 @@ function rendreInspecteur() {
             return `<label class="champ"><span>${c.label}<em><b data-val>${v}</b> % <button class="btn lien" data-action="ajuster-diapo" title="Trouve la plus grande taille où tout le texte tient dans le cadre">Ajuster</button></em></span><input type="range" min="${c.min}" max="${c.max}" data-champ="${c.id}" value="${v}">${aide}</label>`;
           return `<label class="champ"><span>${c.label}<em>${v}</em></span><input type="range" min="${c.min ?? 0}" max="${c.max ?? 100}" data-champ="${c.id}" value="${v}"></label>`;
         case "image":
-          return `<div class="champ"><span>${c.label}</span><div class="choix-image"><span class="mini-photo" style="background-image:url('${encodeURI(v)}')"></span><div><button class="btn" data-image="${c.id}">Choisir une image</button>${v ? `<code title="${esc(v)}">${esc(v)}</code>` : ""}</div></div></div>`;
+          return `<div class="champ"><span>${c.label}</span><div class="choix-image"><span class="mini-photo" style="background-image:url('${encodeURI(v)}')"></span><div><button class="btn" data-image="${c.id}">Choisir une image</button>${c.facultatif && v ? `<button class="btn lien" data-sans-image="${c.id}">Retirer</button>` : ""}${v ? `<code title="${esc(v)}">${esc(v)}</code>` : ""}</div></div></div>`;
         case "icone":
           return `<div class="champ"><span>${c.label}</span><div class="icones">${["", ...Object.keys(ICONES)]
             .map((k) => `<button data-icone="${k}" data-pour="${c.id}" title="${k || "Aucune"}" aria-pressed="${k === v}">${k ? svgIcone(k) : '<span class="aucune">aucune</span>'}</button>`)
@@ -1886,6 +1908,8 @@ $("#onglet-diapo").addEventListener("click", (e) => {
     $$("[data-icone]", e.currentTarget).forEach((b) => b.setAttribute("aria-pressed", b === ic));
     return;
   }
+  const sans = e.target.closest("[data-sans-image]");
+  if (sans) return modifier(() => (d.champs[sans.dataset.sansImage] = ""), { inspecteur: true });
   const im = e.target.closest("[data-image]");
   if (im) return choisirImage(d.champs[im.dataset.image], (url) => modifier(() => (d.champs[im.dataset.image] = url), { inspecteur: true }));
   if (e.target.closest('[data-action="alt-auto"]')) {
@@ -2504,6 +2528,8 @@ async function fenetreSerie() {
 document.addEventListener("click", (e) => {
   const autre = e.target.closest("[data-ouvrir-projet]")?.dataset.ouvrirProjet;
   if (autre) return fermerModale(), ouvrir(autre);
+  const demande = e.target.closest("#liens-projet [data-annuler-demande]")?.dataset.annulerDemande;
+  if (demande) return modifier(() => (projet.demandes = projet.demandes.filter((d) => d.id !== demande))), remplirLiens();
   const a = e.target.closest("[data-action]")?.dataset.action;
   const o = e.target.closest("[data-onglet]")?.dataset.onglet;
   if (o) {
@@ -2544,6 +2570,7 @@ document.addEventListener("click", (e) => {
     reseaux: ouvrirReseaux,
     "lexique-tout": () => corrigerTermes(),
     serie: fenetreSerie,
+    mosaique: () => sauver().then(() => mosaiques.etat(projet.mosaique, undefined, projet.slug)),
     "demander-accroches": () => {
       demanderIA("accroches", $("#consigne-accroches")?.value.trim() ?? "");
       rendreLegende();

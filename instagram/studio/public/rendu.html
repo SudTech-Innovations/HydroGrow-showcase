@@ -25,11 +25,15 @@ import { chargerMarque } from "./marque.js";
 import { TAILLE_MIN, mesurer, tailleIdeale } from "./mesures.js";
 import { visuels } from "./adaptation.js";
 import { nettoyerReperes, numeros } from "./reperes.js";
+import { projetDe } from "./comparateur.js";
 
 const q = new URLSearchParams(location.search);
 const media = q.get("media"); // une photo de la médiathèque, seule et réduite
+const lire = (chemin) => fetch(`/api/${chemin}`, { cache: "no-store" }).then((r) => r.json());
+const mosaique = q.get("mosaique"); // trois publications côte à côte, comme sur le profil (CRE-09)
+const comparaison = q.get("comparaison"); // une ébauche du comparateur, qui n'est pas un projet (CRE-10)
 let [projet, marque] = await Promise.all([
-  media ? { diapos: [] } : fetch(`/api/projets/${q.get("projet")}`, { cache: "no-store" }).then((r) => r.json()),
+  media || mosaique ? { diapos: [] } : comparaison ? lire(`comparaisons/${comparaison}`).then((c) => projetDe(c, c.propositions.find((p) => p.id === q.get("proposition")))) : fetch(`/api/projets/${q.get("projet")}`, { cache: "no-store" }).then((r) => r.json()),
   chargerMarque(),
 ]);
 // Diapos adaptées à un autre réseau (PUB-08) : toutes à la suite pour le PDF de LinkedIn, ou une seule
@@ -53,6 +57,14 @@ if (media) {
   im.src = encodeURI(media);
   im.style.cssText = "display:block;width:100vw";
   document.body.append(im);
+} else if (mosaique) {
+  const { pieces } = await lire(`mosaiques/${mosaique}`);
+  const ps = await Promise.all(pieces.map((p) => lire(`projets/${p.slug}`)));
+  const c = { ...marque, pied: "aucun", page: 1, total: 1 };
+  document.body.innerHTML = `<div style="display:flex;gap:4px;background:#000">${ps.map((p) => {
+    const t = FORMATS[p.format ?? "portrait"], e = Math.max(360 / t.l, 480 / t.h);
+    return `<div style="width:360px;height:480px;overflow:hidden;position:relative;flex:none"><div style="position:absolute;left:${(360 - t.l * e) / 2}px;top:${(480 - t.h * e) / 2}px;transform-origin:0 0;transform:scale(${e})">${rendreDiapo(p.diapos[0], { ...c, format: p.format ?? "portrait", decor: p.decor ?? "", pied: p.pied })}</div></div>`;
+  }).join("")}</div>`;
 } else if (q.has("grille")) {
   // Photo entière avec une grille de 10 % et les repères posés (CRE-06) : pour lire des coordonnées
   const d = projet.diapos[Number(q.get("grille"))];

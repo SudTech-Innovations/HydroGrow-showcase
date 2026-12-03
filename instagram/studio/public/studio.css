@@ -1038,3 +1038,71 @@ i.prevus { background: var(--pixel); }
   .sujet li .btn { flex-basis: 100%; }
   .sujet li select { flex: 1; width: auto; }
 }
+
+/* ---------- Mosaïque de profil (CRE-09) ---------- */
+.mos { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
+.mos-vue { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 0; }
+.mos-reglages { display: flex; flex-direction: column; gap: 14px; }
+.mos-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); gap: 2px; background: #000; border-radius: 16px; padding: 10px; justify-content: center; }
+.mos-posts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mos-vue .mos-piece { cursor: grab; touch-action: none; user-select: none; }
+.mos-autre { opacity: .35; }
+.mos-vue .aide-onglet, .mos-etat .aide-onglet { margin: 0; }
+.mos-notes { list-style: none; margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--nuit); font-size: 13px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
+.mos-textes { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mos-textes legend { font-weight: 600; font-size: 12px; padding: 0 0 6px; }
+.mos-textes em { font-style: normal; font-weight: 400; color: var(--doux); }
+.mos-etat { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+.mos-etat .btn { align-self: flex-start; }
+button.mos-piece { border: 0; background: none; padding: 0; cursor: pointer; text-align: left; }
+button.mos-piece:hover, button.mos-piece:focus-visible { outline: 2px solid var(--vert); outline-offset: -2px; z-index: 1; }
+button.mos-piece > span { display: flex; flex-direction: column; padding: 8px 8px 4px; }
+button.mos-piece small, .mos-ligne small { color: var(--doux); font-size: 12px; }
+.mos-ligne { display: flex; flex-direction: column; align-items: flex-start; }
+.mos-ligne .btn { padding: 0; color: var(--brume); white-space: normal; text-align: left; }
+.profil-notes > .btn { align-self: flex-start; }
+
+/* ---------- Comparateur avant création (CRE-10) ---------- */
+.cmp-form { display: grid; grid-template-columns: minmax(0, 1fr) 150px 120px; gap: 12px; background: var(--panneau); border-radius: 20px; padding: 18px; max-width: 900px; }
+.cmp-consigne, .cmp-envoi { grid-column: 1 / -1; }
+.cmp-envoi, .cmp-actions { display: flex; gap: 10px 14px; flex-wrap: wrap; align-items: center; }
+.cmp { margin-top: 32px; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+.cmp > .bascule { align-self: flex-start; }
+.cmp-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.cmp-tete h2 { font-size: 22px; line-height: 1.25; }
+.cmp small { color: var(--doux); font-size: 12px; }
+.cmp .attente { margin: 0; align-items: center; flex-wrap: wrap; }
+.cmp .aide-onglet { margin: 0; }
+.cmp-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.cmp-carte { background: var(--panneau); border-radius: 18px; border: 1.5px solid transparent; overflow: hidden; display: flex; flex-direction: column; max-width: 320px; }
+.cmp-carte.retenue { border-color: var(--vert); }
+.cmp-image { border: 0; padding: 0; background: none; cursor: zoom-in; display: block; }
+.cmp-image .vignette { border-radius: 0; width: 100% !important; }
+.cmp-image:focus-visible { outline: 2px solid var(--vert); outline-offset: -2px; }
+.cmp-nav { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 12px 0; font-size: 13px; color: var(--doux); }
+.cmp-infos { padding: 8px 14px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.cmp-infos p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--doux); }
+.cmp-pied { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px 12px; }
+.cmp-pied label { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.cmp-grand { display: flex; gap: 28px; align-items: flex-start; justify-content: center; }
+.cmp-scene { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cmp-scene .btn { flex: none; }
+.cmp-cote { flex: 1 1 260px; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
+.cmp-cote .vues { flex-wrap: wrap; }
+.cmp-cote p { margin: 0; line-height: 1.5; }
+.cmp-bande { display: flex; flex-wrap: wrap; gap: 8px; }
+.cmp-bande button { border: 2px solid transparent; border-radius: 12px; padding: 0; background: none; cursor: pointer; }
+.cmp-bande button[aria-current=true] { border-color: var(--vert); }
+.cmp-legende { white-space: pre-wrap; }
+[tabindex="-1"]:focus { outline: none; }
+@media (max-width: 760px) {
+  .mos { grid-template-columns: minmax(0, 1fr); }
+  .mos-vue { position: static; }
+  .mos-textes { grid-template-columns: minmax(0, 1fr); }
+  .cmp-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cmp-sujet { grid-column: 1 / -1; }
+  .cmp-cartes { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .cmp-grand { flex-direction: column; align-items: stretch; }
+  .cmp-scene { justify-content: center; }
+  .cmp-cote { flex: none; max-width: none; }
+}

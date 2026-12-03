@@ -24,10 +24,30 @@ Le bouton vert « Créer », en haut de la barre latérale, réunit tous les poi
 |---|---|---|
 | **Depuis un article** (automatique) | Un article du blog devient un carrousel : couverture avec sa photo, une fiche par grande partie (6 au plus), une diapo de fin, la légende et des hashtags adaptés. | Recycler le blog en quelques secondes. |
 | **Depuis un plan écrit** (semi-automatique) | Vous écrivez le fond avec quelques repères (`#`, `##`, `>`, `=`, `1.`, `"`, `!`, `[…]`), le studio choisit le modèle de chaque diapo. L'aide est dans la fenêtre. | Écrire vite sans penser mise en page. |
+| **Comparateur** | Plusieurs versions d'un même sujet, à comparer ; seules celles que vous retenez deviennent des projets. | Hésiter avant, pas après. |
+| **Mosaïque de profil** | Un grand visuel découpé en trois publications qui se rejoignent sur votre profil. | Une annonce, une belle photo large. |
 | **Vierge** | Carrousel, post unique ou story, à remplir modèle par modèle. | Le cas par cas. |
 | **Épisode de série** | Le numéro suivant d'une série récurrente (« Le chiffre de la semaine »…), créé depuis son modèle. | Les rendez-vous réguliers. |
 | **Depuis mes modèles** | Un nouveau projet à partir d'une diapo ou d'un carrousel que vous avez enregistré. | Réutiliser ce qui a bien marché. |
 | **Depuis une idée** | Une idée notée dans la banque d'idées devient un carrousel, un plan ou une story. | Ne rien perdre de ce qui vient en tête. |
+
+### Comparer avant de créer
+
+1. Bouton « Créer », « Comparateur » : écrivez le sujet, le nombre de propositions (4 par défaut, 8 au plus) et, si vous voulez, des précisions.
+2. « Demander à l'IA » enregistre la demande ; l'IA connectée y répond à sa prochaine action (sinon, demandez-lui de « traiter les demandes du studio »). « Mises en page sans IA » propose tout de suite les mises en page du studio avec votre sujet, mais leurs textes restent à écrire.
+3. Faites défiler les diapos de chaque version (ou de toutes ensemble), ouvrez-en une en grand, écartez celles qui ne conviennent pas.
+4. Cochez « Retenir », puis créez les projets. L'IA reçoit une demande de mise au propre pour chacun ; décochez la case pour les finir vous-même.
+
+Rien n'est écrit dans `instagram/projets` avant cette dernière étape. Les versions non retenues sont effacées. Une comparaison en cours reste dans la barre latérale et peut attendre.
+
+### Faire une mosaïque de profil
+
+Choisissez une photo large (environ 3100 × 1350 px, sinon elle sera floue : le studio le signale), ou un fond HydroGrow avec ses cercles. Glissez la photo dans l'aperçu pour la cadrer. Le visuel se raccorde sur les vignettes du profil, qu'Instagram rogne en 3:4 ; ouvert seul, chaque post montre en plus un bord de ses voisins.
+
+- **Ordre** : publiez la partie droite, puis le centre, puis la gauche, sans autre post entre les trois. Les dates et la grille du profil en tiennent compte.
+- **Décalage** : chaque nouveau post décale la grille d'une case. La mosaïque est entière juste après sa publication, puis tous les trois posts. Un post épinglé la décale aussi, et le studio ne voit pas vos épingles.
+- **Ensuite** : changer la photo, le cadrage ou le fond d'un morceau change les autres, sauf ceux déjà publiés. Textes, légende et date restent propres à chacun. Vous pouvez ajouter des diapos derrière un morceau.
+- « Mosaïque », au-dessus de l'aperçu, montre les trois morceaux et ce qui empêche le raccord. L'onglet Vérifier le signale aussi.
 
 ## Les pages du studio
 
@@ -46,7 +66,7 @@ Quatre vues : grille, calendrier, profil et sujets. Les groupes restent visibles
 - **Calendrier éditorial** : vue mois ou semaine à partir du champ « Date ». Glissez un post sur un autre jour pour le replanifier, ou dans « Sans date ». Chaque semaine affiche le nombre de posts prévus face à l'objectif (2 par semaine par défaut, réglable) ; les semaines en dessous et les longues périodes sans publication sont signalées.
 - **Dates clés** (dans le calendrier) : saisons, journées mondiales et salons utiles. Cliquez sur une date pour voir des idées de post, en noter une ou créer le brouillon, déjà daté. « Ajouter une date » sert aux vôtres (un marché, un anniversaire, un nouveau salon), et une date inutile se masque. Les saisons et les journées reviennent seules chaque année ; les salons changent de dates, et seuls ceux annoncés jusqu'en juin 2027 sont fournis : ajoutez les suivants à la main.
 - **Sujets** : la part de chaque thème dans les posts publiés et prévus. Le studio signale un thème jamais abordé, délaissé (rien depuis 30 jours et rien de prévu), trop présent (plus de 40 % des posts) ou qui revient trois fois d'affilée. Le thème est déduit des mots du post ; s'il est faux, dépliez le thème et choisissez le bon. « Modifier les thèmes » change les noms et les mots reconnus.
-- **Profil** : les couvertures côte à côte, comme sur le profil Instagram (trois par ligne, rognées en 3:4), une fois tous les posts datés publiés. Les voisines au même fond sont signalées. Glissez un post à venir sur un autre pour échanger leurs dates. Les stories et les idées n'y figurent pas.
+- **Profil** : les couvertures côte à côte, comme sur le profil Instagram (trois par ligne, rognées en 3:4), une fois tous les posts datés publiés. Les voisines au même fond sont signalées. Glissez un post à venir sur un autre pour échanger leurs dates. Les stories et les idées n'y figurent pas. Vos mosaïques y sont listées, avec leur état.
 - **Menu « ⋯ » d'une carte** : dupliquer (une copie en brouillon, sans date), envoyer vers le téléphone, archiver ou supprimer. Un projet **archivé** sort des listes ; il se retrouve avec le filtre « Archivés ». S'il est publié, il reste compté dans le calendrier et la grille du profil. Un projet **supprimé** va dans la **Corbeille** : il est récupérable pendant 30 jours, avec son historique, puis effacé. Ses images exportées ne sont pas touchées.
 
 ### Idées

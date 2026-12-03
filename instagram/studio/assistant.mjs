@@ -29,6 +29,11 @@
 //   node instagram/studio/assistant.mjs calendrier [debut] [fin]        posts prévus par semaine et trous
 //   node instagram/studio/assistant.mjs dates-cles [debut] [fin]        saisons, salons, journées mondiales et idées de post (GES-12)
 //   node instagram/studio/assistant.mjs sujets [jours]                  part de chaque thème, thèmes délaissés ou répétés (GES-11)
+//   node instagram/studio/assistant.mjs mosaiques [id] [sortie.png]     mosaïques de profil (CRE-09) ; avec un id : image des trois vignettes
+//                                                           en créer une : api POST mosaiques <fichier.json> { "titre", "image", "textes", "date", "ecart" }
+//   node instagram/studio/assistant.mjs comparer [id] [fichier.json | <proposition> [sortie.png]]   comparateur avant création (CRE-10). Sans rien : liste ;
+//                                                           id seul : sujet et directions ; { "propositions": [{ "nom", "angle", "plan" | "diapos" }] } : propose ;
+//                                                           id d'une proposition : planche de l'ébauche
 //   node instagram/studio/assistant.mjs chercher <mots> [tri]           recherche dans les projets
 //   node instagram/studio/assistant.mjs api <GET|POST|PUT|DELETE> <chemin> [fichier.json]
 //                                                           toute autre route (idées, séries, modèles, corbeille, téléphone… voir IA.md)
@@ -286,6 +291,29 @@ const commandes = {
 
   async sujets([jours]) {
     afficher(await api(`sujets${jours ? `?jours=${jours}` : ""}`));
+  },
+
+  async mosaiques([id, sortie]) {
+    if (!id) return afficher(await api("mosaiques"));
+    const f = resolve(sortie ?? join(tmpdir(), `mosaique-${id}.png`));
+    writeFileSync(f, await api(`mosaiques/${encodeURIComponent(id)}/apercu`, { brut: true }));
+    console.log(f);
+  },
+
+  async comparer([id, quoi, sortie]) {
+    if (!id) return afficher((await api("comparaisons")).map((c) => ({ ...c, propositions: c.propositions.map(({ id, nom, angle, auteur }) => ({ id, nom, angle, auteur })) })));
+    const chemin = `comparaisons/${encodeURIComponent(id)}`;
+    if (!quoi) {
+      const { DIRECTIONS } = await import("./public/comparateur.js");
+      return afficher({ ...(await api(chemin)), directions: DIRECTIONS.map(({ nom, pour }) => ({ nom, pour })) });
+    }
+    if (quoi.endsWith(".json")) {
+      await signaler("prépare des ébauches à comparer");
+      return afficher(await api(`${chemin}/proposer`, { methode: "POST", corps: { ...lireJson(quoi), auteur: NOM } }));
+    }
+    const f = resolve(sortie ?? join(tmpdir(), `ebauche-${quoi}.png`));
+    writeFileSync(f, await api(`${chemin}/apercu?proposition=${encodeURIComponent(quoi)}`, { brut: true }));
+    console.log(f);
   },
 
   async chercher([q = "", tri = "date"]) {

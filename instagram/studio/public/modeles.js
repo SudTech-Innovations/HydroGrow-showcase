@@ -4,6 +4,7 @@
 import { graphiqueSvg } from "./graphiques.js";
 import { decorSvg, sapinSvg } from "./decor.js";
 import { LEGENDES, calqueReperes, listeReperes } from "./reperes.js";
+import { geometrieMosaique } from "./mosaique.js";
 
 export const FORMATS = {
   portrait: { l: 1080, h: 1350, nom: "Post 4:5 · 1080 × 1350" },
@@ -464,6 +465,44 @@ export const MODELES = {
       `<div class="hg hg-plein" data-fond="photo" data-format="${ctx.format}" style="width:${ctx.f.l}px;height:${ctx.f.h}px">${photo(d)}<div class="hg-voile-bas"></div><div class="hg-cadre"><div class="hg-corps hg-bas">${d.legende ? `<p class="hg-etiquette">${riche(d.legende)}</p>` : ""}${legendes(d)}</div>${d.logo ? pied(ctx, "photo") : ""}</div></div>`,
   },
 
+  // Un tiers d'un grand visuel (CRE-09) : la photo ou les cercles couvrent trois publications, voir mosaique.js
+  mosaique: {
+    nom: "Mosaïque de profil",
+    groupe: "Photo",
+    description: "Un tiers d'un grand visuel qui se rejoint sur la grille du profil. Se crée par trois : bouton Créer, « Mosaïque de profil ».",
+    champs: [
+      { id: "partie", label: "Partie affichée", type: "choix", options: { 1: "Gauche", 2: "Centre", 3: "Droite" }, defaut: "1", aide: "À publier dans l'ordre : droite, centre, gauche." },
+      { ...C.image("/images/blog/hydroponie-balcon.webp"), label: "Photo du grand visuel", facultatif: true },
+      C.posX,
+      C.posY,
+      C.zoom,
+      { id: "voile", label: "Voile sur la photo", type: "choix", options: { aucun: "Aucun", leger: "Léger", normal: "Normal", fort: "Fort" }, defaut: "aucun" },
+      { ...C.fond, label: "Fond (sans photo)" },
+      { id: "cercles", label: "Cercles (sans photo)", type: "choix", options: { centre: "Au centre de la mosaïque", gauche: "À gauche", droite: "À droite", aucun: "Aucun" }, defaut: "centre" },
+      C.sur(""),
+      C.titre(""),
+      C.texte(""),
+    ],
+    rendu: (d, ctx) => {
+      const { largeur, decalage } = geometrieMosaique(ctx.f, d.partie);
+      const h = ctx.f.h;
+      let deco = "";
+      if (d.image) {
+        deco = photo(d).replace('style="', `style="left:${decalage}px;width:${largeur}px;`);
+        if (d.voile && d.voile !== "aucun") deco += '<div class="hg-voile"></div>';
+      } else if (d.cercles !== "aucun") {
+        const x = { gauche: ctx.f.l / 2, droite: largeur - ctx.f.l / 2 }[d.cercles] ?? largeur / 2;
+        deco = `<svg class="hg-deco" style="left:${decalage}px;width:${largeur}px" viewBox="0 0 ${largeur} ${h}">${[190, 360, 550, 760, 990, 1240, 1510].map((r) => `<circle cx="${x}" cy="${h / 2}" r="${r}" fill="none" stroke="var(--cercle)" stroke-width="3"/>`).join("")}<circle cx="${x}" cy="${h / 2}" r="46" fill="var(--point)"/></svg>`;
+      }
+      return cadre(d, ctx, {
+        fond: d.image ? "photo" : d.fond,
+        classe: `hg-voile-${d.voile ?? "aucun"}`,
+        deco,
+        corps: `${sur(d.sur)}${d.titre ? grandTitre(d.titre) : ""}${texte(d.texte)}`,
+      });
+    },
+  },
+
   "photo-annotee": {
     nom: "Photo annotée",
     groupe: "Photo",
@@ -813,7 +852,7 @@ const DEMO_REPERES = [
   { id: "demo2", type: "pastille", x: 43, y: 79, texte: "Un support stable", cote: "" },
 ];
 for (const [k, m] of Object.entries(MODELES))
-  if (m.champs.some((c) => c.id === "posX"))
+  if (k !== "mosaique" && m.champs.some((c) => c.id === "posX"))
     m.champs.push(
       { id: "reperes", label: "Repères", type: "reperes", defaut: k === "photo-annotee" ? DEMO_REPERES : [], reperes: true, aide: "Liste de { type: pastille | loupe, x, y (% de l'image), texte } ; loupe : bx, by (% du cadre), taille, grossissement. 8 au plus." },
       { id: "reperesLegendes", label: "Légendes", type: "choix", options: LEGENDES, defaut: "liste", reperes: true },
