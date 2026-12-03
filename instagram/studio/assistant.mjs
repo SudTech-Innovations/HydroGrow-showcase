@@ -18,6 +18,9 @@
 //                                                           et photo avec une grille de 10 % ; avec { "action", "reperes" | "id" + "valeurs", "legendes" } : modifie
 //   node instagram/studio/assistant.mjs lecture <projet>    temps de lecture de chaque diapo (LEG-05)
 //   node instagram/studio/assistant.mjs mots-cles <projet> [fichier.json]     présence des mots-clés (LEG-06) ; avec { "motsCles": [ … ] } : les choisit
+//   node instagram/studio/assistant.mjs lexique <projet> [corriger]         unités et termes techniques (LEG-07) ; corriger : applique les corrections
+//   node instagram/studio/assistant.mjs adapter <projet> <linkedin|newsletter> [fichier.json | exporter]   adaptation à un autre réseau (PUB-08). Sans rien :
+//                                                           contenu et vérifications ; avec { "contenu": { … }, "message" } : l'écrit ; exporter : PDF ou e-mail
 //   node instagram/studio/assistant.mjs medias [filtre]     photos : définition, étiquettes, usages, doublons, nom conseillé (GES-07)
 //                                                           filtre : medias, site, utilisees, inutilisees, doublons, automatiques, basses
 //   node instagram/studio/assistant.mjs media-voir <url> [sortie.png]   la photo en petit, pour la nommer d'après son contenu
@@ -210,6 +213,19 @@ const commandes = {
 
   async "mots-cles"([projet, fichier]) {
     afficher(await api(`projets/${projet}/mots-cles`, fichier ? { methode: "PUT", corps: { ...lireJson(fichier), auteur: NOM } } : {}));
+  },
+
+  async lexique([projet, action]) {
+    if (action && action !== "corriger") throw new Error(`Action « ${action} » inconnue (corriger).`);
+    afficher(await api(`projets/${projet}/lexique`, action ? { methode: "POST", corps: { auteur: NOM } } : {}));
+  },
+
+  async adapter([projet, reseau, quoi]) {
+    const chemin = `projets/${projet}/adaptations/${reseau}`;
+    if (!quoi) return afficher(await api(chemin));
+    await signaler(`adapte le post pour ${reseau}`, projet);
+    if (quoi === "exporter") return afficher(await api(`${chemin}/exporter`, { methode: "POST", corps: { auteur: NOM } }));
+    afficher(await api(chemin, { methode: "POST", corps: { message: "Adaptation rédigée.", ...lireJson(quoi), action: "enregistrer", auteur: NOM } }));
   },
 
   async medias([filtre = "medias"]) {

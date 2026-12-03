@@ -38,6 +38,7 @@ L'état actuel est sauvegardé avant tout import, l'archive est vérifiée fichi
 | CRE-05 | Séries récurrentes | « Le chiffre de la semaine », « Coulisses », avec une numérotation automatique | S | Développé |
 | CRE-06 | Annotateur de photo technique (loupe et légendes) | Ajouter des pastilles numérotées (1), (2), (3) ou un cercle de zoom agrandi sur un détail précis d'une photo (soudure, racine, capteur) | M | Développé |
 | CRE-07 | Prompts d'image pour décorer le post | Nouveau menu « Images IA » qui fournit un prompt prêt à coller dans un générateur d'images, pour créer le décor ou le visuel d'une diapo, puis à importer dans la médiathèque. Deux modes, détaillés ci-dessous | M | Développé |
+| CRE-09 | Décors des autres saisons | Printemps, été et automne, sur le principe du décor « Hiver » | M | Développé |
 
 ### Détail de CRE-07 : prompts d'image
 
@@ -70,6 +71,7 @@ Pistes : rappeler automatiquement les contraintes de la charte dans chaque promp
 | LEG-04 | Chiffre sans source | Avertissement quand une diapo « Chiffre clé » n'a pas de source | S | Développé |
 | LEG-05 | Simulateur de densité de lecture | Estimer le temps de lecture par diapo (en secondes) et signaler les diapos trop denses, qui risquent de faire décrocher le lecteur avant la fin du carrousel | S à M | Développé |
 | LEG-06 | Détecteur de mots-clés SEO Instagram | Vérifier que les mots-clés principaux du sujet apparaissent bien dans les 2 premières phrases de la légende et sur la diapo de couverture | S à M | Développé |
+| LEG-07 | Lexique technique | Vérifier les unités et les termes (pH, EC en mS/cm, températures) et les écrire toujours de la même façon | S | Développé |
 
 ## 5. Exporter et publier (PUB)
 
@@ -81,3 +83,4 @@ Pistes : rappeler automatiquement les contraintes de la charte dans chaque promp
 | PUB-04 | Vidéo et Reels | Diapos animées exportées en MP4 | L | À faire |
 | PUB-05 | Publication programmée | Nécessite un compte professionnel, un service connecté et des images accessibles en ligne | L | À faire |
 | PUB-06 | Statistiques | Rapporter les résultats Instagram sur chaque projet publié | L | À faire |
+| PUB-08 | Adaptation à d'autres réseaux | Décliner un post pour LinkedIn ou une newsletter, texte et format compris | M | Développé |

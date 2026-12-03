@@ -122,7 +122,9 @@ function pied(ctx, fond, avecLogo = true) {
   return `<footer class="hg-pied">${avecLogo ? logo(ctx, fond) : "<span></span>"}<span>${droite}</span></footer>`;
 }
 
-const sur = (s) => (s ? `<p class="hg-sur">${riche(s)}</p>` : "");
+// Dans les lignes en capitales, pH, mS/cm ou °C gardent leur casse (LEG-07)
+const capitales = (s) => riche(s).replace(/(?<![\p{L}\p{N}&])(pH|[mµ]S\/cm|mL|kWh|IoT)(?![\p{L}\p{N}])/gu, '<span class="hg-casse">$1</span>');
+const sur = (s) => (s ? `<p class="hg-sur">${capitales(s)}</p>` : "");
 const texte = (s, cls = "hg-texte") => (s ? `<p class="${cls}">${riche(s)}</p>` : "");
 // Le grand titre réduit sa taille quand il est long, pour rester lisible
 const grandTitre = (t) => {

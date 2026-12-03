@@ -2,6 +2,7 @@
 import { MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
 import { sujetsProches } from "./gestion.js";
 import { analyserLecture, analyserMotsCles, dureeLisible } from "./analyse.js";
+import { analyserLexique, resumerCorrections } from "./lexique.js";
 import { nettoyerReperes, numeros, textesReperes } from "./reperes.js";
 
 export const diapo = (modele, champs = {}, alt = "") => ({ id: nouvelId(), modele, champs: { ...valeursParDefaut(modele), ...champs }, alt });
@@ -302,7 +303,7 @@ export function fautes(texte) {
 // Renvoie [{ niveau: "erreur" | "attention" | "conseil", texte, diapo? }]
 // contexte = { autres: projets résumés (gestion.resumeListe), mesures: { contraste: { i: ratio }, petits: { i: { taille, car } }, reperes: { i: { hors, masques, flous } } } }
 
-const MOTS_ALARME = /\b(attention|urgent|catastrophe|danger|mourir|incroyable|révolution\w*|miracle|meilleur au monde|jamais vu)\b/i;
+export const MOTS_ALARME = /\b(attention|urgent|catastrophe|danger|mourir|incroyable|révolution\w*|miracle|meilleur au monde|jamais vu)\b/i;
 const EN_CAPITALES = new Set(["sur", "labelMythe", "labelRealite", "mois"]); // text-transform: uppercase dans diapo.css
 const SIGLES = new Set(["EC", "PH", "IOT", "CO2", "CO₂", "LED", "IA", "UV", "PPM", "DIY", "NFT", "DWC", "HG"]);
 
@@ -319,6 +320,13 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
   if (!n) add("erreur", "Le projet n'a aucune diapo.");
   if (n > 20) add("erreur", `Instagram accepte 20 images au plus par carrousel (${n} ici).`);
   const lecture = analyserLecture(projet);
+  // Lexique technique (LEG-07) : une ligne par diapo, avec un bouton « Corriger » dans le studio
+  const lexique = analyserLexique(projet);
+  const signalerLexique = (k) => {
+    const l = lexique.corrections.filter((c) => c.diapo === k);
+    if (l.length) out.push({ niveau: "conseil", texte: `${k ? "Lexique technique" : "Légende, lexique technique"} : ${resumerCorrections(l)}.`, diapo: k, lexique: true });
+    for (const a of lexique.alertes.filter((x) => x.diapo === k)) add("attention", `${k ? "" : "Légende : "}${a.texte}`, k);
+  };
   if (projet.format === "story" && n > 1) add("conseil", "En story, chaque image est publiée séparément : pensez la pagination en conséquence.");
 
   projet.diapos.forEach((d, i) => {
@@ -378,6 +386,7 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
     // Orthographe locale (LEG-03)
     const ortho = champsModele.filter((f) => CHAMPS_TEXTE.has(f.type) && !["valeurs", "plage", "echelle", "unite"].includes(f.id)).flatMap((f) => fautes(c[f.id])).concat(reperes.flatMap((r) => fautes(r.texte)));
     if (ortho.length) add("conseil", `Orthographe ou typographie : ${[...new Set(ortho)].slice(0, 3).join(" ; ")}.`, k);
+    signalerLexique(k);
     // Contraste sur photo et texte trop petit pour un téléphone (mesurés sur le rendu, LEG-03)
     const ratio = mesures.contraste?.[i];
     if (ratio != null && ratio < 3) add("attention", `Texte peu lisible sur la photo (contraste ${virgule(ratio)}:1) : voile plus fort, autre cadrage ou autre photo.`, k);
@@ -409,6 +418,7 @@ export function verifier(projet, debordements = new Set(), contexte = {}) {
   if (MOTS_ALARME.test(texte)) add("attention", `Légende : mot à éviter (« ${texte.match(MOTS_ALARME)[0]} »).`);
   const orthoLeg = fautes(texte);
   if (orthoLeg.length) add("conseil", `Légende, orthographe ou typographie : ${orthoLeg.slice(0, 3).join(" ; ")}.`);
+  signalerLexique(undefined);
   const acc = accroche(texte);
   if (acc.length > 125) add("conseil", `L'accroche (premier paragraphe) fait ${acc.length} caractères : seuls 125 s'affichent avant « plus ».`);
 

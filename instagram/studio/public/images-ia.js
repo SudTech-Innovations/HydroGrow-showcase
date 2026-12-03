@@ -18,6 +18,9 @@ export const AMBIANCES = {
   interieur: ["Intérieur chaleureux", "intérieur habité, lumière naturelle d'une fenêtre, ambiance chaleureuse"],
   nuit: ["Nuit calme", "pénombre bleutée, une seule source de lumière douce, ambiance calme"],
   studio: ["Studio épuré", "éclairage de studio diffus, décor épuré, sans accessoire inutile"],
+  printemps: ["Printemps", "lumière claire et fraîche de printemps, jeunes feuilles vert tendre, ambiance de renouveau"],
+  ete: ["Été", "lumière dorée et franche d'un matin d'été, feuillage dense, ambiance généreuse et calme"],
+  automne: ["Automne", "lumière basse et douce d'automne, ombres longues, ambiance posée de fin de récolte"],
   hiver: ["Hiver", "lumière froide d'hiver adoucie par un éclairage chaud, ambiance de fin d'année discrète"],
 };
 
@@ -120,7 +123,7 @@ export function promptBase(p, d, choix = {}) {
   const { position, ratio, consignes } = contraintes(p, d, c);
   const coin = position.includes("-");
   const style = STYLES[c.style || (position === "photo" ? "photo" : coin ? "3d" : "illustration")][1];
-  const ambiance = AMBIANCES[c.ambiance || (p.decor === "hiver" ? "hiver" : coin ? "studio" : "matin")][1];
+  const ambiance = AMBIANCES[c.ambiance || (p.decor && Object.hasOwn(AMBIANCES, p.decor) ? p.decor : coin ? "studio" : "matin")][1];
   const couleurs = (c.couleurs.length ? c.couleurs : ["nuit", "profond", "brume"]).map((k) => `${COULEURS[k][0].toLowerCase()} (${COULEURS[k][1]})`);
   const post = propre(p.titre), titre = titreDiapo(d);
   const sujet = c.sujet || `une scène simple et concrète de culture hydroponique d'intérieur (plantes, racines, eau, semis) qui évoque « ${titre || post} »${titre && post && titre !== post ? `, dans une publication sur « ${post} »` : ""}`;

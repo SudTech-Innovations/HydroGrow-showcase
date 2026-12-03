@@ -20,8 +20,11 @@ import { appliquer, assurerIds, difference } from "./public/operations.js";
 import { altAuto, depuisArticle, depuisPlan, diapo, legendeDepuisDiapos, verifier } from "./public/auto.js";
 import { CHAMPS_DECOR, FONDS, FORMATS, ICONES, MODELES, nouvelId } from "./public/modeles.js";
 import { copieProjet, decliner, diaposDuModele, episodeSuivant, filtrerProjets, grilleProfil, modeleDepuisProjet, planning, projetDepuisModele, projetEpisode, resumeListe, serieDepuisProjet, trierProjets } from "./public/gestion.js";
+import { CONTENU_DECORS } from "./public/decor.js";
 import { champsDecor, contextePrompt, positionConseillee } from "./public/images-ia.js";
 import { analyserLecture, analyserMotsCles, nettoyerMotsCles } from "./public/analyse.js";
+import { analyserLexique, corrigerProjet } from "./public/lexique.js";
+import { RESEAUX, corrigerAdaptation, empreinteSource, estReseau, nettoyerContenu, newsletterHtml, newsletterTexte, proposer, textePret, verifierAdaptation, visuels } from "./public/adaptation.js";
 import { nomAutomatique, nomConseille, nomFichier } from "./public/medias.js";
 import { REPERES_MAX, nettoyerReperes, numeros } from "./public/reperes.js";
 import { creerSauvegardes } from "./sauvegarde.mjs";
@@ -60,7 +63,7 @@ const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".gif": "image/gif",
-  ".md": "text/markdown; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8", ".pdf": "application/pdf", ".zip": "application/zip",
 };
 const IMAGES = new Set([".png", ".jpg", ".jpeg", ".webp", ".avif", ".svg"]);
 const SLUG = /^[a-z0-9][a-z0-9-]{0,80}$/;
@@ -449,7 +452,10 @@ export function restaurerCorbeille(slug, meta = {}) {
 export async function effacerDefinitivement(slug, { silencieux = false } = {}) {
   await lireCorbeille(slug);
   await unlink(fichierCorbeille(slug));
-  if (groupeDe(slug) === undefined) rmSync(dossierVersions(slug), { recursive: true, force: true });
+  if (groupeDe(slug) === undefined) {
+    rmSync(dossierVersions(slug), { recursive: true, force: true });
+    if ((await lireCollection("adaptations")).some((a) => a.projet === slug)) await modifierCollection("adaptations", (l) => l.filter((a) => a.projet !== slug));
+  }
   if (!silencieux) diffuser({ type: "corbeille" });
   return { ok: true };
 }
@@ -501,6 +507,7 @@ export const COLLECTIONS = {
   blocs: "Blocs de légende favoris (LEG-02) : { id, nom, texte }",
   groupes: "Groupes de hashtags favoris (LEG-02) : { id, nom, hashtags: [] }",
   modeles: "Mes modèles (CRE-03) : { id, nom, type: diapo | carrousel, format, pied, decor, diapos, legende }",
+  adaptations: "Posts adaptés à d'autres réseaux (PUB-08) : { id: <projet>--<réseau>, projet, reseau, contenu, auteur, modifie, source, precedent?, demande? }",
 };
 const fichierCollection = (nom) => join(DOSSIERS.bibliotheque, `${nom}.json`);
 function verifierCollection(nom) {
@@ -619,6 +626,11 @@ export async function demandesEnAttente() {
     const p = await charger(r.slug).catch(() => null);
     if (p?.statut === "publie") continue; // en lecture seule : l'IA ne pourrait pas y répondre
     for (const d of p?.demandes ?? []) out.push({ projet: r.slug, titre: p.titre, ...d });
+  }
+  // Adaptations à un autre réseau : possibles même sur un projet publié, qui n'est pas modifié
+  for (const a of await lireCollection("adaptations")) {
+    const p = a.demande && groupeDe(a.projet) !== undefined ? await charger(a.projet).catch(() => null) : null;
+    if (p) out.push({ projet: a.projet, titre: p.titre, type: "adaptation", reseau: a.reseau, ...a.demande });
   }
   return out;
 }
@@ -744,6 +756,120 @@ export async function definirMotsCles(slug, liste, meta = {}) {
   const { projet } = await modifierProjet(slug, [{ op: "projet", champ: "motsCles", valeur: liste ?? [] }], { ...meta, message: liste?.length ? "Mots-clés du post choisis (onglet Légende)" : "Mots-clés du post de nouveau automatiques" });
   return analyserMotsCles(projet);
 }
+
+// ---------- Lexique technique (LEG-07) ----------
+
+export const lexiqueProjet = async (slug) => analyserLexique(await charger(slug));
+export async function corrigerLexique(slug, { diapos } = {}, meta = {}) {
+  const { ops, corrections } = corrigerProjet(await charger(slug), { diapos });
+  const n = corrections.length;
+  if (n) await modifierProjet(slug, ops, { ...meta, message: `Lexique technique : ${n} correction${n > 1 ? "s" : ""}` });
+  return { corrections, alertes: (await lexiqueProjet(slug)).alertes };
+}
+
+// ---------- Adaptation à d'autres réseaux (PUB-08) ----------
+// Rangée à part du projet, qui n'est jamais modifié : un post publié peut donc être adapté.
+
+const idAdaptation = (slug, reseau) => `${slug}--${reseau}`;
+function verifierReseau(reseau) {
+  if (!estReseau(reseau)) throw refus(`Réseau « ${reseau ?? ""} » inconnu (${Object.keys(RESEAUX).join(", ")}).`, 404);
+}
+const trouverAdaptation = async (slug, reseau) => (await lireCollection("adaptations")).find((a) => a.id === idAdaptation(slug, reseau));
+
+export async function lireAdaptation(slug, reseau) {
+  verifierReseau(reseau);
+  const p = await charger(slug);
+  const a = await trouverAdaptation(slug, reseau);
+  const contenu = { ...proposer(p, reseau), ...(a?.contenu ?? {}) };
+  const v = visuels(p, reseau);
+  return {
+    projet: slug, titre: p.titre, statut: p.statut, reseau,
+    enregistree: !!a?.contenu, // faux : proposition automatique, encore liée au post
+    contenu,
+    ...(a?.contenu ? { auteur: a.auteur, modifie: a.modifie, postChange: a.source !== empreinteSource(p, reseau) } : {}),
+    ...(a?.precedent ? { precedent: { auteur: a.precedent.auteur } } : {}),
+    ...(a?.demande ? { demande: a.demande } : {}),
+    verifications: verifierAdaptation(reseau, contenu, p),
+    visuels: { format: v.projet.format, diapos: v.projet.diapos.length, changements: v.changements, retirees: v.retirees },
+    textePret: textePret(reseau, contenu),
+  };
+}
+export async function listeAdaptations(slug) {
+  const l = (await lireCollection("adaptations")).filter((a) => a.projet === slug);
+  return Object.fromEntries(Object.keys(RESEAUX).map((r) => { const a = l.find((x) => x.reseau === r); return [r, a ? { enregistree: !!a.contenu, auteur: a.auteur, modifie: a.modifie, demande: a.demande ?? null } : null]; }));
+}
+// action : enregistrer (contenu, même partiel) | corriger (lexique) | retablir (contenu précédent) |
+//          repartir (du post, sans adaptation enregistrée) | vu (le post a changé, rien à reprendre) | demander (consigne, à l'IA) | traiter (clôt la demande)
+export async function modifierAdaptation(slug, reseau, { action = "enregistrer", contenu, consigne = "" } = {}, meta = {}) {
+  verifierReseau(reseau);
+  const p = await charger(slug);
+  const auteur = meta.auteur ?? "inconnu";
+  const id = idAdaptation(slug, reseau);
+  await modifierCollection("adaptations", (l) => {
+    const i = l.findIndex((x) => x.id === id);
+    const a = i >= 0 ? l[i] : { id, projet: slug, reseau, cree: new Date().toISOString() };
+    const ecrireContenu = (c) => {
+      // Un cran en arrière : ce que l'auteur précédent avait écrit, pas chaque frappe
+      if (a.contenu && a.auteur !== auteur) a.precedent = { contenu: a.contenu, auteur: a.auteur };
+      Object.assign(a, { contenu: c, auteur, modifie: new Date().toISOString(), source: !a.source || (action === "enregistrer" && auteur !== "humain") ? empreinteSource(p, reseau) : a.source });
+    };
+    const actuel = { ...proposer(p, reseau), ...(a.contenu ?? {}) };
+    if (action === "enregistrer") {
+      const c = nettoyerContenu(reseau, contenu ?? {});
+      if (!Object.keys(c).length) throw refus(`Donnez au moins un champ : ${Object.keys(RESEAUX[reseau].champs).join(", ")}.`, 400);
+      ecrireContenu({ ...actuel, ...c });
+      if (auteur !== "humain") delete a.demande;
+    } else if (action === "corriger") ecrireContenu(corrigerAdaptation(reseau, actuel));
+    else if (action === "retablir") {
+      if (!a.precedent) throw refus("Pas de contenu précédent à rétablir.", 409);
+      const autre = { contenu: a.contenu, auteur: a.auteur };
+      Object.assign(a, { contenu: a.precedent.contenu, auteur: a.precedent.auteur, modifie: new Date().toISOString(), precedent: autre });
+    } else if (action === "repartir") {
+      if (a.contenu) a.precedent = { contenu: a.contenu, auteur: a.auteur };
+      for (const k of ["contenu", "auteur", "modifie", "source"]) delete a[k];
+    } else if (action === "demander") a.demande = { id: nouvelId(), consigne: String(consigne).slice(0, 500), quand: new Date().toISOString() };
+    else if (action === "traiter") delete a.demande;
+    else if (action === "vu") { if (a.contenu) a.source = empreinteSource(p, reseau); } // le post a changé, l'adaptation convient encore
+    else throw refus(`Action « ${action} » inconnue.`, 400);
+    const utile = a.contenu || a.precedent || a.demande;
+    if (i >= 0) utile ? (l[i] = a) : l.splice(i, 1);
+    else if (utile) l.push(a);
+  }, meta);
+  diffuser({ type: "adaptation", slug, titre: p.titre, reseau, action, auteur, source: meta.source ?? null, message: meta.message ?? "" });
+  return lireAdaptation(slug, reseau);
+}
+
+// LinkedIn : linkedin.pdf et linkedin.txt ; newsletter : newsletter.html, .txt, .jpg et un ZIP des trois.
+// Dans exports/<projet>, à côté des images d'Instagram, qui ne changent pas.
+export const exporterAdaptation = (slug, reseau) => sousVerrou(`export:${slug}`, async () => {
+  const a = await lireAdaptation(slug, reseau);
+  const p = await charger(slug);
+  if (!p.diapos.length) throw refus("Le projet n'a aucune diapo.", 409);
+  const dossier = join(DOSSIERS.exports, slug);
+  mkdirSync(dossier, { recursive: true });
+  const page = `http://127.0.0.1:${portActif}/rendu.html?projet=${slug}&reseau=${reseau}`;
+  const fichiers = [`${reseau}.txt`];
+  await writeFile(join(dossier, `${reseau}.txt`), a.textePret + "\n");
+  let deborde = [];
+  const numeros = visuels(p, reseau).projet.diapos.map((d) => d.n);
+  if (reseau === "linkedin" || a.contenu.visuel === "couverture") deborde = ((await mesurerPage(`${page}&mesure=1`)).deborde ?? []).map((i) => numeros[i]);
+  if (reseau === "linkedin") {
+    await avecProfil((tmp) => lancer(chrome(), [...argsChrome(tmp, 1080, 1350), "--no-pdf-header-footer", `--print-to-pdf=${join(dossier, "linkedin.pdf")}`, `${page}&pdf=1`]));
+    fichiers.unshift("linkedin.pdf");
+  } else {
+    const avecImage = a.contenu.visuel === "couverture";
+    if (avecImage) await capturer(`${page}&diapo=0`, 1080, 1080, join(dossier, "newsletter.jpg"));
+    else await unlink(join(dossier, "newsletter.jpg")).catch(() => {});
+    const html = newsletterHtml(a.contenu, { image: avecImage ? "newsletter.jpg" : "", alt: p.diapos[0].alt ?? "" });
+    await writeFile(join(dossier, "newsletter.html"), html);
+    await writeFile(join(dossier, "newsletter.zip"), zip([
+      { nom: "newsletter.html", donnees: html }, { nom: "newsletter.txt", donnees: a.textePret },
+      ...(avecImage ? [{ nom: "newsletter.jpg", donnees: await readFile(join(dossier, "newsletter.jpg")) }] : []),
+    ]));
+    fichiers.unshift("newsletter.zip", "newsletter.html", ...(avecImage ? ["newsletter.jpg"] : []));
+  }
+  return { dossier, fichiers: fichiers.map((f) => `${slug}/${f}`), deborde, ...(deborde.length ? { attention: `Le texte dépasse du cadre sur ${deborde.length > 1 ? "les diapos" : "la diapo"} ${deborde.join(", ")}, même réduit.` } : {}), graves: a.verifications.filter((v) => v.niveau === "erreur").map((v) => v.texte) };
+});
 
 const slugifier = (s) =>
   String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(.{0,50})(-.*)?$/, "$1") || "post";
@@ -1322,19 +1448,22 @@ export function taillePlanche(p, larg = 360) {
 }
 
 // Image PNG d'une diapo (1 = première) ou de la planche complète. echelle 0.5 = moitié de la taille réelle.
-export async function apercu(slug, quoi = "planche", echelle = 1) {
+// reseau : les diapos adaptées à ce réseau (PUB-08)
+export async function apercu(slug, quoi = "planche", echelle = 1, reseau = "") {
   echelle = Math.min(1, Math.max(0.25, Number(echelle) || 1));
-  const p = await charger(slug);
+  if (reseau) verifierReseau(reseau);
+  const p = reseau ? visuels(await charger(slug), reseau).projet : await charger(slug);
+  const plus = reseau ? `&reseau=${reseau}` : "";
   const f = FORMATS[p.format ?? "portrait"];
   return avecProfil(async (tmp) => {
     const png = join(tmp, "apercu.png");
     if (quoi === "planche") {
       const t = taillePlanche(p);
-      await capturer(`http://127.0.0.1:${portActif}/rendu.html?projet=${slug}&planche=${t.larg}`, t.l, t.h, png, echelle);
+      await capturer(`http://127.0.0.1:${portActif}/rendu.html?projet=${slug}&planche=${t.larg}${plus}`, t.l, t.h, png, echelle);
     } else {
       const i = Number(quoi) - 1;
       if (!(i >= 0 && i < p.diapos.length)) throw Object.assign(new Error(`Diapo ${quoi} introuvable (le projet en a ${p.diapos.length}).`), { code: 404 });
-      await capturer(`http://127.0.0.1:${portActif}/rendu.html?projet=${slug}&diapo=${i}`, f.l, f.h, png, echelle);
+      await capturer(`http://127.0.0.1:${portActif}/rendu.html?projet=${slug}&diapo=${i}${plus}`, f.l, f.h, png, echelle);
     }
     return readFile(png);
   });
@@ -1342,8 +1471,9 @@ export async function apercu(slug, quoi = "planche", echelle = 1) {
 
 // Mesures sur le rendu réel (même rendu que l'export) : débordement, ajustement possible,
 // contraste, petit texte, résolution des photos
-async function mesurerProjet(slug) {
-  const dom = await avecProfil((tmp) => lancer(chrome(), [...argsChrome(tmp, 1200, 1000), "--dump-dom", `http://127.0.0.1:${portActif}/rendu.html?projet=${slug}&mesure=1`]));
+const mesurerProjet = (slug) => mesurerPage(`http://127.0.0.1:${portActif}/rendu.html?projet=${slug}&mesure=1`);
+async function mesurerPage(adresse) {
+  const dom = await avecProfil((tmp) => lancer(chrome(), [...argsChrome(tmp, 1200, 1000), "--dump-dom", adresse]));
   try { return JSON.parse(dom.match(/<pre id="mesure">([\s\S]*?)<\/pre>/)[1].replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")); } catch { return { deborde: [] }; }
 }
 
@@ -1542,6 +1672,7 @@ export function catalogue() {
   return {
     formats: FORMATS,
     fonds: FONDS,
+    decors: CONTENU_DECORS,
     icones: Object.keys(ICONES),
     champsCommuns: CHAMPS_DECOR.map(({ decor, facultatif, options, ...c }) => ({ ...c, ...(options ? { options: Object.keys(options) } : {}) })), // image de décor, sur toutes les diapos
     modeles: Object.fromEntries(
@@ -1664,7 +1795,7 @@ async function api(req, res, url) {
       return json(res, 200, await modifierProjet(param, ops, { auteur, message, source }));
     }
     if (sous === "apercu" && m === "GET") {
-      const png = await apercu(param, url.searchParams.get("diapo") ?? "planche", url.searchParams.get("echelle") ?? 1);
+      const png = await apercu(param, url.searchParams.get("diapo") ?? "planche", url.searchParams.get("echelle") ?? 1, url.searchParams.get("reseau") ?? "");
       res.writeHead(200, { "content-type": "image/png", "cache-control": "no-store" });
       return res.end(png);
     }
@@ -1700,6 +1831,23 @@ async function api(req, res, url) {
         const c = await corpsJson(req);
         if (!Array.isArray(c.motsCles)) return json(res, 400, { erreur: "« motsCles » doit être une liste (vide = automatiques)." });
         return json(res, 200, await definirMotsCles(param, c.motsCles, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+      }
+    }
+    if (sous === "lexique") {
+      if (m === "GET") return json(res, 200, await lexiqueProjet(param));
+      if (m === "POST") {
+        const c = await corpsJson(req);
+        return json(res, 200, await corrigerLexique(param, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null }));
+      }
+    }
+    if (sous === "adaptations") {
+      const [reseau, action] = url.pathname.split("/").slice(5);
+      if (!reseau && m === "GET") return json(res, 200, await listeAdaptations(param));
+      if (reseau && !action && m === "GET") return json(res, 200, await lireAdaptation(param, reseau));
+      if (reseau && action === "exporter" && m === "POST") return json(res, 200, await exporterAdaptation(param, reseau));
+      if (reseau && !action && m === "POST") {
+        const c = await corpsJson(req);
+        return json(res, 200, await modifierAdaptation(param, reseau, c, { auteur: c.auteur ?? "inconnu", source: c.source ?? null, message: c.message }));
       }
     }
     if (sous === "ajuster" && m === "POST") {
@@ -1761,6 +1909,7 @@ async function api(req, res, url) {
     const nom = param;
     const meta = { auteur: String(req.headers["x-auteur"] ?? "inconnu") };
     if (!sous && m === "GET") return json(res, 200, await lireCollection(nom));
+    if (nom === "adaptations") return json(res, 400, { erreur: "Les adaptations se modifient avec /api/projets/<projet>/adaptations/<réseau>." });
     if (!sous && m === "POST") {
       const c = await corpsJson(req);
       meta.auteur = c.auteur ?? meta.auteur;
@@ -1899,7 +2048,7 @@ export function demarrer(port = PORT) {
       }
       if (url.pathname.startsWith("/exports/")) {
         const p = dans(DOSSIERS.exports, url.pathname.slice(9));
-        return p && /\.(png|jpg)$/.test(p) ? servirFichier(res, p) : res.writeHead(403).end();
+        return p && /\.(png|jpg|pdf)$|newsletter\.zip$/.test(p) ? servirFichier(res, p) : res.writeHead(403).end();
       }
       const p = dans(DOSSIERS.public, url.pathname === "/" ? "index.html" : url.pathname.slice(1));
       return p ? servirFichier(res, p) : res.writeHead(403).end();

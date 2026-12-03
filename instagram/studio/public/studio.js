@@ -4,11 +4,14 @@ import { appliquer, assurerIds, difference } from "./operations.js";
 import { CONTENUS, TRIS, ajouterJours, aujourdhui, decliner, diaposDuModele, episodeSuivant, filtrerProjets, grilleProfil, lundi, planning, remplirNumero, trierProjets } from "./gestion.js";
 import { mesurer, tailleIdeale } from "./mesures.js";
 import { apercuInstagram } from "./apercu-ig.js";
+import { CONTENU_DECORS, DECORS } from "./decor.js";
 import { ongletImages } from "./onglet-images.js";
 import { annotateur } from "./annotateur.js";
 import { MOTS_CLES_MAX, analyserLecture, analyserMotsCles, dureeLisible, nettoyerMotsCles } from "./analyse.js";
 import { correspond, definitionLisible, importerFichiers, pageMedias } from "./page-medias.js";
 import { ageSauvegarde, pageSauvegardes, sauvegarder } from "./page-sauvegardes.js";
+import { choisirReseau, fenetreReseaux, surAdaptation } from "./reseaux.js";
+import { REGLES_LEXIQUE, corrigerProjet } from "./lexique.js";
 import { fenetreExport, fenetreTelephone, surPartage } from "./publier.js";
 import { $, $$, api, dateCourte, envoyer, esc, fermerModale, marque, ouvrirModale, svgIcone, toast, vignette } from "./outils.js";
 
@@ -232,6 +235,11 @@ function ecouter() {
     if (e.type === "collection" && e.nom === "series") api("collections/series").then((l) => ((series = l), remplirLiens()), () => {});
     if (e.type === "collection" && (e.nom === "blocs" || e.nom === "groupes")) chargerFavoris().then(() => projet && !$("#onglet-legende").hidden && rendreLegende());
     if (e.type === "partage") return surPartage(e);
+    if (e.type === "adaptation") return surAdaptation(e, async (slug, reseau) => {
+      if (projet?.slug !== slug) await ouvrir(slug);
+      await ouvrirReseaux();
+      choisirReseau(reseau);
+    });
     if (e.type === "import") {
       if (e.auteur !== "humain") toast(`${nom(e.auteur)} : ${e.message}`, null, 8000);
       chargerFavoris();
@@ -1358,6 +1366,7 @@ function remplirEntete() {
   $("#titre").value = projet.titre ?? "";
   $("#format").value = projet.format ?? "portrait";
   $("#pied").value = projet.pied ?? "pagination";
+  $("#decor").innerHTML = Object.entries(DECORS).map(([k, n]) => `<option value="${k}"${CONTENU_DECORS[k] ? ` title="${CONTENU_DECORS[k]}"` : ""}>${n}</option>`).join("");
   $("#decor").value = projet.decor ?? "";
   $("#statut").value = projet.statut ?? "brouillon";
   $("#date").value = projet.date ?? "";
@@ -2298,7 +2307,17 @@ function lectureHtml() {
     <p>${a.risque ? `Le lecteur risque de décrocher dès la diapo ${a.risque}.` : "Aucune diapo trop dense."} Estimation à 3,5 mots par seconde.</p></section>`;
 }
 
+// Lexique technique (LEG-07) : corrige une diapo, la légende, ou tout
+function corrigerTermes(cible) {
+  const { ops, corrections: l } = corrigerProjet(projet, cible == null ? {} : { diapos: [cible] });
+  if (!l.length) return;
+  modifier(() => { const p = appliquer(projet, ops); projet.diapos = p.diapos; projet.legende = p.legende; }, { inspecteur: true });
+  if (!$("#onglet-legende").hidden) rendreLegende();
+  toast(l.length > 1 ? `${l.length} corrections faites` : `« ${l[0].avant} » → « ${l[0].apres} »`, { libelle: "Annuler", fn: annuler }, 5000);
+}
+
 function rendreVerifications() {
+  const lexiqueOuvert = $("#onglet-verifier details.lexique")?.open;
   const liste = verifier(projet, debordements, { autres: autresProjets, mesures: mesuresDiapos, absentes });
   const relecture = projet.demandes?.find((d) => d.type === "relecture");
   const graves = liste.filter((v) => v.niveau !== "conseil").length;
@@ -2312,13 +2331,16 @@ function rendreVerifications() {
   $("#onglet-verifier").innerHTML = tete + lectureHtml() + (liste.length
     ? `<ul class="verifs">${liste
         .sort((a, b) => ["erreur", "attention", "conseil"].indexOf(a.niveau) - ["erreur", "attention", "conseil"].indexOf(b.niveau))
-        .map((v) => `<li class="${v.niveau}" ${v.diapo ? `data-diapo="${v.diapo - 1}"` : ""}><b>${noms[v.niveau]}${v.diapo ? ` · diapo ${v.diapo}` : ""}</b>${esc(v.texte)}${v.ajuster ? `<button class="btn petit" data-ajuster="${v.diapo - 1}">Ajuster à ${v.ajuster} %</button>` : ""}</li>`)
-        .join("")}</ul>${liste.filter((v) => v.ajuster).length > 1 ? `<div class="ligne-actions"><button class="btn" data-action="ajuster-tout">Ajuster toutes les diapos qui débordent</button></div>` : ""}`
-    : `<div class="tout-va-bien"><strong>Tout est dans la charte.</strong>Le post est prêt à être exporté.</div>`);
+        .map((v) => `<li class="${v.niveau}" ${v.diapo ? `data-diapo="${v.diapo - 1}"` : ""}><b>${noms[v.niveau]}${v.diapo ? ` · diapo ${v.diapo}` : ""}</b>${esc(v.texte)}${v.ajuster ? `<button class="btn petit" data-ajuster="${v.diapo - 1}">Ajuster à ${v.ajuster} %</button>` : ""}${v.lexique ? `<button class="btn petit" data-lexique="${v.diapo ?? "legende"}">Corriger</button>` : ""}</li>`)
+        .join("")}</ul>${liste.filter((v) => v.lexique).length > 1 ? `<div class="ligne-actions"><button class="btn" data-action="lexique-tout">Corriger tout le lexique technique</button></div>` : ""}${liste.filter((v) => v.ajuster).length > 1 ? `<div class="ligne-actions"><button class="btn" data-action="ajuster-tout">Ajuster toutes les diapos qui débordent</button></div>` : ""}`
+    : `<div class="tout-va-bien"><strong>Tout est dans la charte.</strong>Le post est prêt à être exporté.</div>`)
+    + `<details class="lexique"${lexiqueOuvert ? " open" : ""}><summary>Lexique technique</summary><dl>${REGLES_LEXIQUE.map(([t, r]) => `<dt>${esc(t)}</dt><dd>${esc(r)}</dd>`).join("")}</dl></details>`;
 }
 $("#onglet-verifier").addEventListener("click", (e) => {
   const annuler = e.target.closest("[data-annuler-demande]")?.dataset.annulerDemande;
   if (annuler) return modifier(() => (projet.demandes = projet.demandes.filter((d) => d.id !== annuler)));
+  const lex = e.target.closest("[data-lexique]")?.dataset.lexique;
+  if (lex) return corrigerTermes(lex);
   const aj = e.target.closest("[data-ajuster]");
   if (aj) return ajusterDiapo(Number(aj.dataset.ajuster));
   const li = e.target.closest("[data-diapo]");
@@ -2328,6 +2350,8 @@ $("#onglet-verifier").addEventListener("click", (e) => {
 });
 
 // ---------- Déclinaison (CRE-04) ----------
+
+const ouvrirReseaux = () => fenetreReseaux(projet, { sauver, ia: () => presences.find((p) => p.ia) });
 
 function fenetreDecliner() {
   const formats = Object.keys(FORMATS).filter((f) => f !== (projet.format ?? "portrait"));
@@ -2473,6 +2497,8 @@ document.addEventListener("click", (e) => {
     copier: copierLegende,
     "apercu-ig": () => apercuInstagram(projet),
     decliner: fenetreDecliner,
+    reseaux: ouvrirReseaux,
+    "lexique-tout": () => corrigerTermes(),
     serie: fenetreSerie,
     "demander-accroches": () => {
       demanderIA("accroches", $("#consigne-accroches")?.value.trim() ?? "");

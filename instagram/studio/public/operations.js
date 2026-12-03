@@ -4,7 +4,7 @@
 //
 // Une diapo se désigne par son id (stable) ou par sa position (1 = première).
 //
-//   { op: "projet", champ: "titre" | "format" | "pied" | "statut" | "date" | "site" | "decor" | "motsCles", valeur }   (decor : "" ou "hiver" ; motsCles : liste, vide = déduits du post, LEG-06)
+//   { op: "projet", champ: "titre" | "format" | "pied" | "statut" | "date" | "site" | "decor" | "motsCles", valeur }   (decor : "", "printemps", "ete", "automne" ou "hiver" ; motsCles : liste, vide = déduits du post, LEG-06)
 //   { op: "legende", valeur: "texte de la légende" }
 //   { op: "hashtags", valeur: ["hydroponie", "HydroGrow"] }
 //   { op: "champ", diapo, champ: "titre", valeur: "…" }
@@ -24,6 +24,7 @@
 //   { op: "traiter", id, reponse? }                                    (demande traitée : retirée de la liste)
 // Champs de projet en plus : serie, numero (CRE-05), origine (projet décliné, CRE-04), archive (GES-03).
 import { MODELES, nouvelId, valeursParDefaut } from "./modeles.js";
+import { DECORS } from "./decor.js";
 import { altAuto, depuisPlan } from "./auto.js";
 import { POSITIONS, nettoyerChoix } from "./images-ia.js";
 import { nettoyerReperes } from "./reperes.js";
@@ -77,7 +78,8 @@ export function appliquer(projet, ops, { erreurs = [] } = {}) {
     const manque = () => erreurs.push(`${o.op} : diapo « ${o.diapo} » introuvable`);
     switch (o.op) {
       case "projet":
-        if (CHAMPS_PROJET.includes(o.champ)) p[o.champ] = o.champ === "motsCles" ? nettoyerMotsCles(o.valeur ?? []) : o.valeur;
+        if (o.champ === "decor" && !Object.hasOwn(DECORS, o.valeur ?? "")) erreurs.push(`decor : « ${o.valeur} » inconnu (vide, ${Object.keys(DECORS).filter(Boolean).join(", ")})`);
+        else if (CHAMPS_PROJET.includes(o.champ)) p[o.champ] = o.champ === "motsCles" ? nettoyerMotsCles(o.valeur ?? []) : o.valeur;
         else erreurs.push(`projet : champ « ${o.champ} » inconnu`);
         break;
       case "legende":

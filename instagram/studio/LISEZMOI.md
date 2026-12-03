@@ -93,7 +93,16 @@ Chaque modèle a quatre fonds possibles (nuit marine, bleu profond, bleu vif, br
 
 Formats : post 4:5 (1080 × 1350), carré (1080 × 1080), story (1080 × 1920, avec les zones couvertes par Instagram laissées libres).
 
-**Décor « Hiver »** : le réglage « Décor », en haut de l'éditeur, ajoute neige, flocons, étoiles et branches de sapin à toutes les diapos du projet, dans les trois formats. Il reste dans les marges et garde les couleurs de la charte ; ses formes vont au-delà du seul point (planche 13), à réserver aux fêtes.
+**Décors de saison** : le réglage « Décor », en haut de l'éditeur, habille toutes les diapos du projet, dans les trois formats.
+
+| Décor | Motifs |
+|---|---|
+| Printemps | Rameaux en fleurs, jeunes pousses, pétales et gouttes |
+| Été | Soleil en points, feuilles de basilic, tomates cerises et gouttes |
+| Automne | Feuilles qui tombent, épis, baies et vent |
+| Hiver | Neige, flocons, étoiles et branches de sapin |
+
+Ils restent dans les marges et gardent les couleurs de la charte : l'automne est vert et bleu, sans orange. Leurs formes vont au-delà du seul point (planche 13) : à réserver aux posts de saison et aux fêtes. Le décor choisi donne aussi l'ambiance proposée par défaut dans « Images IA ».
 
 ## Dans l'éditeur
 
@@ -107,10 +116,12 @@ Formats : post 4:5 (1080 × 1350), carré (1080 × 1080), story (1080 × 1920, a
 - **Repères sur la photo** (onglet Diapo, modèle « Photo annotée » et modèles avec une photo cadrable, sauf « Avant / après ») : « + Pastille » pose un numéro, « + Loupe » agrandit un détail dans un cercle. Cliquez le bouton, puis le détail sur l'aperçu. Glissez un repère pour le déplacer. Les textes s'affichent en liste numérotée, en étiquettes sur la photo, ou pas du tout. Les repères restent sur leur détail quand vous recadrez la photo ; après un changement de format ou de photo, l'onglet Vérifier signale ceux qui sortent du cadre, passent sous un texte ou seraient flous.
 - **Temps de lecture** : estimé pour chaque diapo à 3,5 mots par seconde, sur sa vignette et en barres dans l'onglet Vérifier. Au-delà de 7 s, un conseil ; au-delà de 10 s, une alerte. Pour la couverture d'un carrousel : 4 s et 6 s.
 - **Mots-clés** (onglet Légende) : le studio en déduit jusqu'à 3 du titre et des diapos, vous pouvez les remplacer par les vôtres (5 au plus). Il vérifie que chacun figure dans les 2 premières phrases de la légende et sur la couverture, au pluriel près. Sans objet pour une story.
+- **Lexique technique** (onglet Vérifier) : le studio repère les unités et les termes écrits autrement que d'habitude, dans les diapos, les textes alternatifs et la légende : « ph » → « pH », « 1.5 ms/cm » → « 1,5 mS/cm », « 1800 µS/cm » → « 1,8 mS/cm », « 20° » → « 20 °C », « micro-pousses » → « micropousses »… « Corriger » s'applique à une diapo ou à la légende, « Corriger tout le lexique technique » à tout le post ; Ctrl+Z annule. Une valeur impossible (pH 65) est signalée, jamais changée. La liste des règles est sous les vérifications ; elles sont écrites dans `public/lexique.js`.
 - **Activité** : ce qu'une IA ou un autre onglet a changé, diapo par diapo.
 - **Vérifier** : texte qui déborde (avec « Ajuster » quand une réduction suffit), photo en basse résolution (agrandie au-delà de sa définition), titre trop long, trop de vert, mots en capitales ou alarmistes, « !! », texte alternatif manquant, plus de 20 diapos, légende trop longue, trop de hashtags. Et aussi : fautes fréquentes et typographie (espaces, majuscules, mots répétés), contraste du texte sur la photo, texte trop petit pour un téléphone, chiffre clé ou graphique sans source, accroche de plus de 125 caractères, mêmes hashtags que les derniers posts, sujet trop proche d'un autre post. « Demander une relecture à l'IA » confie le reste à l'IA connectée.
 - **Aperçu Instagram** : le carrousel à faire défiler dans un cadre de téléphone, avec la légende coupée à « … plus », ou la story avec ses barres de progression.
 - **Décliner…** : crée la story ou le carré à partir du post (toutes les diapos, la couverture seule, ou la couverture et la fin), dans un nouveau projet lié à l'original.
+- **Autres réseaux…** : reprend le post sur LinkedIn ou dans une newsletter. Voir « Adapter à un autre réseau » plus bas.
 - **Série…** : fait de ce post le modèle d'une série numérotée (`{n}` dans les textes devient le numéro), ou crée l'épisode suivant.
 - **Modèle…** : enregistre la diapo affichée ou tout le post (diapos et légende) dans « Mes modèles ». Vous les retrouvez à la page « Modèles » et en tête de « + Ajouter une diapo ». Enregistrer sous un nom existant remplace le modèle.
 - **Exporter** : les images en PNG ou en JPG, une par une ou toutes dans un ZIP avec la légende et les textes alternatifs.
@@ -128,13 +139,14 @@ L'enregistrement est automatique.
 | `instagram/exports/<projet>/1.png, 2.png…` | Les images exportées, dans l'ordre du carrousel. |
 | `instagram/exports/<projet>/legende.md` | La légende, les hashtags et les textes alternatifs, prêts à copier. |
 | `instagram/exports/<projet>/*.jpg, *.zip` | Copies faites à la demande. |
+| `instagram/exports/<projet>/linkedin.*, newsletter.*` | Le post adapté à un autre réseau. |
 
 Tout `instagram/exports/` est local et exclu de git : le studio le refait à la demande.
 
 | Fichier | Contenu |
 |---|---|
 | `instagram/medias/` | Les photos importées. Renommez-les dans la page « Médias », pas dans l'explorateur : les projets ne suivraient pas. |
-| `instagram/bibliotheque/` | Banque d'idées, séries, blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`), mes modèles (`modeles.json`). |
+| `instagram/bibliotheque/` | Banque d'idées, séries, blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`), mes modèles (`modeles.json`), posts adaptés à LinkedIn ou à une newsletter (`adaptations.json`). |
 | `instagram/historique/<projet>/` | Les versions successives de chaque projet. Ce dossier est local : il est exclu de git. |
 | `instagram/sauvegardes/` | Les archives de toutes les données. Ce dossier est local : il est exclu de git. |
 | `instagram/corbeille/` | Les projets et les photos (`medias/`) supprimés depuis moins de 30 jours. Ce dossier est local : il est exclu de git. |
@@ -161,6 +173,23 @@ Le studio ne crée pas d'images : il fournit le **prompt**, vous le collez dans 
 4. Réglez position, taille, opacité et intégration. **Fond uni effacé** fait disparaître un fond noir (ou blanc sur une diapo brume) : c'est ce que demande le prompt pour un coin. **Bords fondus** estompe les bords.
 
 L'onglet Vérifier signale un texte ou un logo devenu peu lisible sur le décor. Les prompts de l'IA restent enregistrés avec le projet.
+
+## Adapter à un autre réseau
+
+« Autres réseaux… », au-dessus de l'aperçu, propose une version du post déjà remplie à partir de la légende et des diapos. Vous la retouchez, avec l'aperçu à côté ; elle s'enregistre toute seule.
+
+| | Texte | Format | À la fin |
+|---|---|---|---|
+| **LinkedIn** | Titre du document, texte, hashtags | Les diapos en un PDF à faire défiler. Une story est reprise en 4:5 | « Copier le texte », « Créer le PDF des diapos » |
+| **Newsletter** | Objet, pré-en-tête, corps, bouton | E-mail HTML aux couleurs d'HydroGrow, avec la couverture en carré | « Copier le HTML », « Créer l'e-mail (ZIP) » |
+
+- **Le post Instagram ne change pas** : l'adaptation est rangée à part. Vous pouvez donc adapter un post déjà publié, et l'IA aussi.
+- « Lien en bio » n'a pas de sens ailleurs : la formule devient « hydrogrow.fr », dans le texte et sur les images adaptées. Une diapo avec un sticker Sondage est retirée.
+- La fenêtre signale ce qui ne convient pas au réseau (texte trop long, formule d'Instagram restée, adresse manquante) et le lexique technique.
+- Si le post change après coup, elle le dit : « Elle convient encore », ou « Repartir du post ».
+- « Demander à l'IA de rédiger », avec une consigne si vous voulez. Vous pouvez toujours revenir à votre texte.
+
+Le studio n'envoie et ne publie rien. Pour LinkedIn, ajoutez le PDF comme document. Pour la newsletter, téléversez l'image dans votre outil d'e-mailing et gardez le lien de désinscription qu'il ajoute.
 
 ## Envoi vers le téléphone
 

@@ -6,7 +6,7 @@ Le studio accepte plusieurs éditeurs en même temps : vous dans le navigateur, 
 - **Tout est en direct.** Les changements de l'IA apparaissent tout de suite dans votre navigateur : les vignettes touchées clignotent en vert, et le curseur reste là où vous tapiez.
 - **Vous voyez l'IA.** Une pastille verte en haut de l'écran indique ce qu'elle fait (« Claude · ajoute un chiffre clé · diapo 3 »). Sa vignette de travail est entourée de vert. L'onglet **Activité** détaille chaque modification.
 - **L'IA vous voit.** Elle sait quel projet vous avez ouvert, sur quelle diapo vous êtes et quel champ vous éditez, pour ne pas y toucher en même temps.
-- **Un projet publié est en lecture seule pour l'IA.** Dès que le statut est « Publié », le studio refuse toute modification qui ne vient pas de vous : contenu, légende, statut, date, groupe, archivage, suppression, version restaurée, et photos qu'il utilise. L'IA peut encore le lire, l'exporter, le dupliquer ou le décliner. Pour lui rendre la main, changez le statut vous-même.
+- **Un projet publié est en lecture seule pour l'IA.** Dès que le statut est « Publié », le studio refuse toute modification qui ne vient pas de vous : contenu, légende, statut, date, groupe, archivage, suppression, version restaurée, et photos qu'il utilise. L'IA peut encore le lire, l'exporter, le dupliquer, le décliner ou l'adapter à un autre réseau (l'adaptation est rangée à part, le projet ne change pas). Pour lui rendre la main, changez le statut vous-même.
 - **« Annuler » n'annule que votre travail.** Ctrl+Z ne défait pas les changements de l'IA.
 
 ## Avec Claude Code (ce dépôt)
@@ -80,10 +80,12 @@ Outils disponibles :
 | `annoter_photo` | Pastilles numérotées et loupes sur la photo d'une diapo : voir la photo avec une grille de 10 %, ajouter, modifier, retirer, remplacer, vider, choisir l'affichage des légendes. |
 | `densite_lecture` | Temps de lecture estimé de chaque diapo, total, et diapos trop denses. |
 | `mots_cles` | Mots-clés du post : présence dans les 2 premières phrases de la légende et sur la couverture ; les choisir, ou revenir aux mots déduits. |
-| `demandes` | Les demandes faites à l'IA depuis le studio (accroches, relecture, prompt d'image) : lister, traiter. |
+| `lexique` | Unités et termes techniques : vérifier un post, le corriger, ou contrôler un texte avant de l'écrire. |
+| `adapter_reseau` | Le post pour LinkedIn ou une newsletter : lire la proposition, écrire, corriger le lexique, voir les diapos adaptées, exporter (seulement si la personne le demande). |
+| `demandes` | Les demandes faites à l'IA depuis le studio (accroches, relecture, prompt d'image, adaptation) : lister, traiter. |
 | `proposer_accroches` | Plusieurs accroches de légende, affichées dans l'onglet Légende pour que la personne choisisse. |
 
-Quand la personne clique sur « Demander des accroches à l'IA » « Demander une relecture à l'IA » ou « Rédiger le prompt avec l'IA » (onglet Images IA), la demande est enregistrée dans le projet et `etat_studio` la signale (`demandesEnAttente`). L'IA ne la voit qu'à sa prochaine action : dites-lui par exemple « traite les demandes du studio ».
+Quand la personne clique sur « Demander des accroches à l'IA », « Demander une relecture à l'IA », « Rédiger le prompt avec l'IA » (onglet Images IA) ou « Demander à l'IA de rédiger » (fenêtre « Autres réseaux… »), la demande est enregistrée et `etat_studio` la signale (`demandesEnAttente`). L'IA ne la voit qu'à sa prochaine action : dites-lui par exemple « traite les demandes du studio ».
 
 ### N'importe quel programme : l'API HTTP
 
@@ -136,6 +138,10 @@ Une requête qui modifierait un projet publié reçoit une erreur 423, et rien n
 | GET | `/api/projets/<projet>/reperes?diapo=2` | Repères de la photo d'une diapo, définition de l'image, affichage des légendes. Avec `&grille=1` : PNG de la photo entière avec une grille de 10 %. |
 | POST | `/api/projets/<projet>/reperes` | `{ diapo, action, reperes?, id?, valeurs?, legendes?, auteur }`. `action` : ajouter, modifier, retirer, remplacer, vider. Un repère : `{ type: "pastille" \| "loupe", x, y, texte }`, `x` et `y` en % de l'image ; loupe : `bx`, `by` (% du cadre), `taille`, `grossissement`. |
 | GET | `/api/projets/<projet>/lecture` | Temps de lecture par diapo et total. |
+| GET, POST | `/api/projets/<projet>/lexique` | Corrections possibles et valeurs à vérifier ; POST `{ diapos?, auteur }` les applique (`diapos` : numéros, ids ou `"legende"` ; tout par défaut). |
+| GET | `/api/projets/<projet>/adaptations` | Les adaptations du post. |
+| GET, POST | `/api/projets/<projet>/adaptations/<linkedin \| newsletter>` | Contenu (proposition tirée du post si rien n'est enregistré) et vérifications ; POST `{ action, contenu?, consigne?, auteur, message? }`. `action` : enregistrer, corriger, retablir, repartir, vu, demander, traiter. |
+| POST | `/api/projets/<projet>/adaptations/<réseau>/exporter` | Écrit le PDF, ou l'e-mail et son ZIP, dans `instagram/exports/<projet>`. |
 | GET, PUT | `/api/projets/<projet>/mots-cles` | Analyse des mots-clés ; PUT `{ motsCles: [], auteur }` les choisit (liste vide = déduits du post). |
 | GET | `/api/projets/<projet>/versions` | Versions gardées, de la plus récente à la plus ancienne. |
 | GET | `/api/projets/<projet>/versions/<id>` | Une version : `{ quand, auteurs, messages, projet }`. |
@@ -177,6 +183,8 @@ Les diapos se désignent par leur `id`, qui ne change pas quand on les réordonn
 Opérations ajoutées : `variantes` (accroches proposées), `demander` et `traiter` (demandes à l'IA), `prompt` et `retirer-prompt` (prompts d'image), et les champs de projet `serie`, `numero`, `origine` (projet décliné) et `archive` dans l'opération `projet`.
 
 Chaque modèle a un champ `taille` (de 85 à 100, 100 par défaut) qui réduit d'un bloc le texte de la diapo. Pour un modèle avec photo, `zoom` (de 100 à 200) agrandit la photo autour du point cadré par `posX` et `posY`.
+
+Le champ de projet `decor` habille toutes les diapos : `printemps`, `ete`, `automne`, `hiver`, ou vide.
 
 Toutes les diapos acceptent une image de décor derrière le texte : `decorImage`, `decorPosition` (`fond`, `haut`, `bas`, `haut-droite`, `haut-gauche`, `bas-droite`, `bas-gauche`), `decorTaille` (15 à 100), `decorOpacite` (10 à 100) et `decorFusion` (`net`, `fondu`, `detoure`).
 

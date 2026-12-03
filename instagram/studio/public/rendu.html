@@ -22,15 +22,19 @@ html,body{margin:0;background:#08172b;overflow:hidden}
 <script type="module">
 import { FORMATS, rendreDiapo } from "./modeles.js";
 import { chargerMarque } from "./marque.js";
-import { mesurer } from "./mesures.js";
+import { TAILLE_MIN, mesurer, tailleIdeale } from "./mesures.js";
+import { visuels } from "./adaptation.js";
 import { nettoyerReperes, numeros } from "./reperes.js";
 
 const q = new URLSearchParams(location.search);
 const media = q.get("media"); // une photo de la médiathèque, seule et réduite
-const [projet, marque] = await Promise.all([
+let [projet, marque] = await Promise.all([
   media ? { diapos: [] } : fetch(`/api/projets/${q.get("projet")}`, { cache: "no-store" }).then((r) => r.json()),
   chargerMarque(),
 ]);
+// Diapos adaptées à un autre réseau (PUB-08) : toutes à la suite pour le PDF de LinkedIn, ou une seule
+const reseau = q.get("reseau");
+if (reseau) projet = visuels(projet, reseau).projet;
 const ctx = (i) => ({
   ...marque,
   format: projet.format ?? "portrait",
@@ -57,6 +61,9 @@ if (media) {
   const rs = nettoyerReperes(d.champs.reperes);
   const nums = numeros(rs);
   for (const [i, r] of rs.entries()) document.querySelector(".g").insertAdjacentHTML("beforeend", `<b style="left:${r.x}%;top:${r.y}%">${nums[i] ?? "L"}</b>`);
+} else if (q.has("pdf")) {
+  document.head.insertAdjacentHTML("beforeend", `<style>@page{size:${f.l}px ${f.h}px;margin:0}html,body{overflow:visible;background:none}.hg{break-after:page;break-inside:avoid;print-color-adjust:exact}.hg:last-child{break-after:auto}</style>`);
+  document.body.innerHTML = projet.diapos.map((d, i) => rendreDiapo(d, ctx(i))).join("");
 } else if (planche) {
   const s = planche / f.l;
   document.body.innerHTML = `<div class="planche">${projet.diapos
@@ -72,6 +79,13 @@ await document.fonts.ready;
 await Promise.all([...document.images].map((im) => (im.complete ? 0 : new Promise((r) => (im.onload = im.onerror = r)))));
 const fonds = [...document.querySelectorAll(".hg-photo,.hg-portrait,.hg-decor-image")].map((el) => el.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]).filter(Boolean);
 await Promise.all(fonds.map((src) => new Promise((r) => { const im = new Image(); im.onload = im.onerror = r; im.src = src; })));
+
+// Changer de format peut faire déborder un texte : on le réduit un peu, comme « Ajuster » (EDI-02)
+if (reseau)
+  for (const hg of document.querySelectorAll(".hg")) {
+    const c = hg.querySelector(".hg-corps");
+    if (c && !c.style.zoom && (c.scrollHeight > c.clientHeight + 2 || c.scrollWidth > c.clientWidth + 2)) c.style.zoom = (tailleIdeale(hg) || TAILLE_MIN) / 100;
+  }
 
 // Débordements, contraste sur photo et texte trop petit : mesurés à taille réelle
 const m = await mesurer(document.querySelectorAll(".hg"));
