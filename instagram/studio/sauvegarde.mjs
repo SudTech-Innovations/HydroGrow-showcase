@@ -2,7 +2,7 @@
 //
 // Une sauvegarde est un fichier ZIP ordinaire, lisible sans le studio :
 //   sauvegarde.json   date, contenu, groupes, et empreinte de chaque fichier
-//   projets/ medias/ bibliotheque/ historique/ corbeille/   copies des dossiers de instagram/
+//   projets/ medias/ bibliotheque/ historique/ corbeille/ releves/   copies des dossiers de instagram/
 //   images-site/      photos du site citées par les projets, pour un poste qui ne les aurait pas
 //   exports/          images exportées, en option (le studio sait les refaire)
 //
@@ -15,6 +15,7 @@ import { mkdir, open, readFile, readdir, rename, rm, stat, unlink, utimes, write
 import { dirname, extname, join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { crc32, inflateRawSync } from "node:zlib";
+import { NOM_RELEVE } from "./statistiques.mjs";
 import { entreeZip, finZip } from "./transfert.mjs";
 
 const MARQUE = "studio-instagram-hydrogrow", FORMAT = 1;
@@ -23,7 +24,7 @@ const RECUE = /^import-[a-z0-9-]+\.zip$/;
 const GARDEES = 5, GARDEES_AVANT = 3; // sauvegardes conservées dans le dossier
 const RAPPEL_JOURS = 7;
 const MAX = 0xffffffff; // limite du format ZIP simple : 4 Go et 65 535 fichiers
-const DONNEES = ["projets", "medias", "bibliotheque", "historique", "corbeille", "exports"];
+const DONNEES = ["projets", "medias", "bibliotheque", "historique", "corbeille", "exports", "releves"];
 
 const sha1 = (b) => createHash("sha1").update(b).digest("hex");
 const lireJson = (b) => JSON.parse(b.toString("utf8"));
@@ -121,6 +122,7 @@ export function creerSauvegardes(studio) {
     if (racine === "bibliotheque") return l.length === 1 && /^[a-z0-9-]+$/.test(nomJson(n));
     if (racine === "historique") return l.length === 2 && studio.SLUG.test(l[0]) && studio.ID_VERSION.test(nomJson(n));
     if (racine === "corbeille") return (l.length === 1 && studio.SLUG.test(nomJson(n))) || (l.length === 3 && l[0] === "medias" && (n === "infos.json" || image(n)));
+    if (racine === "releves") return (l.length === 1 && NOM_RELEVE.test(n)) || (l.length === 2 && l[0] === "vignettes" && /^\d+\.jpg$/.test(n));
     if (racine === "exports") return (l.length === 1 && n.endsWith(".md")) || (l.length === 2 && studio.SLUG.test(l[0]) && /\.(png|jpe?g|md)$/i.test(n));
     return false;
   }
@@ -132,7 +134,7 @@ export function creerSauvegardes(studio) {
     const n = (f) => noms.filter(f).length;
     return {
       projets: n((x) => x.startsWith("projets/")), groupes: groupes.length, photos: n((x) => x.startsWith("medias/")), versions: n((x) => x.startsWith("historique/")),
-      corbeille: n((x) => /^corbeille\/[^/]+\.json$/.test(x)) + n((x) => /^corbeille\/medias\/[^/]+\/infos\.json$/.test(x)), exports: n((x) => /^exports\/.+\.(png|jpe?g)$/i.test(x)),
+      corbeille: n((x) => /^corbeille\/[^/]+\.json$/.test(x)) + n((x) => /^corbeille\/medias\/[^/]+\/infos\.json$/.test(x)), releves: n((x) => /^releves\/[^/]+\.json$/.test(x)), exports: n((x) => /^exports\/.+\.(png|jpe?g)$/i.test(x)),
     };
   };
   const compterBibliotheque = (l) => Object.fromEntries(Object.keys(studio.COLLECTIONS).map((k) => [k === "groupes" ? "hashtags" : k, Array.isArray(l[k]) ? l[k].length : 0]));
@@ -485,7 +487,7 @@ export function creerSauvegardes(studio) {
       mode: "fusionner", securite,
       projets: { ajoutes: [], remplaces: [], copies: [], gardes: [], identiques: 0, illisibles: projets.filter((p) => p.etat === "illisible").map((p) => p.slug) },
       photos: { ajoutees: photos.copies.length, identiques: photos.identiques, renommees: photos.renommees },
-      bibliotheque: {}, versions: 0, corbeille: 0, exports: 0,
+      bibliotheque: {}, versions: 0, corbeille: 0, exports: 0, releves: 0,
     };
     const tous = Object.keys(m.fichiers);
     const date = (n) => m.fichiers[n].date;
@@ -579,6 +581,13 @@ export function creerSauvegardes(studio) {
       if (!v?.projet) continue;
       await poser(cible, JSON.stringify(v), date(n));
       bilan.versions++;
+    }
+    // Un relevé ne change jamais : il suffit d'ajouter ceux qui manquent
+    for (const n of tous.filter((x) => x.startsWith("releves/"))) {
+      const cible = join(DOSSIERS.releves, n.slice(8));
+      if (existsSync(cible)) continue;
+      await poser(cible, await zip.lire(n), date(n));
+      if (n.endsWith(".json")) bilan.releves++;
     }
     const reprisIci = [...bilan.projets.ajoutes, ...bilan.projets.remplaces];
     const repris = new Map([...noms].filter(([, ici]) => reprisIci.includes(ici))); // nom dans l'archive → nom ici

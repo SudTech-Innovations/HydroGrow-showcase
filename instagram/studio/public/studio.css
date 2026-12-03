@@ -939,6 +939,27 @@ button.puce-cal { border-width: 0 0 0 3px; border-style: solid; text-align: left
 .stats-post span { font-size: 12px; color: var(--doux); }
 .stats-lien { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 #page .stats-lien select { width: auto; max-width: min(320px, 100%); padding: 5px 8px; font-size: 12px; }
+.stats-table td small { display: block; font-size: 11px; }
+.stats-table .stats-hausse { color: var(--vert); }
+.stats-table .stats-baisse { color: var(--ambre); }
+.stats-jours { display: flex; gap: 2px; height: 120px; }
+.stats-jours > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.stats-jours i { display: block; width: 100%; max-width: 24px; background: var(--vert); border-radius: 4px 4px 0 0; }
+.stats-jours > div:hover i { background: var(--brume); }
+.stats-jours u { flex: none; width: 6px; height: 6px; margin-top: 6px; border-radius: 50%; }
+.stats-jours u.publie { background: var(--brume); }
+.stats-criteres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; margin-top: 16px; }
+.stats-critere { background: var(--panneau); border-radius: 18px; padding: 14px 16px; }
+.stats-critere h3 { margin: 0 0 12px; font-size: 14px; }
+.stats-critere ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.stats-critere li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 13px; }
+.stats-critere li span { overflow-wrap: anywhere; min-width: 0; }
+.stats-critere li b { font-weight: 600; }
+.stats-critere li i { grid-column: 1 / -1; height: 8px; min-width: 2px; background: var(--vert); border-radius: 0 4px 4px 0; }
+.stats-critere li.peu i { opacity: .45; }
+.stats-critere li small { grid-column: 1 / -1; color: var(--doux); font-size: 12px; }
+.stats-plus { margin-top: 10px; }
+.stats-plus summary { cursor: pointer; color: var(--doux); }
 /* Sous cette largeur, chaque publication devient une fiche */
 @media (max-width: 1240px) {
   .stats-table, .stats-table tbody { display: block; }

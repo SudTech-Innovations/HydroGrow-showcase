@@ -9,7 +9,7 @@ const quand = (iso) => new Date(iso).toLocaleString("fr-FR", { day: "numeric", m
 export const ageSauvegarde = (j) => (j === null ? "jamais" : j === 0 ? "aujourd'hui" : j === 1 ? "hier" : `il y a ${j} jours`);
 const COMPTES = [
   ["projets", "Projets"], ["groupes", "Groupes"], ["photos", "Photos"], ["versions", "Révisions"], ["corbeille", "Dans la corbeille"],
-  ["idees", "Idées"], ["series", "Séries"], ["modeles", "Modèles"], ["blocs", "Blocs de légende"], ["hashtags", "Groupes de hashtags"], ["adaptations", "Adaptations (LinkedIn, newsletter)"], ["stats-publications", "Statistiques de publications"], ["stats-compte", "Relevés du compte Instagram"], ["exports", "Images exportées"],
+  ["idees", "Idées"], ["series", "Séries"], ["modeles", "Modèles"], ["blocs", "Blocs de légende"], ["hashtags", "Groupes de hashtags"], ["adaptations", "Adaptations (LinkedIn, newsletter)"], ["stats-publications", "Statistiques de publications"], ["stats-compte", "Jours suivis du compte Instagram"], ["releves", "Relevés Instagram"], ["exports", "Images exportées"],
 ];
 const STATUTS = { idee: "Idée", brouillon: "Brouillon", pret: "Prêt", publie: "Publié" };
 
@@ -91,6 +91,7 @@ export function pageSauvegardes() {
       if (b.photos.ajoutees) lignes.push(nb(b.photos.ajoutees, "photo ajoutée", "photos ajoutées"));
       if (bib) lignes.push(`${nb(bib, "élément repris", "éléments repris")} dans les idées, séries, modèles et favoris`);
       if (b.versions) lignes.push(nb(b.versions, "révision ajoutée", "révisions ajoutées"));
+      if (b.releves) lignes.push(nb(b.releves, "relevé Instagram ajouté", "relevés Instagram ajoutés"));
       if (b.corbeille) lignes.push(`${nb(b.corbeille, "élément ajouté", "éléments ajoutés")} à la corbeille`);
       if (!lignes.length) lignes.push("Tout était déjà là : rien n'a changé.");
     } else lignes.push(`Le studio est dans l'état de la sauvegarde : ${nb(b.contenu?.projets ?? 0, "projet")}, ${nb(b.contenu?.photos ?? 0, "photo")}.`);

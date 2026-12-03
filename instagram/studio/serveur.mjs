@@ -45,9 +45,10 @@ export const DOSSIERS = {
   historique: resolve(ici, "../historique"), // versions successives des projets (EDI-05), hors git
   corbeille: resolve(ici, "../corbeille"), // projets et médias supprimés, récupérables 30 jours (GES-03, GES-07), hors git
   sauvegardes: resolve(ici, "../sauvegardes"), // archives de toutes les données (GES-09), hors git
+  releves: resolve(ici, "../releves"), // un fichier par relevé des statistiques Instagram (PUB-06), hors git
   prive: resolve(ici, "../prive"), // jeton Instagram (PUB-06) : hors git et hors sauvegardes
 };
-for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports, DOSSIERS.bibliotheque, DOSSIERS.historique, DOSSIERS.corbeille, DOSSIERS.sauvegardes]) mkdirSync(d, { recursive: true });
+for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports, DOSSIERS.bibliotheque, DOSSIERS.historique, DOSSIERS.corbeille, DOSSIERS.sauvegardes, DOSSIERS.releves]) mkdirSync(d, { recursive: true });
 
 export const PORT = Number(process.env.PORT ?? 4400);
 let portActif = PORT;
@@ -605,8 +606,8 @@ export const COLLECTIONS = {
   blocs: "Blocs de légende favoris (LEG-02) : { id, nom, texte }",
   groupes: "Groupes de hashtags favoris (LEG-02) : { id, nom, hashtags: [] }",
   modeles: "Mes modèles (CRE-03) : { id, nom, type: diapo | carrousel, format, pied, decor, diapos, legende }",
-  "stats-publications": "Statistiques Instagram par publication (PUB-06), en lecture seule : { id, compte, date, type, texte, lien, vignette, mesures, releve, projet?, choisi? }",
-  "stats-compte": "Relevés quotidiens du compte Instagram (PUB-06), en lecture seule : { id, compte, jour, abonnes, suivis, publications, periodes: { j7, j28, avant28 } }",
+  "stats-publications": "Statistiques Instagram par publication (PUB-06), en lecture seule : { id, compte, date, type, texte, lien, diapos, mesures, details, releve, projet?, choisi? }",
+  "stats-compte": "Relevés quotidiens du compte Instagram (PUB-06), en lecture seule : { id, compte, jour, abonnes, suivis, publications, periodes: { j7, j28, avant28 }, details }. Le détail de chaque relevé est dans instagram/releves",
   adaptations: "Posts adaptés à d'autres réseaux (PUB-08) : { id: <projet>--<réseau>, projet, reseau, contenu, auteur, modifie, source, precedent?, demande? }",
 };
 const fichierCollection = (nom) => join(DOSSIERS.bibliotheque, `${nom}.json`);
@@ -1780,7 +1781,11 @@ async function textesProjets() {
   for (const [slug, groupe] of [...indexer()]) {
     try {
       const p = JSON.parse(await readFile(fichierProjet(slug, groupe), "utf8"));
-      liste.push({ slug, legende: p.legende?.texte ?? "", date: p.date ?? "", statut: p.statut ?? "brouillon" });
+      // Au-delà du rapprochement, ces champs décrivent la publication dans les fichiers de relevé
+      liste.push({
+        slug, titre: p.titre ?? slug, legende: p.legende?.texte ?? "", date: p.date ?? "", statut: p.statut ?? "brouillon",
+        groupe, serie: p.serie ?? null, format: p.format ?? "portrait", decor: p.decor ?? "", modeles: (p.diapos ?? []).map((d) => d.modele), hashtags: p.legende?.hashtags ?? [],
+      });
     } catch {}
   }
   return liste;
@@ -2084,6 +2089,11 @@ async function api(req, res, url) {
 
   if (route === "statistiques") {
     if (!param && m === "GET") return json(res, 200, await statistiques.lire());
+    if (param === "releve" && m === "GET") return json(res, 200, await statistiques.lireReleve(url.searchParams.get("nom")));
+    if (param === "vignette" && m === "GET") {
+      const f = statistiques.vignette(url.searchParams.get("id"));
+      return f ? servirFichier(res, f) : res.writeHead(404).end();
+    }
     const c = m === "GET" ? {} : await corpsJson(req);
     const meta = { auteur: c.auteur ?? decodeURIComponent(String(req.headers["x-auteur"] ?? "inconnu")) };
     if (param === "connexion" && m === "POST") return json(res, 200, await statistiques.connecter(c.jeton, meta));
@@ -2198,12 +2208,6 @@ export function demarrer(port = PORT) {
   corbeille().catch(() => {}); // efface les projets et photos supprimés depuis plus de 30 jours
   corbeilleMedias().catch(() => {});
   sauvegardes.menage().catch(() => {}); // restes d'un import interrompu
-  // Statistiques Instagram : relevées au lancement puis tant que le studio tourne, quand elles ont vieilli
-  const relever = () => statistiques.actualiserSiBesoin().catch(() => {}); // l'erreur s'affiche dans la page
-  const minuterie = setInterval(relever, 36e5);
-  minuterie.unref();
-  serveur.once("listening", relever);
-  serveur.once("close", () => clearInterval(minuterie));
   return new Promise((ok, ko) => {
     serveur.once("error", ko);
     serveur.listen(port, "127.0.0.1", () => ok(serveur));

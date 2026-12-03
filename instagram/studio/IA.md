@@ -61,7 +61,7 @@ Outils disponibles :
 | `envoyer_telephone` | Ouvre pour 30 minutes la page à récupérer sur le téléphone ; le QR code s'affiche dans le studio. Arrêt possible. |
 | `organiser_projet` | Dupliquer, archiver, sortir des archives, mettre à la corbeille. |
 | `sauvegardes` | Créer une archive de toutes les données, les lister, en comparer une au studio, la fusionner si la personne le demande (un projet publié n'est jamais remplacé). Tout remplacer et supprimer une sauvegarde restent réservés à la personne. |
-| `statistiques` | Résultats Instagram, en lecture seule : lire le compte et les publications, relever de nouveau, corriger le projet associé à une publication. Connecter le compte reste réservé à la personne. |
+| `statistiques` | Résultats Instagram déjà relevés : lire le compte et les publications, comparer ce qui marche (`impact`), lire un relevé complet, corriger le projet associé à une publication. Interroger Instagram (« Actualiser ») et connecter le compte restent réservés à la personne. |
 | `corbeille` | Lister et restaurer les projets supprimés (pour les photos, voir `mediatheque`). L'effacement définitif reste réservé à la personne, dans le studio. |
 | `modeles` | Diapos et carrousels enregistrés (« Mes modèles ») : lister, lire, enregistrer, créer un projet, insérer, renommer, supprimer. |
 | `grille_profil` | Grille du profil une fois les posts datés publiés, et couvertures voisines au même fond. |
@@ -165,8 +165,9 @@ Une requête qui modifierait un projet publié reçoit une erreur 423, et rien n
 | POST | `/api/sauvegardes/analyser` | `{ archive, auteur }` pour une sauvegarde du dossier, ou le ZIP en corps (`content-type: application/zip`). Vérifie l'archive et la compare au studio, sans rien changer. Le champ `archive` de la réponse sert à l'importer. |
 | POST | `/api/sauvegardes/importer` | `{ archive, mode: "fusionner", choix: { "<projet>": "garder" \| "archive" \| "deux" }, bibliotheque: "garder" \| "archive", auteur }`. L'état actuel est sauvegardé avant. Le mode `remplacer` est refusé aux IA (403). |
 | POST | `/api/sauvegardes/annuler` | `{ archive }` : oublie un ZIP envoyé et pas importé. |
-| GET | `/api/statistiques` | Compte connecté (jamais le jeton), relevés quotidiens et publications avec leurs chiffres et le projet associé. |
-| POST | `/api/statistiques/actualiser` | `{ auteur }` : relève de nouveau les chiffres sur Instagram. |
+| GET | `/api/statistiques` | Compte connecté (jamais le jeton), relevés et leurs écarts, publications avec leurs chiffres et le projet associé. N'interroge pas Instagram. |
+| GET | `/api/statistiques/releve?nom=…` | Un relevé complet, tel qu'enregistré dans `instagram/releves`. |
+| POST | `/api/statistiques/actualiser` | Relève de nouveau les chiffres sur Instagram. Réservé à la personne, une fois par quart d'heure au plus. |
 | PUT | `/api/statistiques/lien` | `{ publication, projet, auteur }` : projet `""` = aucun, `null` = rapprochement automatique. Le projet n'est pas modifié. |
 | POST / DELETE | `/api/statistiques/connexion` | Connecte (`{ jeton }`) ou déconnecte le compte. Réservé à la personne. |
 | GET | `/api/projets/<projet>/images-absentes` | Les images citées par le projet dont le fichier n'existe plus. |

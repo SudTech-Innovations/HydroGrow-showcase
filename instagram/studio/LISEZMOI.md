@@ -69,21 +69,27 @@ Les diapos et carrousels que vous avez enregistrés. Cliquez un modèle pour en 
 
 ### Statistiques
 
-Les résultats Instagram du compte : abonnés et leur courbe, portée, vues, interactions sur 28 jours, puis chaque publication avec ses chiffres. Le studio ne fait que lire : il ne publie rien.
+Les résultats Instagram du compte : abonnés et leur courbe, portée, vues, interactions sur 28 jours, portée de chaque jour, puis chaque publication avec ses chiffres et ce qu'elle a gagné depuis le relevé précédent. Le studio ne fait que lire : il ne publie rien.
+
+**Ce qui marche** compare vos publications de plus de 48 heures selon leur format, leur nombre de diapos, leur couverture, leur groupe, le jour et l'heure, la légende et les hashtags. Un groupe de moins de 3 publications est signalé : il est trop petit pour conclure.
 
 Pour connecter le compte, une seule fois :
 
 1. Passez le compte Instagram en **professionnel** (entreprise ou créateur).
-2. Sur [developers.facebook.com](https://developers.facebook.com/apps/), créez une application de type **Business** et ajoutez-lui Instagram.
-3. Dans « API setup with Instagram business login », ajoutez votre compte avec les autorisations `instagram_business_basic` et `instagram_business_manage_insights`.
-4. Cliquez sur **Generate token**, copiez le jeton et collez-le dans la page Statistiques.
+2. Sur [developers.facebook.com](https://developers.facebook.com/apps/) (un compte Facebook, à votre vrai nom, est demandé), créez une application de type **Entreprise**, ajoutez-lui Instagram et rattachez-la à un portefeuille business. Meta peut refuser de créer le portefeuille pendant les premières heures d'un compte Facebook neuf.
+3. Dans « API setup with Unified login », créez une configuration avec les seules autorisations `instagram_basic` et `instagram_manage_insights`, sans expiration, et indiquez une adresse de redirection en `https` (celle de votre site).
+4. Sous « Generate access tokens », ajoutez votre compte (invitation de testeur à accepter sur instagram.com), cliquez sur **Generate token** et collez le jeton dans la page Statistiques. Meta ne l'affiche qu'une fois.
+
+Une application plus ancienne, avec « API setup with Instagram business login » (`instagram_business_basic` et `instagram_business_manage_insights`), fonctionne aussi.
 
 Pour votre propre compte, aucune validation par Meta n'est demandée, et aucun serveur n'est nécessaire.
 
-- **Quand les chiffres sont relevés** : au lancement du studio, puis toutes les 12 heures tant qu'il tourne, et avec « Actualiser ». La courbe des abonnés n'a de points que pour les jours où le studio a tourné.
-- **Le jeton** vaut 60 jours et le studio le prolonge tout seul. S'il reste fermé plus de 60 jours, générez-en un nouveau. Le jeton reste dans `instagram/prive/`, hors git et hors sauvegardes.
+- **Quand les chiffres sont relevés** : uniquement quand vous cliquez sur « Actualiser ». Ni le lancement du studio, ni l'ouverture de la page, ni une IA n'interrogent Instagram. Connecter le compte envoie seulement une ou deux demandes pour vérifier le jeton.
+- **Ménager le compte** : le studio passe par l'API officielle, une demande après l'autre, 200 au plus par relevé, et un relevé par quart d'heure au plus. Il s'arrête de lui-même aux trois quarts de la limite qu'annonce Instagram, et attend au moins une heure si Instagram demande de patienter.
+- **Ce qui est enregistré** : chaque relevé crée un fichier `instagram/releves/AAAA-MM-JJ_HHhMMmSS.json`, jamais modifié ensuite. Il contient la date et l'heure, le compte, les totaux sur 7 et 28 jours et leur détail, la portée de chaque jour, le public (à partir de 100 abonnés), toutes les publications avec tous leurs chiffres et le projet associé, et les refus d'Instagram. Ces fichiers sont hors git et compris dans les sauvegardes. Plus vous actualisez régulièrement, une fois par jour par exemple, plus la progression est précise.
+- **Le jeton** de la connexion unifiée dure ce que prévoit sa configuration (sans expiration conseillée). Celui d'une application plus ancienne vaut 60 jours et le studio le prolonge tout seul. Dans les deux cas, il reste dans `instagram/prive/`, hors git et hors sauvegardes.
 - **Lien avec les projets** : une publication est associée au projet dont la légende commence de la même façon. La liste déroulante permet de corriger. Les chiffres s'affichent aussi en haut de l'éditeur du projet.
-- **Limites** : jusqu'à 200 publications ; celles de plus de 90 jours gardent leur dernier relevé complet ; les stories ne sont pas relevées ; Instagram peut compter avec 48 heures de retard et ne donne pas certains chiffres sous 100 abonnés.
+- **Limites** : jusqu'à 200 publications ; celles de plus de 30 jours sont relevées une fois par semaine et celles de plus de 90 jours gardent leur dernier relevé ; une story n'est relevée que si vous actualisez pendant ses 24 heures en ligne ; Instagram peut compter avec 48 heures de retard et ne donne pas certains chiffres sous 100 abonnés.
 
 ### Sauvegardes
 
@@ -168,6 +174,7 @@ Tout `instagram/exports/` est local et exclu de git : le studio le refait à la 
 | `instagram/medias/` | Les photos importées. Renommez-les dans la page « Médias », pas dans l'explorateur : les projets ne suivraient pas. |
 | `instagram/bibliotheque/` | Banque d'idées, séries, blocs et groupes de hashtags favoris, réglages (rythme visé), étiquettes des images (`medias.json`), mes modèles (`modeles.json`), posts adaptés à LinkedIn ou à une newsletter (`adaptations.json`). |
 | `instagram/bibliotheque/stats-*.json` | Les chiffres relevés sur Instagram. Exclus de git, compris dans les sauvegardes. |
+| `instagram/releves/` | Un fichier JSON complet par relevé Instagram, et les vignettes des publications. Exclus de git, compris dans les sauvegardes. |
 | `instagram/prive/` | Le jeton d'accès Instagram. Secret : exclu de git et des sauvegardes. |
 | `instagram/historique/<projet>/` | Les versions successives de chaque projet. Ce dossier est local : il est exclu de git. |
 | `instagram/sauvegardes/` | Les archives de toutes les données. Ce dossier est local : il est exclu de git. |
