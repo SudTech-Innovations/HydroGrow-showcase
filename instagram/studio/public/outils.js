@@ -28,11 +28,11 @@ export const envoyer = (chemin, methode, corps) => api(chemin, { method: methode
 
 export const ctxDiapo = (p, i) => ({ ...marque, format: p.format ?? "portrait", pied: p.pied ?? "pagination", site: p.site ?? "hydrogrow.fr", decor: p.decor ?? "", page: i + 1, total: p.diapos.length });
 
-// Vignette : la diapo à taille réelle, réduite par transform
+// Vignette : la diapo à taille réelle, réduite par transform. `largeur` est un maximum : dans une
+// colonne plus étroite, la diapo entière rétrécit (échelle calculée dans studio.css)
 export function vignette(p, i, largeur) {
   const f = FORMATS[p.format ?? "portrait"];
-  const s = largeur / f.l;
-  return `<div class="vignette" style="width:${largeur}px;height:${Math.round(f.h * s)}px"><div class="echelle" style="transform:scale(${s})">${rendreDiapo(p.diapos[i], ctxDiapo(p, i))}</div></div>`;
+  return `<div class="vignette" style="width:${largeur}px;aspect-ratio:${f.l}/${f.h};--l:${f.l}px"><div class="echelle">${rendreDiapo(p.diapos[i], ctxDiapo(p, i))}</div></div>`;
 }
 
 export function ouvrirModale(titre, html, { large = true } = {}) {

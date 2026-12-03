@@ -712,13 +712,6 @@ function rendreResultats() {
   $("#f-tri").disabled = vue.mode === "calendrier";
   rendreBoutonFiltres();
   r.innerHTML = profil ? profilHtml() : vue.mode === "calendrier" ? calendrierHtml(visibles) : grilleHtml(visibles);
-  // Les vignettes de la grille s'adaptent à la largeur de la carte
-  for (const v of $$(".projet .vignette", r)) {
-    const w = v.getBoundingClientRect().width;
-    const f = FORMATS[listeAccueil.find((p) => p.slug === v.closest(".projet").dataset.ouvrir)?.format ?? "portrait"];
-    v.firstElementChild.style.transform = `scale(${w / f.l})`;
-    v.style.height = `${(w / f.l) * f.h}px`;
-  }
 }
 
 const miniature = (p, larg) => (p.apercu ? vignette({ format: p.format, decor: p.decor, pied: "aucun", diapos: [p.apercu] }, 0, larg) : "");
@@ -727,7 +720,7 @@ function grilleHtml(visibles) {
   if (!visibles.length) return `<p class="vide">Aucun projet${listeAccueil.length ? " ne correspond à ces critères" : ""}.</p>`;
   const nomSerie = (id) => series.find((s) => s.id === id)?.nom ?? id;
   return `<div class="projets">${visibles
-    .map((p) => `<article class="projet" draggable="true" data-ouvrir="${p.slug}" data-glisser="${p.slug}"><button class="menu-projet" data-menu="${p.slug}" title="Dupliquer, archiver, supprimer…" aria-label="Actions sur ${esc(p.titre)}" aria-haspopup="menu">⋯</button>${miniature(p, 200).replace('class="vignette"', 'class="vignette" style="width:100%"')}<div class="projet-info"><b>${esc(p.titre)}</b><div class="projet-meta"><span class="statut statut-${p.statut}">${STATUTS[p.statut] ?? p.statut}</span><span>${ABREV[p.format] ?? ""} · ${p.diapos} diapo${p.diapos > 1 ? "s" : ""}</span>${p.date ? `<span>${dateCourte(p.date)}</span>` : ""}${p.groupe && vue.groupe === "tous" ? `<span class="etiquette-groupe">${icDossier}${esc(p.groupe)}</span>` : ""}</div>${p.serie || p.origine || p.demandes ? `<div class="projet-meta">${p.serie ? `<span class="etiquette-serie">${esc(nomSerie(p.serie))}${p.numero ? ` · n°${p.numero}` : ""}</span>` : ""}${p.origine ? `<span>Déclinaison</span>` : ""}${p.demandes ? `<span class="etiquette-ia">Demande à l'IA</span>` : ""}</div>` : ""}</div></article>`)
+    .map((p) => `<article class="projet" draggable="true" data-ouvrir="${p.slug}" data-glisser="${p.slug}"><button class="menu-projet" data-menu="${p.slug}" title="Dupliquer, archiver, supprimer…" aria-label="Actions sur ${esc(p.titre)}" aria-haspopup="menu">⋯</button>${miniature(p, 200)}<div class="projet-info"><b>${esc(p.titre)}</b><div class="projet-meta"><span class="statut statut-${p.statut}">${STATUTS[p.statut] ?? p.statut}</span><span>${ABREV[p.format] ?? ""} · ${p.diapos} diapo${p.diapos > 1 ? "s" : ""}</span>${p.date ? `<span>${dateCourte(p.date)}</span>` : ""}${p.groupe && vue.groupe === "tous" ? `<span class="etiquette-groupe">${icDossier}${esc(p.groupe)}</span>` : ""}</div>${p.serie || p.origine || p.demandes ? `<div class="projet-meta">${p.serie ? `<span class="etiquette-serie">${esc(nomSerie(p.serie))}${p.numero ? ` · n°${p.numero}` : ""}</span>` : ""}${p.origine ? `<span>Déclinaison</span>` : ""}${p.demandes ? `<span class="etiquette-ia">Demande à l'IA</span>` : ""}</div>` : ""}</div></article>`)
     .join("")}</div>`;
 }
 
@@ -841,18 +834,18 @@ function profilHtml() {
   const publies = g.cases.filter((c) => c.statut === "publie").length;
   const memes = new Set(g.voisins.flatMap((v) => [v.a, v.b]));
   const titre = (slug) => g.cases.find((c) => c.slug === slug)?.titre ?? slug;
-  const L = 186, H = Math.round((L * 4) / 3); // cases au format 3:4, la photo remplit la case
+  const L = 186, H = Math.round((L * 4) / 3); // cases au format 3:4, la photo remplit la case ; L est un maximum
   const couverture = (p) => {
     const f = FORMATS[p.format] ?? FORMATS.portrait;
     const larg = Math.max(L, Math.ceil((H * f.l) / f.h));
-    return `<div class="case-image" style="width:${L}px;height:${H}px"><div style="width:${larg}px;margin-left:${(L - larg) / 2}px">${miniature(p, larg)}</div></div>`;
+    return `<div class="case-image"><div style="width:${(larg / L) * 100}%;margin-left:${((L - larg) / 2 / L) * 100}%">${miniature(p, larg)}</div></div>`;
   };
   const bougeable = (c) => c.statut !== "publie";
   if (!g.cases.length) return `<p class="vide">Aucun post publié ou daté pour l'instant. Donnez une date à vos posts pour voir la grille du profil.</p>`;
   return `<div class="profil">
     <div class="profil-tel">
       <div class="profil-tete"><span class="ig-avatar"><img src="${marque.icone}" alt=""></span><div><b>hydrogrow.app</b><span>${publies} publié${publies > 1 ? "s" : ""}${g.cases.length > publies ? ` · ${g.cases.length - publies} à venir` : ""}</span></div></div>
-      <div class="profil-grille" style="width:${3 * L + 4}px">${g.cases
+      <div class="profil-grille">${g.cases
         .map((c) => `<div class="case-profil${bougeable(c) ? " a-venir" : ""}${memes.has(c.slug) ? " meme-fond" : ""}" data-ouvrir="${c.slug}" ${bougeable(c) ? `draggable="true" data-glisser="${c.slug}" data-echange="${c.slug}"` : ""} title="${esc(c.titre)}${bougeable(c) ? " · glissez sur un autre post à venir pour échanger leurs dates" : ""}">${couverture(c)}${bougeable(c) ? `<span class="case-date">${dateCourte(c.jour, { day: "numeric", month: "short" })} · ${STATUTS[c.statut] ?? c.statut}</span>` : ""}</div>`)
         .join("")}</div>
     </div>
@@ -1458,7 +1451,7 @@ function rendreApercu() {
   const f = FORMATS[projet.format ?? "portrait"];
   const r = zone.getBoundingClientRect();
   const s = Math.min((r.width - 48) / f.l, (r.height - 32) / f.h, 1);
-  const larg = Math.max(200, Math.floor(f.l * s));
+  const larg = Math.max(120, Math.floor(f.l * s));
   zone.innerHTML = projet.diapos.length ? vignette(projet, courant, larg) : `<p class="vide">Ajoutez une diapo pour commencer.</p>`;
   preparerApercu(larg / f.l);
   $("#position").textContent = projet.diapos.length ? `${courant + 1} / ${projet.diapos.length}` : "";

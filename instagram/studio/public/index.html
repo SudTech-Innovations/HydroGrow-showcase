@@ -15,6 +15,7 @@
   <button class="marque" data-action="accueil" title="Revenir au studio"><img src="/images/logo-icon.svg" alt=""><span>Studio <b>Instagram</b></span></button>
   <div class="barre-projet" hidden>
     <input id="titre" class="titre" placeholder="Titre du projet" aria-label="Titre du projet">
+    <div class="reglages">
     <label class="mini">Format<select id="format"></select></label>
     <label class="mini">Pied<select id="pied">
       <option value="pagination">Logo + pagination</option>
@@ -31,6 +32,7 @@
     </select></label>
     <label class="mini">Date<input id="date" type="date"></label>
     <label class="mini" title="Dossier de instagram/projets où est rangé ce projet">Groupe<select id="groupe"></select></label>
+    </div>
   </div>
   <div id="presences" class="presences" aria-live="polite"></div>
   <span class="etat" id="etat"></span>
@@ -49,6 +51,7 @@
   </aside>
   <section class="scene">
     <div class="scene-outils">
+      <div class="outils-groupe">
       <button class="btn icone" data-action="precedente" title="Diapo précédente (←)">←</button>
       <span id="position"></span>
       <button class="btn icone" data-action="suivante" title="Diapo suivante (→)">→</button>
@@ -58,12 +61,14 @@
       <button class="btn petit" data-action="versions" title="Revenir à un état précédent du projet, même d'un autre jour">Historique</button>
       <span class="sep"></span>
       <label class="bascule"><input type="checkbox" id="zones"> Zones Instagram</label>
-      <span class="sep"></span>
+      </div>
+      <div class="outils-groupe">
       <button class="btn petit" data-action="apercu-ig" title="Le post dans un cadre de téléphone, comme sur Instagram">Aperçu Instagram</button>
       <button class="btn petit" data-action="decliner" title="Créer la story ou le carré à partir de ce post">Décliner…</button>
       <button class="btn petit" data-action="reseaux" title="Reprendre ce post sur LinkedIn ou dans une newsletter">Autres réseaux…</button>
       <button class="btn petit" data-action="serie" title="Série récurrente : épisodes numérotés">Série…</button>
       <button class="btn petit" data-action="enregistrer-modele" title="Garder cette diapo ou tout le carrousel pour le réutiliser">Modèle…</button>
+      </div>
     </div>
     <div id="liens-projet" class="liens-projet">
     </div>
