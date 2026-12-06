@@ -68,7 +68,7 @@ content_blocks:
     note: Écrans illustratifs. L'application est en cours de développement et son apparence peut changer.
     button:
       text: Être informé du lancement
-      link: /contact/
+      link: /contact/?sujet=lancement
     secondary_button:
       text: Voir les fonctionnalités
       link: /features/

@@ -38,6 +38,6 @@ content_blocks:
       Choisissez un critère pour comparer les trois méthodes. Pour mesurer votre propre bilan d'eau, suivez [notre méthode en cinq étapes](/blog/economiser-de-leau-grace-a-lhydroponie/).
     button:
       text: Être informé du lancement
-      link: /contact/
+      link: /contact/?sujet=lancement
     remove_top_padding: true
 ---

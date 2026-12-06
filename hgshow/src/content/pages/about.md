@@ -25,7 +25,7 @@ content_blocks:
         placement: "back_top_right"
     button:
       text: "Être informé du lancement"
-      link: "/contact/"
+      link: "/contact/?sujet=lancement"
   - _name: "global/counter"
     title: "Un projet qui"
     title_suffix: "grandit"

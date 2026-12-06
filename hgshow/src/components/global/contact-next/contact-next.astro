@@ -1,0 +1,212 @@
+---
+import { Image } from "astro:assets";
+import Heading from "../../shared/Heading.astro";
+import Text from "../../shared/Text.astro";
+import Rings from "../../shared/Rings.astro";
+import { resolveImage } from "../../../shared/images";
+
+// « Et ensuite ? » sur la page Contact : la personne qui répond, puis le parcours d'un message.
+interface Step {
+  icon: string;
+  title: string;
+  text: string;
+}
+
+interface Person {
+  name: string;
+  role: string;
+  quote: string;
+  image: string;
+  image_alt: string;
+  linkedin?: string;
+  github?: string;
+}
+
+interface Props {
+  title: string;
+  title_suffix?: string;
+  description?: string;
+  person: Person;
+  steps: Step[];
+}
+
+const { title, title_suffix, description, person, steps } = Astro.props;
+---
+
+<section class="pt-16 pb-16 lg:pt-24 lg:pb-24" data-next>
+  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+    <div class="w-full lg:w-2/3 mx-auto text-center pb-12">
+      <Heading level={2} class="pb-6">
+        {title}
+        {title_suffix && <span class="text-primary">{title_suffix}</span>}
+      </Heading>
+      {description && <Text text={description} markdown={true} size="lg" />}
+    </div>
+
+    <div class="grid gap-8 lg:grid-cols-12 lg:gap-12 lg:items-center">
+      <figure class="cn-person lg:col-span-5">
+        <div class="relative mx-auto flex h-72 w-72 items-center justify-center">
+          <!-- Le parallaxe global des motifs utilise « translate » : on centre par flex, pas par translate -->
+          <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <Rings rings={3} class="h-[340px] w-[340px] max-w-none shrink-0" />
+          </div>
+          <Image
+            src={resolveImage(person.image)}
+            alt={person.image_alt}
+            width={320}
+            class="relative h-40 w-40 rounded-[28px] object-cover ring-1 ring-pixel/60"
+            loading="lazy"
+          />
+        </div>
+        <blockquote class="relative mt-6 text-center">
+          <p class="font-display text-[22px] leading-[30px] text-mist">« {person.quote} »</p>
+        </blockquote>
+        <figcaption class="mt-5 text-center">
+          <span class="block font-semibold text-mist">{person.name}</span>
+          <span class="block text-sm text-gray-500">{person.role}</span>
+          {(person.linkedin || person.github) && (
+            <span class="mt-4 flex justify-center gap-2">
+              {person.linkedin && (
+                <a href={person.linkedin} target="_blank" rel="noopener noreferrer" class="cn-social" aria-label={`${person.name} sur LinkedIn`}>
+                  <i class="ph-linkedin-logo" aria-hidden="true" />
+                </a>
+              )}
+              {person.github && (
+                <a href={person.github} target="_blank" rel="noopener noreferrer" class="cn-social" aria-label={`${person.name} sur GitHub`}>
+                  <i class="ph-github-logo" aria-hidden="true" />
+                </a>
+              )}
+            </span>
+          )}
+        </figcaption>
+      </figure>
+
+      <ol class="cn-steps lg:col-span-7">
+        {steps.map((s, i) => (
+          <li class="cn-step" style={`--i:${i}`}>
+            <span class="cn-rail" aria-hidden="true"><span class="cn-rail-fill" /></span>
+            <span class="cn-node" aria-hidden="true"><i class={s.icon} /></span>
+            <div class="cn-body">
+              <span class="block text-[13px] font-semibold leading-[18px] text-gray-500">Étape {i + 1}</span>
+              <Heading level={3} size={4} class="mt-1 text-mist">{s.title}</Heading>
+              <p class="mt-2 text-base text-gray-700">{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .cn-social {
+    display: inline-flex;
+    height: 2.75rem;
+    width: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--color-pixel) 60%, transparent);
+    font-size: 1.25rem;
+    color: var(--color-mist);
+    transition: color 0.25s ease, border-color 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cn-social:hover { color: var(--color-growth); border-color: var(--color-growth); transform: translateY(-2px); }
+
+  .cn-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1.25rem;
+    padding-bottom: 2.5rem;
+  }
+  .cn-step:last-child { padding-bottom: 0; }
+  .cn-rail {
+    position: absolute;
+    left: 1.5rem;
+    top: 3rem;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: color-mix(in srgb, var(--color-pixel) 50%, transparent);
+    overflow: hidden;
+  }
+  .cn-step:last-child .cn-rail { display: none; }
+  .cn-rail-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-growth);
+    transform-origin: top;
+  }
+  .cn-node {
+    position: relative;
+    display: flex;
+    height: 3rem;
+    width: 3rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid var(--color-growth);
+    background: var(--color-deep);
+    font-size: 1.375rem;
+    color: var(--color-growth);
+    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+  }
+  .cn-body {
+    border-radius: 20px;
+    border: 1px solid color-mix(in srgb, var(--color-pixel) 45%, transparent);
+    background: color-mix(in srgb, var(--color-deep) 45%, transparent);
+    padding: 1.25rem 1.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-next].is-ready .cn-person {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    [data-next].is-ready .cn-person.is-in { opacity: 1; transform: none; }
+
+    [data-next].is-ready .cn-node {
+      border-color: color-mix(in srgb, var(--color-pixel) 90%, transparent);
+      color: var(--color-gray-500);
+      transform: scale(0.85);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease, border-color 0.4s ease;
+    }
+    [data-next].is-ready .cn-body {
+      opacity: 0;
+      transform: translateX(16px);
+      transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    [data-next].is-ready .cn-rail-fill {
+      transform: scaleY(0);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+    [data-next].is-ready .cn-step.is-in .cn-node {
+      border-color: var(--color-growth);
+      color: var(--color-growth);
+      transform: none;
+    }
+    [data-next].is-ready .cn-step.is-in .cn-body { opacity: 1; transform: none; }
+    [data-next].is-ready .cn-step.is-in .cn-rail-fill { transform: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-next]").forEach((root) => {
+    if (!("IntersectionObserver" in window)) return;
+    root.classList.add("is-ready");
+    // Les étapes s'allument l'une après l'autre au défilement
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("is-in");
+          io.unobserve(e.target);
+        });
+      },
+      { rootMargin: "0px 0px -18% 0px" },
+    );
+    root.querySelectorAll(".cn-person, .cn-step").forEach((el) => io.observe(el));
+  });
+</script>

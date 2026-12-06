@@ -36,7 +36,7 @@ content_blocks:
               - Accès à la communauté
             button:
               text: En savoir plus
-              link: /contact/
+              link: /contact/?sujet=question
           - name: Cultivateur
             icon: ph-plugs-connected
             audience: Pour une installation
@@ -52,7 +52,7 @@ content_blocks:
               - Automatisation simple
             button:
               text: Être informé du lancement
-              link: /contact/
+              link: /contact/?sujet=lancement
           - name: Agronome Pro
             icon: ph-buildings
             audience: Pour plusieurs sites
@@ -67,7 +67,7 @@ content_blocks:
               - Support prioritaire
             button:
               text: Contacter l'équipe
-              link: /contact/
+              link: /contact/?sujet=projet
       - key: materiel
         label: Packs matériel
         hint: Capteurs et boîtier de contrôle
@@ -86,7 +86,7 @@ content_blocks:
               - Boîtier protégé contre l'eau et la poussière (IP65)
             button:
               text: Être informé
-              link: /contact/
+              link: /contact/?sujet=lancement
           - name: Pack Confort
             icon: ph-sliders-horizontal
             audience: Pour automatiser
@@ -100,7 +100,7 @@ content_blocks:
               - Relais pour éclairage LED
             button:
               text: Être informé
-              link: /contact/
+              link: /contact/?sujet=lancement
           - name: Pack Total IA
             icon: ph-camera
             audience: Pour tout suivre
@@ -114,7 +114,7 @@ content_blocks:
               - Garantie 3 ans
             button:
               text: Nous contacter
-              link: /contact/
+              link: /contact/?sujet=projet
   - _name: global/pricing-matrix
     title: "Comparer "
     title_suffix: en détail
@@ -257,7 +257,7 @@ content_blocks:
         Restaurant, ferme urbaine, établissement scolaire ou collectivité : parlez-nous de votre installation, nous vous tiendrons informé du lancement et des installations pilotes.
       button:
         text: Parler à l'équipe
-        link: /contact/
+        link: /contact/?sujet=projet
       secondary_button:
         text: Voir comment ça marche
         link: /comment-ca-marche/

@@ -15,7 +15,7 @@ content_blocks:
     description: >-
       Des capteurs, un boîtier de contrôle et une application : la solution d'hydroponie connectée HydroGrow, en cours de développement, suivra vos cultures et vous préviendra quand il faudra agir.
     button:
-      link: /contact/
+      link: /contact/?sujet=lancement
       text: Être informé du lancement
     image: /images/feature/feature-hero.webp
     image_alt: Tableau de bord de l'application HydroGrow
@@ -31,7 +31,7 @@ content_blocks:
     description: >-
       Suivez vos cultures à toute heure. Les capteurs mesureront le pH (l'acidité de l'eau), l'EC (sa concentration en nutriments), la température de l'eau et de l'air, l'humidité et la lumière. Vous retrouverez ces mesures sur votre smartphone.
     button:
-      link: /contact/
+      link: /contact/?sujet=lancement
       text: Être informé du lancement
     reversed: false
   - _name: global/feature
@@ -41,7 +41,7 @@ content_blocks:
     description: >-
       HydroGrow gérera l'éclairage, l'irrigation et l'apport en nutriments selon les besoins de vos plantes. Vous pourrez définir vos propres règles ou partir des préréglages.
     button:
-      link: /contact/
+      link: /contact/?sujet=lancement
       text: Être informé du lancement
     reversed: true
   - _name: global/feature
@@ -62,7 +62,7 @@ content_blocks:
     description: >-
       Une valeur qui dérive, un niveau d'eau qui baisse : HydroGrow est conçu pour vous prévenir sur votre mobile, plutôt que de vous obliger à vérifier vos bacs. Le mode hors-ligne est prévu pour que le boîtier continue de réguler le pH et d'enregistrer les mesures sur place si la connexion est coupée. Les données se synchroniseront ensuite au retour d'internet.
     button:
-      link: /contact/
+      link: /contact/?sujet=lancement
       text: Être informé du lancement
     reversed: true
   - _name: global/feature

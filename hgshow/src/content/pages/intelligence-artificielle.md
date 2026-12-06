@@ -34,7 +34,7 @@ content_blocks:
     note: "Scénario illustratif : il montre le fonctionnement prévu, pas des réglages à appliquer à votre culture."
     button:
       text: Être informé du lancement
-      link: /contact/
+      link: /contact/?sujet=lancement
     secondary_button:
       text: Lire l'architecture en détail
       link: /blog/comprendre-architecture-ia-nexus/

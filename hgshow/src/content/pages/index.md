@@ -19,7 +19,7 @@ content_blocks:
     image_alt: Application HydroGrow, parcelle de basilic, état optimal, pH, eau et température
     button:
       text: Être informé du lancement
-      link: /contact/
+      link: /contact/?sujet=lancement
   - _name: global/counter
     title: Faites grandir votre
     title_suffix: culture
@@ -106,7 +106,7 @@ content_blocks:
     description: >-
       Tomates, laitues ou aromates : vous choisirez le profil de culture adapté et le système appliquera les réglages correspondants.
     button:
-      link: /contact/
+      link: /contact/?sujet=lancement
       text: Être informé du lancement
     reversed: false
   # - _name: global/testimonial
@@ -144,7 +144,7 @@ content_blocks:
         text: Des herbes aromatiques et des salades cueillies le matin même, à quelques pas de la cuisine.
         link:
           text: Parlons de votre cuisine
-          href: /contact/
+          href: /contact/?sujet=projet
       - icon: ph-plant
         title: Maraîchers
         text: Une production régulière toute l'année, sous serre ou en intérieur, avec moins de surveillance manuelle.
@@ -156,7 +156,7 @@ content_blocks:
         text: Un support concret pour parler de biologie, d'eau et de données, avec des mesures à suivre en classe.
         link:
           text: Monter un projet
-          href: /contact/
+          href: /contact/?sujet=projet
       - icon: ph-buildings
         title: Collectivités
         text: Des potagers urbains ou des cultures pour la restauration collective, suivis à distance sur plusieurs sites.
@@ -168,7 +168,7 @@ content_blocks:
         text: Produire au plus près de vos clients, avec l'historique de chaque culture pour leur montrer comment elle a poussé.
         link:
           text: Nous contacter
-          href: /contact/
+          href: /contact/?sujet=projet
   - _name: global/faq
     title: Questions
     title_suffix: fréquentes

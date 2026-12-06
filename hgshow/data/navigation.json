@@ -70,6 +70,6 @@
   "enable_nav_btn": true,
   "nav_btn": {
     "text": "Être informé",
-    "link": "/contact/"
+    "link": "/contact/?sujet=lancement"
   }
 }
