@@ -54,6 +54,39 @@ content_blocks:
       link: /contact/
       text: Être informé du lancement
     reversed: false
+  - _name: global/feature
+    image: /images/feature/feature-card-one.webp
+    image_alt: Téléphone affichant les alertes et les jauges pH et EC de l'application HydroGrow près d'un plant de basilic
+    landscape: true
+    title: Des alertes quand il faut agir
+    description: >-
+      Une valeur qui dérive, un niveau d'eau qui baisse : HydroGrow est conçu pour vous prévenir sur votre mobile, plutôt que de vous obliger à vérifier vos bacs. Le mode hors-ligne est prévu pour que le boîtier continue de réguler le pH et d'enregistrer les mesures sur place si la connexion est coupée. Les données se synchroniseront ensuite au retour d'internet.
+    button:
+      link: /contact/
+      text: Être informé du lancement
+    reversed: true
+  - _name: global/feature
+    image: /images/feature/feature-card-three.webp
+    image_alt: Jeunes plants de tomate, laitue et basilic avec une tablette affichant l'application HydroGrow
+    title: Des profils pour chaque culture
+    description: >-
+      Tomates, laitues ou aromates n'ont pas les mêmes besoins. Vous choisirez un profil de culture et le système appliquera les réglages correspondants, que vous pourrez ensuite ajuster. L'historique des mesures et un carnet de culture numérique sont prévus pour comparer vos cycles et améliorer vos pratiques d'une récolte à l'autre.
+    button:
+      link: /pricing/
+      text: Voir les formules prévues
+    reversed: false
+  - _name: global/header
+    title: "Du capteur "
+    title_suffix: à la récolte
+    description: >-
+      HydroGrow réunit trois éléments : des capteurs (pH, EC, température, niveau d'eau, et selon les packs air, lumière, CO2 ou caméra), un boîtier de contrôle protégé de l'eau et de la poussière qui commande les pompes et l'éclairage, et une application qui rassemble vos mesures. Les packs Essentiel, Confort et Total IA sont prévus pour s'adapter à la taille de votre installation, du suivi simple à l'analyse complète avec caméra. Le produit est en cours de développement : les fonctionnalités décrites ici sont celles que nous prévoyons, et elles pourront évoluer d'ici le lancement.
+    remove_top_padding: true
+  - _name: global/faq
+    title: Les fonctionnalités
+    title_suffix: en questions
+    description: >-
+      Ce que HydroGrow est conçu pour faire, en quelques réponses.
+    faq_group: features
   # - _name: global/testimonial
   #   title: Des cultivateurs
   #   title_suffix: satisfaits

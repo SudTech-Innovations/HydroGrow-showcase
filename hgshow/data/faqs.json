@@ -58,5 +58,31 @@
       "title": "Que se passe-t-il en cas de coupure de courant ?",
       "description": "Le boîtier est conçu pour garder ses réglages en mémoire et reprendre ses cycles d'éclairage et d'arrosage là où il s'était arrêté."
     }
+  ],
+  "features": [
+    {
+      "title": "Quelles mesures HydroGrow suivra-t-il ?",
+      "description": "Selon le pack, les capteurs mesureront le pH (l'acidité de l'eau), l'EC (sa concentration en nutriments), la température et le niveau de l'eau, ainsi que la température, l'humidité et la lumière de l'air. Le Pack Total IA ajoute le CO2, le débit d'eau et une caméra."
+    },
+    {
+      "title": "Pourrai-je régler mes cultures depuis mon smartphone ?",
+      "description": "C'est prévu : vous retrouverez vos mesures dans l'application et pourrez ajuster le pH, l'EC et les cycles d'éclairage depuis votre mobile."
+    },
+    {
+      "title": "HydroGrow m'enverra-t-il des alertes ?",
+      "description": "Oui, c'est l'objectif : l'abonnement Cultivateur inclura des alertes sur mobile pour vous prévenir quand une valeur s'éloigne de ce que demande votre culture."
+    },
+    {
+      "title": "Quelles tâches seront automatisées ?",
+      "description": "Le boîtier de contrôle est conçu pour gérer les pompes d'irrigation, le dosage du pH et des nutriments et l'éclairage LED, selon vos règles ou des préréglages. Le niveau d'automatisation dépend du pack choisi."
+    },
+    {
+      "title": "À quoi servira l'intelligence artificielle Nexus ?",
+      "description": "Nexus analysera vos mesures pour vous proposer des conseils d'optimisation et repérer les anomalies avant qu'elles ne s'aggravent. Cette fonction est prévue dans la formule Agronome Pro."
+    },
+    {
+      "title": "Quand HydroGrow sera-t-il disponible ?",
+      "description": "Le produit est en cours de développement. Aucune date n'est annoncée pour l'instant : laissez-nous votre adresse depuis la page Contact pour être informé du lancement."
+    }
   ]
 }
