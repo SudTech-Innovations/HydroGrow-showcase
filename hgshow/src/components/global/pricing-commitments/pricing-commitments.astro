@@ -1,0 +1,160 @@
+---
+import Heading from "../../shared/Heading.astro";
+import Text from "../../shared/Text.astro";
+import Button from "../../shared/Button.astro";
+
+// Engagements prévus pour les entreprises, suivis d'un bandeau de contact
+interface Item {
+  icon: string;
+  title: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  title_suffix?: string;
+  description?: string;
+  items: Item[];
+  cta?: {
+    title: string;
+    text?: string;
+    button: { text: string; link: string };
+    secondary_button?: { text: string; link: string };
+  };
+  remove_top_padding?: boolean;
+}
+
+const { title, title_suffix, description, items, cta, remove_top_padding } = Astro.props;
+---
+
+<section class={remove_top_padding ? "pb-16 lg:pb-24" : "pt-16 pb-16 lg:pt-24 lg:pb-24"} data-commit>
+  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+    <div class="w-full lg:w-2/3 mx-auto text-center pb-12">
+      <Heading level={2} class="pb-6">
+        {title}
+        {title_suffix && <span class="text-primary">{title_suffix}</span>}
+      </Heading>
+      {description && <Text text={description} markdown={true} size="lg" />}
+    </div>
+
+    <ul class="pc-grid">
+      {items.map((it, i) => (
+        <li class="pc-item" style={`--i:${i}`}>
+          <span class="pc-ico"><i class={it.icon} aria-hidden="true" /></span>
+          <div>
+            <Heading level={3} size={5} class="text-mist">{it.title}</Heading>
+            <p class="mt-2 text-[15px] leading-relaxed text-gray-500">{it.text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    {cta && (
+      <div class="pc-cta">
+        <div class="pc-cta-grid" aria-hidden="true"></div>
+        <div class="relative flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <div class="max-w-2xl">
+            <Heading level={2} size={2} class="text-mist">{cta.title}</Heading>
+            {cta.text && <p class="mt-3 text-base leading-relaxed text-gray-600 sm:text-lg">{cta.text}</p>}
+          </div>
+          <div class="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
+            <Button href={cta.button.link} text={cta.button.text} variant="primary" class="justify-center whitespace-nowrap" />
+            {cta.secondary_button && (
+              <Button href={cta.secondary_button.link} text={cta.secondary_button.text} variant="secondary" class="justify-center whitespace-nowrap" />
+            )}
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  .pc-grid {
+    display: grid;
+    gap: 1px;
+    overflow: hidden;
+    border-radius: 24px;
+    border: 1px solid color-mix(in srgb, var(--color-pixel) 55%, transparent);
+    background: color-mix(in srgb, var(--color-pixel) 45%, transparent);
+  }
+  @media (min-width: 640px) { .pc-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .pc-grid { grid-template-columns: repeat(3, 1fr); } }
+  .pc-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1.75rem;
+    background: color-mix(in srgb, var(--color-deep) 30%, var(--color-night));
+    transition: background 0.3s ease;
+  }
+  .pc-item:hover { background: color-mix(in srgb, var(--color-deep) 60%, var(--color-night)); }
+  .pc-ico {
+    display: flex;
+    flex-shrink: 0;
+    height: 2.75rem;
+    width: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 1.35rem;
+    color: var(--color-growth);
+    background: color-mix(in srgb, var(--color-growth) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-growth) 25%, transparent);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .pc-item:hover .pc-ico { transform: rotate(-6deg) scale(1.06); }
+
+  .pc-cta {
+    position: relative;
+    margin-top: 4rem;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 2.5rem 2rem;
+    border: 1px solid color-mix(in srgb, var(--color-growth) 35%, transparent);
+    background:
+      radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--color-growth) 16%, transparent), transparent 60%),
+      linear-gradient(135deg, var(--color-deep), color-mix(in srgb, var(--color-deep) 40%, var(--color-night)));
+  }
+  @media (min-width: 1024px) { .pc-cta { padding: 3.5rem; } }
+  .pc-cta-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(color-mix(in srgb, var(--color-mist) 18%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to left, black, transparent 65%);
+    -webkit-mask-image: linear-gradient(to left, black, transparent 65%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-commit].is-ready .pc-item,
+    [data-commit].is-ready .pc-cta {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    [data-commit].is-visible .pc-item,
+    [data-commit].is-visible .pc-cta {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+      transition-delay: calc(var(--i, 6) * 0.07s);
+    }
+    [data-commit].is-visible .pc-item:hover { transition-delay: 0s; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-commit]").forEach((root) => {
+    if (!("IntersectionObserver" in window)) return;
+    root.classList.add("is-ready");
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          root.classList.add("is-visible");
+          io.disconnect();
+        }
+      },
+      { threshold: 0.12 },
+    );
+    io.observe(root);
+  });
+</script>

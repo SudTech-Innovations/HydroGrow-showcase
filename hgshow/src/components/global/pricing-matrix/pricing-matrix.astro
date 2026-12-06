@@ -1,0 +1,333 @@
+---
+import Heading from "../../shared/Heading.astro";
+import Text from "../../shared/Text.astro";
+
+// Comparaison détaillée des offres, un tableau par catalogue (mêmes clés que pricing-plans).
+// Valeur d'une cellule : true (inclus), false (non inclus) ou un texte court.
+interface Row {
+  label: string;
+  hint?: string;
+  values: (boolean | string)[];
+}
+
+interface Group {
+  label: string;
+  icon?: string;
+  rows: Row[];
+}
+
+interface Table {
+  key: string;
+  label: string;
+  columns: string[];
+  highlight?: number;
+  groups: Group[];
+}
+
+interface Props {
+  title: string;
+  title_suffix?: string;
+  description?: string;
+  tables: Table[];
+  note?: string;
+  remove_top_padding?: boolean;
+}
+
+const { title, title_suffix, description, tables, note, remove_top_padding } = Astro.props;
+---
+
+<section class={remove_top_padding ? "pb-16 lg:pb-24" : "pt-16 pb-16 lg:pt-24 lg:pb-24"} data-matrix id="comparer">
+  <div class="max-w-5xl mx-auto px-6 lg:px-14">
+    <div class="w-full lg:w-4/5 mx-auto text-center pb-10">
+      <Heading level={2} class="pb-6">
+        {title}
+        {title_suffix && <span class="text-primary">{title_suffix}</span>}
+      </Heading>
+      {description && <Text text={description} markdown={true} size="lg" />}
+    </div>
+
+    {tables.length > 1 && (
+      <div class="flex justify-center pb-8">
+        <div class="pm-switch" role="tablist" aria-label="Offre à comparer">
+          {tables.map((t, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`pm-tab-${t.key}`}
+              aria-controls={`pm-panel-${t.key}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              class="pm-switch-btn"
+              data-mtab={t.key}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {tables.map((t, ti) => (
+      <div
+        id={`pm-panel-${t.key}`}
+        role="tabpanel"
+        aria-labelledby={tables.length > 1 ? `pm-tab-${t.key}` : undefined}
+        class={`pm-panel ${ti === 0 ? "is-active" : ""}`}
+        data-mpanel={t.key}
+        hidden={ti !== 0}>
+        <div class="pm-wrap">
+          <table class="pm-table">
+            <caption class="sr-only">Comparaison détaillée : {t.label}</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="pm-label-col"><span class="sr-only">Fonctionnalité</span></th>
+                {t.columns.map((c, ci) => (
+                  <th scope="col" class={`pm-col ${ci === t.highlight ? "is-hl" : ""}`}>
+                    <span class="pm-col-name">{c}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            {t.groups.map((g) => (
+              <tbody class="pm-group">
+                <tr class="pm-group-row">
+                  <th scope="colgroup">
+                    <span class="inline-flex items-center gap-2">
+                      {g.icon && <i class={`${g.icon} text-primary`} aria-hidden="true" />}
+                      {g.label}
+                    </span>
+                  </th>
+                  {t.columns.map((_, ci) => <td class={ci === t.highlight ? "pm-cell is-hl pm-gap" : "pm-gap"} />)}
+                </tr>
+                {g.rows.map((r, ri) => (
+                  <tr class="pm-row" style={`--r:${ri}`}>
+                    <th scope="row" class="pm-label">
+                      <span class="block">{r.label}</span>
+                      {r.hint && <span class="block text-xs text-gray-400">{r.hint}</span>}
+                    </th>
+                    {r.values.map((v, vi) => (
+                      <td class={`pm-cell ${vi === t.highlight ? "is-hl" : ""}`}>
+                        {v === true ? (
+                          <span class="pm-yes"><i class="ph-check" aria-hidden="true" /><span class="sr-only">Inclus</span></span>
+                        ) : v === false ? (
+                          <span class="pm-no"><i class="ph-minus" aria-hidden="true" /><span class="sr-only">Non inclus</span></span>
+                        ) : (
+                          <span class="pm-text">{v}</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+      </div>
+    ))}
+
+    {note && <p class="mt-6 text-center text-sm text-gray-400">{note}</p>}
+  </div>
+</section>
+
+<style is:global>
+  .pm-switch {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--color-pixel) 60%, transparent);
+    background: color-mix(in srgb, var(--color-night) 70%, var(--color-deep));
+  }
+  .pm-switch-btn {
+    padding: 0.5rem 1.1rem;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-gray-400);
+    cursor: pointer;
+    transition: color 0.25s ease, background 0.25s ease;
+  }
+  .pm-switch-btn:hover { color: var(--color-mist); }
+  .pm-switch-btn[aria-selected="true"] {
+    color: var(--color-night);
+    background: var(--color-growth);
+  }
+
+  .pm-wrap {
+    border-radius: 24px;
+    border: 1px solid color-mix(in srgb, var(--color-pixel) 55%, transparent);
+    background: color-mix(in srgb, var(--color-deep) 35%, transparent);
+    overflow: clip;
+  }
+  .pm-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    table-layout: fixed;
+  }
+  .pm-label-col { width: 34%; }
+  @media (min-width: 768px) {
+    .pm-label-col { width: 40%; }
+  }
+  .pm-table thead th {
+    position: sticky;
+    top: var(--pm-top, 5rem);
+    z-index: 2;
+    padding: 1.1rem 0.125rem;
+    background: color-mix(in srgb, var(--color-night) 55%, var(--color-deep));
+    border-bottom: 1px solid color-mix(in srgb, var(--color-pixel) 55%, transparent);
+  }
+  .pm-col { text-align: center; }
+  .pm-col-name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    line-height: 1.15;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    color: var(--color-gray-700);
+  }
+  @media (min-width: 768px) {
+    .pm-col-name { font-size: 1.15rem; }
+  }
+  .pm-col.is-hl .pm-col-name { color: var(--color-growth); }
+  .pm-group-row th {
+    padding: 1.4rem 1rem 0.6rem;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--color-mist);
+  }
+  @media (min-width: 768px) {
+    .pm-group-row th { padding-left: 1.75rem; font-size: 1.05rem; }
+  }
+  .pm-label {
+    padding: 0.85rem 0.5rem 0.85rem 0.875rem;
+    font-size: 0.8125rem;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    font-weight: 400;
+    color: var(--color-gray-600);
+    border-top: 1px solid color-mix(in srgb, var(--color-pixel) 30%, transparent);
+  }
+  @media (min-width: 768px) {
+    .pm-label { padding-left: 1.75rem; font-size: 0.95rem; }
+  }
+  .pm-cell {
+    padding: 0.85rem 0.25rem;
+    text-align: center;
+    vertical-align: middle;
+    border-top: 1px solid color-mix(in srgb, var(--color-pixel) 30%, transparent);
+  }
+  .pm-group-row .pm-gap { border-top: 0; padding: 0; }
+  .pm-cell.is-hl,
+  .pm-col.is-hl {
+    background-color: color-mix(in srgb, var(--color-growth) 6%, transparent);
+  }
+  .pm-table thead .pm-col.is-hl {
+    background-color: color-mix(in srgb, var(--color-growth) 10%, color-mix(in srgb, var(--color-night) 55%, var(--color-deep)));
+    box-shadow: inset 0 3px 0 var(--color-growth);
+  }
+  .pm-row:hover .pm-label,
+  .pm-row:hover .pm-cell {
+    background-color: color-mix(in srgb, var(--color-deep) 55%, transparent);
+  }
+  .pm-yes {
+    display: inline-flex;
+    height: 1.6rem;
+    width: 1.6rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--color-growth);
+    background: color-mix(in srgb, var(--color-growth) 14%, transparent);
+  }
+  .pm-no { color: color-mix(in srgb, var(--color-mist) 30%, transparent); }
+  .pm-text {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-mist);
+  }
+  @media (min-width: 768px) {
+    .pm-text { font-size: 0.9rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-matrix].is-ready .pm-panel .pm-yes {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+    [data-matrix].is-ready .pm-panel.is-active .pm-row.is-in .pm-yes {
+      transform: none;
+      opacity: 1;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+      transition-delay: calc(var(--r) * 0.04s);
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-matrix]").forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-mtab]"));
+    // En-tête collant sous la barre de navigation fixe
+    const setTop = () => {
+      const bar = document.querySelector<HTMLElement>("nav")?.closest<HTMLElement>(".fixed");
+      root.style.setProperty("--pm-top", `${bar?.offsetHeight ?? 80}px`);
+    };
+    setTop();
+    window.addEventListener("resize", setTop);
+    const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-mpanel]"));
+
+    const select = (key: string, opts: { focus?: boolean; broadcast?: boolean } = {}) => {
+      const idx = tabs.findIndex((t) => t.dataset.mtab === key);
+      if (idx < 0) return;
+      tabs.forEach((t, i) => {
+        t.setAttribute("aria-selected", String(i === idx));
+        t.tabIndex = i === idx ? 0 : -1;
+      });
+      panels.forEach((p) => {
+        const on = p.dataset.mpanel === key;
+        p.hidden = !on;
+        p.classList.toggle("is-active", on);
+      });
+      if (opts.focus) tabs[idx].focus();
+      if (opts.broadcast) document.dispatchEvent(new CustomEvent("hg:pricing-tab", { detail: { key, from: root } }));
+    };
+
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t.dataset.mtab!, { broadcast: true }));
+      t.addEventListener("keydown", (e) => {
+        const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!dir) return;
+        e.preventDefault();
+        select(tabs[(i + dir + tabs.length) % tabs.length].dataset.mtab!, { focus: true, broadcast: true });
+      });
+    });
+
+    document.addEventListener("hg:pricing-tab", (e) => {
+      const { key, from } = (e as CustomEvent).detail;
+      if (from !== root) select(key);
+    });
+
+    // Onglet demandé dans l'adresse (?offre=materiel), comme pour pricing-plans
+    const wanted = new URLSearchParams(location.search).get("offre");
+    if (wanted) select(wanted);
+
+    // Coches qui apparaissent ligne par ligne au défilement
+    if (!("IntersectionObserver" in window)) return;
+    root.classList.add("is-ready");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-in");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    root.querySelectorAll(".pm-row").forEach((r) => io.observe(r));
+  });
+</script>

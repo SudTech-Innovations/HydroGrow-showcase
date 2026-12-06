@@ -34,7 +34,7 @@ content_blocks:
           - Trois packs au choix, du suivi simple au dosage automatique
         link:
           text: Comparer les packs
-          href: /pricing/
+          href: /pricing/?offre=materiel#offres
       - visual: live
         when: Quelques minutes plus tard
         accent: "#5be3a8"
