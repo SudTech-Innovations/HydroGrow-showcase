@@ -1,0 +1,86 @@
+---
+import Heading from "../../shared/Heading.astro";
+import Text from "../../shared/Text.astro";
+
+// « Pour qui ? » : une carte par public, un bénéfice concret et un lien
+interface Audience {
+  icon: string;
+  title: string;
+  text: string;
+  link: { text: string; href: string };
+}
+
+interface Props {
+  title: string;
+  title_suffix?: string;
+  description?: string;
+  audiences: Audience[];
+  remove_top_padding?: boolean;
+}
+
+const { title, title_suffix, description, audiences, remove_top_padding } = Astro.props;
+---
+
+<section class={remove_top_padding ? "pb-16 lg:pb-24" : "pt-16 pb-16 lg:pt-24 lg:pb-24"} data-audiences>
+  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+    <div class="w-full lg:w-2/3 mx-auto text-center pb-12">
+      <Heading level={2} class="pb-6">
+        {title}
+        {title_suffix && <span class="text-primary">{title_suffix}</span>}
+      </Heading>
+      {description && <Text text={description} markdown={true} size="lg" />}
+    </div>
+
+    <ul class="flex flex-wrap justify-center gap-6">
+      {audiences.map((a, i) => (
+        <li class="aud-card w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]" style={`--i:${i}`}>
+          <a
+            href={a.link.href}
+            class="group flex h-full flex-col rounded-[28px] border border-pixel/50 bg-deep/50 p-6 no-underline transition-colors hover:border-primary/60 hover:bg-deep/80 sm:p-7">
+            <span class="flex h-12 w-12 items-center justify-center rounded-[14px] bg-night/70 text-2xl text-primary">
+              <i class={a.icon} aria-hidden="true" />
+            </span>
+            <Heading level={3} size={4} class="mt-5 text-mist">{a.title}</Heading>
+            <p class="mt-3 text-base text-gray-700">{a.text}</p>
+            <span class="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-primary">
+              {a.link.text}
+              <i class="ph-arrow-right transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    [data-audiences].is-ready .aud-card {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: calc(var(--i) * 0.08s);
+    }
+    [data-audiences].is-ready.is-visible .aud-card {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-audiences]").forEach((root) => {
+    if (!("IntersectionObserver" in window)) return;
+    root.classList.add("is-ready");
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          root.classList.add("is-visible");
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(root);
+  });
+</script>

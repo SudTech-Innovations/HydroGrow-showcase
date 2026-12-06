@@ -1,0 +1,578 @@
+---
+import Heading from "../../shared/Heading.astro";
+import Text from "../../shared/Text.astro";
+import Button from "../../shared/Button.astro";
+import Screen from "./Screen.astro";
+
+// « Comment ça marche » : étapes à faire défiler, avec un téléphone qui reste à l'écran
+// et montre l'application à chaque étape (écrans illustratifs)
+interface Step {
+  visual: "kit" | "live" | "profile" | "harvest";
+  when: string;
+  title: string;
+  text: string;
+  points?: string[];
+  accent?: string;
+  link?: { text: string; href: string };
+}
+
+interface Props {
+  title: string;
+  title_suffix?: string;
+  description?: string;
+  steps: Step[];
+  note?: string;
+  button?: { text: string; link: string };
+  secondary_button?: { text: string; link: string };
+  remove_top_padding?: boolean;
+}
+
+const { title, title_suffix, description, steps, note, button, secondary_button, remove_top_padding } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+
+<section class={`hiw ${remove_top_padding ? "pb-16 lg:pb-24" : "pt-16 pb-16 lg:pt-24 lg:pb-24"}`} data-hiw>
+  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+    <div class="w-full lg:w-2/3 mx-auto text-center pb-8 lg:pb-4">
+      <Heading level={2} class="pb-6">
+        {title}
+        {title_suffix && <span class="text-primary">{title_suffix}</span>}
+      </Heading>
+      {description && <Text text={description} markdown={true} size="lg" />}
+    </div>
+
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-20">
+      <ol class="hiw-steps relative">
+        <span class="hiw-rail" aria-hidden="true"><span class="hiw-rail-fill"></span></span>
+        {steps.map((s, i) => (
+          <li class={`hiw-step ${i === 0 ? "is-active" : ""}`} data-step={i} style={`--accent:${s.accent ?? "var(--color-growth)"}`}>
+            <div class="relative pl-16 sm:pl-20">
+              <span class="hiw-marker" aria-hidden="true">{pad(i + 1)}</span>
+              <p class="hiw-when">Étape {i + 1} · {s.when}</p>
+              <Heading level={3} size={2} class="mt-3 text-mist">{s.title}</Heading>
+              <p class="mt-4 text-lg text-gray-700">{s.text}</p>
+              {s.points && (
+                <ul class="mt-6 space-y-3">
+                  {s.points.map((p) => (
+                    <li class="flex items-start gap-3 text-base text-gray-600">
+                      <i class="ph-check-circle hiw-accent mt-0.5 text-lg" aria-hidden="true" />
+                      <span>{p}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {s.link && (
+                <a href={s.link.href} class="hiw-accent mt-6 inline-flex items-center gap-2 text-sm font-semibold hover:underline">
+                  {s.link.text}
+                  <i class="ph-arrow-right" aria-hidden="true" />
+                </a>
+              )}
+
+              {/* Sur mobile, l'écran suit chaque étape */}
+              <div class="hiw-phone hiw-phone-sm mt-8 lg:hidden" aria-hidden="true">
+                <div class="hiw-phone-inner"><Screen visual={s.visual} /></div>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div class="hidden lg:block">
+        <div class="hiw-device sticky top-28" data-device style={`--accent:${steps[0].accent ?? "var(--color-growth)"}`}>
+          <div class="mb-5 flex justify-center gap-2" role="group" aria-label="Aller à une étape">
+            {steps.map((s, i) => (
+              <button type="button" class={`hiw-seg ${i === 0 ? "is-active" : ""}`} data-go={i} aria-label={`Étape ${i + 1} : ${s.title}`}>
+                <span></span>
+              </button>
+            ))}
+          </div>
+          <div class="hiw-glow" aria-hidden="true"></div>
+          <div class="hiw-phone" aria-hidden="true">
+            <div class="hiw-phone-inner">
+              <span class="hiw-notch"></span>
+              <div class="grid">
+                {steps.map((s, i) => (
+                  <div class={`hiw-slot ${i === 0 ? "is-active" : ""}`} data-slot={i}>
+                    <Screen visual={s.visual} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {note && <p class="mx-auto mt-6 max-w-3xl text-center text-sm text-gray-400">{note}</p>}
+
+    {(button || secondary_button) && (
+      <div class="mt-10 flex flex-wrap justify-center gap-4">
+        {button && <Button href={button.link} text={button.text} />}
+        {secondary_button && <Button href={secondary_button.link} text={secondary_button.text} variant="secondary" />}
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  /* ---------- Étapes ---------- */
+  .hiw-step {
+    padding-block: 2.5rem;
+  }
+  @media (min-width: 1024px) {
+    .hiw-step {
+      min-height: 78vh;
+      display: flex;
+      align-items: center;
+      padding-block: 0;
+    }
+    .hiw-step > div {
+      opacity: 0.35;
+      transition: opacity 0.5s ease;
+    }
+    .hiw-step.is-active > div {
+      opacity: 1;
+    }
+  }
+  .hiw-accent {
+    color: var(--accent);
+  }
+  .hiw-when {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .hiw-marker {
+    position: absolute;
+    left: 0;
+    top: -0.35rem;
+    display: flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 2px solid var(--color-pixel);
+    background: var(--color-night);
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    color: var(--color-gray-400);
+    transition: all 0.4s ease;
+    z-index: 1;
+  }
+  @media (min-width: 640px) {
+    .hiw-marker {
+      width: 3.25rem;
+      height: 3.25rem;
+      font-size: 1.05rem;
+    }
+  }
+  .hiw-step.is-active .hiw-marker {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--color-night);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 32px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .hiw-rail {
+    position: absolute;
+    left: calc(1.375rem - 1px);
+    top: 2.5rem;
+    bottom: 2.5rem;
+    width: 2px;
+    background: color-mix(in srgb, var(--color-pixel) 55%, transparent);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  @media (min-width: 640px) {
+    .hiw-rail {
+      left: calc(1.625rem - 1px);
+    }
+  }
+  .hiw-rail-fill {
+    display: block;
+    width: 100%;
+    height: calc(var(--p, 0) * 100%);
+    background: linear-gradient(to bottom, var(--color-growth), #6aa8ff);
+    transition: height 0.15s linear;
+  }
+
+  /* ---------- Téléphone ---------- */
+  .hiw-device {
+    position: sticky;
+  }
+  .hiw-glow {
+    position: absolute;
+    inset: 15% -10% 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 35%, transparent), transparent);
+    filter: blur(30px);
+    transition: background 0.6s ease;
+    pointer-events: none;
+  }
+  .hiw-phone {
+    position: relative;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 21rem;
+    border-radius: 44px;
+    padding: 10px;
+    background: linear-gradient(145deg, #1e3d6b, #0b1d36);
+    border: 1px solid color-mix(in srgb, var(--color-pixel) 80%, white 10%);
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .hiw-phone-sm {
+    max-width: 19rem;
+    margin-inline: 0;
+  }
+  .hiw-phone-inner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 34px;
+    padding: 2.25rem 1.1rem 1.25rem;
+    background:
+      radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
+      linear-gradient(180deg, #0d2442, #08172b);
+    min-height: 31rem;
+    transition: background 0.6s ease;
+  }
+  .hiw-phone-sm .hiw-phone-inner {
+    min-height: 0;
+    padding-top: 1.5rem;
+  }
+  .hiw-notch {
+    position: absolute;
+    top: 0.7rem;
+    left: 50%;
+    width: 5.5rem;
+    height: 1.35rem;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: #050f1d;
+  }
+  .hiw-slot {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .hiw-slot.is-active {
+    opacity: 1;
+    transform: none;
+  }
+  .hiw-seg {
+    width: 2.75rem;
+    padding: 0.5rem 0;
+    cursor: pointer;
+  }
+  .hiw-seg span {
+    display: block;
+    height: 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--color-pixel) 70%, transparent);
+    transition: background 0.3s ease;
+  }
+  .hiw-seg.is-active span {
+    background: var(--accent);
+  }
+  .hiw-seg:focus-visible {
+    outline: 2px solid var(--color-growth);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* ---------- Contenu des écrans ---------- */
+  .hiw-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-gray-400);
+  }
+  .hiw-heading {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    color: var(--color-mist);
+  }
+  .hiw-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 14px;
+    padding: 0.6rem 0.75rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.85rem;
+    color: var(--color-gray-700);
+  }
+  .hiw-ico {
+    display: flex;
+    width: 1.9rem;
+    height: 1.9rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+  }
+  .hiw-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    border-radius: 9999px;
+    padding: 0.15rem 0.5rem;
+    font-size: 10px;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--color-growth) 16%, transparent);
+    color: var(--color-growth);
+  }
+  .hiw-cta {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 14px;
+    padding: 0.7rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: var(--accent);
+    color: var(--color-night);
+  }
+  .hiw-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 9999px;
+    padding: 0.25rem 0.6rem;
+    font-size: 11px;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--color-growth) 14%, transparent);
+    color: var(--color-growth);
+  }
+  .hiw-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--color-growth);
+  }
+  .hiw-gauge {
+    border-radius: 16px;
+    padding: 0.7rem 0.8rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .hiw-bar {
+    display: block;
+    margin-top: 0.5rem;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+  .hiw-bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--color-growth), #6aa8ff);
+  }
+  .hiw-spark {
+    width: 100%;
+    height: 3rem;
+  }
+  .hiw-spark path {
+    fill: none;
+    stroke: var(--color-growth);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 320;
+    stroke-dashoffset: 320;
+  }
+  .hiw-ok {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    color: var(--color-growth);
+  }
+  .hiw-choice {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 16px;
+    padding: 0.8rem 0.25rem;
+    font-size: 0.8rem;
+    color: var(--color-gray-500);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .hiw-choice.is-on {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .hiw-choice-check {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    font-size: 0.95rem;
+  }
+  .hiw-notif {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    border-radius: 18px;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(6px);
+  }
+  .hiw-notif-ico {
+    display: flex;
+    width: 2.2rem;
+    height: 2.2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 1.15rem;
+  }
+  .tone-amber .hiw-notif-ico {
+    background: color-mix(in srgb, var(--color-amber) 18%, transparent);
+    color: var(--color-amber);
+  }
+  .tone-green .hiw-notif-ico {
+    background: color-mix(in srgb, var(--color-growth) 16%, transparent);
+    color: var(--color-growth);
+  }
+  .hiw-moon {
+    margin-top: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 16px;
+    padding: 0.8rem;
+    font-size: 0.85rem;
+    color: var(--color-gray-600);
+    border: 1px dashed color-mix(in srgb, var(--color-pixel) 90%, transparent);
+  }
+
+  /* ---------- Apparition quand l'écran est actif ---------- */
+  .hiw-pop {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  .hiw-step.is-active .hiw-pop,
+  .hiw-slot.is-active .hiw-pop {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--d, 0) * 90ms + 180ms);
+  }
+  .hiw-step.is-active .hiw-bar span,
+  .hiw-slot.is-active .hiw-bar span {
+    width: calc(var(--f) * 100%);
+    transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--d, 0) * 90ms + 350ms);
+  }
+  .hiw-step.is-active .hiw-spark path,
+  .hiw-slot.is-active .hiw-spark path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1.4s ease 0.5s;
+  }
+  .hiw-step.is-active .hiw-live-dot,
+  .hiw-slot.is-active .hiw-live-dot {
+    animation: hiw-pulse 1.6s ease-out infinite;
+  }
+  @keyframes hiw-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-growth) 60%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 8px transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hiw *,
+    .hiw *::before {
+      transition: none !important;
+      animation: none !important;
+    }
+    .hiw-pop {
+      opacity: 1;
+      transform: none;
+    }
+    .hiw-bar span {
+      width: calc(var(--f) * 100%);
+    }
+    .hiw-spark path {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-hiw]").forEach((root) => {
+    const steps = Array.from(root.querySelectorAll<HTMLElement>(".hiw-step"));
+    const slots = Array.from(root.querySelectorAll<HTMLElement>("[data-slot]"));
+    const segs = Array.from(root.querySelectorAll<HTMLElement>("[data-go]"));
+    const device = root.querySelector<HTMLElement>("[data-device]");
+    const list = root.querySelector<HTMLElement>(".hiw-steps");
+    const fill = root.querySelector<HTMLElement>(".hiw-rail");
+
+    const setActive = (i: number) => {
+      steps.forEach((s, k) => s.classList.toggle("is-active", k === i));
+      slots.forEach((s, k) => s.classList.toggle("is-active", k === i));
+      segs.forEach((s, k) => {
+        s.classList.toggle("is-active", k === i);
+        s.setAttribute("aria-current", k === i ? "step" : "false");
+      });
+      if (device) device.style.setProperty("--accent", steps[i].style.getPropertyValue("--accent"));
+    };
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) setActive(steps.indexOf(e.target as HTMLElement));
+          });
+        },
+        { rootMargin: "-45% 0px -45% 0px" },
+      );
+      steps.forEach((s) => io.observe(s));
+    }
+
+    segs.forEach((b) =>
+      b.addEventListener("click", () => {
+        const i = Number(b.dataset.go);
+        steps[i].scrollIntoView({ behavior: "smooth", block: "center" });
+      }),
+    );
+
+    // Remplissage du fil au fil du défilement
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      if (!list || !fill) return;
+      const r = list.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.5 - r.top) / r.height));
+      fill.style.setProperty("--p", String(p));
+    };
+    addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+  });
+</script>

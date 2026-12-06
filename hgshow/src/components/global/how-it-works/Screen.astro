@@ -1,0 +1,118 @@
+---
+// Écran illustratif de l'application pour une étape de « Comment ça marche »
+interface Props {
+  visual: "kit" | "live" | "profile" | "harvest";
+}
+
+const { visual } = Astro.props;
+---
+
+<div class="hiw-screen" data-visual={visual}>
+  {visual === "kit" && (
+    <Fragment>
+      <p class="hiw-eyebrow">Votre colis</p>
+      <p class="hiw-heading">Pack Essentiel</p>
+      <ul class="mt-4 space-y-2">
+        {[
+          { icon: "ph-flask", label: "Sonde pH et EC" },
+          { icon: "ph-thermometer", label: "Température de l'eau" },
+          { icon: "ph-drop", label: "Niveau d'eau" },
+          { icon: "ph-cube", label: "Boîtier étanche" },
+        ].map((it, i) => (
+          <li class="hiw-row hiw-pop" style={`--d:${i}`}>
+            <span class="hiw-ico"><i class={it.icon} aria-hidden="true" /></span>
+            <span class="flex-1">{it.label}</span>
+            <span class="hiw-tag"><i class="ph-check" aria-hidden="true" /> Calibré</span>
+          </li>
+        ))}
+      </ul>
+      <p class="hiw-cta hiw-pop" style="--d:4"><i class="ph-package" aria-hidden="true" /> Pré-assemblé, prêt à poser</p>
+    </Fragment>
+  )}
+
+  {visual === "live" && (
+    <Fragment>
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="hiw-eyebrow">Bac 1</p>
+          <p class="hiw-heading">Basilic</p>
+        </div>
+        <span class="hiw-live"><span class="hiw-live-dot" aria-hidden="true"></span>En direct</span>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        {[
+          { icon: "ph-flask", label: "pH", value: "6,0", fill: 0.62 },
+          { icon: "ph-lightning", label: "EC", value: "1,6", unit: "mS/cm", fill: 0.55 },
+          { icon: "ph-drop", label: "Eau", value: "82", unit: "%", fill: 0.82 },
+          { icon: "ph-thermometer", label: "Eau", value: "21", unit: "°C", fill: 0.48 },
+        ].map((g, i) => (
+          <div class="hiw-gauge hiw-pop" style={`--d:${i};--f:${g.fill}`}>
+            <p class="flex items-center gap-1 text-[11px] text-gray-400"><i class={g.icon} aria-hidden="true" />{g.label}</p>
+            <p class="mt-1 font-display text-2xl text-mist">{g.value}<span class="ml-1 text-xs text-gray-400">{g.unit}</span></p>
+            <span class="hiw-bar" aria-hidden="true"><span></span></span>
+          </div>
+        ))}
+      </div>
+      <svg class="hiw-spark mt-3" viewBox="0 0 240 48" aria-hidden="true">
+        <path d="M0 30 C 20 26, 30 34, 50 30 S 80 20, 100 24 S 140 34, 160 26 S 200 18, 240 22" />
+      </svg>
+      <p class="hiw-ok hiw-pop" style="--d:5"><i class="ph-check-circle" aria-hidden="true" /> Tout est dans la plage</p>
+    </Fragment>
+  )}
+
+  {visual === "profile" && (
+    <Fragment>
+      <p class="hiw-eyebrow">Nouvelle culture</p>
+      <p class="hiw-heading">Choisir un profil</p>
+      <div class="mt-4 grid grid-cols-3 gap-2">
+        {[
+          { icon: "ph-orange-slice", label: "Tomate" },
+          { icon: "ph-leaf", label: "Laitue" },
+          { icon: "ph-plant", label: "Basilic", on: true },
+        ].map((p, i) => (
+          <div class={`hiw-choice hiw-pop ${p.on ? "is-on" : ""}`} style={`--d:${i}`}>
+            <i class={`${p.icon} text-2xl`} aria-hidden="true" />
+            <span>{p.label}</span>
+            {p.on && <i class="ph-check-circle hiw-choice-check" aria-hidden="true" />}
+          </div>
+        ))}
+      </div>
+      <p class="mt-5 text-[11px] uppercase tracking-wider text-gray-400">Réglages appliqués</p>
+      <ul class="mt-2 space-y-2">
+        {["Acidité (pH)", "Nutriments (EC)", "Éclairage", "Arrosage"].map((r, i) => (
+          <li class="hiw-row hiw-pop" style={`--d:${i + 3}`}>
+            <span class="flex-1">{r}</span>
+            <i class="ph-check-circle text-primary" aria-hidden="true" />
+          </li>
+        ))}
+      </ul>
+      <p class="hiw-cta hiw-pop" style="--d:7"><i class="ph-sliders-horizontal" aria-hidden="true" /> Ajuster à ma façon</p>
+    </Fragment>
+  )}
+
+  {visual === "harvest" && (
+    <Fragment>
+      <p class="hiw-eyebrow">Cette nuit</p>
+      <p class="hiw-heading">Notifications</p>
+      <ul class="mt-4 space-y-2">
+        {[
+          { icon: "ph-warning-circle", tone: "amber", title: "Niveau d'eau bas", text: "Appoint conseillé dans le bac 1" },
+          { icon: "ph-check-circle", tone: "green", title: "pH revenu dans la plage", text: "Aucune action de votre part" },
+          { icon: "ph-basket", tone: "green", title: "Basilic bientôt prêt", text: "Récolte à prévoir cette semaine" },
+        ].map((n, i) => (
+          <li class={`hiw-notif hiw-pop tone-${n.tone}`} style={`--d:${i * 1.5}`}>
+            <span class="hiw-notif-ico"><i class={n.icon} aria-hidden="true" /></span>
+            <span class="min-w-0">
+              <span class="block text-sm text-mist">{n.title}</span>
+              <span class="block text-[12px] text-gray-400">{n.text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div class="hiw-moon hiw-pop" style="--d:5">
+        <i class="ph-moon-stars text-xl" aria-hidden="true" />
+        <span>Surveillance continue, jour et nuit</span>
+      </div>
+    </Fragment>
+  )}
+</div>

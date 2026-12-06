@@ -133,6 +133,42 @@ content_blocks:
   #       designation: Fondateur de Vertéco
   #       message: >-
   #         Je ne peux plus imaginer gérer mes serres sans HydroGrow. C'est le cerveau de mon installation.
+  - _name: global/audiences
+    title: "Pour "
+    title_suffix: qui ?
+    description: >-
+      HydroGrow est pensé pour les professionnels qui veulent produire frais, au plus près de ceux qui mangent.
+    audiences:
+      - icon: ph-cooking-pot
+        title: Restaurateurs
+        text: Des herbes aromatiques et des salades cueillies le matin même, à quelques pas de la cuisine.
+        link:
+          text: Parlons de votre cuisine
+          href: /contact/
+      - icon: ph-plant
+        title: Maraîchers
+        text: Une production régulière toute l'année, sous serre ou en intérieur, avec moins de surveillance manuelle.
+        link:
+          text: Voir les formules
+          href: /pricing/
+      - icon: ph-graduation-cap
+        title: Écoles
+        text: Un support concret pour parler de biologie, d'eau et de données, avec des mesures à suivre en classe.
+        link:
+          text: Monter un projet
+          href: /contact/
+      - icon: ph-buildings
+        title: Collectivités
+        text: Des potagers urbains ou des cultures pour la restauration collective, suivis à distance sur plusieurs sites.
+        link:
+          text: Voir les formules
+          href: /pricing/
+      - icon: ph-storefront
+        title: Circuits courts
+        text: Produire au plus près de vos clients, avec l'historique de chaque culture pour leur montrer comment elle a poussé.
+        link:
+          text: Nous contacter
+          href: /contact/
   - _name: global/faq
     title: Questions
     title_suffix: fréquentes

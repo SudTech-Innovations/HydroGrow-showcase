@@ -16,6 +16,10 @@
           "dropdown_link": "/features/"
         },
         {
+          "dropdown_text": "Comment ça marche",
+          "dropdown_link": "/comment-ca-marche/"
+        },
+        {
           "dropdown_text": "Intelligence artificielle",
           "dropdown_link": "/intelligence-artificielle/"
         },
