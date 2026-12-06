@@ -34,10 +34,11 @@ const agentOf = (k: string) => agents.find((a: any) => a.key === k) as any;
       {scenario.map((s: any, i: number) => {
         const a = agentOf(s.agent);
         return (
-          <li class="scn-step relative grid grid-cols-[4.5rem_1fr] gap-4 pb-6 sm:grid-cols-[6rem_1fr] sm:gap-6" style={`--c:${a.color};--i:${i}`}>
-            <span class="pt-4 text-right text-sm text-gray-400">{s.time}</span>
+          <li class="scn-step relative grid grid-cols-1 pb-6 pl-7 sm:grid-cols-[6rem_1fr] sm:gap-6 sm:pl-0" style={`--c:${a.color};--i:${i}`}>
+            <span class="hidden pt-4 text-right text-sm text-gray-400 sm:block">{s.time}</span>
             <div class={`scn-card relative rounded-[20px] border p-5 ${s.highlight ? "scn-card-hl bg-deep/80" : "border-pixel/40 bg-deep/50"}`}>
               <span class="scn-dot" aria-hidden="true"></span>
+              <span class="mb-2 block text-[13px] font-semibold leading-[18px] text-gray-400 sm:hidden">{s.time}</span>
               <p class="flex items-center gap-2 text-sm font-semibold">
                 <i class={`${a.icon} scn-accent text-lg`} aria-hidden="true" />
                 <span class="scn-accent">{a.name}</span>
@@ -68,7 +69,7 @@ const agentOf = (k: string) => agents.find((a: any) => a.key === k) as any;
     position: absolute;
     top: 1.5rem;
     bottom: 2.5rem;
-    left: calc(4.5rem + 0.5rem);
+    left: 8px; /* sur mobile, le fil passe à gauche des cartes */
     width: 2px;
     background: color-mix(in srgb, var(--color-pixel) 70%, transparent);
   }
@@ -80,7 +81,7 @@ const agentOf = (k: string) => agents.find((a: any) => a.key === k) as any;
   .scn-dot {
     position: absolute;
     top: 1.35rem;
-    left: -0.95rem;
+    left: -25px;
     width: 12px;
     height: 12px;
     border-radius: 9999px;

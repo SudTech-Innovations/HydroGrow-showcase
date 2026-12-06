@@ -13,19 +13,27 @@
       "dropdown": [
         {
           "dropdown_text": "Fonctionnalités",
-          "dropdown_link": "/features/"
+          "dropdown_link": "/features/",
+          "dropdown_icon": "ph-squares-four",
+          "dropdown_description": "Capteurs, boîtier et application"
         },
         {
           "dropdown_text": "Comment ça marche",
-          "dropdown_link": "/comment-ca-marche/"
+          "dropdown_link": "/comment-ca-marche/",
+          "dropdown_icon": "ph-path",
+          "dropdown_description": "De la livraison à la première récolte"
         },
         {
           "dropdown_text": "Intelligence artificielle",
-          "dropdown_link": "/intelligence-artificielle/"
+          "dropdown_link": "/intelligence-artificielle/",
+          "dropdown_icon": "ph-brain",
+          "dropdown_description": "Six agents pour piloter la culture"
         },
         {
           "dropdown_text": "Comparatif",
-          "dropdown_link": "/comparatif/"
+          "dropdown_link": "/comparatif/",
+          "dropdown_icon": "ph-scales",
+          "dropdown_description": "Face à la terre et à l'hydroponie manuelle"
         }
       ]
     },
@@ -42,24 +50,8 @@
     {
       "link": "/blog/",
       "text": "Blog",
-      "dropdown": [
-        {
-          "dropdown_text": "Tous les articles",
-          "dropdown_link": "/blog/"
-        },
-        {
-          "dropdown_text": "Technologie",
-          "dropdown_link": "/tags/technologie/"
-        },
-        {
-          "dropdown_text": "IoT",
-          "dropdown_link": "/tags/iot/"
-        },
-        {
-          "dropdown_text": "Innovation",
-          "dropdown_link": "/tags/innovation/"
-        }
-      ]
+      "dropdown": [],
+      "tags_menu": true
     },
     {
       "link": "/contact/",

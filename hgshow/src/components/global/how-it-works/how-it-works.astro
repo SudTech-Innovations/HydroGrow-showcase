@@ -41,12 +41,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
       {description && <Text text={description} markdown={true} size="lg" />}
     </div>
 
-    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-20">
-      <ol class="hiw-steps relative">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-20">
+      <ol class="hiw-steps relative min-w-0">
         <span class="hiw-rail" aria-hidden="true"><span class="hiw-rail-fill"></span></span>
         {steps.map((s, i) => (
-          <li class={`hiw-step ${i === 0 ? "is-active" : ""}`} data-step={i} style={`--accent:${s.accent ?? "var(--color-growth)"}`}>
-            <div class="relative pl-16 sm:pl-20">
+          <li class={`hiw-step ${i === 0 ? "is-active is-seen" : ""}`} data-step={i} style={`--accent:${s.accent ?? "var(--color-growth)"}`}>
+            <div class="relative min-w-0 pl-14 sm:pl-20">
               <span class="hiw-marker" aria-hidden="true">{pad(i + 1)}</span>
               <p class="hiw-when">Étape {i + 1} · {s.when}</p>
               <Heading level={3} size={2} class="mt-3 text-mist">{s.title}</Heading>
@@ -454,20 +454,20 @@ const pad = (n: number) => String(n).padStart(2, "0");
     opacity: 0;
     transform: translateY(10px);
   }
-  .hiw-step.is-active .hiw-pop,
+  .hiw-step.is-seen .hiw-pop,
   .hiw-slot.is-active .hiw-pop {
     opacity: 1;
     transform: none;
     transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     transition-delay: calc(var(--d, 0) * 90ms + 180ms);
   }
-  .hiw-step.is-active .hiw-bar span,
+  .hiw-step.is-seen .hiw-bar span,
   .hiw-slot.is-active .hiw-bar span {
     width: calc(var(--f) * 100%);
     transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     transition-delay: calc(var(--d, 0) * 90ms + 350ms);
   }
-  .hiw-step.is-active .hiw-spark path,
+  .hiw-step.is-seen .hiw-spark path,
   .hiw-slot.is-active .hiw-spark path {
     stroke-dashoffset: 0;
     transition: stroke-dashoffset 1.4s ease 0.5s;
@@ -515,6 +515,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
     const setActive = (i: number) => {
       steps.forEach((s, k) => s.classList.toggle("is-active", k === i));
+      // Sur mobile, chaque écran reste affiché une fois qu'il est apparu
+      steps[i].classList.add("is-seen");
       slots.forEach((s, k) => s.classList.toggle("is-active", k === i));
       segs.forEach((s, k) => {
         s.classList.toggle("is-active", k === i);
@@ -533,6 +535,18 @@ const pad = (n: number) => String(n).padStart(2, "0");
         { rootMargin: "-45% 0px -45% 0px" },
       );
       steps.forEach((s) => io.observe(s));
+      // Le téléphone d'une étape, sur mobile, s'anime dès qu'il entre à l'écran
+      const seen = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.closest(".hiw-step")?.classList.add("is-seen");
+            seen.unobserve(e.target);
+          });
+        },
+        { rootMargin: "0px 0px -20% 0px" },
+      );
+      root.querySelectorAll(".hiw-phone-sm").forEach((p) => seen.observe(p));
     }
 
     segs.forEach((b) =>

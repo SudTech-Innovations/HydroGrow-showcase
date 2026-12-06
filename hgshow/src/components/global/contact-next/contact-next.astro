@@ -43,12 +43,12 @@ const { title, title_suffix, description, person, steps } = Astro.props;
       {description && <Text text={description} markdown={true} size="lg" />}
     </div>
 
-    <div class="grid gap-8 lg:grid-cols-12 lg:gap-12 lg:items-center">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-12 lg:gap-12 lg:items-center">
       <figure class="cn-person lg:col-span-5">
         <div class="relative mx-auto flex h-72 w-72 items-center justify-center">
           <!-- Le parallaxe global des motifs utilise « translate » : on centre par flex, pas par translate -->
           <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <Rings rings={3} class="h-[340px] w-[340px] max-w-none shrink-0" />
+            <Rings rings={3} class="h-[300px] w-[300px] max-w-none shrink-0 sm:h-[340px] sm:w-[340px]" />
           </div>
           <Image
             src={resolveImage(person.image)}
@@ -116,7 +116,7 @@ const { title, title_suffix, description, person, steps } = Astro.props;
   .cn-step {
     position: relative;
     display: grid;
-    grid-template-columns: 3rem 1fr;
+    grid-template-columns: 3rem minmax(0, 1fr);
     gap: 1.25rem;
     padding-bottom: 2.5rem;
   }

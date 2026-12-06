@@ -141,7 +141,8 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
   /* Onglets */
   .pp-tabs {
     position: relative;
-    display: inline-grid;
+    display: grid;
+    width: 100%;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
     gap: 0.25rem;
@@ -175,7 +176,11 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
     cursor: pointer;
     transition: color 0.3s ease;
   }
+  @media (max-width: 639px) {
+    .pp-tab { justify-content: center; gap: 0.5rem; padding: 0.7rem 0.5rem; }
+  }
   @media (min-width: 640px) {
+    .pp-tabs { display: inline-grid; width: auto; }
     .pp-tab { padding: 0.8rem 1.5rem; }
   }
   .pp-tab:hover { color: var(--color-mist); }
@@ -264,8 +269,9 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
     gap: 0.5rem;
     border-radius: 14px;
     border: 1px solid color-mix(in srgb, var(--color-growth) 70%, transparent);
-    padding: 0 1.5rem;
+    padding: 0 1rem;
     font-weight: 500;
+    text-align: center;
     color: var(--color-growth);
     text-decoration: none;
     transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
@@ -275,6 +281,9 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
   .pp-cta:hover i { transform: translateX(3px); }
   .pp-cta.is-primary { background: var(--color-growth); color: var(--color-night); border-color: var(--color-growth); }
   .pp-cta.is-primary:hover { background: transparent; color: var(--color-growth); }
+  @media (min-width: 640px) {
+    .pp-cta { padding: 0 1.5rem; }
+  }
   .pp-check {
     display: inline-flex;
     flex-shrink: 0;

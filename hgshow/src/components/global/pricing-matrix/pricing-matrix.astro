@@ -90,13 +90,12 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
             {t.groups.map((g) => (
               <tbody class="pm-group">
                 <tr class="pm-group-row">
-                  <th scope="colgroup">
+                  <th scope="colgroup" colspan={t.columns.length + 1}>
                     <span class="inline-flex items-center gap-2">
                       {g.icon && <i class={`${g.icon} text-primary`} aria-hidden="true" />}
                       {g.label}
                     </span>
                   </th>
-                  {t.columns.map((_, ci) => <td class={ci === t.highlight ? "pm-cell is-hl pm-gap" : "pm-gap"} />)}
                 </tr>
                 {g.rows.map((r, ri) => (
                   <tr class="pm-row" style={`--r:${ri}`}>
@@ -165,10 +164,8 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
     text-align: left;
     table-layout: fixed;
   }
-  .pm-label-col { width: 34%; }
-  @media (min-width: 768px) {
-    .pm-label-col { width: 40%; }
-  }
+  /* Le titre d'un groupe couvre toute la ligne : la colonne des libellés garde sa largeur */
+  .pm-label-col { width: 40%; }
   .pm-table thead th {
     position: sticky;
     top: var(--pm-top, 5rem);
@@ -219,7 +216,6 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
     vertical-align: middle;
     border-top: 1px solid color-mix(in srgb, var(--color-pixel) 30%, transparent);
   }
-  .pm-group-row .pm-gap { border-top: 0; padding: 0; }
   .pm-cell.is-hl,
   .pm-col.is-hl {
     background-color: color-mix(in srgb, var(--color-growth) 6%, transparent);

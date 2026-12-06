@@ -24,8 +24,8 @@ const first = intents[0];
 
 <section class="pb-16 lg:pb-24" data-composer data-email={email} id="ecrire">
   <div class="max-w-7xl mx-auto px-6 lg:px-14">
-    <form class="grid gap-6 lg:grid-cols-12 lg:gap-8" action={`mailto:${email}`} method="get" novalidate data-cc-form>
-      <fieldset class="lg:col-span-5">
+    <form class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12 lg:gap-8" action={`mailto:${email}`} method="get" novalidate data-cc-form>
+      <fieldset class="min-w-0 lg:col-span-5">
         <legend class="cc-step-label">
           <span class="cc-step-num">1</span>
           Votre demande

@@ -131,7 +131,7 @@ const blogTags = [...new Set((await getCollection("blog", ({ data }) => !data.dr
     
       <Navigation client:load pageUrl={canonicalURL} blogTags={blogTags} />
     
-    <div class="flex-1">
+    <div class="flex-1 outline-none" id="contenu" tabindex="-1">
       <slot />
     </div>
     <Footer />

@@ -1,478 +1,422 @@
 import navigation from "@data/navigation.json";
 import tagGroups from "@data/blog-tag-groups.json";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
-import { useClickOutside } from "../../hooks/useClickOutside";
 import { useKeyPress } from "../../hooks/useKeyPress";
 import { useSticky } from "../../hooks/useSticky";
 import { tagUrl } from "../../shared/tags";
+
+// Barre de navigation.
+// Ordinateur (lg et plus) : liens en ligne, sous-menus en panneaux (Solution : pages illustrées,
+// Blog : mots-clés en pastilles), point vert sous la page active.
+// Mobile : panneau plein écran, entrées qui arrivent l'une après l'autre, sous-menus dépliables.
+// Styles d'animation dans styles/global.css (section « Navigation »).
+
+const LG = 1024;
+
+const normalizePath = (path) => {
+  if (!path) return "";
+  return path.endsWith("/") ? path : `${path}/`;
+};
+
+// Classes sans espaces superflus : le rendu serveur les retire, l'hydratation doit retrouver la même chaîne
+const cx = (s) => s.replace(/\s+/g, " ").trim();
+
+const formatTag = (tag) => tag.charAt(0).toLocaleUpperCase("fr-FR") + tag.slice(1);
 
 /**
  * @param {{ pageUrl?: any; blogTags?: string[] }} props
  */
 export default function Navigation({ pageUrl, blogTags = [] }) {
-  const isSticky = useSticky();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const isSticky = useSticky(8);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState(null); // index du sous-menu ouvert (ordinateur)
+  const [mobileSub, setMobileSub] = useState(null); // index du sous-menu déplié (mobile)
+  const closeTimer = useRef(null);
+  const panelRef = useRef(null);
+  const navRef = useRef(null);
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
+  useBodyScrollLock(mobileOpen);
 
-  const closeMobileMenu = () => {
-    setIsMobileMenuOpen(false);
-  };
+  const closeAll = useCallback(() => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+  }, []);
 
-  // Use click outside hook to close mobile menu
-  const navbarRef = useClickOutside(closeMobileMenu, isMobileMenuOpen);
-
-  // Lock body scroll when mobile menu is open
-  useBodyScrollLock(isMobileMenuOpen);
-
-  const [openDropdown, setOpenDropdown] = useState(false);
-
-  // Create refs for dropdown buttons and menus
-  const dropdownButtonRefs = useRef({});
-  const dropdownMenuRefs = useRef({});
-
-  // Helper functions to get refs (no hooks inside)
-  const getDropdownButtonRef = (index) => {
-    if (!dropdownButtonRefs.current[index]) {
-      dropdownButtonRefs.current[index] = { current: null };
+  useKeyPress("Escape", () => {
+    if (openMenu !== null) {
+      const btn = document.getElementById(`nav-btn-${openMenu}`);
+      setOpenMenu(null);
+      btn?.focus();
     }
-    return dropdownButtonRefs.current[index];
-  };
-
-  const getDropdownMenuRef = (index) => {
-    if (!dropdownMenuRefs.current[index]) {
-      dropdownMenuRefs.current[index] = { current: null };
-    }
-    return dropdownMenuRefs.current[index];
-  };
-
-  // Handle Escape key to close menus and dropdowns
-  useKeyPress("Escape", (e) => {
-    if (openDropdown !== false) {
-      setOpenDropdown(false);
-    }
-    if (isMobileMenuOpen) {
-      closeMobileMenu();
-    }
+    if (mobileOpen) setMobileOpen(false);
   });
 
-  const handleDropdownClick = (e, index) => {
-    if (window.innerWidth >= 1024) return; // lg breakpoint
+  // Le panneau mobile fermé ne doit pas recevoir le focus
+  useEffect(() => {
+    if (panelRef.current) panelRef.current.inert = !mobileOpen;
+  }, [mobileOpen]);
 
-    e.preventDefault();
-    setOpenDropdown(openDropdown === index ? null : index);
-  };
+  // Passage en largeur ordinateur : on referme le panneau mobile
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= LG) setMobileOpen(false);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
-  const normalizePath = (path) => {
-    if (!path) return "";
-    return path.endsWith("/") ? path : `${path}/`;
-  };
+  // Clic hors de la barre : on referme le sous-menu ordinateur
+  useEffect(() => {
+    if (openMenu === null) return;
+    const onDown = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) setOpenMenu(null);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [openMenu]);
 
   const isPageActive = (link) => {
     if (!pageUrl?.pathname || !link) return false;
     return normalizePath(pageUrl.pathname) === normalizePath(link);
   };
 
-  const formatTag = (tag) => tag.charAt(0).toLocaleUpperCase("fr-FR") + tag.slice(1);
   const configuredTags = new Set(tagGroups.flatMap((group) => group.tags));
   const visibleTags = new Set(blogTags);
-  const blogDropdownGroups = [
+  const blogGroups = [
     ...tagGroups
-      .map((group) => ({
-        label: group.label,
-        tags: group.tags.filter((tag) => visibleTags.has(tag)),
-      }))
+      .map((group) => ({ label: group.label, tags: group.tags.filter((tag) => visibleTags.has(tag)) }))
       .filter((group) => group.tags.length > 0),
-    {
-      label: "Autres sujets",
-      tags: blogTags.filter((tag) => !configuredTags.has(tag)),
-    },
+    { label: "Autres sujets", tags: blogTags.filter((tag) => !configuredTags.has(tag)) },
   ].filter((group) => group.tags.length > 0);
+
+  const isItemActive = (item) => {
+    if (isPageActive(item.link)) return true;
+    if (item.tags_menu) {
+      return (pageUrl?.pathname ?? "").startsWith("/blog/") || blogTags.some((tag) => isPageActive(tagUrl(tag)));
+    }
+    return (item.dropdown ?? []).some((d) => isPageActive(d.dropdown_link));
+  };
+
+  const hasMenu = (item) => item.tags_menu || item.dropdown?.length > 0;
+
+  // Survol avec un court délai de fermeture, pour pouvoir rejoindre le panneau
+  const enter = (i) => {
+    clearTimeout(closeTimer.current);
+    setOpenMenu(i);
+  };
+  const leave = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpenMenu(null), 140);
+  };
+
+  const onMenuButtonKey = (e, i) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpenMenu(i);
+      setTimeout(() => document.querySelector(`#nav-panel-${i} a`)?.focus(), 30);
+    }
+  };
+
+  const onPanelKey = (e, i) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const links = Array.from(document.querySelectorAll(`#nav-panel-${i} a`));
+    const k = links.indexOf(document.activeElement);
+    if (k === -1) return;
+    e.preventDefault();
+    const next = e.key === "ArrowDown" ? (k + 1) % links.length : (k - 1 + links.length) % links.length;
+    links[next]?.focus();
+  };
+
+  const linkBase =
+    "nav-link relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-[14px] px-3 py-2.5 text-base xl:px-4 transition-colors duration-200 hover:text-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+
+  const solutionPanel = (item) => (
+    <div className="grid grid-cols-2 gap-1 p-2">
+      {item.dropdown.map((d) => {
+        const active = isPageActive(d.dropdown_link);
+        return (
+          <a
+            key={d.dropdown_link}
+            data-astro-prefetch
+            href={d.dropdown_link}
+            onClick={closeAll}
+            aria-current={active ? "page" : undefined}
+            className={cx(`nav-card group/card flex items-start gap-3 rounded-[14px] p-3 transition-colors duration-200 hover:bg-night/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${active ? "bg-night/50" : ""}`)}
+          >
+            <span
+              className={cx(`nav-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] border text-xl transition-colors duration-200 ${active ? "border-primary/60 text-primary" : "border-pixel/50 text-mist group-hover/card:border-primary/60 group-hover/card:text-primary"}`)}
+            >
+              <i className={cx(`ph ${d.dropdown_icon ?? "ph-arrow-right"}`)} aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className={cx(`block text-[15px] font-medium leading-5 ${active ? "text-primary" : "text-mist"}`)}>{d.dropdown_text}</span>
+              {d.dropdown_description && (
+                <span className="mt-1 block text-[13px] leading-[18px] text-gray-500">{d.dropdown_description}</span>
+              )}
+            </span>
+          </a>
+        );
+      })}
+    </div>
+  );
+
+  const blogPanel = (item, { mobile = false } = {}) => (
+    <div className={mobile ? "pt-2" : "p-5"}>
+      <a
+        data-astro-prefetch
+        href={item.link}
+        onClick={closeAll}
+        aria-current={isPageActive(item.link) ? "page" : undefined}
+        className={cx(`group/all flex items-center justify-between gap-3 rounded-[14px] border px-4 py-3 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isPageActive(item.link) ? "border-primary/60 text-primary" : "border-pixel/50 text-mist hover:border-primary/60"}`)}
+      >
+        <span className="flex items-center gap-3 font-medium">
+          <i className="ph ph-article text-xl text-primary" aria-hidden="true" />
+          Tous les articles
+        </span>
+        <i className="ph ph-arrow-right transition-transform duration-300 group-hover/all:translate-x-0.5" aria-hidden="true" />
+      </a>
+      <div className={mobile ? "mt-5 space-y-5" : "mt-5 grid grid-cols-2 gap-x-6 gap-y-5"}>
+        {blogGroups.map((group) => (
+          <div key={group.label}>
+            <p className="text-[13px] font-semibold leading-[18px] text-gray-500">{group.label}</p>
+            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={group.label}>
+              {group.tags.map((tag) => {
+                const active = isPageActive(tagUrl(tag));
+                return (
+                  <li key={tag}>
+                    <a
+                      data-astro-prefetch
+                      href={tagUrl(tag)}
+                      onClick={closeAll}
+                      aria-current={active ? "page" : undefined}
+                      className={cx(`nav-chip inline-flex min-h-8 items-center rounded-full border px-3 text-[13px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${mobile ? "min-h-10 px-3.5 text-sm" : ""} ${active ? "border-primary text-primary" : "border-pixel/50 text-gray-700 hover:border-primary/70 hover:text-mist"}`)}
+                    >
+                      {formatTag(tag)}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const solid = isSticky || mobileOpen;
 
   return (
     <>
-      {/* Skip to content link for accessibility */}
-      <button
-        onClick={() => {
-          
-          const mainContent =
-            document.getElementById("main-content") ||
-            document.querySelector("main") ||
-            document.querySelector('[role="main"]') ||
-            document.querySelector(".main-content");
-          if (mainContent) {
-            mainContent.focus();
-            mainContent.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        }}
-        onKeyDown={(e) => {
-          
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            const mainContent =
-              document.getElementById("main-content") ||
-              document.querySelector("main") ||
-              document.querySelector('[role="main"]') ||
-              document.querySelector(".main-content");
-            if (mainContent) {
-              mainContent.focus();
-              mainContent.scrollIntoView({
-                behavior: "smooth",
-                block: "start",
-              });
-            }
-          }
-        }}
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 bg-primary text-secondary px-4 py-3 rounded-[14px] text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 flex items-center gap-2 shadow-lg"
+      {/* Lien d'évitement : cible posée par layouts/Layout.astro sur toutes les pages */}
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[14px] focus:bg-primary focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-night"
       >
-        <svg
-          className="w-4 h-4 shrink-0"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M13 7l5 5m0 0l-5 5m5-5H6"
-          />
-        </svg>
-        <span>Aller au contenu principal</span>
-        <span className="text-xs opacity-90 ml-2 px-2 py-1 bg-primary rounded border border-primary">
-          Entrée
-        </span>
-      </button>
+        Aller au contenu principal
+      </a>
 
       <header
-        className={`fixed z-30 w-full transition-all duration-100 ${isSticky || isMobileMenuOpen ? " bg-night/90 backdrop-blur border-b border-deep" : ""}`}
-        role="banner"
+        className={cx(`nav-bar fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${solid ? "border-deep bg-night/90 backdrop-blur" : "border-transparent"}`)}
       >
         <nav
-          ref={navbarRef}
-          className={`mx-auto max-w-[1500px] px-6 pt-8 pb-10 lg:flex lg:px-14 lg:pb-5`}
-          role="navigation"
+          ref={navRef}
+          className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-6 py-4 lg:px-14 lg:py-5"
           aria-label="Navigation principale"
         >
-          <div className=" mx-auto flex items-center justify-between w-full">
-            <a
-              data-astro-prefetch
-              className="flex items-center focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-[14px]"
-              href="/"
-              aria-label="Retour à l'accueil"
-            >
-              <img
-                src={navigation.logo}
-                alt="HydroGrow"
-                className="h-12 w-auto max-w-[155px]"
-              />
-            </a>
+          <a
+            data-astro-prefetch
+            className="flex shrink-0 items-center rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            href="/"
+            aria-label="Retour à l'accueil"
+            onClick={() => setMobileOpen(false)}
+          >
+            <img src={navigation.logo} alt="HydroGrow" className="h-10 w-auto max-w-[140px] lg:h-12 lg:max-w-[155px]" />
+          </a>
+
+          {/* Ordinateur */}
+          <ul className="hidden items-center gap-0.5 lg:flex xl:gap-1">
+            {navigation.nav_items.map((item, i) => {
+              const active = isItemActive(item);
+              const color = active ? "text-primary" : "text-gray-700";
+              if (!hasMenu(item)) {
+                return (
+                  <li key={item.link}>
+                    <a
+                      data-astro-prefetch
+                      href={item.link}
+                      aria-current={isPageActive(item.link) ? "page" : undefined}
+                      className={cx(`${linkBase} ${color} ${active ? "is-active" : ""}`)}
+                    >
+                      {item.text}
+                    </a>
+                  </li>
+                );
+              }
+              const open = openMenu === i;
+              return (
+                <li key={item.link} className="relative" onMouseEnter={() => enter(i)} onMouseLeave={leave}>
+                  <button
+                    type="button"
+                    id={`nav-btn-${i}`}
+                    className={cx(`${linkBase} ${color} ${active ? "is-active" : ""}`)}
+                    aria-expanded={open}
+                    aria-controls={`nav-panel-${i}`}
+                    onClick={() => setOpenMenu(open ? null : i)}
+                    onKeyDown={(e) => onMenuButtonKey(e, i)}
+                  >
+                    {item.text}
+                    <i
+                      className={cx(`ph ph-caret-down text-sm transition-transform duration-300 ${open ? "rotate-180" : ""}`)}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {/* pt-3 : pont invisible entre le lien et le panneau, pour le survol */}
+                  <div
+                    id={`nav-panel-${i}`}
+                    className={cx(`nav-panel absolute left-1/2 top-full pt-3 ${open ? "is-open" : ""}`)}
+                    onKeyDown={(e) => onPanelKey(e, i)}
+                  >
+                    <div
+                      className={cx(`overflow-hidden rounded-[20px] border border-pixel/40 bg-deep shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] ${item.tags_menu ? "w-[38rem]" : "w-[36rem]"}`)}
+                    >
+                      {item.tags_menu ? blogPanel(item) : solutionPanel(item)}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="flex items-center gap-2">
+            {navigation.enable_nav_btn && (
+              <a
+                data-astro-prefetch
+                href={navigation.nav_btn?.link}
+                className="hidden min-h-12 items-center rounded-[14px] border border-primary bg-primary px-5 text-base font-medium text-night transition-colors duration-300 hover:bg-transparent hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-night lg:inline-flex xl:px-6"
+              >
+                {navigation.nav_btn?.text}
+              </a>
+            )}
 
             <button
-              className="p-2 lg:hidden flex items-center justify-center w-10 h-10 bg-transparent border-0 rounded-[14px] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all duration-200"
               type="button"
-              aria-controls="mobile-navigation-menu"
-              aria-expanded={isMobileMenuOpen}
-              aria-label={
-                isMobileMenuOpen
-                  ? "Fermer le menu"
-                  : "Ouvrir le menu"
-              }
-              onClick={toggleMobileMenu}
+              className={cx(`nav-burger relative flex h-11 w-11 items-center justify-center rounded-[14px] border text-mist transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden ${mobileOpen ? "is-open border-pixel/60 bg-deep" : "border-pixel/40"}`)}
+              aria-controls="nav-mobile"
+              aria-expanded={mobileOpen}
+              aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              onClick={() => setMobileOpen((v) => !v)}
             >
-              <span className={`${isMobileMenuOpen ? "hidden" : "flex"} `}>
-                <svg
-                  width="30"
-                  height="30"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <line
-                    x1="3.5"
-                    y1="5.5"
-                    x2="21.5"
-                    y2="5.5"
-                    stroke="#EAF3EE"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <line
-                    x1="4.5"
-                    y1="12.5"
-                    x2="21.5"
-                    y2="12.5"
-                    stroke="#EAF3EE"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <line
-                    x1="11.5"
-                    y1="19.5"
-                    x2="21.5"
-                    y2="19.5"
-                    stroke="#EAF3EE"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-              <span className={`${isMobileMenuOpen ? "flex" : "hidden"} `}>
-                <svg
-                  width="35"
-                  height="35"
-                  viewBox="0 0 28 28"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M21.5 6.5L6.5 21.5"
-                    stroke="#EAF3EE"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M21.5 21.5L6.5 6.5"
-                    stroke="#EAF3EE"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
+              <span className="nav-burger-line" aria-hidden="true" />
+              <span className="nav-burger-line" aria-hidden="true" />
+              <span className="nav-burger-line" aria-hidden="true" />
             </button>
-            <div
-              className={`${isMobileMenuOpen ? "block" : "hidden"} duration-200 transition-all lg:flex grow items-center justify-center absolute lg:relative top-full lg:top-auto left-0 lg:left-auto w-full lg:w-auto bg-night lg:bg-transparent shadow-lg lg:shadow-none`}
-              id="mobile-navigation-menu"
-              role="region"
-              aria-label="Menu"
-            >
-              <ul
-                className="lg:flex grid items-center gap-0 lg:gap-1.5 list-none lg:p-0 m-0 mb-6 lg:mb-0"
-                role="menubar"
-                aria-label="Liens de navigation"
-              >
-                {navigation.nav_items.map((item, i) => {
-                  return (
-                    <li
-                      key={i}
-                      className={`relative w-full grid  ${item.dropdown?.length ? "group" : ""}`}
-                      role="none"
-                    >
-                      {item.dropdown?.length ? (
-                        <>
-                          <button
-                            ref={getDropdownButtonRef(i)}
-                            id={`dropdown-button-${i}`}
-                            className={`block w-full whitespace-nowrap text-left px-10 lg:px-3 xl:px-5 py-3 text-2xl lg:text-base xl:text-xl font-normal lg:rounded-[14px] transition-colors duration-200 hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset ${isPageActive(item.link) || (item.link === "/blog/" ? blogTags.some((tag) => isPageActive(tagUrl(tag))) : item.dropdown?.some((dropdownItem) => isPageActive(dropdownItem.dropdown_link))) ? "text-primary" : "text-gray-700"} flex items-center lg:justify-start`}
-                            onClick={(e) => {
-                              handleDropdownClick(e, i);
-                              // Close mobile menu if it's a regular link (not dropdown)
-                              if (!item.dropdown || window.innerWidth >= 1024) {
-                                closeMobileMenu();
-                              }
-                            }}
-                            onKeyDown={(e) => {
-                              // Handle keyboard navigation for dropdown
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                handleDropdownClick(e, i);
-                              } else if (e.key === "ArrowDown") {
-                                e.preventDefault();
-                                // Open dropdown and focus first item
-                                if (openDropdown !== i) {
-                                  setOpenDropdown(i);
-                                  // Focus first dropdown item after a brief delay
-                                  setTimeout(() => {
-                                    const menuRef = getDropdownMenuRef(i);
-                                    const firstItem =
-                                      menuRef.current?.querySelector(
-                                        "a:first-child",
-                                      );
-                                    if (firstItem) firstItem.focus();
-                                  }, 50);
-                                }
-                              }
-                            }}
-                            role="menuitem"
-                            aria-haspopup="true"
-                            aria-expanded={openDropdown === i}
-                            aria-controls={`dropdown-menu-${i}`}
-                          >
-                              {item.text}
-                            <svg
-                              className={`ml-2 w-4 h-4 transition-transform duration-200 ${openDropdown === i ? "rotate-180" : ""}`}
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M19 9l-7 7-7-7"
-                              />
-                            </svg>
-                          </button>
-                          <ul
-                            ref={getDropdownMenuRef(i)}
-                            id={`dropdown-menu-${i}`}
-                            className={`lg:absolute lg:top-full lg:left-0 lg:w-80 lg:max-h-[70vh] lg:overflow-y-auto w-full max-h-[calc(100vh-8rem)] overflow-y-auto lg:bg-deep lg:shadow-lg lg:rounded-[14px] lg:border lg:border-pixel/40 transition-all duration-250 z-50 px-0 ${
-                              openDropdown === i
-                                ? "block lg:opacity-100 lg:visible lg:translate-y-0"
-                                : "hidden lg:block lg:opacity-0 lg:invisible lg:translate-y-1"
-                            } lg:group-hover:opacity-100 lg:group-hover:visible lg:group-hover:translate-y-0`}
-                            role="menu"
-                            aria-labelledby={`dropdown-button-${i}`}
-                          >
-                            <ul>
-                              {item.link === "/blog/" ? (
-                                <>
-                                  <li role="none">
-                                    <a
-                                      data-astro-prefetch
-                                      className={`block px-12 lg:px-5 py-2 text-xl font-normal lg:font-medium hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset transition-all duration-200 border-b border-gray-100 ${isPageActive(item.link) ? "text-primary" : "text-gray-700"}`}
-                                      href={item.link}
-                                      onClick={closeMobileMenu}
-                                      role="menuitem"
-                                    >
-                                      Tous les articles
-                                    </a>
-                                  </li>
-                                  {blogDropdownGroups.map((group) => (
-                                    <li key={group.label} role="none" className="border-b border-gray-100 last:border-b-0">
-                                      <p className="px-12 lg:px-5 pt-4 pb-1 text-xs font-bold uppercase tracking-wider text-primary/80">
-                                        {group.label}
-                                      </p>
-                                      <ul className="pb-2" aria-label={group.label}>
-                                        {group.tags.map((tag) => (
-                                          <li key={tag} role="none">
-                                            <a
-                                              data-astro-prefetch
-                                              className={`block px-14 lg:px-7 py-2 text-lg font-normal hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset transition-all duration-200 ${isPageActive(tagUrl(tag)) ? "text-primary" : "text-gray-700"}`}
-                                              href={tagUrl(tag)}
-                                              onClick={closeMobileMenu}
-                                              role="menuitem"
-                                            >
-                                              {formatTag(tag)}
-                                            </a>
-                                          </li>
-                                        ))}
-                                      </ul>
-                                    </li>
-                                  ))}
-                                </>
-                              ) : item.dropdown.map((dropdown_item, j) => {
-                                return (
-                                  <li
-                                    key={j}
-                                    className=""
-                                    role="none"
-                                  >
-                                    <a
-                                      data-astro-prefetch
-                                      className={`block px-12 lg:px-5 py-2 text-xl font-normal lg:font-medium hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset transition-all duration-200 border-b border-gray-100 last:border-b-0 ${isPageActive(dropdown_item.dropdown_link) ? "text-primary" : "text-gray-700"}`}
-                                      href={dropdown_item.dropdown_link}
-                                      onClick={closeMobileMenu}
-                                      onKeyDown={(e) => {
-                                        const menuRef = getDropdownMenuRef(i);
-                                        const menuItems =
-                                          menuRef.current?.querySelectorAll(
-                                            "a",
-                                          );
-                                        const currentIndex = Array.from(
-                                          menuItems,
-                                        ).indexOf(e.target);
-
-                                        if (e.key === "ArrowDown") {
-                                          e.preventDefault();
-                                          const nextIndex =
-                                            currentIndex < menuItems.length - 1
-                                              ? currentIndex + 1
-                                              : 0;
-                                          menuItems[nextIndex]?.focus();
-                                        } else if (e.key === "ArrowUp") {
-                                          e.preventDefault();
-                                          const prevIndex =
-                                            currentIndex > 0
-                                              ? currentIndex - 1
-                                              : menuItems.length - 1;
-                                          menuItems[prevIndex]?.focus();
-                                        } else if (e.key === "Escape") {
-                                          e.preventDefault();
-                                          // Close dropdown and return focus to button
-                                          setOpenDropdown(false);
-                                          getDropdownButtonRef(
-                                            i,
-                                          ).current?.focus();
-                                        }
-                                      }}
-                                      role="menuitem"
-                                    >
-                                        {dropdown_item.dropdown_text}
-                                    </a>
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          </ul>
-                        </>
-                      ) : (
-                        <a
-                          data-astro-prefetch
-                          href={`${item.link}`}
-                          className={`block whitespace-nowrap px-10 lg:px-3 xl:px-5 py-3 text-2xl lg:text-base xl:text-xl font-normal lg:rounded-[14px] transition-colors duration-200 hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset ${isPageActive(item.link) ? "text-primary" : "text-gray-700"}`}
-                          onClick={closeMobileMenu}
-                          role="menuitem"
-                        >
-                            {item.text}
-                        </a>
-                      )}
-                    </li>
-                  );
-                })}
-                <li role="none">
-                  {/* Mobile nav button - shown inside mobile menu */}
-                  {navigation.enable_nav_btn && isMobileMenuOpen ? (
-                    <div className="flex justify-center lg:hidden">
-                      <a
-                        data-astro-prefetch
-                        href={`${navigation.nav_btn?.link}`}
-                        className="inline-flex mb-2 items-center min-h-12 px-6 text-base bg-secondary font-medium text-primary hover:bg-primary hover:text-secondary border border-primary rounded-[14px] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                        onClick={closeMobileMenu}
-                        role="menuitem"
-                      >
-                          {navigation.nav_btn?.text}
-                      </a>
-                    </div>
-                  ) : null}
-                </li>
-              </ul>
-            </div>
-            {navigation.enable_nav_btn ? (
-              <div className="hidden lg:block">
-                <a
-                  data-astro-prefetch
-                  href={`${navigation.nav_btn?.link}`}
-                  className="inline-flex items-center min-h-12 px-5 xl:px-6 text-base font-medium text-secondary bg-primary hover:bg-transparent hover:text-primary border border-primary rounded-[14px] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                >
-                    {navigation.nav_btn?.text}
-                </a>
-              </div>
-            ) : null}
           </div>
         </nav>
       </header>
+
+      {/* Mobile : panneau plein écran, hors de l'en-tête (son flou casserait le positionnement fixe) */}
+      <div
+        ref={panelRef}
+        id="nav-mobile"
+        className={cx(`nav-mobile fixed inset-0 z-30 flex flex-col bg-night lg:hidden ${mobileOpen ? "is-open" : ""}`)}
+        aria-label="Menu"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="flex-1 overflow-y-auto overscroll-contain px-6 pb-6 pt-[5.5rem]">
+          <ul className="border-t border-pixel/30">
+            {navigation.nav_items.map((item, i) => {
+              const active = isItemActive(item);
+              const color = active ? "text-primary" : "text-mist";
+              const rowBase =
+                "flex w-full items-center justify-between gap-4 py-4 font-display text-[26px] leading-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[14px]";
+              return (
+                <li key={item.link} className="nav-m-item border-b border-pixel/30" style={{ "--i": i }}>
+                  {!hasMenu(item) ? (
+                    <a
+                      data-astro-prefetch
+                      href={item.link}
+                      onClick={closeAll}
+                      aria-current={isPageActive(item.link) ? "page" : undefined}
+                      className={cx(`${rowBase} ${color}`)}
+                    >
+                      {item.text}
+                      {active && <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />}
+                    </a>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className={cx(`${rowBase} ${color}`)}
+                        aria-expanded={mobileSub === i}
+                        aria-controls={`nav-m-sub-${i}`}
+                        onClick={() => setMobileSub(mobileSub === i ? null : i)}
+                      >
+                        {item.text}
+                        <span
+                          className={cx(`flex h-9 w-9 items-center justify-center rounded-full border border-pixel/50 text-base text-mist transition-transform duration-300 ${mobileSub === i ? "rotate-180" : ""}`)}
+                          aria-hidden="true"
+                        >
+                          <i className="ph ph-caret-down" />
+                        </span>
+                      </button>
+                      <div id={`nav-m-sub-${i}`} className={cx(`nav-m-sub pb-5 ${mobileSub === i ? "is-open" : ""}`)} hidden={mobileSub !== i}>
+                        {item.tags_menu ? (
+                          blogPanel(item, { mobile: true })
+                        ) : (
+                          <ul className="grid gap-1">
+                            {item.dropdown.map((d) => {
+                              const on = isPageActive(d.dropdown_link);
+                              return (
+                                <li key={d.dropdown_link}>
+                                  <a
+                                    data-astro-prefetch
+                                    href={d.dropdown_link}
+                                    onClick={closeAll}
+                                    aria-current={on ? "page" : undefined}
+                                    className={cx(`flex items-center gap-3 rounded-[14px] p-2.5 transition-colors duration-200 hover:bg-deep/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${on ? "bg-deep/60" : ""}`)}
+                                  >
+                                    <span
+                                      className={cx(`flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] border text-xl ${on ? "border-primary/60 text-primary" : "border-pixel/50 text-mist"}`)}
+                                    >
+                                      <i className={cx(`ph ${d.dropdown_icon ?? "ph-arrow-right"}`)} aria-hidden="true" />
+                                    </span>
+                                    <span className="min-w-0">
+                                      <span className={cx(`block text-base font-medium ${on ? "text-primary" : "text-mist"}`)}>{d.dropdown_text}</span>
+                                      {d.dropdown_description && (
+                                        <span className="block text-[13px] leading-[18px] text-gray-500">{d.dropdown_description}</span>
+                                      )}
+                                    </span>
+                                  </a>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        {navigation.enable_nav_btn && (
+          <div className="nav-m-item border-t border-pixel/30 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4" style={{ "--i": navigation.nav_items.length }}>
+            <a
+              data-astro-prefetch
+              href={navigation.nav_btn?.link}
+              onClick={closeAll}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-primary px-6 text-base font-medium text-night focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-night"
+            >
+              {navigation.nav_btn?.text}
+              <i className="ph ph-arrow-right" aria-hidden="true" />
+            </a>
+          </div>
+        )}
+      </div>
     </>
   );
 }
