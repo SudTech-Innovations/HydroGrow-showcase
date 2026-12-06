@@ -44,7 +44,7 @@ Les plages générales varient selon les sources : [University of Minnesota indi
 | Sauge | 5,5 à 6,5 |
 | Pak choï | 7,0 |
 
-Source : [tableau des cultures hydroponiques d'Oklahoma State University](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics). La même fiche donne 5 à 6 pour la solution en général : certaines lignes du tableau montent donc plus haut. Le besoin peut aussi varier au sein d'une espèce : [un essai sur sept variétés de laitue, en NFT sous climat subtropical](https://doi.org/10.56093/ijas.v96i2.169868), a relevé une interaction significative entre l'EC, le pH et la variété.
+Source : [tableau des cultures hydroponiques d'Oklahoma State University](https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics). La même fiche donne 5 à 6 pour la solution en général : certaines lignes du tableau montent donc plus haut. Le comportement peut aussi varier au sein d'une espèce : dans [un essai en bassin flottant (Sapkota et al., 2019)](https://doi.org/10.3390/horticulturae5040072), deux variétés de laitue, Buttercrunch et Black Seeded Simpson, n'ont pas donné les mêmes poids frais dans une même solution nutritive. Cette étude porte sur la concentration en nutriments, pas sur le pH : elle rappelle surtout qu'une valeur trouvée pour une variété ne se transpose pas telle quelle à une autre.
 
 Partez de la recommandation propre à votre culture ou à votre fournisseur de plants, puis notez la fourchette retenue : toute l'équipe corrigera selon la même règle.
 
