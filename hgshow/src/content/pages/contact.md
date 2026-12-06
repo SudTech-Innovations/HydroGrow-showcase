@@ -1,4 +1,5 @@
 ---
+_schema: default
 title: Contact
 seo:
   page_description: "Contactez HydroGrow : être informé du lancement, rejoindre les installations pilotes, étudier un projet professionnel ou proposer un partenariat."

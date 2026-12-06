@@ -3,7 +3,8 @@ import Rings from "../../shared/Rings.astro";
 import MarkdownIt from "markdown-it";
 const md = new MarkdownIt({ html: true });
 
-// Define TypeScript interfaces
+// En-tête des pages sans visuel. Le titre et la description entrent au chargement
+// avec les mêmes classes et délais que global/hero (hero-in, styles/global.css).
 interface Props {
   title: string;
   description: string;
@@ -42,11 +43,11 @@ const { title, description, badge, badge_icon, is_section } = Astro.props;
               {title}
             </h2>
           ) : (
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal leading-tight mb-6 tracking-tight">
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal leading-tight mb-6 tracking-tight hero-in" style="--d:100ms">
               {title}
             </h1>
           )}
-          <div class="text-lg text-gray-600 leading-relaxed" set:html={md.render(description)} />
+          <div class={`text-lg text-gray-600 leading-relaxed ${is_section ? "" : "hero-in"}`} style={is_section ? undefined : "--d:260ms"} set:html={md.render(description)} />
         </div>
       </div>
     </div>

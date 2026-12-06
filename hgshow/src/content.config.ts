@@ -36,35 +36,38 @@ const blogCollection = defineCollection({
   }),
 });
 
+// Toutes les pages de src/content/pages/ suivent la même structure :
+//   _schema : le type de page. Hérité du modèle Sendit de CloudCannon, où il désignait le formulaire
+//             d'édition ; ici il dit seulement comment lire le fichier :
+//             « default » = page en blocs (content_blocks), « paginated_collection » = liste du blog.
+//   title, seo, puis le contenu.
+// Une page en blocs commence toujours par un en-tête (global/hero ou global/simple-hero) qui porte
+// title et description : c'est lui qui anime l'arrivée du titre (classe hero-in). Le build échoue sinon.
+const PAGE_HEADERS = ["global/hero", "global/simple-hero"];
+
 const pageSchema = z.object({
-  _schema: z.any().optional(),
+  _schema: z.literal("default"),
   hidden: z.boolean().optional().default(false),
   title: z.string(),
   description: z.undefined().optional(),
   seo: seoSchema,
-  content_blocks: z.array(z.any()),
+  content_blocks: z
+    .array(z.object({ _name: z.string() }).passthrough())
+    .min(1)
+    .refine((blocks) => PAGE_HEADERS.includes(blocks[0]._name), {
+      message: `Le premier bloc doit être un en-tête de page : ${PAGE_HEADERS.join(" ou ")}.`,
+    })
+    .refine((blocks) => typeof blocks[0].title === "string" && typeof blocks[0].description === "string", {
+      message: "L'en-tête de page doit avoir un title et une description.",
+    }),
 });
 
-const exampleSchema = z.object({
-  _schema: z.any(),
-  title: z.any(),
-  unkeyed: z.any(),
-  keyed: z.any(),
-  empty_unkeyed: z.any(),
-  empty_keyed: z.any(),
-  multi_element_unkeyed: z.any(),
-  multi_element_keyed: z.any(),
-  empty_multi_element_unkeyed: z.any(),
-  empty_multi_element_keyed: z.any(),
-  _inputs: z.any(),
-  _structures: z.any(),
-});
-
+// Liste du blog : l'en-tête (global/simple-hero) est construit à partir de title et description.
 const paginatedCollectionSchema = z.object({
   _schema: z.literal("paginated_collection"),
   hidden: z.literal(true).optional().default(true),
   title: z.string(),
-  description: z.string().optional(),
+  description: z.string(),
   page_size: z.number().positive(),
   seo: seoSchema,
   content_blocks: z.undefined().optional(),
@@ -72,7 +75,7 @@ const paginatedCollectionSchema = z.object({
 
 const pagesCollection = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/pages" }),
-  schema: z.union([paginatedCollectionSchema, pageSchema, exampleSchema]),
+  schema: z.discriminatedUnion("_schema", [pageSchema, paginatedCollectionSchema]),
 });
 
 export const collections = {

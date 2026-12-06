@@ -59,6 +59,8 @@ Toujours passer par les jetons définis dans `hgshow/src/styles/global.css` (`@t
   - Dans les deux cas, fond **Nuit marine**, comme toutes les pages : pas de bande `bg-deep` en haut.
   - **Pas de badge ni d'étiquette au-dessus du titre**, puisque les pages d'origine n'en ont pas.
   - Une nouvelle page reprend ce modèle ; elle n'invente pas son propre en-tête.
+  - Le titre et la description y entrent au chargement (classe `hero-in`, délais 100 et 260 ms). L'animation suit donc les champs `title` et `description` de l'en-tête : il n'y a rien à ajouter page par page.
+  - Structure d'un fichier de `src/content/pages/` : `_schema: default`, `title`, `seo`, puis `content_blocks`, dont le premier bloc est l'en-tête. Le build échoue sinon (`src/content.config.ts`). La liste du blog fait exception : `_schema: paginated_collection`, et l'en-tête est construit à partir de `title` et `description`.
 - **Cohérence d'abord** : avant de créer un élément (badge, pastille, encadré, en-tête), vérifier qu'il existe déjà sur les autres pages. S'il n'est que sur la nouvelle, ne pas l'ajouter, ou l'ajouter partout.
 - **Sections** : `max-w-7xl mx-auto px-6 lg:px-14`, padding vertical `pt-16 pb-16 lg:pt-24 lg:pb-24`, titre centré, H2 + `title_suffix`, description `Text size="lg"`.
 - **Espacements** : multiples de 4 px (4, 8, 12, 16, 24, 32, 48, 56). Marges 24 px sur mobile, 56 px sur bureau. Zones tactiles d'au moins 44 px.
