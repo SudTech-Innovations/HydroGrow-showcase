@@ -19,13 +19,10 @@ interface Props {
 const { title, title_suffix, description, button, remove_top_padding, embedded = false, compact = false } = Astro.props;
 const Wrapper = embedded ? "div" : "section";
 
-// Géométrie du graphique
+// Courbes, indépendantes de la géométrie
 const HOURS = 72;
-const X0 = 56, X1 = 784, Y_TOP = 24, Y_BOTTOM = 276;
 const PH_MIN = 5, PH_MAX = 7.5;
 const LOW = 5.5, HIGH = 6.5; // exemple de plage (University of Kentucky) ; la vraie dépend du profil de culture
-const x = (t: number) => X0 + (t / HOURS) * (X1 - X0);
-const y = (ph: number) => Y_BOTTOM - ((ph - PH_MIN) / (PH_MAX - PH_MIN)) * (Y_BOTTOM - Y_TOP);
 
 // Hydroponie manuelle : correction à 5,8 lors du relevé de 8 h, puis dérive vers le haut
 const READINGS = [8, 32, 56];
@@ -38,16 +35,10 @@ const manualPh = (t: number) => {
 const autoPh = (t: number) => 5.92 + 0.09 * Math.sin(t / 1.9) + 0.04 * Math.sin(t / 0.7 + 1);
 
 const STEP = 0.25;
-const manualPts: string[] = [];
-const autoPts: string[] = [];
 let outside = 0;
-for (let t = 0; t <= HOURS + 1e-9; t += STEP) {
-  // Saut vertical au moment du relevé
-  if (READINGS.includes(t)) manualPts.push(`${x(t).toFixed(1)},${y(manualPh(t - 1e-6)).toFixed(1)}`);
+for (let t = 0; t < HOURS; t += STEP) {
   const ph = manualPh(t);
-  manualPts.push(`${x(t).toFixed(1)},${y(ph).toFixed(1)}`);
-  autoPts.push(`${x(t).toFixed(1)},${y(autoPh(t)).toFixed(1)}`);
-  if (t < HOURS && (ph > HIGH || ph < LOW)) outside += STEP;
+  if (ph > HIGH || ph < LOW) outside += STEP;
 }
 
 // Bandes « hors plage » de la courbe manuelle
@@ -61,6 +52,26 @@ for (let t = 0; t <= HOURS; t += STEP) {
     start = null;
   }
 }
+
+// Deux géométries : large (bureau) et compacte (petit écran, textes plus grands, moins de graduations).
+// La bonne s'affiche selon la largeur réellement disponible (container query)
+const layout = (c: { id: string; W: number; H: number; X0: number; X1: number; Y_TOP: number; Y_BOTTOM: number; fs: number; ticks: number[]; phTicks: number[]; rangeLabel: boolean }) => {
+  const x = (t: number) => c.X0 + (t / HOURS) * (c.X1 - c.X0);
+  const y = (ph: number) => c.Y_BOTTOM - ((ph - PH_MIN) / (PH_MAX - PH_MIN)) * (c.Y_BOTTOM - c.Y_TOP);
+  const manual: string[] = [];
+  const auto: string[] = [];
+  for (let t = 0; t <= HOURS + 1e-9; t += STEP) {
+    // Saut vertical au moment du relevé
+    if (READINGS.includes(t)) manual.push(`${x(t).toFixed(1)},${y(manualPh(t - 1e-6)).toFixed(1)}`);
+    manual.push(`${x(t).toFixed(1)},${y(manualPh(t)).toFixed(1)}`);
+    auto.push(`${x(t).toFixed(1)},${y(autoPh(t)).toFixed(1)}`);
+  }
+  return { ...c, x, y, manual: manual.join(" "), auto: auto.join(" ") };
+};
+const charts = [
+  layout({ id: "wide", W: 800, H: 312, X0: 56, X1: 784, Y_TOP: 24, Y_BOTTOM: 276, fs: 13, ticks: [0, 12, 24, 36, 48, 60, 72], phTicks: [5, 5.5, 6, 6.5, 7, 7.5], rangeLabel: true }),
+  layout({ id: "compact", W: 360, H: 300, X0: 40, X1: 346, Y_TOP: 26, Y_BOTTOM: 258, fs: 16, ticks: [0, 24, 48, 72], phTicks: [5, 6, 7], rangeLabel: false }),
+];
 
 const hoursOutside = Math.round(outside);
 const shareOutside = Math.round((outside / HOURS) * 100);
@@ -79,9 +90,9 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
       {description && <Text text={description} markdown={true} size={compact ? "base" : "lg"} class={compact ? "text-gray-600" : ""} />}
     </div>
 
-    <div class={compact ? "grid gap-4" : "grid gap-6 lg:grid-cols-[1fr_260px]"}>
+    <div class={compact ? "grid gap-4" : "grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_260px]"}>
       {!compact && (
-      <div class="rounded-[28px] border border-pixel/50 bg-deep/70 p-4 sm:p-6">
+      <div class="min-w-0 rounded-[28px] border border-pixel/50 bg-deep/70 p-3 sm:p-6">
         <div class="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Courbes affichées">
           <button type="button" class="curve-toggle" aria-pressed="true" data-target="manual">
             <span class="inline-block h-[3px] w-5 rounded bg-amber"></span>
@@ -93,55 +104,64 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
           </button>
         </div>
 
-        <div class="-mx-2 overflow-x-auto px-2 pb-1" tabindex="0" role="region" aria-label="Graphique du pH, défilable horizontalement sur petit écran">
-        <svg viewBox="0 0 800 312" class="block h-auto w-full min-w-[620px]" role="img" aria-labelledby="ph-curve-title ph-curve-desc">
-          <title id="ph-curve-title">pH de la solution nutritive sur 72 heures</title>
-          <desc id="ph-curve-desc">
+        <div class="@container">
+        {charts.map((c) => (
+        <svg
+          viewBox={`0 0 ${c.W} ${c.H}`}
+          class={c.id === "wide" ? "hidden h-auto w-full @min-[600px]:block" : "mx-auto block h-auto w-full max-w-[440px] @min-[600px]:hidden"}
+          role="img"
+          aria-labelledby={`ph-curve-title-${c.id} ph-curve-desc-${c.id}`}>
+          <title id={`ph-curve-title-${c.id}`}>pH de la solution nutritive sur 72 heures</title>
+          <desc id={`ph-curve-desc-${c.id}`}>
             Illustration. Corrigé une fois par jour à 8 h, le pH en hydroponie manuelle remonte et sort de la plage choisie pour l'exemple, 5,5 à 6,5, environ {hoursOutside} heures sur 72. Avec une régulation continue, il reste dans la plage.
           </desc>
 
           <!-- Plage cible -->
-          <rect x={X0} y={y(HIGH)} width={X1 - X0} height={y(LOW) - y(HIGH)} fill="var(--color-growth)" fill-opacity="0.08" />
-          <line x1={X0} x2={X1} y1={y(HIGH)} y2={y(HIGH)} stroke="var(--color-growth)" stroke-opacity="0.35" stroke-dasharray="4 6" />
-          <line x1={X0} x2={X1} y1={y(LOW)} y2={y(LOW)} stroke="var(--color-growth)" stroke-opacity="0.35" stroke-dasharray="4 6" />
-          <text x={x(12)} y={y(LOW) - 10} font-size="13" fill="var(--color-growth)">Plage du profil, ici 5,5 à 6,5</text>
+          <rect x={c.X0} y={c.y(HIGH)} width={c.X1 - c.X0} height={c.y(LOW) - c.y(HIGH)} fill="var(--color-growth)" fill-opacity="0.08" />
+          <line x1={c.X0} x2={c.X1} y1={c.y(HIGH)} y2={c.y(HIGH)} stroke="var(--color-growth)" stroke-opacity="0.35" stroke-dasharray="4 6" />
+          <line x1={c.X0} x2={c.X1} y1={c.y(LOW)} y2={c.y(LOW)} stroke="var(--color-growth)" stroke-opacity="0.35" stroke-dasharray="4 6" />
+          {c.rangeLabel && <text x={c.x(12)} y={c.y(LOW) - 10} font-size={c.fs} fill="var(--color-growth)">Plage du profil, ici 5,5 à 6,5</text>}
 
           <!-- Hors plage -->
           <g data-series="manual">
             {bands.map((b) => (
-              <rect x={x(b.from)} y={Y_TOP} width={x(b.to) - x(b.from)} height={y(HIGH) - Y_TOP} fill="var(--color-alert)" fill-opacity="0.09" />
+              <rect x={c.x(b.from)} y={c.Y_TOP} width={c.x(b.to) - c.x(b.from)} height={c.y(HIGH) - c.Y_TOP} fill="var(--color-alert)" fill-opacity="0.09" />
             ))}
             {bands.length > 1 && (
-              <text x={(x(bands[1].from) + x(bands[1].to)) / 2} y={Y_TOP + 18} text-anchor="middle" font-size="12" fill="var(--color-alert)">hors plage</text>
+              <text x={(c.x(bands[1].from) + c.x(bands[1].to)) / 2} y={c.Y_TOP + c.fs + 6} text-anchor="middle" font-size={c.fs - 1} fill="var(--color-alert)">hors plage</text>
             )}
           </g>
 
           <!-- Axes -->
-          {phTicks.map((p) => (
+          {c.phTicks.map((p) => (
             <g>
-              <line x1={X0} x2={X1} y1={y(p)} y2={y(p)} stroke="var(--color-pixel)" stroke-opacity="0.25" />
-              <text x={X0 - 10} y={y(p) + 4} text-anchor="end" font-size="12" fill="var(--color-gray-400)">{fmt(p)}</text>
+              <line x1={c.X0} x2={c.X1} y1={c.y(p)} y2={c.y(p)} stroke="var(--color-pixel)" stroke-opacity="0.25" />
+              <text x={c.X0 - 8} y={c.y(p) + c.fs / 3} text-anchor="end" font-size={c.fs - 1} fill="var(--color-gray-400)">{fmt(p)}</text>
             </g>
           ))}
-          {ticks.map((t) => (
-            <text x={x(t)} y={Y_BOTTOM + 26} text-anchor="middle" font-size="12" fill="var(--color-gray-400)">{t} h</text>
+          {c.ticks.map((t, i) => (
+            <text x={c.x(t)} y={c.Y_BOTTOM + c.fs + 12} text-anchor={c.id === "compact" && i === c.ticks.length - 1 ? "end" : "middle"} font-size={c.fs - 1} fill="var(--color-gray-400)">{t} h</text>
           ))}
-          <text x={X0 - 44} y={Y_TOP - 6} font-size="12" fill="var(--color-gray-400)">pH</text>
+          <text x={c.X0 - 8} y={c.Y_TOP - 10} text-anchor="end" font-size={c.fs - 1} fill="var(--color-gray-400)">pH</text>
 
           <!-- Courbes -->
-          <polyline data-series="manual" class="curve-line" points={manualPts.join(" ")} fill="none" stroke="var(--color-amber)" stroke-width="3" stroke-linejoin="round" />
-          <polyline data-series="auto" class="curve-line" points={autoPts.join(" ")} fill="none" stroke="var(--color-growth)" stroke-width="3" stroke-linejoin="round" />
+          <polyline data-series="manual" class="curve-line" pathLength="1" points={c.manual} fill="none" stroke="var(--color-amber)" stroke-width="3" stroke-linejoin="round" />
+          <polyline data-series="auto" class="curve-line" pathLength="1" points={c.auto} fill="none" stroke="var(--color-growth)" stroke-width="3" stroke-linejoin="round" />
 
           <!-- Relevés manuels -->
           <g data-series="manual">
             {READINGS.map((t) => (
               <g class="curve-dot">
-                <circle cx={x(t)} cy={y(5.8)} r="6" fill="var(--color-night)" stroke="var(--color-amber)" stroke-width="2.5" />
-                <text x={x(t)} y={y(5.8) + 26} text-anchor="middle" font-size="12" fill="var(--color-amber)">relevé</text>
+                <circle cx={c.x(t)} cy={c.y(5.8)} r="6" fill="var(--color-night)" stroke="var(--color-amber)" stroke-width="2.5" />
+                <text x={c.x(t)} y={c.y(5.8) + c.fs + 13} text-anchor="middle" font-size={c.fs - 1} fill="var(--color-amber)">relevé</text>
               </g>
             ))}
           </g>
         </svg>
+        ))}
+        <p class="mt-2 flex items-center gap-2 px-2 text-sm text-gray-600 @min-[600px]:hidden">
+          <span class="inline-block h-3 w-5 rounded border border-dashed border-primary/60 bg-primary/10"></span>Plage du profil, ici 5,5 à 6,5
+        </p>
         </div>
         <p class="mt-3 px-2 text-xs text-gray-400">
           Illustration, pas une mesure : la vitesse de dérive dépend du volume du bac, de la culture et de l'eau de départ.
@@ -197,8 +217,8 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
   }
   /* Tracé progressif quand le bloc apparaît */
   [data-ph-ready] .curve-line {
-    stroke-dasharray: var(--len);
-    stroke-dashoffset: var(--len);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
   }
   [data-ph-ready] .curve-dot {
     opacity: 0;
@@ -225,10 +245,7 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || !("IntersectionObserver" in window)) return;
-    // Longueur réelle de chaque tracé, pour le dessiner progressivement
-    root.querySelectorAll<SVGPolylineElement>(".curve-line").forEach((line) => {
-      line.style.setProperty("--len", String(Math.ceil(line.getTotalLength())));
-    });
+    // Tracé progressif : pathLength="1" sur chaque courbe, quelle que soit la géométrie affichée
     root.setAttribute("data-ph-ready", "");
     const io = new IntersectionObserver(
       (entries) => {
@@ -239,7 +256,7 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
       },
       { threshold: 0.4 },
     );
-    io.observe(root.querySelector("svg") ?? root);
+    root.querySelectorAll("svg").forEach((svg) => io.observe(svg));
 
     // Dans un onglet : redessine les courbes chaque fois que l'onglet s'affiche
     root.closest('[role="tabpanel"]')?.addEventListener("panel:show", () => {

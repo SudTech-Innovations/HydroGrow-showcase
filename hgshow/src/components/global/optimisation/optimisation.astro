@@ -5,7 +5,7 @@ import Text from "../../shared/Text.astro";
 import Button from "../../shared/Button.astro";
 import PhCurve from "../ph-curve/ph-curve.astro";
 
-// Automatiser puis optimiser : deux piliers cliquables qui basculent entre la courbe de pH (automatisation)
+// Automatiser puis optimiser : deux piliers cliquables, côte à côte dès le mobile (version courte sous md), qui basculent entre la courbe de pH (automatisation)
 // et le stress dosé (optimisation), chiffres sourcés dans data/comparison.json
 interface Props {
   title: string;
@@ -40,29 +40,46 @@ const wu = sourceOf("wu2004");
 
 // Schéma : EC de la solution sur un cycle de tomate (semaines), valeurs de l'essai de Wu et al.
 const WEEKS = 16;
-const X0 = 56, X1 = 784, Y_TOP = 40, Y_BOTTOM = 252;
 const EC_MIN = 1.5, EC_MAX = 5.5;
 const BASE = 2.6, HIGH = 4.5, RAMP_FROM = 8, RAMP_TO = 10;
-const x = (w: number) => X0 + (w / WEEKS) * (X1 - X0);
-const y = (ec: number) => Y_BOTTOM - ((ec - EC_MIN) / (EC_MAX - EC_MIN)) * (Y_BOTTOM - Y_TOP);
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const optiEc = (w: number) => {
   if (w <= RAMP_FROM) return BASE + 0.05 * Math.sin(w * 1.7);
   if (w >= RAMP_TO) return HIGH + 0.06 * Math.sin(w * 2.3);
   return BASE + (HIGH - BASE) * smooth((w - RAMP_FROM) / (RAMP_TO - RAMP_FROM));
 };
-const manualPts: string[] = [];
-const optiPts: string[] = [];
-for (let w = 0; w <= WEEKS + 1e-9; w += 0.1) {
-  manualPts.push(`${x(w).toFixed(1)},${y(BASE).toFixed(1)}`);
-  optiPts.push(`${x(w).toFixed(1)},${y(optiEc(w)).toFixed(1)}`);
-}
-const phases = [
-  { from: 0, to: 6, label: "Croissance" },
-  { from: 6, to: 9, label: "Floraison" },
-  { from: 9, to: 16, label: "Maturation des fruits" },
+// Deux géométries : large (bureau) et compacte (petit écran), choisies selon la largeur disponible (container query)
+const layout = (c: { id: string; W: number; H: number; X0: number; X1: number; Y_TOP: number; Y_BOTTOM: number; fs: number; weeks: number[]; ecTicks: number[]; phases: { from: number; to: number; label: string }[] }) => {
+  const x = (w: number) => c.X0 + (w / WEEKS) * (c.X1 - c.X0);
+  const y = (ec: number) => c.Y_BOTTOM - ((ec - EC_MIN) / (EC_MAX - EC_MIN)) * (c.Y_BOTTOM - c.Y_TOP);
+  const manual: string[] = [];
+  const opti: string[] = [];
+  for (let w = 0; w <= WEEKS + 1e-9; w += 0.1) {
+    manual.push(`${x(w).toFixed(1)},${y(BASE).toFixed(1)}`);
+    opti.push(`${x(w).toFixed(1)},${y(optiEc(w)).toFixed(1)}`);
+  }
+  return { ...c, x, y, manual: manual.join(" "), opti: opti.join(" ") };
+};
+const charts = [
+  layout({
+    id: "wide", W: 800, H: 290, X0: 56, X1: 784, Y_TOP: 40, Y_BOTTOM: 252, fs: 13,
+    weeks: [0, 4, 8, 12, 16], ecTicks: [2, 3, 4, 5],
+    phases: [
+      { from: 0, to: 6, label: "Croissance" },
+      { from: 6, to: 9, label: "Floraison" },
+      { from: 9, to: 16, label: "Maturation des fruits" },
+    ],
+  }),
+  layout({
+    id: "compact", W: 360, H: 290, X0: 40, X1: 346, Y_TOP: 48, Y_BOTTOM: 248, fs: 16,
+    weeks: [0, 8, 16], ecTicks: [2, 3, 4, 5],
+    phases: [
+      { from: 0, to: 6, label: "Croissance" },
+      { from: 6, to: 9, label: "" },
+      { from: 9, to: 16, label: "Maturation" },
+    ],
+  }),
 ];
-const ecTicks = [2, 3, 4, 5];
 const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 });
 ---
 
@@ -77,7 +94,7 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
     </div>
 
     <!-- Les deux piliers : des onglets -->
-    <div role="tablist" aria-label="Les deux volets d'HydroGrow" class="relative grid gap-6 md:grid-cols-2">
+    <div role="tablist" aria-label="Les deux volets d'HydroGrow" class="relative grid grid-cols-2 gap-3 md:gap-6">
       {pillars.map((p: any, i: number) => (
         <button
           type="button"
@@ -86,18 +103,18 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
           aria-controls={`${uid}-panel-${p.key}`}
           aria-selected={i === 0 ? "true" : "false"}
           tabindex={i === 0 ? 0 : -1}
-          class="opti-tab group relative flex h-full flex-col rounded-[28px] border border-pixel/50 bg-deep/50 p-7 text-left sm:p-8">
+          class="opti-tab group relative flex h-full min-w-0 flex-col rounded-[20px] border border-pixel/50 bg-deep/50 p-3 text-left min-[360px]:p-4 sm:p-6 md:rounded-[28px] md:p-8">
           <span class="relative flex items-center justify-between gap-4">
-            <span class="opti-icon flex h-12 w-12 items-center justify-center rounded-[14px] bg-night/70 text-2xl text-gray-600">
+            <span class="opti-icon flex h-10 w-10 items-center justify-center rounded-[14px] bg-night/70 text-xl text-gray-600 md:h-12 md:w-12 md:text-2xl">
               <i class={p.icon} aria-hidden="true" />
             </span>
-            <span class="opti-badge rounded-full border border-pixel px-3 py-1 text-xs font-semibold text-gray-400">
+            <span class="opti-badge hidden rounded-full border border-pixel px-3 py-1 text-xs font-semibold text-gray-400 sm:inline">
               {i + 1} · {p.badge}
             </span>
           </span>
-          <span class="opti-title relative mt-6 block font-display text-[28px] leading-8 text-mist">{p.title}</span>
-          <span class="relative mt-2 block text-lg text-gray-600">{p.lead}</span>
-          <span class="relative mt-6 block space-y-3">
+          <span class="opti-title relative mt-4 block font-display text-lg text-mist min-[360px]:text-xl md:mt-6 md:text-[28px] md:leading-8">{p.title}</span>
+          <span class="relative mt-1 block text-sm text-gray-600 md:mt-2 md:text-lg">{p.lead}</span>
+          <span class="relative mt-6 hidden space-y-3 md:block">
             {p.items.map((item: string) => (
               <span class="flex items-start gap-3 text-base text-gray-700">
                 <i class="opti-check ph-check-circle mt-0.5 text-lg text-gray-400" aria-hidden="true" />
@@ -105,7 +122,7 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
               </span>
             ))}
           </span>
-          <span class="opti-cta relative mt-auto flex items-center gap-2 pt-7 text-sm font-semibold text-gray-400">
+          <span class="opti-cta relative mt-auto hidden items-center gap-2 pt-7 text-sm font-semibold text-gray-400 md:flex">
             <span class="opti-cta-off">{p.key === "auto" ? "Voir la surveillance en continu" : "Voir le stress dosé"}</span>
             <span class="opti-cta-on">Affiché ci-dessous</span>
             <i class="opti-arrow ph-arrow-right text-base" aria-hidden="true" />
@@ -120,7 +137,7 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
     <div class="opti-panels mt-6">
       <!-- Onglet 1 : automatiser -->
       <div role="tabpanel" id={`${uid}-panel-auto`} aria-labelledby={`${uid}-tab-auto`} class="opti-panel is-active" data-pos="active">
-        <div class={`rounded-[28px] border border-pixel/50 p-6 sm:p-8 ${show_chart ? "bg-deep/40" : "bg-deep/70"}`}>
+        <div class={`rounded-[28px] border border-pixel/50 p-4 sm:p-8 ${show_chart ? "bg-deep/40" : "bg-deep/70"}`}>
           <PhCurve embedded compact={!show_chart} title={ph_title} title_suffix={ph_title_suffix} description={ph_description} />
         </div>
       </div>
@@ -149,40 +166,46 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
                 <span class="inline-flex items-center gap-2"><span class="inline-block h-[3px] w-5 rounded bg-amber"></span>Hydroponie classique : une EC repère tout le cycle</span>
                 <span class="inline-flex items-center gap-2"><span class="inline-block h-[3px] w-5 rounded bg-primary"></span>HydroGrow : EC relevée à la maturation (objectif)</span>
               </div>
-              <div class="-mx-2 overflow-x-auto px-2 pb-1" tabindex="0" role="region" aria-label="Schéma de l'EC sur un cycle de tomate, défilable horizontalement sur petit écran">
-                <svg viewBox="0 0 800 290" class="opti-chart block h-auto w-full min-w-[620px]" role="img" aria-labelledby="opti-title opti-desc">
-                  <title id="opti-title">EC de la solution nutritive sur un cycle de tomate</title>
-                  <desc id="opti-desc">
+              <div class="@container">
+                {charts.map((c) => (
+                <svg
+                  viewBox={`0 0 ${c.W} ${c.H}`}
+                  class={`opti-chart ${c.id === "wide" ? "hidden h-auto w-full @min-[600px]:block" : "mx-auto block h-auto w-full max-w-[440px] @min-[600px]:hidden"}`}
+                  role="img"
+                  aria-labelledby={`opti-title-${c.id} opti-desc-${c.id}`}>
+                  <title id={`opti-title-${c.id}`}>EC de la solution nutritive sur un cycle de tomate</title>
+                  <desc id={`opti-desc-${c.id}`}>
                     Schéma illustratif. En hydroponie classique, l'EC reste à 2,6 tout le cycle. Avec HydroGrow, elle reste à 2,6 pendant la croissance, puis monte à 4,5 pendant la maturation des fruits pour concentrer les sucres.
                   </desc>
 
-                  {phases.map((ph, i) => (
+                  {c.phases.map((ph, i) => (
                     <g>
-                      {i > 0 && <line x1={x(ph.from)} x2={x(ph.from)} y1={Y_TOP - 22} y2={Y_BOTTOM} stroke="var(--color-pixel)" stroke-opacity="0.6" stroke-dasharray="3 5" />}
-                      <text x={(x(ph.from) + x(ph.to)) / 2} y={Y_TOP - 22} text-anchor="middle" font-size="13" fill="var(--color-gray-500)">{ph.label}</text>
+                      {i > 0 && <line x1={c.x(ph.from)} x2={c.x(ph.from)} y1={c.Y_TOP - 22} y2={c.Y_BOTTOM} stroke="var(--color-pixel)" stroke-opacity="0.6" stroke-dasharray="3 5" />}
+                      {ph.label && <text x={(c.x(ph.from) + c.x(ph.to)) / 2} y={c.Y_TOP - 22} text-anchor="middle" font-size={c.fs} fill="var(--color-gray-500)">{ph.label}</text>}
                     </g>
                   ))}
 
                   <!-- Zone de stress dosé -->
-                  <rect x={x(RAMP_FROM)} y={y(HIGH + 0.4)} width={x(WEEKS) - x(RAMP_FROM)} height={y(BASE) - y(HIGH + 0.4)} fill="var(--color-growth)" fill-opacity="0.07" rx="10" />
-                  <text x={x(12.5)} y={y(HIGH + 0.4) + 18} text-anchor="middle" font-size="13" fill="var(--color-growth)">stress dosé</text>
+                  <rect x={c.x(RAMP_FROM)} y={c.y(HIGH + 0.4)} width={c.x(WEEKS) - c.x(RAMP_FROM)} height={c.y(BASE) - c.y(HIGH + 0.4)} fill="var(--color-growth)" fill-opacity="0.07" rx="10" />
+                  <text x={c.x(12.5)} y={c.id === "compact" ? c.y(3.5) : c.y(HIGH + 0.4) + c.fs + 5} text-anchor="middle" font-size={c.fs} fill="var(--color-growth)">stress dosé</text>
 
-                  {ecTicks.map((e) => (
+                  {c.ecTicks.map((e) => (
                     <g>
-                      <line x1={X0} x2={X1} y1={y(e)} y2={y(e)} stroke="var(--color-pixel)" stroke-opacity="0.25" />
-                      <text x={X0 - 10} y={y(e) + 4} text-anchor="end" font-size="12" fill="var(--color-gray-400)">{fmt(e)}</text>
+                      <line x1={c.X0} x2={c.X1} y1={c.y(e)} y2={c.y(e)} stroke="var(--color-pixel)" stroke-opacity="0.25" />
+                      <text x={c.X0 - 8} y={c.y(e) + c.fs / 3} text-anchor="end" font-size={c.fs - 1} fill="var(--color-gray-400)">{fmt(e)}</text>
                     </g>
                   ))}
-                  {[0, 4, 8, 12, 16].map((w) => (
-                    <text x={x(w)} y={Y_BOTTOM + 26} text-anchor={w === WEEKS ? "end" : "middle"} font-size="12" fill="var(--color-gray-400)">sem. {w}</text>
+                  {c.weeks.map((w) => (
+                    <text x={c.x(w)} y={c.Y_BOTTOM + c.fs + 13} text-anchor={w === WEEKS ? "end" : w === 0 && c.id === "compact" ? "start" : "middle"} font-size={c.fs - 1} fill="var(--color-gray-400)">sem. {w}</text>
                   ))}
-                  <text x={X0 - 44} y={Y_TOP - 4} font-size="12" fill="var(--color-gray-400)">EC</text>
+                  <text x={c.X0 - 8} y={c.Y_TOP - 4} text-anchor="end" font-size={c.fs - 1} fill="var(--color-gray-400)">EC</text>
 
-                  <polyline class="opti-line" points={manualPts.join(" ")} fill="none" stroke="var(--color-amber)" stroke-width="3" stroke-linejoin="round" />
-                  <polyline class="opti-line" points={optiPts.join(" ")} fill="none" stroke="var(--color-growth)" stroke-width="3" stroke-linejoin="round" />
-                  <text x={X1 - 4} y={y(BASE) + 22} text-anchor="end" font-size="12" fill="var(--color-amber)">2,6</text>
-                  <text x={X1 - 4} y={y(HIGH) - 12} text-anchor="end" font-size="12" fill="var(--color-growth)">4,5</text>
+                  <polyline class="opti-line" pathLength="1" points={c.manual} fill="none" stroke="var(--color-amber)" stroke-width="3" stroke-linejoin="round" />
+                  <polyline class="opti-line" pathLength="1" points={c.opti} fill="none" stroke="var(--color-growth)" stroke-width="3" stroke-linejoin="round" />
+                  <text x={c.X1 - 4} y={c.y(BASE) + c.fs + 9} text-anchor="end" font-size={c.fs - 1} fill="var(--color-amber)">2,6</text>
+                  <text x={c.X1 - 4} y={c.y(HIGH) - 12} text-anchor="end" font-size={c.fs - 1} fill="var(--color-growth)">4,5</text>
                 </svg>
+                ))}
               </div>
               <p class="mt-3 text-xs text-gray-400">
                 Schéma illustratif : les deux valeurs d'EC (en mS/cm) sont celles de l'essai, le calendrier est un exemple. Le moment compte autant que la dose : appliquée plus ou moins tôt, l'EC élevée ne donne pas le même fruit (+30 à 40 % de lycopène selon{" "}
@@ -289,6 +312,8 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
   /* ---------- Panneaux : empilés, hauteur animée, glissement directionnel ---------- */
   [data-opti-tabs] .opti-panels {
     display: grid;
+    /* minmax(0, 1fr) : les graphiques ne doivent pas élargir la grille au-delà de l'écran */
+    grid-template-columns: minmax(0, 1fr);
     overflow: clip;
     overflow-clip-margin: 24px;
     transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1);
@@ -296,6 +321,7 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
   [data-opti-tabs] .opti-panel {
     grid-area: 1 / 1;
     align-self: start;
+    min-width: 0;
     transition:
       opacity 0.45s ease,
       transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
@@ -326,8 +352,8 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
 
   /* ---------- Schéma de l'EC ---------- */
   [data-opti-ready] .opti-line {
-    stroke-dasharray: var(--len);
-    stroke-dashoffset: var(--len);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
   }
   [data-opti-ready].is-drawn .opti-line {
     stroke-dashoffset: 0;
@@ -398,21 +424,19 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
     });
 
     // Schéma de l'EC : tracé progressif, rejoué à chaque ouverture de l'onglet
-    const svg = root.querySelector<SVGSVGElement>("svg.opti-chart");
-    if (!svg) return;
+    // (pathLength="1" sur chaque courbe : la même animation vaut pour les deux géométries)
+    const svgs = Array.from(root.querySelectorAll<SVGSVGElement>("svg.opti-chart"));
+    if (!svgs.length) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
-    svg.querySelectorAll<SVGPolylineElement>(".opti-line").forEach((line) => {
-      line.style.setProperty("--len", String(Math.ceil(line.getTotalLength())));
-    });
     root.setAttribute("data-opti-ready", "");
     const draw = () => {
       io.disconnect();
       root.classList.remove("is-drawn");
-      void svg.getBoundingClientRect();
+      void root.getBoundingClientRect();
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("is-drawn")));
     };
-    const panel = svg.closest<HTMLElement>(".opti-panel");
+    const panel = svgs[0].closest<HTMLElement>(".opti-panel");
     panel?.addEventListener("panel:show", draw);
     const io = new IntersectionObserver(
       (entries) => {
@@ -423,6 +447,6 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
       },
       { threshold: 0.4 },
     );
-    io.observe(svg);
+    svgs.forEach((svg) => io.observe(svg));
   });
 </script>
