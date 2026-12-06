@@ -9,8 +9,17 @@
     },
     {
       "link": "/features/",
-      "text": "Fonctionnalités",
-      "dropdown": []
+      "text": "Solution",
+      "dropdown": [
+        {
+          "dropdown_text": "Fonctionnalités",
+          "dropdown_link": "/features/"
+        },
+        {
+          "dropdown_text": "Comparatif",
+          "dropdown_link": "/comparatif/"
+        }
+      ]
     },
     {
       "link": "/pricing/",
