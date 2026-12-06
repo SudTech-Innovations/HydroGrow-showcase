@@ -55,8 +55,8 @@ content_blocks:
       text: Être informé du lancement
     reversed: false
   - _name: global/feature
-    image: /images/feature/feature-card-one.webp
-    image_alt: Téléphone affichant les alertes et les jauges pH et EC de l'application HydroGrow près d'un plant de basilic
+    image: /images/feature/feature-card-alertes.webp
+    image_alt: "Main tenant un smartphone qui affiche l'alerte « Réservoir bas : 30 % » de l'application HydroGrow, à côté de plants de basilic en bac hydroponique"
     landscape: true
     title: Des alertes quand il faut agir
     description: >-
@@ -66,8 +66,8 @@ content_blocks:
       text: Être informé du lancement
     reversed: true
   - _name: global/feature
-    image: /images/feature/feature-card-three.webp
-    image_alt: Jeunes plants de tomate, laitue et basilic avec une tablette affichant l'application HydroGrow
+    image: /images/feature/feature-card-profils.webp
+    image_alt: Tablette affichant les profils de culture Tomate, Laitue et Basilic de l'application HydroGrow, devant des plants en bacs hydroponiques
     title: Des profils pour chaque culture
     description: >-
       Tomates, laitues ou aromates n'ont pas les mêmes besoins. Vous choisirez un profil de culture et le système appliquera les réglages correspondants, que vous pourrez ensuite ajuster. L'historique des mesures et un carnet de culture numérique sont prévus pour comparer vos cycles et améliorer vos pratiques d'une récolte à l'autre.
