@@ -45,7 +45,9 @@ const description = seo?.page_description || site.description;
 // Les balises Open Graph exigent des URL absolues
 const image = new URL(seo?.featured_image || site.image, baseUrl).toString();
 const image_alt = seo?.featured_image_alt || site.image_alt;
-const canonicalURL = new URL(seo?.canonical_url || Astro.url.pathname, baseUrl);
+// Une seule URL canonique par page : toujours avec le slash final (/blog et /blog/ sont la même page)
+const canonicalPath = seo?.canonical_url || Astro.url.pathname;
+const canonicalURL = new URL(/\.\w+$|\/$/.test(canonicalPath) ? canonicalPath : `${canonicalPath}/`, baseUrl);
 const graph: Record<string, unknown>[] = [
   {
     "@type": "Organization",
