@@ -29,6 +29,22 @@ La commande lit les sources et liste, avec le fichier et la ligne, les liens à 
 
 Une adresse calculée (`/blog/${slug}/`) n'est vérifiée qu'au build. Dans les sources, les ancres sont jugées avec indulgence quand elles viennent d'un composant : le build tranche. Une nouvelle route dynamique dans `src/pages/` est à déclarer dans `integrations/links/check.mjs`. `npm test` vérifie le contrôle lui-même.
 
+## Charte graphique
+
+Le site suit la charte HydroGrow v2.0 (`hydrogrow DA/` à la racine du dépôt). Un contrôle relit `src/` :
+
+```bash
+npm run check:da
+```
+
+| Règle | Ce qui est signalé |
+|---|---|
+| `couleur` | Un hexadécimal hors palette, un `rgb()` ou `hsl()` libre (le noir reste permis pour les ombres), une couleur Tailwind par défaut (`text-white`, `bg-blue-500`…). Les jetons se définissent dans `src/styles/global.css`. |
+| `degrade` | Tout `gradient(` ou `bg-gradient-to-*` : la charte demande des aplats. Les masques de fondu (`mask-image`) restent permis. |
+| `rayon` | Un rayon autre que 14 (boutons), 20 (cartes) ou 28 px (grands blocs). Restent permis les pastilles et cercles (999 px, 50 %) et les petits filets (8 px au plus). |
+
+Un écart voulu se justifie par un commentaire `da-ok: raison` sur la ligne ou la ligne au-dessus (trame de points de la marque, maquette de téléphone, rayon concentrique d'un élément imbriqué). Comme pour les liens : avertissement `[charte-graphique]` en `npm run dev`, échec de `npm run build`. `npm test` vérifie le contrôle lui-même. Ce qu'un script ne voit pas (usage de l'ambre, ton, en-têtes de page) est décrit dans le skill `.claude/skills/hydrogrow-da/`.
+
 ## Liens externes
 
 Les liens vers d'autres sites (sources scientifiques des articles, etc.) se vérifient à la demande, jamais pendant le build :

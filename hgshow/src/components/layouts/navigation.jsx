@@ -126,7 +126,7 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
             }
           }
         }}
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 bg-primary text-secondary px-4 py-3 rounded-md text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 flex items-center gap-2 shadow-lg"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 bg-primary text-secondary px-4 py-3 rounded-[14px] text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 flex items-center gap-2 shadow-lg"
       >
         <svg
           className="w-4 h-4 shrink-0"
@@ -162,7 +162,7 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
           <div className=" mx-auto flex items-center justify-between w-full">
             <a
               data-astro-prefetch
-              className="flex items-center focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-md"
+              className="flex items-center focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-[14px]"
               href="/"
               aria-label="Retour à l'accueil"
             >
@@ -273,7 +273,7 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
                           <button
                             ref={getDropdownButtonRef(i)}
                             id={`dropdown-button-${i}`}
-                            className={`block w-full whitespace-nowrap text-left px-10 lg:px-3 xl:px-5 py-3 text-2xl lg:text-base xl:text-xl font-normal lg:rounded-lg transition-colors duration-200 hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset ${isPageActive(item.link) || (item.link === "/blog/" ? blogTags.some((tag) => isPageActive(tagUrl(tag))) : item.dropdown?.some((dropdownItem) => isPageActive(dropdownItem.dropdown_link))) ? "text-primary" : "text-gray-700"} flex items-center lg:justify-start`}
+                            className={`block w-full whitespace-nowrap text-left px-10 lg:px-3 xl:px-5 py-3 text-2xl lg:text-base xl:text-xl font-normal lg:rounded-[14px] transition-colors duration-200 hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset ${isPageActive(item.link) || (item.link === "/blog/" ? blogTags.some((tag) => isPageActive(tagUrl(tag))) : item.dropdown?.some((dropdownItem) => isPageActive(dropdownItem.dropdown_link))) ? "text-primary" : "text-gray-700"} flex items-center lg:justify-start`}
                             onClick={(e) => {
                               handleDropdownClick(e, i);
                               // Close mobile menu if it's a regular link (not dropdown)
@@ -431,7 +431,7 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
                         <a
                           data-astro-prefetch
                           href={`${item.link}`}
-                          className={`block whitespace-nowrap px-10 lg:px-3 xl:px-5 py-3 text-2xl lg:text-base xl:text-xl font-normal lg:rounded-lg transition-colors duration-200 hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset ${isPageActive(item.link) ? "text-primary" : "text-gray-700"}`}
+                          className={`block whitespace-nowrap px-10 lg:px-3 xl:px-5 py-3 text-2xl lg:text-base xl:text-xl font-normal lg:rounded-[14px] transition-colors duration-200 hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset ${isPageActive(item.link) ? "text-primary" : "text-gray-700"}`}
                           onClick={closeMobileMenu}
                           role="menuitem"
                         >

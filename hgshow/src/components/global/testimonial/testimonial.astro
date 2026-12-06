@@ -31,7 +31,7 @@ const { title, title_suffix, description, testimonials } = Astro.props;
       <div class="lg:w-2/3 mx-auto text-center mb-12 lg:mb-16">
         <div class="testimonial-content pr-12 xl:pr-0 lg:text-center lg:pb-12">
           <h2
-            class="text-white text-3xl sm:text-4xl xl:text-5xl font-bold mb-5 leading-tight"
+            class="text-mist text-3xl sm:text-4xl xl:text-5xl font-bold mb-5 leading-tight"
           >
             {title}
             <span
@@ -54,7 +54,7 @@ const { title, title_suffix, description, testimonials } = Astro.props;
         >
           {testimonials?.map((testimonial: Testimonial, i: number) => (
             <div>
-              <div class="bg-deep p-6 rounded-xl">
+              <div class="bg-deep p-6 rounded-[20px]">
                 <div class="flex items-center gap-4 mt-4 mb-4">
                   {testimonial.image && (
                     <div class="shrink-0">

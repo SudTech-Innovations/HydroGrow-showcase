@@ -11,8 +11,6 @@ seo:
   no_index: false
 content_blocks:
   - _name: global/simple-hero
-    badge: Tarifs
-    badge_icon: ph-tag
     title: Une offre modulable, pensée pour les professionnels
     description: >-
       Un pack matériel pour mesurer et agir, une formule logicielle pour suivre et décider. HydroGrow est en cours de développement : voici les offres envisagées. **Les tarifs seront annoncés au lancement.**

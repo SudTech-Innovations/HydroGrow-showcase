@@ -85,12 +85,12 @@ const edges = [
           return (
             <button
               type="button"
-              class="agents-node absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[18px] border bg-night px-4 py-3 text-left"
+              class="agents-node absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[20px] border bg-night px-4 py-3 text-left"
               style={`left:${pct(p.x, W)};top:${pct(p.y, H)};width:${pct(p.w, W)};--c:${a.color}`}
               data-agent={k}
               aria-controls={`${uid}-panel`}
               aria-pressed={k === default_agent ? "true" : "false"}>
-              <span class="agents-node-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] text-xl">
+              <span class="agents-node-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] text-xl">
                 <i class={a.icon} aria-hidden="true" />
               </span>
               <span class="min-w-0">
@@ -102,7 +102,7 @@ const edges = [
         })}
 
         <!-- Éléments fixes : matériel et utilisateur -->
-        <div class="agents-fixed absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[18px] border border-dashed border-pixel px-4 py-3"
+        <div class="agents-fixed absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[20px] border border-dashed border-pixel px-4 py-3"
           style={`left:${pct(370, W)};top:${pct(505, H)};width:${pct(300, W)}`}>
           <i class="ph-cpu text-2xl text-gray-400" aria-hidden="true" />
           <span>
@@ -110,7 +110,7 @@ const edges = [
             <span class="block text-xs text-gray-400">Pompes, vannes, éclairage</span>
           </span>
         </div>
-        <div class="agents-fixed absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[18px] border border-dashed border-pixel px-4 py-3"
+        <div class="agents-fixed absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[20px] border border-dashed border-pixel px-4 py-3"
           style={`left:${pct(857, W)};top:${pct(505, H)};width:${pct(200, W)}`}>
           <i class="ph-user text-2xl text-gray-400" aria-hidden="true" />
           <span class="block text-base text-mist">Vous</span>
@@ -159,7 +159,7 @@ const edges = [
             <div class="grid gap-8 lg:grid-cols-[1fr_1fr_1.15fr]">
               <div class="agents-stagger" style="--i:0">
                 <div class="flex items-center gap-4">
-                  <span class="agents-panel-icon flex h-14 w-14 items-center justify-center rounded-[16px] text-3xl">
+                  <span class="agents-panel-icon flex h-14 w-14 items-center justify-center rounded-[14px] text-3xl">
                     <i class={a.icon} aria-hidden="true" />
                   </span>
                   <span>

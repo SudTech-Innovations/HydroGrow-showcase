@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "check:links": "node integrations/links/cli.mjs",
     "check:external": "node integrations/links/external-cli.mjs",
+    "check:da": "node integrations/da/cli.mjs",
     "test": "node --test \"integrations/**/*.test.mjs\" \"src/**/*.test.mjs\"",
     "astro": "astro"
   },

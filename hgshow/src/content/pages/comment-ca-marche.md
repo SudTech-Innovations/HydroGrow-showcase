@@ -12,8 +12,6 @@ seo:
 content_blocks:
   - _name: global/simple-hero
     title: "De la livraison à la récolte"
-    badge: Comment ça marche
-    badge_icon: ph-path
     description: >-
       Quatre étapes, pensées pour rester simples. HydroGrow est en cours de développement : voici le parcours prévu, de l'ouverture du colis à la première récolte.
   - _name: global/how-it-works
@@ -24,7 +22,6 @@ content_blocks:
     steps:
       - visual: kit
         when: Le jour de la livraison
-        accent: "#6aa8ff"
         title: Installer
         text: >-
           Vos capteurs arriveront pré-assemblés et calibrés. Vous les posez sur votre installation hydroponique, sans calibrage à faire vous-même.
@@ -37,7 +34,6 @@ content_blocks:
           href: /pricing/?offre=materiel#offres
       - visual: live
         when: Quelques minutes plus tard
-        accent: "#5be3a8"
         title: Connecter
         text: >-
           Vous reliez le boîtier à l'application. Vos mesures s'affichent en direct sur votre téléphone.
@@ -47,7 +43,6 @@ content_blocks:
           - Un coup d'œil suffit pour savoir si tout va bien
       - visual: profile
         when: Avant de planter
-        accent: "#f2b94b"
         title: Choisir un profil
         text: >-
           Tomate, laitue, basilic… Vous choisissez le profil de votre culture et le système applique les réglages adaptés.
@@ -60,7 +55,6 @@ content_blocks:
           href: /features/
       - visual: harvest
         when: Chaque jour, jusqu'à la récolte
-        accent: "#5be3a8"
         title: Récolter
         text: >-
           HydroGrow surveille vos cultures jour et nuit. Au moindre écart, vous êtes prévenu ; le reste du temps, vous vous occupez de la récolte.

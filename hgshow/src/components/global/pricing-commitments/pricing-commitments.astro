@@ -74,7 +74,7 @@ const { title, title_suffix, description, items, cta, remove_top_padding } = Ast
     display: grid;
     gap: 1px;
     overflow: hidden;
-    border-radius: 24px;
+    border-radius: 20px;
     border: 1px solid color-mix(in srgb, var(--color-pixel) 55%, transparent);
     background: color-mix(in srgb, var(--color-pixel) 45%, transparent);
   }
@@ -95,7 +95,7 @@ const { title, title_suffix, description, items, cta, remove_top_padding } = Ast
     width: 2.75rem;
     align-items: center;
     justify-content: center;
-    border-radius: 12px;
+    border-radius: 14px;
     font-size: 1.35rem;
     color: var(--color-growth);
     background: color-mix(in srgb, var(--color-growth) 10%, transparent);
@@ -111,14 +111,13 @@ const { title, title_suffix, description, items, cta, remove_top_padding } = Ast
     border-radius: 28px;
     padding: 2.5rem 2rem;
     border: 1px solid color-mix(in srgb, var(--color-growth) 35%, transparent);
-    background:
-      radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--color-growth) 16%, transparent), transparent 60%),
-      linear-gradient(135deg, var(--color-deep), color-mix(in srgb, var(--color-deep) 40%, var(--color-night)));
+    background: var(--color-deep);
   }
   @media (min-width: 1024px) { .pc-cta { padding: 3.5rem; } }
   .pc-cta-grid {
     position: absolute;
     inset: 0;
+    /* da-ok: trame de points, motif de la marque (planche 13) */
     background-image: radial-gradient(color-mix(in srgb, var(--color-mist) 18%, transparent) 1px, transparent 1px);
     background-size: 22px 22px;
     mask-image: linear-gradient(to left, black, transparent 65%);

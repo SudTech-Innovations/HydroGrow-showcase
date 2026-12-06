@@ -87,7 +87,6 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
           aria-selected={i === 0 ? "true" : "false"}
           tabindex={i === 0 ? 0 : -1}
           class="opti-tab group relative flex h-full flex-col rounded-[28px] border border-pixel/50 bg-deep/50 p-7 text-left sm:p-8">
-          <span class="opti-glow" aria-hidden="true"></span>
           <span class="relative flex items-center justify-between gap-4">
             <span class="opti-icon flex h-12 w-12 items-center justify-center rounded-[14px] bg-night/70 text-2xl text-gray-600">
               <i class={p.icon} aria-hidden="true" />
@@ -214,8 +213,8 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
                     </p>
                     <p class="mt-2 text-sm text-gray-600">{t.lever}</p>
                     <div class="mt-4 flex flex-wrap gap-2">
-                      <span class="rounded-[10px] bg-primary/15 px-3 py-1.5 text-sm text-primary">{t.gain}</span>
-                      <span class="rounded-[10px] bg-amber/15 px-3 py-1.5 text-sm text-amber">{t.cost}</span>
+                      <span class="rounded-[14px] bg-primary/15 px-3 py-1.5 text-sm text-primary">{t.gain}</span>
+                      <span class="rounded-[14px] bg-amber/15 px-3 py-1.5 text-sm text-amber">{t.cost}</span>
                     </div>
                     <p class="mt-3 text-sm text-gray-400">{t.note}</p>
                     {src && (
@@ -262,22 +261,6 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
     border-color: var(--color-growth);
     background-color: var(--color-deep);
     box-shadow: 0 30px 70px -40px color-mix(in srgb, var(--color-growth) 70%, transparent);
-  }
-  /* Halo qui s'allume sur le pilier choisi */
-  .opti-glow {
-    position: absolute;
-    inset: -40% -20% auto auto;
-    width: 70%;
-    aspect-ratio: 1;
-    border-radius: 9999px;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-growth) 22%, transparent), transparent);
-    opacity: 0;
-    transform: scale(0.6);
-    transition: opacity 0.7s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .opti-tab[aria-selected="true"] .opti-glow {
-    opacity: 1;
-    transform: scale(1);
   }
   .opti-icon, .opti-badge, .opti-title, .opti-check, .opti-cta {
     transition: background-color 0.5s, color 0.5s, border-color 0.5s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -352,7 +335,7 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .opti-tab, .opti-glow, .opti-icon, .opti-arrow,
+    .opti-tab, .opti-icon, .opti-arrow,
     [data-opti-tabs] .opti-panels, [data-opti-tabs] .opti-panel, [data-opti-tabs] .opti-stagger > * {
       transition-duration: 0.01s !important;
       transition-delay: 0s !important;

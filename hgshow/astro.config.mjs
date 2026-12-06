@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import { readdirSync, readFileSync } from "node:fs";
 import internalLinks from "./integrations/links/integration.mjs";
+import charte from "./integrations/da/integration.mjs";
 
 // Dernière modification de chaque article (champ `updated`, sinon `date`), pour le <lastmod> du sitemap
 const blogDir = new URL("./src/content/blog/", import.meta.url);
@@ -35,6 +36,8 @@ export default defineConfig({
     }),
     // Liens internes : avertissement en dev, échec du build (voir README.md)
     internalLinks(),
+    // Charte graphique (couleurs, dégradés, rayons) : avertissement en dev, échec du build
+    charte(),
   ],
   vite: {
     plugins: [tailwindcss()],

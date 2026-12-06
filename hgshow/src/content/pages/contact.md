@@ -10,8 +10,6 @@ seo:
   no_index: false
 content_blocks:
   - _name: global/simple-hero
-    badge: Contact & Échanges
-    badge_icon: ph-paper-plane-tilt
     title: Parlons-en.
     description: Une question sur le projet HydroGrow, une idée d'intégration ou une opportunité de collaboration ? Échangeons directement.
   - _name: global/form

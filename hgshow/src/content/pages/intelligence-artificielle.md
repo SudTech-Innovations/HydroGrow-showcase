@@ -12,8 +12,6 @@ seo:
 content_blocks:
   - _name: global/simple-hero
     title: "Une IA qui doit faire ses preuves"
-    badge: Intelligence artificielle
-    badge_icon: ph-brain
     description: >-
       Pas d'IA pour faire moderne. Chez HydroGrow, chaque agent existe parce qu'il fait mieux qu'une règle fixe, et aucun ordre n'atteint vos cultures sans passer par un gardien. Voici pourquoi, études à l'appui. HydroGrow est en cours de développement : ce qui le concerne est présenté comme un objectif.
   - _name: global/ai-proof

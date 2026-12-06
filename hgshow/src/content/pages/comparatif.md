@@ -12,8 +12,6 @@ seo:
 content_blocks:
   - _name: global/simple-hero
     title: "Terre, hydroponie ou HydroGrow ?"
-    badge: Comparatif
-    badge_icon: ph-scales
     description: >-
       Trois façons de cultiver, comparées sur l'eau, le rendement, l'énergie, le temps passé et la qualité des récoltes. Les chiffres viennent d'études publiées ; ce qui concerne HydroGrow, en cours de développement, est présenté comme un objectif.
   - _name: global/comparison-table

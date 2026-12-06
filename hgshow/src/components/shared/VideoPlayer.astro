@@ -27,7 +27,7 @@ const {
 const isVimeo = /vimeo\.com|^\d+$/.test(url);
 const isLocal = url.toLowerCase().endsWith(".mp4") || url.toLowerCase().endsWith(".webm") || url.toLowerCase().endsWith(".ogg") || url.startsWith("/");
 
-const videoClasses = `w-full h-full rounded-lg ${className}`.trim();
+const videoClasses = `w-full h-full rounded-[20px] ${className}`.trim();
 ---
 
 {

@@ -18,7 +18,7 @@ const { title, description, badge, badge_icon, is_section } = Astro.props;
 <section class={`relative overflow-hidden ${
   is_section
     ? "pt-12 pb-16 xl:pt-16 xl:pb-20 bg-deep/30"
-    : "bg-deep/40 pt-28 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14"
+    : "bg-night pt-28 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14"
 }`}>
   {is_section && (
     /* Decorative Transition Divider */
@@ -37,12 +37,6 @@ const { title, description, badge, badge_icon, is_section } = Astro.props;
     <div class="flex justify-center">
       <div class="w-full lg:w-2/3 text-center">
         <div class="relative pb-4">
-          {!is_section && badge && (
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-primary text-night mb-6">
-              {badge_icon && <i class={`${badge_icon} text-sm`} />}
-              <span>{badge}</span>
-            </div>
-          )}
           {is_section ? (
             <h2 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal leading-tight mb-6 tracking-tight">
               {title}

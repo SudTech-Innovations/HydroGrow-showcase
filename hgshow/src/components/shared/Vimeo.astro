@@ -67,10 +67,10 @@ const embedUrl = `https://player.vimeo.com/video/${cleanVideoId}${params.toStrin
 const componentId = `vimeo-${cleanVideoId}-${Math.random().toString(36).substr(2, 9)}`;
 
 // Responsive wrapper classes
-const wrapperClasses = responsive ? "relative w-full h-0 pb-[56.25%] overflow-hidden rounded-lg" : "inline-block rounded-lg overflow-hidden";
+const wrapperClasses = responsive ? "relative w-full h-0 pb-[56.25%] overflow-hidden rounded-[20px]" : "inline-block rounded-[20px] overflow-hidden";
 
 // Iframe classes
-const iframeClasses = responsive ? "absolute top-0 left-0 w-full h-full border-0" : "border-0 rounded-lg";
+const iframeClasses = responsive ? "absolute top-0 left-0 w-full h-full border-0" : "border-0 rounded-[20px]";
 
 const containerClasses = `${wrapperClasses} ${className}`.trim();
 

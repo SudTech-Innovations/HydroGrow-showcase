@@ -41,7 +41,6 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
   data-plans
   id="offres"
   style="scroll-margin-top: 4rem">
-  <div class="pp-backdrop" aria-hidden="true"></div>
   <div class="relative max-w-7xl mx-auto px-6 lg:px-14">
     <div class="w-full lg:w-2/3 mx-auto text-center pb-10">
       <Heading level={2} class="pb-6">
@@ -139,16 +138,6 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
 </section>
 
 <style is:global>
-  [data-plans] .pp-backdrop {
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 26rem;
-    background:
-      radial-gradient(60% 70% at 50% 0%, color-mix(in srgb, var(--color-growth) 9%, transparent), transparent 70%),
-      linear-gradient(to bottom, color-mix(in srgb, var(--color-deep) 40%, transparent), transparent);
-    pointer-events: none;
-  }
-
   /* Onglets */
   .pp-tabs {
     position: relative;
@@ -167,7 +156,7 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
     bottom: 0.375rem;
     left: 0.375rem;
     width: calc((100% - 0.75rem - 0.25rem) / 2);
-    border-radius: 15px;
+    border-radius: 15px; /* da-ok: concentrique aux onglets de 20 px */
     background: var(--color-deep);
     border: 1px solid color-mix(in srgb, var(--color-growth) 45%, transparent);
     box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--color-growth) 45%, transparent);
@@ -181,7 +170,7 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
     align-items: center;
     gap: 0.75rem;
     padding: 0.75rem 1rem;
-    border-radius: 15px;
+    border-radius: 15px; /* da-ok: concentrique aux onglets de 20 px */
     color: var(--color-gray-400);
     cursor: pointer;
     transition: color 0.3s ease;
@@ -203,25 +192,20 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
   }
   .pp-card.is-highlight {
-    background: linear-gradient(160deg, var(--color-growth), color-mix(in srgb, var(--color-growth) 25%, var(--color-pixel)) 45%, color-mix(in srgb, var(--color-pixel) 70%, transparent));
-    box-shadow: 0 30px 80px -40px color-mix(in srgb, var(--color-growth) 55%, transparent);
+    background: var(--color-growth);
   }
   .pp-card-inner {
     position: relative;
     height: 100%;
     display: flex;
     flex-direction: column;
-    border-radius: 27px;
+    border-radius: 27px; /* da-ok: intérieur d'une carte de 28 px bordée de 1 px */
     padding: 2rem;
-    background:
-      radial-gradient(380px circle at var(--mx, 50%) var(--my, -20%), color-mix(in srgb, var(--color-growth) 7%, transparent), transparent 60%),
-      color-mix(in srgb, var(--color-deep) 70%, var(--color-night));
+    background: color-mix(in srgb, var(--color-deep) 70%, var(--color-night));
     overflow: hidden;
   }
   .pp-card.is-highlight .pp-card-inner {
-    background:
-      radial-gradient(420px circle at var(--mx, 50%) var(--my, -10%), color-mix(in srgb, var(--color-growth) 12%, transparent), transparent 60%),
-      color-mix(in srgb, var(--color-deep) 85%, var(--color-night));
+    background: var(--color-deep);
   }
   @media (hover: hover) {
     .pp-card:hover { transform: translateY(-4px); }
@@ -257,7 +241,7 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
     align-items: center;
     gap: 0.6rem;
     padding: 0.5rem 0.9rem;
-    border-radius: 12px;
+    border-radius: 14px;
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--color-mist);
@@ -392,15 +376,6 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
     // Onglet demandé dans l'adresse : /pricing/?offre=materiel#offres
     const wanted = new URLSearchParams(location.search).get("offre");
     if (wanted) select(wanted, { broadcast: true });
-
-    // Halo qui suit le pointeur sur les cartes
-    root.querySelectorAll<HTMLElement>(".pp-card-inner").forEach((card) => {
-      card.addEventListener("pointermove", (e) => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        card.style.setProperty("--my", `${e.clientY - r.top}px`);
-      });
-    });
 
     // Apparition au défilement
     if (!("IntersectionObserver" in window)) return;
