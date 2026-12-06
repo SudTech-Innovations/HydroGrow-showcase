@@ -1,14 +1,14 @@
 {
-  "slug": "8-defi-de-noel-jour-4-l-aneth",
-  "version": 9,
-  "titre": "Défi de Noël · Jour 4 : l'aneth",
+  "slug": "8-defi-de-noel-jour-10-l-aneth",
+  "version": 10,
+  "titre": "Défi de Noël · Jour 10 : l'aneth",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
   "statut": "pret",
-  "date": "2026-12-04",
+  "date": "2026-12-10",
   "legende": {
-    "texte": "L'aneth, c'est la star du saumon fumé. Une herbe fine, parfumée, facile à cultiver sans terre.\n\nEn hydroponie, ses racines puisent l'eau et les nutriments dans une solution. Il lui faut surtout une lumière régulière et une eau fraîche, loin des sources de chaleur.\n\nPour la récolte, coupez d'abord les brins extérieurs et laissez le cœur en place. Ajoutez-les juste avant de servir, pour garder tout leur parfum.\n\nAu repas du 24, il accompagne le saumon, mais aussi une sauce au yaourt, des pommes de terre ou un velouté.\n\nEt chez vous, l'aneth, vous le mettez avec quoi ?\n\nJour 4 du défi de Noël. Demain, un peu de technique : pourquoi les plantes se passent de soleil en décembre.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "L'aneth, c'est la star du saumon fumé. Une herbe fine, parfumée, facile à cultiver sans terre.\n\nEn hydroponie, ses racines puisent l'eau et les nutriments dans une solution. Il lui faut surtout une lumière régulière et une eau fraîche, loin des sources de chaleur.\n\nPour la récolte, coupez d'abord les brins extérieurs et laissez le cœur en place. Ajoutez-les juste avant de servir, pour garder tout leur parfum.\n\nAu repas du 24, il accompagne le saumon, mais aussi une sauce au yaourt, des pommes de terre ou un velouté.\n\nEt chez vous, l'aneth, vous le mettez avec quoi ?\n\nJour 10 du défi de Noël. Demain, direction l'espace.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -25,12 +25,12 @@
       "champs": {
         "fond": "nuit",
         "cercles": "haut-droite",
-        "jour": "4",
+        "jour": "10",
         "mois": "déc.",
         "sur": "Focus plante",
         "titre": "L'aneth, star du\nsaumon *fumé*",
         "infos": "Des feuilles fines\nUne herbe parfumée\nPour le repas du 24\nÀ cueillir au dernier moment",
-        "pastille": "Défi de Noël · jour 4",
+        "pastille": "Défi de Noël · jour 10",
         "ornements": true,
         "decorImage": "/medias/defi-de-noel-jour-4-l-aneth.jpg",
         "decorPosition": "fond",
@@ -38,7 +38,7 @@
         "decorOpacite": 35,
         "decorFusion": "net"
       },
-      "alt": "Calendrier de l'Avent, jour 4 : l'aneth, star du saumon fumé. En fond, un pied d'aneth cultivé sans terre sous une lampe LED, une assiette de saumon fumé, une branche de sapin et une guirlande."
+      "alt": "Calendrier de l'Avent, jour 10 : l'aneth, star du saumon fumé. En fond, un pied d'aneth cultivé sans terre sous une lampe LED, une assiette de saumon fumé, une branche de sapin et une guirlande."
     },
     {
       "id": "lcxtyh8g",
@@ -85,7 +85,7 @@
     }
   ],
   "demandes": [],
-  "modifie": "2026-12-02T19:29:47.745Z",
+  "modifie": "2026-12-04T12:59:38.657Z",
   "decor": "hiver",
   "prompts": [
     {
@@ -96,5 +96,8 @@
       "auteur": "Claude",
       "quand": "2026-12-02T19:22:44.147Z"
     }
+  ],
+  "anciensNoms": [
+    "8-defi-de-noel-jour-4-l-aneth"
   ]
 }

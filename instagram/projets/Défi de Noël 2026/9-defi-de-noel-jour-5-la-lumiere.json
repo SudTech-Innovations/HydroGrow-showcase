@@ -1,11 +1,11 @@
 {
   "slug": "9-defi-de-noel-jour-5-la-lumiere",
-  "version": 12,
+  "version": 13,
   "titre": "Défi de Noël · Jour 5 : la lumière",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "pret",
+  "statut": "publie",
   "date": "2026-12-05",
   "legende": {
     "texte": "En décembre, le soleil se fait rare. Une LED peut prendre le relais, surtout avec le rouge et le bleu.\n\nLe bleu favorise un feuillage compact et bien vert. Le rouge accompagne la floraison et la fructification. Les autres couleurs, comme le vert, servent aussi : une LED horticole blanche en réunit plusieurs.\n\nLa régularité compte autant. Un programmateur allume et éteint la lampe aux mêmes heures chaque jour, et laisse aux plantes une période d'obscurité pour la nuit.\n\nC'est une simplification : les besoins varient selon la plante, les salades et les herbes n'ayant pas les mêmes attentes que les plants à fruits.\n\nEt chez vous, qu'aimeriez-vous cultiver sous lampe cet hiver ?\n\nJour 5 du défi de Noël. Demain, un quiz en story.\n\nhydrogrow.fr (lien en bio)",
@@ -85,7 +85,7 @@
     }
   ],
   "demandes": [],
-  "modifie": "2026-12-02T19:57:13.817Z",
+  "modifie": "2026-12-06T14:09:48.522Z",
   "decor": "hiver",
   "prompts": [
     {

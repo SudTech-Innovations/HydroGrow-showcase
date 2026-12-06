@@ -1,14 +1,14 @@
 {
   "slug": "6-defi-de-noel-jour-3-la-nuit-polaire",
-  "version": 15,
+  "version": 17,
   "titre": "Défi de Noël · Jour 3 : la nuit polaire",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "pret",
+  "statut": "publie",
   "date": "2026-12-03",
   "legende": {
-    "texte": "Des légumes frais pendant la nuit polaire ? En 2018, une serre sans terre en a produit en Antarctique.\n\nC'était la serre EDEN ISS, à la station allemande Neumayer III : tomates, concombres, salades et herbes, en complément des autres vivres. La vraie cantine des lutins ? Presque.\n\nPourquoi ISS ? La serre servait à préparer la culture de légumes à bord de la Station spatiale internationale et lors de futures missions.\n\nSource : DLR, le centre aérospatial allemand, qui a mené le projet EDEN ISS (dlr.de, rubrique EDEN ISS).\n\nJour 3 du défi de Noël. Demain, le focus plante : l'aneth.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "Des légumes frais pendant la nuit polaire ? En 2018, une serre sans terre en a produit en Antarctique.\n\nC'était la serre EDEN ISS, à la station allemande Neumayer III : tomates, concombres, salades et herbes, en complément des autres vivres. La vraie cantine des lutins ? Presque.\n\nPourquoi ISS ? La serre servait à préparer la culture de légumes à bord de la Station spatiale internationale et lors de futures missions.\n\nSource : DLR, le centre aérospatial allemand, qui a mené le projet EDEN ISS (dlr.de, rubrique EDEN ISS).\n\nJour 3 du défi de Noël. Demain, le focus plante : la pousse de pois.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -85,7 +85,7 @@
     }
   ],
   "demandes": [],
-  "modifie": "2026-12-02T19:21:41.272Z",
+  "modifie": "2026-12-04T13:03:44.091Z",
   "decor": "hiver",
   "prompts": [
     {

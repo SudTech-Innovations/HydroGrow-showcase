@@ -1,14 +1,14 @@
 {
-  "slug": "15-defi-de-noel-jour-10-le-pois",
-  "version": 8,
-  "titre": "Défi de Noël · Jour 10 : le pois",
+  "slug": "15-defi-de-noel-jour-4-le-pois",
+  "version": 17,
+  "titre": "Défi de Noël · Jour 4 : le pois",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
-  "date": "2026-12-10",
+  "statut": "publie",
+  "date": "2026-12-04",
   "legende": {
-    "texte": "Les pousses de pois se récoltent en 10 à 14 jours. Semées aujourd'hui, elles peuvent être prêtes pour le 24.\n\nOn mange la jeune tige, les feuilles et les vrilles, au goût de petit pois frais.\n\n1. Trempez les graines une nuit.\n2. Semez serré sur un support humide et couvrez trois à quatre jours.\n3. Découvrez, éclairez, gardez humide sans noyer.\n4. Coupez aux ciseaux propres, rincez et servez aussitôt.\n\nLe rythme dépend de la chaleur et de la lumière. Prenez du pois potager vendu pour les pousses : les graines du pois de senteur, une fleur, sont toxiques.\n\n🍽️ Sur un velouté, des saint-jacques ou une salade au citron. Vous les mettriez où ?\n\nSources : Oregon State University Extension (extension.oregonstate.edu, micropousses) ; Centre antipoison de Lille (cap.chu-lille.fr, pois de senteur).\n\nJour 10 du défi de Noël. Demain, direction l'espace.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "Les pousses de pois se récoltent en 10 à 14 jours. Semées aujourd'hui, elles arrivent avant Noël.\n\nComptez une récolte entre le 14 et le 18 décembre. Pour le 24, lancez un second semis vers le 10.\n\nOn mange la jeune tige, les feuilles et les vrilles, au goût de petit pois frais.\n\n1. Trempez les graines une nuit.\n2. Semez serré sur un support humide et couvrez trois à quatre jours.\n3. Découvrez, éclairez, gardez humide sans noyer.\n4. Coupez aux ciseaux propres, rincez et servez aussitôt.\n\nLe rythme dépend de la chaleur et de la lumière. Prenez du pois potager vendu pour les pousses : les graines du pois de senteur, une fleur, sont toxiques.\n\n🍽️ Sur un velouté, des saint-jacques ou une salade au citron. Vous les mettriez où ?\n\n🌾 Et le blé ? C'est aujourd'hui la Sainte-Barbe : en Provence, la coutume sème trois coupelles de blé sur du coton humide. Les pousses vertes rejoignent ensuite la table de Noël.\n\nSources : Oregon State University Extension (extension.oregonstate.edu, micropousses) ; Centre antipoison de Lille (cap.chu-lille.fr, pois de senteur) ; ProvenceWeb (provenceweb.fr, blé de la Sainte-Barbe).\n\nJour 4 du défi de Noël. Demain, un peu de technique : pourquoi les plantes se passent de soleil en décembre.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -25,21 +25,21 @@
       "champs": {
         "fond": "nuit",
         "cercles": "haut-droite",
-        "jour": "10",
+        "jour": "4",
         "mois": "déc.",
         "sur": "Focus plante",
-        "titre": "Semer aujourd'hui,\n*récolter* à Noël",
+        "titre": "Semer aujourd'hui,\n*récolter* avant Noël",
         "infos": "La pousse de pois\nPrête en deux semaines environ",
-        "pastille": "Défi de Noël · jour 10",
+        "pastille": "Défi de Noël · jour 4",
         "ornements": true,
         "taille": 100,
-        "decorImage": "",
+        "decorImage": "/medias/defi-de-noel-jour-10-le-pois.jpg",
         "decorPosition": "fond",
         "decorTaille": 40,
-        "decorOpacite": 100,
+        "decorOpacite": 50,
         "decorFusion": "net"
       },
-      "alt": "Calendrier de l'Avent, jour 10 : la pousse de pois, à semer aujourd'hui pour la récolter à Noël."
+      "alt": "Calendrier de l'Avent, jour 4 : la pousse de pois, à semer aujourd'hui pour la récolter avant Noël."
     },
     {
       "id": "pnbrz2sq",
@@ -51,7 +51,7 @@
         "chiffre": "10 à 14",
         "unite": "jours",
         "titre": "Du semis à la récolte, à l'intérieur.",
-        "texte": "Semées le 10 décembre, les pousses peuvent être prêtes pour le 24.",
+        "texte": "Semées le 4, prêtes vers le 14 à 18. Pour le 24, ressemez vers le 10.",
         "source": "Oregon State University Extension",
         "taille": 100,
         "decorImage": "",
@@ -60,7 +60,7 @@
         "decorOpacite": 100,
         "decorFusion": "net"
       },
-      "alt": "De 10 à 14 jours du semis à la récolte : semées le 10 décembre, les pousses peuvent être prêtes pour le 24."
+      "alt": "De 10 à 14 jours du semis à la récolte : semées le 4 décembre, les pousses sont prêtes vers le 14 à 18 ; pour le 24, ressemer vers le 10."
     },
     {
       "id": "gjyue7ht",
@@ -103,12 +103,33 @@
       "alt": "Choisir du pois potager vendu pour les pousses, jamais du pois de senteur, dont les graines sont toxiques."
     },
     {
+      "id": "ne57hof7",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "bas-droite",
+        "sur": "La tradition",
+        "icone": "valide",
+        "titre": "Et le blé de la\n*Sainte-Barbe ?*",
+        "texte": "Une coutume de Provence.\nSource : ProvenceWeb.",
+        "cartes": "Aujourd'hui, le 4 | Semer trois coupelles.\nÀ Noël | Décorer la table.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "La tradition provençale du blé de la Sainte-Barbe : trois coupelles semées aujourd'hui, 4 décembre, sur coton humide, qui décorent la table de Noël."
+    },
+    {
       "id": "jigz1u72",
       "modele": "fetes-fin",
       "champs": {
         "fond": "nuit",
         "cercles": "centre",
-        "titre": "Demain, direction\nl’*espace.*",
+        "titre": "Demain, place à\nla *lumière.*",
         "texte": "Enregistrez ce post\npour votre prochain semis.",
         "pastille": "Le blog : hydrogrow.fr",
         "ornements": true,
@@ -119,7 +140,7 @@
         "decorOpacite": 100,
         "decorFusion": "net"
       },
-      "alt": "Demain, direction l'espace ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+      "alt": "Demain, place à la lumière ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
     }
   ],
   "demandes": [],
@@ -133,6 +154,9 @@
       "quand": "2026-12-03T20:50:06.607Z"
     }
   ],
-  "modifie": "2026-12-03T20:50:06.607Z",
-  "decor": "hiver"
+  "modifie": "2026-12-06T14:09:44.354Z",
+  "decor": "hiver",
+  "anciensNoms": [
+    "15-defi-de-noel-jour-10-le-pois"
+  ]
 }

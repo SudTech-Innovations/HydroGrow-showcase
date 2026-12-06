@@ -1,6 +1,6 @@
 {
   "slug": "14-defi-de-noel-jour-9-la-temperature-de-l-eau",
-  "version": 11,
+  "version": 12,
   "titre": "Défi de Noël · Jour 9 : la température de l'eau",
   "format": "portrait",
   "pied": "pagination",
@@ -8,7 +8,7 @@
   "statut": "pret",
   "date": "2026-12-09",
   "legende": {
-    "texte": "En hiver, l'eau du robinet arrive froide. En hydroponie, sa température compte : laissez-la se réchauffer.\n\nPourquoi ? Dans une solution trop froide, les racines travaillent moins bien et la plante ralentit.\n\n🌡️ Le repère : lors d'un essai de l'université Purdue sur des laitues, dans un air frais, la croissance était la meilleure avec une eau proche de 22 °C. Autour de 19 °C, le chauffage de l'eau était le plus rentable. Les besoins changent selon la plante.\n\n💧 Le geste : remplissez un récipient la veille, laissez-le dans la pièce, puis vérifiez au thermomètre.\n\nÀ quelle température est votre eau en ce moment ?\n\nSource : Purdue University, « Growing hydroponic lettuce using heated nutrient solution under cooler air temperature » (purdue.edu).\n\nJour 9 du défi de Noël. Demain, le focus plante : la pousse de pois.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "En hiver, l'eau du robinet arrive froide. En hydroponie, sa température compte : laissez-la se réchauffer.\n\nPourquoi ? Dans une solution trop froide, les racines travaillent moins bien et la plante ralentit.\n\n🌡️ Le repère : lors d'un essai de l'université Purdue sur des laitues, dans un air frais, la croissance était la meilleure avec une eau proche de 22 °C. Autour de 19 °C, le chauffage de l'eau était le plus rentable. Les besoins changent selon la plante.\n\n💧 Le geste : remplissez un récipient la veille, laissez-le dans la pièce, puis vérifiez au thermomètre.\n\nÀ quelle température est votre eau en ce moment ?\n\nSource : Purdue University, « Growing hydroponic lettuce using heated nutrient solution under cooler air temperature » (purdue.edu).\n\nJour 9 du défi de Noël. Demain, le focus plante : l'aneth.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -87,7 +87,7 @@
       "champs": {
         "fond": "nuit",
         "cercles": "centre",
-        "titre": "Demain, une pousse\n*express.*",
+        "titre": "Demain, une herbe\n*parfumée.*",
         "texte": "Enregistrez ce post\npour votre prochain appoint.",
         "pastille": "Le blog : hydrogrow.fr",
         "ornements": true,
@@ -98,7 +98,7 @@
         "decorOpacite": 100,
         "decorFusion": "net"
       },
-      "alt": "Demain, une pousse express ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+      "alt": "Demain, une herbe parfumée ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
     }
   ],
   "demandes": [],
@@ -112,6 +112,6 @@
       "quand": "2026-12-03T20:50:06.575Z"
     }
   ],
-  "modifie": "2026-12-03T21:09:39.628Z",
+  "modifie": "2026-12-04T12:59:38.762Z",
   "decor": "hiver"
 }
