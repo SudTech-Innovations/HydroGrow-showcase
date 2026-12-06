@@ -1,0 +1,445 @@
+---
+import comparison from "@data/comparison.json";
+import Heading from "../../shared/Heading.astro";
+import Text from "../../shared/Text.astro";
+import Button from "../../shared/Button.astro";
+import PhCurve from "../ph-curve/ph-curve.astro";
+
+// Automatiser puis optimiser : deux piliers cliquables qui basculent entre la courbe de pH (automatisation)
+// et le stress dosé (optimisation), chiffres sourcés dans data/comparison.json
+interface Props {
+  title: string;
+  title_suffix?: string;
+  description?: string;
+  // Affiche les graphiques (courbe de pH, schéma de l'EC) et les arbitrages ; sinon seulement les textes et les chiffres
+  show_chart?: boolean;
+  // Contenu de l'onglet « Automatiser » : la courbe de pH entre deux relevés
+  ph_title?: string;
+  ph_title_suffix?: string;
+  ph_description?: string;
+  button?: { text: string; link: string };
+  remove_top_padding?: boolean;
+}
+
+const {
+  title,
+  title_suffix,
+  description,
+  show_chart = true,
+  ph_title = "Ce qui se passe ",
+  ph_title_suffix = "entre deux relevés",
+  ph_description,
+  button,
+  remove_top_padding,
+} = Astro.props;
+const uid = `opti-${Math.random().toString(36).slice(2, 8)}`;
+const { optimisation, sources } = comparison;
+const { pillars, stats, tradeoffs } = optimisation;
+const sourceOf = (id: string) => sources.find((s) => s.id === id);
+const wu = sourceOf("wu2004");
+
+// Schéma : EC de la solution sur un cycle de tomate (semaines), valeurs de l'essai de Wu et al.
+const WEEKS = 16;
+const X0 = 56, X1 = 784, Y_TOP = 40, Y_BOTTOM = 252;
+const EC_MIN = 1.5, EC_MAX = 5.5;
+const BASE = 2.6, HIGH = 4.5, RAMP_FROM = 8, RAMP_TO = 10;
+const x = (w: number) => X0 + (w / WEEKS) * (X1 - X0);
+const y = (ec: number) => Y_BOTTOM - ((ec - EC_MIN) / (EC_MAX - EC_MIN)) * (Y_BOTTOM - Y_TOP);
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const optiEc = (w: number) => {
+  if (w <= RAMP_FROM) return BASE + 0.05 * Math.sin(w * 1.7);
+  if (w >= RAMP_TO) return HIGH + 0.06 * Math.sin(w * 2.3);
+  return BASE + (HIGH - BASE) * smooth((w - RAMP_FROM) / (RAMP_TO - RAMP_FROM));
+};
+const manualPts: string[] = [];
+const optiPts: string[] = [];
+for (let w = 0; w <= WEEKS + 1e-9; w += 0.1) {
+  manualPts.push(`${x(w).toFixed(1)},${y(BASE).toFixed(1)}`);
+  optiPts.push(`${x(w).toFixed(1)},${y(optiEc(w)).toFixed(1)}`);
+}
+const phases = [
+  { from: 0, to: 6, label: "Croissance" },
+  { from: 6, to: 9, label: "Floraison" },
+  { from: 9, to: 16, label: "Maturation des fruits" },
+];
+const ecTicks = [2, 3, 4, 5];
+const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 });
+---
+
+<section class={remove_top_padding ? "pb-16 lg:pb-24" : "pt-16 pb-16 lg:pt-24 lg:pb-24"} data-opti>
+  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+    <div class="w-full lg:w-2/3 mx-auto text-center pb-12">
+      <Heading level={2} class="pb-6">
+        {title}
+        {title_suffix && <span class="text-primary">{title_suffix}</span>}
+      </Heading>
+      {description && <Text text={description} markdown={true} size="lg" />}
+    </div>
+
+    <!-- Les deux piliers : des onglets -->
+    <div role="tablist" aria-label="Les deux volets d'HydroGrow" class="relative grid gap-6 md:grid-cols-2">
+      {pillars.map((p: any, i: number) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${uid}-tab-${p.key}`}
+          aria-controls={`${uid}-panel-${p.key}`}
+          aria-selected={i === 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1}
+          class="opti-tab group relative flex h-full flex-col rounded-[28px] border border-pixel/50 bg-deep/50 p-7 text-left sm:p-8">
+          <span class="opti-glow" aria-hidden="true"></span>
+          <span class="relative flex items-center justify-between gap-4">
+            <span class="opti-icon flex h-12 w-12 items-center justify-center rounded-[14px] bg-night/70 text-2xl text-gray-600">
+              <i class={p.icon} aria-hidden="true" />
+            </span>
+            <span class="opti-badge rounded-full border border-pixel px-3 py-1 text-xs font-semibold text-gray-400">
+              {i + 1} · {p.badge}
+            </span>
+          </span>
+          <span class="opti-title relative mt-6 block font-display text-[28px] leading-8 text-mist">{p.title}</span>
+          <span class="relative mt-2 block text-lg text-gray-600">{p.lead}</span>
+          <span class="relative mt-6 block space-y-3">
+            {p.items.map((item: string) => (
+              <span class="flex items-start gap-3 text-base text-gray-700">
+                <i class="opti-check ph-check-circle mt-0.5 text-lg text-gray-400" aria-hidden="true" />
+                <span>{item}</span>
+              </span>
+            ))}
+          </span>
+          <span class="opti-cta relative mt-auto flex items-center gap-2 pt-7 text-sm font-semibold text-gray-400">
+            <span class="opti-cta-off">{p.key === "auto" ? "Voir la surveillance en continu" : "Voir le stress dosé"}</span>
+            <span class="opti-cta-on">Affiché ci-dessous</span>
+            <i class="opti-arrow ph-arrow-right text-base" aria-hidden="true" />
+          </span>
+        </button>
+      ))}
+      <span class="opti-link pointer-events-none absolute top-1/2 left-1/2 z-10 hidden h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-pixel bg-night text-gray-400 md:flex" aria-hidden="true">
+        <i class="ph-arrow-right text-lg" />
+      </span>
+    </div>
+
+    <div class="opti-panels mt-6">
+      <!-- Onglet 1 : automatiser -->
+      <div role="tabpanel" id={`${uid}-panel-auto`} aria-labelledby={`${uid}-tab-auto`} class="opti-panel is-active" data-pos="active">
+        <div class={`rounded-[28px] border border-pixel/50 p-6 sm:p-8 ${show_chart ? "bg-deep/40" : "bg-deep/70"}`}>
+          <PhCurve embedded compact={!show_chart} title={ph_title} title_suffix={ph_title_suffix} description={ph_description} />
+        </div>
+      </div>
+
+      <!-- Onglet 2 : optimiser -->
+      <div role="tabpanel" id={`${uid}-panel-opti`} aria-labelledby={`${uid}-tab-opti`} class="opti-panel" data-pos="after">
+        <!-- Le stress dosé, en chiffres -->
+        <div class="mt-6 rounded-[28px] border border-pixel/50 bg-deep/70 p-6 sm:p-8">
+          <p class="font-display text-xl text-mist">Le stress dosé, ce qu'en disent les études</p>
+          <p class="mt-2 text-base text-gray-600">
+            Une plante un peu contrainte au bon moment concentre ses sucres et ses arômes. Sur quatre variétés de tomates hydroponiques, une solution plus concentrée en sels (EC de 4,5 au lieu de 2,6) a donné :
+          </p>
+          <div class="opti-stagger mt-6 grid gap-4 sm:grid-cols-3">
+            {stats.map((s: any, k: number) => (
+              <div class="rounded-[20px] bg-night/60 p-5" style={`--i:${k}`}>
+                <p class="font-display text-4xl text-primary">{s.value}</p>
+                <p class="mt-1 text-base text-mist">{s.label}</p>
+                <p class="mt-1 text-sm text-gray-400">{s.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          {show_chart && (
+            <div class="mt-8">
+              <div class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-700">
+                <span class="inline-flex items-center gap-2"><span class="inline-block h-[3px] w-5 rounded bg-amber"></span>Hydroponie classique : une EC repère tout le cycle</span>
+                <span class="inline-flex items-center gap-2"><span class="inline-block h-[3px] w-5 rounded bg-primary"></span>HydroGrow : EC relevée à la maturation (objectif)</span>
+              </div>
+              <div class="-mx-2 overflow-x-auto px-2 pb-1" tabindex="0" role="region" aria-label="Schéma de l'EC sur un cycle de tomate, défilable horizontalement sur petit écran">
+                <svg viewBox="0 0 800 290" class="opti-chart block h-auto w-full min-w-[620px]" role="img" aria-labelledby="opti-title opti-desc">
+                  <title id="opti-title">EC de la solution nutritive sur un cycle de tomate</title>
+                  <desc id="opti-desc">
+                    Schéma illustratif. En hydroponie classique, l'EC reste à 2,6 tout le cycle. Avec HydroGrow, elle reste à 2,6 pendant la croissance, puis monte à 4,5 pendant la maturation des fruits pour concentrer les sucres.
+                  </desc>
+
+                  {phases.map((ph, i) => (
+                    <g>
+                      {i > 0 && <line x1={x(ph.from)} x2={x(ph.from)} y1={Y_TOP - 22} y2={Y_BOTTOM} stroke="var(--color-pixel)" stroke-opacity="0.6" stroke-dasharray="3 5" />}
+                      <text x={(x(ph.from) + x(ph.to)) / 2} y={Y_TOP - 22} text-anchor="middle" font-size="13" fill="var(--color-gray-500)">{ph.label}</text>
+                    </g>
+                  ))}
+
+                  <!-- Zone de stress dosé -->
+                  <rect x={x(RAMP_FROM)} y={y(HIGH + 0.4)} width={x(WEEKS) - x(RAMP_FROM)} height={y(BASE) - y(HIGH + 0.4)} fill="var(--color-growth)" fill-opacity="0.07" rx="10" />
+                  <text x={x(12.5)} y={y(HIGH + 0.4) + 18} text-anchor="middle" font-size="13" fill="var(--color-growth)">stress dosé</text>
+
+                  {ecTicks.map((e) => (
+                    <g>
+                      <line x1={X0} x2={X1} y1={y(e)} y2={y(e)} stroke="var(--color-pixel)" stroke-opacity="0.25" />
+                      <text x={X0 - 10} y={y(e) + 4} text-anchor="end" font-size="12" fill="var(--color-gray-400)">{fmt(e)}</text>
+                    </g>
+                  ))}
+                  {[0, 4, 8, 12, 16].map((w) => (
+                    <text x={x(w)} y={Y_BOTTOM + 26} text-anchor={w === WEEKS ? "end" : "middle"} font-size="12" fill="var(--color-gray-400)">sem. {w}</text>
+                  ))}
+                  <text x={X0 - 44} y={Y_TOP - 4} font-size="12" fill="var(--color-gray-400)">EC</text>
+
+                  <polyline class="opti-line" points={manualPts.join(" ")} fill="none" stroke="var(--color-amber)" stroke-width="3" stroke-linejoin="round" />
+                  <polyline class="opti-line" points={optiPts.join(" ")} fill="none" stroke="var(--color-growth)" stroke-width="3" stroke-linejoin="round" />
+                  <text x={X1 - 4} y={y(BASE) + 22} text-anchor="end" font-size="12" fill="var(--color-amber)">2,6</text>
+                  <text x={X1 - 4} y={y(HIGH) - 12} text-anchor="end" font-size="12" fill="var(--color-growth)">4,5</text>
+                </svg>
+              </div>
+              <p class="mt-3 text-xs text-gray-400">
+                Schéma illustratif : les deux valeurs d'EC (en mS/cm) sont celles de l'essai, le calendrier est un exemple. Le moment compte autant que la dose : appliquée plus ou moins tôt, l'EC élevée ne donne pas le même fruit (+30 à 40 % de lycopène selon{" "}
+                <a href={sourceOf("wu2008")?.url} class="underline underline-offset-4 hover:text-primary" target="_blank" rel="noopener noreferrer">Wu et Kubota, 2008</a>).
+              </p>
+            </div>
+          )}
+
+          {wu && (
+            <p class="mt-4 text-xs text-gray-400">
+              Source :{" "}
+              <a href={wu.url} class="underline underline-offset-4 hover:text-primary" target="_blank" rel="noopener noreferrer">{wu.label}</a>
+            </p>
+          )}
+        </div>
+
+        {show_chart && (
+          <div class="mt-6">
+            <p class="mb-4 text-center text-base text-gray-600">Chaque stress a un prix. Bien doser, c'est savoir ce qu'on gagne et ce qu'on perd :</p>
+            <div class="opti-stagger grid gap-6 md:grid-cols-2">
+              {tradeoffs.map((t: any, k: number) => {
+                const src = sourceOf(t.source);
+                return (
+                  <div class="rounded-[20px] border border-pixel/50 bg-deep/60 p-6" style={`--i:${k}`}>
+                    <p class="flex items-center gap-2 font-display text-lg text-mist">
+                      <i class={`${t.icon} text-primary`} aria-hidden="true" />
+                      {t.crop}
+                    </p>
+                    <p class="mt-2 text-sm text-gray-600">{t.lever}</p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                      <span class="rounded-[10px] bg-primary/15 px-3 py-1.5 text-sm text-primary">{t.gain}</span>
+                      <span class="rounded-[10px] bg-amber/15 px-3 py-1.5 text-sm text-amber">{t.cost}</span>
+                    </div>
+                    <p class="mt-3 text-sm text-gray-400">{t.note}</p>
+                    {src && (
+                      <p class="mt-3 text-xs text-gray-400">
+                        Source :{" "}
+                        <a href={src.url} class="underline underline-offset-4 hover:text-primary" target="_blank" rel="noopener noreferrer">{src.label}</a>
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+      </div>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center gap-6 text-center">
+      <p class="max-w-3xl text-sm text-gray-400">
+        <span class="text-primary">*</span> Objectif de conception : HydroGrow est en cours de développement. Ses agents IA sont pensés pour choisir le levier, le moment et la dose selon votre priorité, plus de volume ou plus de goût, puis apprendre de chaque récolte. Ces gains restent à mesurer sur nos installations pilotes.
+      </p>
+      {button && <Button href={button.link} variant="secondary" text={button.text} />}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Piliers ---------- */
+  .opti-tab {
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.5s, background-color 0.5s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s, opacity 0.4s;
+  }
+  .opti-tab[aria-selected="false"] {
+    opacity: 0.72;
+  }
+  .opti-tab[aria-selected="false"]:hover {
+    opacity: 1;
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--color-growth) 45%, transparent);
+  }
+  .opti-tab[aria-selected="true"] {
+    border-color: var(--color-growth);
+    background-color: var(--color-deep);
+    box-shadow: 0 30px 70px -40px color-mix(in srgb, var(--color-growth) 70%, transparent);
+  }
+  /* Halo qui s'allume sur le pilier choisi */
+  .opti-glow {
+    position: absolute;
+    inset: -40% -20% auto auto;
+    width: 70%;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-growth) 22%, transparent), transparent);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.7s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .opti-tab[aria-selected="true"] .opti-glow {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .opti-icon, .opti-badge, .opti-title, .opti-check, .opti-cta {
+    transition: background-color 0.5s, color 0.5s, border-color 0.5s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .opti-tab[aria-selected="true"] .opti-icon {
+    background: var(--color-growth);
+    color: var(--color-night);
+    transform: rotate(-8deg) scale(1.06);
+  }
+  .opti-tab[aria-selected="true"] .opti-badge {
+    border-color: color-mix(in srgb, var(--color-growth) 50%, transparent);
+    color: var(--color-growth);
+  }
+  .opti-tab[aria-selected="true"] .opti-title,
+  .opti-tab[aria-selected="true"] .opti-check,
+  .opti-tab[aria-selected="true"] .opti-cta {
+    color: var(--color-growth);
+  }
+  .opti-cta-on { display: none; }
+  .opti-tab[aria-selected="true"] .opti-cta-on { display: inline; }
+  .opti-tab[aria-selected="true"] .opti-cta-off { display: none; }
+  .opti-arrow { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .opti-tab[aria-selected="true"] .opti-arrow { transform: rotate(90deg); }
+  .opti-tab[aria-selected="false"]:hover .opti-arrow { transform: translateX(4px); }
+
+  /* ---------- Panneaux : empilés, hauteur animée, glissement directionnel ---------- */
+  [data-opti-tabs] .opti-panels {
+    display: grid;
+    overflow: clip;
+    overflow-clip-margin: 24px;
+    transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-opti-tabs] .opti-panel {
+    grid-area: 1 / 1;
+    align-self: start;
+    transition:
+      opacity 0.45s ease,
+      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.45s ease,
+      visibility 0s linear 0.65s;
+  }
+  [data-opti-tabs] .opti-panel:not(.is-active) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    filter: blur(8px);
+  }
+  [data-opti-tabs] .opti-panel[data-pos="before"] { transform: translateX(-56px) scale(0.98); }
+  [data-opti-tabs] .opti-panel[data-pos="after"] { transform: translateX(56px) scale(0.98); }
+  [data-opti-tabs] .opti-panel.is-active {
+    transition-delay: 0.12s, 0.12s, 0.12s, 0s;
+  }
+  /* Les cartes de l'onglet arrivent en cascade */
+  [data-opti-tabs] .opti-stagger > * {
+    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(0.3s + var(--i, 0) * 0.09s);
+  }
+  [data-opti-tabs] .opti-panel:not(.is-active) .opti-stagger > * {
+    opacity: 0;
+    transform: translateY(16px);
+    transition-delay: 0s;
+  }
+
+  /* ---------- Schéma de l'EC ---------- */
+  [data-opti-ready] .opti-line {
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: var(--len);
+  }
+  [data-opti-ready].is-drawn .opti-line {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 2s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .opti-tab, .opti-glow, .opti-icon, .opti-arrow,
+    [data-opti-tabs] .opti-panels, [data-opti-tabs] .opti-panel, [data-opti-tabs] .opti-stagger > * {
+      transition-duration: 0.01s !important;
+      transition-delay: 0s !important;
+    }
+    [data-opti-tabs] .opti-panel { transform: none !important; filter: none !important; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-opti]").forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('.opti-tab[role="tab"]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>(".opti-panel"));
+    const wrap = root.querySelector<HTMLElement>(".opti-panels");
+    if (!wrap || tabs.length !== panels.length) return;
+    root.setAttribute("data-opti-tabs", "");
+    let current = 0;
+
+    const fit = () => {
+      wrap.style.height = `${panels[current].offsetHeight}px`;
+    };
+    panels.forEach((panel, i) => {
+      if (i !== current) panel.setAttribute("inert", "");
+    });
+    fit();
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(fit);
+      panels.forEach((panel) => ro.observe(panel));
+    }
+
+    const show = (index: number, focus = false) => {
+      if (index === current) return;
+      current = index;
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute("aria-selected", String(on));
+        tab.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach((panel, i) => {
+        const on = i === index;
+        panel.dataset.pos = on ? "active" : i < index ? "before" : "after";
+        panel.classList.toggle("is-active", on);
+        panel.toggleAttribute("inert", !on);
+        if (on) panel.dispatchEvent(new CustomEvent("panel:show"));
+      });
+      if (focus) tabs[index].focus();
+      fit();
+      // Sur mobile, ramène le haut du contenu à l'écran
+      const top = wrap.getBoundingClientRect().top;
+      if (top > window.innerHeight * 0.85) wrap.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => show(i));
+      tab.addEventListener("keydown", (e) => {
+        const keys: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 };
+        if (!(e.key in keys)) return;
+        e.preventDefault();
+        show((keys[e.key] + tabs.length) % tabs.length, true);
+      });
+    });
+
+    // Schéma de l'EC : tracé progressif, rejoué à chaque ouverture de l'onglet
+    const svg = root.querySelector<SVGSVGElement>("svg.opti-chart");
+    if (!svg) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+    svg.querySelectorAll<SVGPolylineElement>(".opti-line").forEach((line) => {
+      line.style.setProperty("--len", String(Math.ceil(line.getTotalLength())));
+    });
+    root.setAttribute("data-opti-ready", "");
+    const draw = () => {
+      io.disconnect();
+      root.classList.remove("is-drawn");
+      void svg.getBoundingClientRect();
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("is-drawn")));
+    };
+    const panel = svg.closest<HTMLElement>(".opti-panel");
+    panel?.addEventListener("panel:show", draw);
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting) && panel?.classList.contains("is-active")) {
+          io.disconnect();
+          draw();
+        }
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(svg);
+  });
+</script>

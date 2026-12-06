@@ -1,0 +1,252 @@
+---
+import Heading from "../../shared/Heading.astro";
+import Text from "../../shared/Text.astro";
+import Button from "../../shared/Button.astro";
+
+// Courbe de pH illustrative sur 72 h : relevé manuel quotidien contre régulation continue
+interface Props {
+  title: string;
+  title_suffix?: string;
+  description?: string;
+  button?: { text: string; link: string };
+  remove_top_padding?: boolean;
+  // Intégré dans un autre bloc (onglet « Automatiser ») : sans section ni marges, titre de niveau 3
+  embedded?: boolean;
+  // Avec embedded : sans le graphique, seulement le texte et les deux chiffres (page d'accueil)
+  compact?: boolean;
+}
+
+const { title, title_suffix, description, button, remove_top_padding, embedded = false, compact = false } = Astro.props;
+const Wrapper = embedded ? "div" : "section";
+
+// Géométrie du graphique
+const HOURS = 72;
+const X0 = 56, X1 = 784, Y_TOP = 24, Y_BOTTOM = 276;
+const PH_MIN = 5, PH_MAX = 7.5;
+const LOW = 5.5, HIGH = 6.5; // exemple de plage (University of Kentucky) ; la vraie dépend du profil de culture
+const x = (t: number) => X0 + (t / HOURS) * (X1 - X0);
+const y = (ph: number) => Y_BOTTOM - ((ph - PH_MIN) / (PH_MAX - PH_MIN)) * (Y_BOTTOM - Y_TOP);
+
+// Hydroponie manuelle : correction à 5,8 lors du relevé de 8 h, puis dérive vers le haut
+const READINGS = [8, 32, 56];
+const manualPh = (t: number) => {
+  const last = [...READINGS].reverse().find((r) => r <= t) ?? READINGS[0] - 24;
+  const s = t - last;
+  return 5.8 + 1.0 * Math.pow(s / 24, 0.85);
+};
+// HydroGrow : petites oscillations tenues dans la plage par de petites corrections
+const autoPh = (t: number) => 5.92 + 0.09 * Math.sin(t / 1.9) + 0.04 * Math.sin(t / 0.7 + 1);
+
+const STEP = 0.25;
+const manualPts: string[] = [];
+const autoPts: string[] = [];
+let outside = 0;
+for (let t = 0; t <= HOURS + 1e-9; t += STEP) {
+  // Saut vertical au moment du relevé
+  if (READINGS.includes(t)) manualPts.push(`${x(t).toFixed(1)},${y(manualPh(t - 1e-6)).toFixed(1)}`);
+  const ph = manualPh(t);
+  manualPts.push(`${x(t).toFixed(1)},${y(ph).toFixed(1)}`);
+  autoPts.push(`${x(t).toFixed(1)},${y(autoPh(t)).toFixed(1)}`);
+  if (t < HOURS && (ph > HIGH || ph < LOW)) outside += STEP;
+}
+
+// Bandes « hors plage » de la courbe manuelle
+const bands: { from: number; to: number }[] = [];
+let start: number | null = null;
+for (let t = 0; t <= HOURS; t += STEP) {
+  const out = manualPh(t) > HIGH;
+  if (out && start === null) start = t;
+  if ((!out || t >= HOURS) && start !== null) {
+    bands.push({ from: start, to: t });
+    start = null;
+  }
+}
+
+const hoursOutside = Math.round(outside);
+const shareOutside = Math.round((outside / HOURS) * 100);
+const ticks = [0, 12, 24, 36, 48, 60, 72];
+const phTicks = [5, 5.5, 6, 6.5, 7, 7.5];
+const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 });
+---
+
+<Wrapper class={embedded ? "" : remove_top_padding ? "pb-16 lg:pb-24" : "pt-16 pb-16 lg:pt-24 lg:pb-24"} data-ph-curve>
+  <div class={embedded ? "" : "max-w-7xl mx-auto px-6 lg:px-14"}>
+    <div class={compact ? "pb-6" : embedded ? "w-full lg:w-3/4 mx-auto text-center pb-8" : "w-full lg:w-2/3 mx-auto text-center pb-12"}>
+      <Heading level={embedded ? 3 : 2} size={compact ? 4 : 2} class={compact ? "pb-2" : embedded ? "pb-4" : "pb-6"}>
+        {title}
+        {title_suffix && <span class="text-primary">{title_suffix}</span>}
+      </Heading>
+      {description && <Text text={description} markdown={true} size={compact ? "base" : "lg"} class={compact ? "text-gray-600" : ""} />}
+    </div>
+
+    <div class={compact ? "grid gap-4" : "grid gap-6 lg:grid-cols-[1fr_260px]"}>
+      {!compact && (
+      <div class="rounded-[28px] border border-pixel/50 bg-deep/70 p-4 sm:p-6">
+        <div class="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Courbes affichées">
+          <button type="button" class="curve-toggle" aria-pressed="true" data-target="manual">
+            <span class="inline-block h-[3px] w-5 rounded bg-amber"></span>
+            Hydroponie manuelle
+          </button>
+          <button type="button" class="curve-toggle" aria-pressed="true" data-target="auto">
+            <span class="inline-block h-[3px] w-5 rounded bg-primary"></span>
+            HydroGrow
+          </button>
+        </div>
+
+        <div class="-mx-2 overflow-x-auto px-2 pb-1" tabindex="0" role="region" aria-label="Graphique du pH, défilable horizontalement sur petit écran">
+        <svg viewBox="0 0 800 312" class="block h-auto w-full min-w-[620px]" role="img" aria-labelledby="ph-curve-title ph-curve-desc">
+          <title id="ph-curve-title">pH de la solution nutritive sur 72 heures</title>
+          <desc id="ph-curve-desc">
+            Illustration. Corrigé une fois par jour à 8 h, le pH en hydroponie manuelle remonte et sort de la plage choisie pour l'exemple, 5,5 à 6,5, environ {hoursOutside} heures sur 72. Avec une régulation continue, il reste dans la plage.
+          </desc>
+
+          <!-- Plage cible -->
+          <rect x={X0} y={y(HIGH)} width={X1 - X0} height={y(LOW) - y(HIGH)} fill="var(--color-growth)" fill-opacity="0.08" />
+          <line x1={X0} x2={X1} y1={y(HIGH)} y2={y(HIGH)} stroke="var(--color-growth)" stroke-opacity="0.35" stroke-dasharray="4 6" />
+          <line x1={X0} x2={X1} y1={y(LOW)} y2={y(LOW)} stroke="var(--color-growth)" stroke-opacity="0.35" stroke-dasharray="4 6" />
+          <text x={x(12)} y={y(LOW) - 10} font-size="13" fill="var(--color-growth)">Plage du profil, ici 5,5 à 6,5</text>
+
+          <!-- Hors plage -->
+          <g data-series="manual">
+            {bands.map((b) => (
+              <rect x={x(b.from)} y={Y_TOP} width={x(b.to) - x(b.from)} height={y(HIGH) - Y_TOP} fill="var(--color-alert)" fill-opacity="0.09" />
+            ))}
+            {bands.length > 1 && (
+              <text x={(x(bands[1].from) + x(bands[1].to)) / 2} y={Y_TOP + 18} text-anchor="middle" font-size="12" fill="var(--color-alert)">hors plage</text>
+            )}
+          </g>
+
+          <!-- Axes -->
+          {phTicks.map((p) => (
+            <g>
+              <line x1={X0} x2={X1} y1={y(p)} y2={y(p)} stroke="var(--color-pixel)" stroke-opacity="0.25" />
+              <text x={X0 - 10} y={y(p) + 4} text-anchor="end" font-size="12" fill="var(--color-gray-400)">{fmt(p)}</text>
+            </g>
+          ))}
+          {ticks.map((t) => (
+            <text x={x(t)} y={Y_BOTTOM + 26} text-anchor="middle" font-size="12" fill="var(--color-gray-400)">{t} h</text>
+          ))}
+          <text x={X0 - 44} y={Y_TOP - 6} font-size="12" fill="var(--color-gray-400)">pH</text>
+
+          <!-- Courbes -->
+          <polyline data-series="manual" class="curve-line" points={manualPts.join(" ")} fill="none" stroke="var(--color-amber)" stroke-width="3" stroke-linejoin="round" />
+          <polyline data-series="auto" class="curve-line" points={autoPts.join(" ")} fill="none" stroke="var(--color-growth)" stroke-width="3" stroke-linejoin="round" />
+
+          <!-- Relevés manuels -->
+          <g data-series="manual">
+            {READINGS.map((t) => (
+              <g class="curve-dot">
+                <circle cx={x(t)} cy={y(5.8)} r="6" fill="var(--color-night)" stroke="var(--color-amber)" stroke-width="2.5" />
+                <text x={x(t)} y={y(5.8) + 26} text-anchor="middle" font-size="12" fill="var(--color-amber)">relevé</text>
+              </g>
+            ))}
+          </g>
+        </svg>
+        </div>
+        <p class="mt-3 px-2 text-xs text-gray-400">
+          Illustration, pas une mesure : la vitesse de dérive dépend du volume du bac, de la culture et de l'eau de départ.
+          La plage aussi dépend de la culture : de 5,0 à 5,5 pour le concombre jusqu'à 7,0 pour le pak choï
+          (<a href="/blog/ph-en-hydroponie-pourquoi-quelques-dixiemes-changent-tout/" class="underline underline-offset-4 hover:text-primary">tableau du pH par culture</a>).
+          Relevé quotidien à heure fixe, comme le conseille{" "}
+          <a href="https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics" class="underline underline-offset-4 hover:text-primary" target="_blank" rel="noopener noreferrer">Oklahoma State University</a>, plage d'exemple de{" "}
+          <a href="https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf" class="underline underline-offset-4 hover:text-primary" target="_blank" rel="noopener noreferrer">University of Kentucky</a>.
+        </p>
+      </div>
+      )}
+
+      <div class={compact ? "grid gap-4 sm:grid-cols-2" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:content-start"}>
+        <div class="rounded-[20px] border border-pixel/50 bg-deep/70 p-6">
+          <p class="text-sm text-gray-400">Hydroponie manuelle</p>
+          <p class="mt-2 font-display text-5xl text-amber">≈ {hoursOutside} h</p>
+          <p class="mt-2 text-sm text-gray-600">{compact ? "hors plage sur 72 h dans notre exemple illustratif, pH relevé une fois par jour, soit" : "hors plage sur 72 h dans cet exemple, soit"} {shareOutside} % du temps, sans que personne ne le voie.</p>
+        </div>
+        <div class="rounded-[20px] border border-primary/60 bg-deep/70 p-6">
+          <p class="text-sm text-primary">HydroGrow</p>
+          <p class="mt-2 font-display text-5xl text-primary">0 h</p>
+          <p class="mt-2 text-sm text-gray-600">L'objectif : tenir le pH dans la plage de votre profil de culture, que l'IA ajustera au fil des cycles, et vous alerter s'il en sort.</p>
+        </div>
+        {button && <Button href={button.link} variant="primary" text={button.text} class="w-full" />}
+      </div>
+    </div>
+  </div>
+</Wrapper>
+
+<style>
+  .curve-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--color-pixel);
+    border-radius: 14px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.875rem;
+    color: var(--color-gray-700);
+    transition: opacity 0.2s, border-color 0.2s;
+  }
+  .curve-toggle:hover {
+    border-color: var(--color-growth);
+  }
+  .curve-toggle[aria-pressed="false"] {
+    opacity: 0.45;
+  }
+  [data-series] {
+    transition: opacity 0.3s;
+  }
+  [data-series].is-hidden {
+    opacity: 0;
+  }
+  /* Tracé progressif quand le bloc apparaît */
+  [data-ph-ready] .curve-line {
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: var(--len);
+  }
+  [data-ph-ready] .curve-dot {
+    opacity: 0;
+    transition: opacity 0.4s 1.6s;
+  }
+  [data-ph-ready].is-drawn .curve-line {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 2.2s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  [data-ph-ready].is-drawn .curve-dot {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-ph-curve]").forEach((root) => {
+    root.querySelectorAll<HTMLButtonElement>(".curve-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const on = btn.getAttribute("aria-pressed") !== "true";
+        btn.setAttribute("aria-pressed", String(on));
+        root.querySelectorAll(`[data-series="${btn.dataset.target}"]`).forEach((el) => el.classList.toggle("is-hidden", !on));
+      });
+    });
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) return;
+    // Longueur réelle de chaque tracé, pour le dessiner progressivement
+    root.querySelectorAll<SVGPolylineElement>(".curve-line").forEach((line) => {
+      line.style.setProperty("--len", String(Math.ceil(line.getTotalLength())));
+    });
+    root.setAttribute("data-ph-ready", "");
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          root.classList.add("is-drawn");
+        }
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(root.querySelector("svg") ?? root);
+
+    // Dans un onglet : redessine les courbes chaque fois que l'onglet s'affiche
+    root.closest('[role="tabpanel"]')?.addEventListener("panel:show", () => {
+      io.disconnect();
+      root.classList.remove("is-drawn");
+      void root.getBoundingClientRect();
+      requestAnimationFrame(() => root.classList.add("is-drawn"));
+    });
+  });
+</script>

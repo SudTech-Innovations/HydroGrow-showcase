@@ -39,6 +39,23 @@ content_blocks:
         number: "90"
         suffix: " %"
         text: d'eau par kilo récolté.
+  - _name: global/comparison-bars
+    title: "Terre, hydroponie ou "
+    title_suffix: "HydroGrow ?"
+    description: >-
+      L'hydroponie économise l'eau et produit plus au m², au prix de plus d'énergie. HydroGrow part de ces chiffres : il automatise la surveillance, puis cherche à faire mieux que les valeurs repères.
+  - _name: global/optimisation
+    title: "Automatiser, puis "
+    title_suffix: optimiser
+    description: >-
+      L'hydroponie classique s'arrête à un engrais et un pH corrects. HydroGrow veut comprendre la biologie de chaque culture et doser les bons stress au bon moment, pour une récolte plus abondante ou plus savoureuse.
+    show_chart: false
+    ph_description: >-
+      Le [pH](/blog/ph-en-hydroponie-pourquoi-quelques-dixiemes-changent-tout/) de la solution bouge à mesure que les plantes se nourrissent. Contrôlé une fois par jour, il peut passer des heures hors de la plage sans que personne ne le voie.
+    button:
+      text: Voir le comparatif complet
+      link: /comparatif/
+    remove_top_padding: true
   - _name: global/header
     title: "Produire "
     title_suffix: local

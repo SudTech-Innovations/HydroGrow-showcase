@@ -1,0 +1,432 @@
+{
+  "_comment": "Données du comparatif (accueil et /comparatif/). Chaque chiffre renvoie à une source ; ce qui concerne HydroGrow et n'est pas encore mesuré porte objective: true.",
+  "methods": [
+    {
+      "key": "terre",
+      "name": "Pleine terre",
+      "short": "Terre",
+      "icon": "ph-plant"
+    },
+    {
+      "key": "manuel",
+      "name": "Hydroponie manuelle",
+      "short": "Hydro manuelle",
+      "icon": "ph-drop"
+    },
+    {
+      "key": "hydrogrow",
+      "name": "HydroGrow",
+      "short": "HydroGrow",
+      "icon": "ph-cpu",
+      "highlight": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "barbosa",
+      "label": "Barbosa et al., 2015 : laitue, serre hydroponique modélisée contre culture conventionnelle (Arizona)",
+      "url": "https://doi.org/10.3390/ijerph120606879"
+    },
+    {
+      "id": "wang",
+      "label": "Wang et al., 2023 : laitue sous serre, essai comparatif hydroponie et terre (29,8 contre 17,5 plants par m²)",
+      "url": "https://doi.org/10.3389/fpls.2023.1165856"
+    },
+    {
+      "id": "okstate",
+      "label": "Oklahoma State University : guide EC et pH en hydroponie, contrôle quotidien conseillé et pH repère par culture",
+      "url": "https://extension.okstate.edu/fact-sheets/electrical-conductivity-and-ph-guide-for-hydroponics"
+    },
+    {
+      "id": "uky",
+      "label": "University of Kentucky : suivi du pH et de l'EC, plage générale de 5,5 à 6,5 en serre",
+      "url": "https://ccd.uky.edu/sites/default/files/2025-06/ccd-ta-01_monitoring-ph-ec.pdf"
+    },
+    {
+      "id": "wu2004",
+      "label": "Wu, Buck et Kubota, 2004 : tomates hydroponiques, EC de 2,6 contre 4,5 dS/m sur quatre variétés, °Brix +12 à 23 %, lycopène +34 à 85 %, rendement sans différence significative",
+      "url": "https://doi.org/10.17660/ActaHortic.2004.659.70"
+    },
+    {
+      "id": "wu2008",
+      "label": "Wu et Kubota, 2008 : tomates hydroponiques, EC élevée et moment de son application, lycopène +30 à 40 %",
+      "url": "https://doi.org/10.1016/j.scienta.2007.11.014"
+    },
+    {
+      "id": "ciriello",
+      "label": "Ciriello et al., 2021 : laitue en culture flottante, solution remplacée par de l'eau avant la récolte, nitrates −53 % et rendement −14 % à 6 jours",
+      "url": "https://doi.org/10.3390/agronomy11081469"
+    },
+    {
+      "id": "lu2019",
+      "label": "Lu et al., 2019 : méta-analyse sur la tomate d'industrie, irrigation déficitaire, sucres et vitamine C en hausse, rendement en baisse",
+      "url": "https://doi.org/10.1016/j.agwat.2019.06.008"
+    }
+  ],
+  "rows": [
+    {
+      "label": "Eau par kilo récolté",
+      "hint": "Laitue",
+      "source": "barbosa",
+      "values": [
+        {
+          "text": "≈ 250 L"
+        },
+        {
+          "text": "≈ 20 L",
+          "note": "Circuit fermé, valeur modélisée"
+        },
+        {
+          "text": "≈ 20 L",
+          "note": "Niveau suivi, baisse inhabituelle signalée",
+          "objective": true
+        }
+      ],
+      "group": "ressources"
+    },
+    {
+      "label": "Rendement au m²",
+      "hint": "Laitue sous serre",
+      "source": "wang",
+      "values": [
+        {
+          "text": "Référence"
+        },
+        {
+          "text": "+134 %",
+          "note": "Plus de plants au m²"
+        },
+        {
+          "text": "+134 %",
+          "note": "Point de départ, que l'optimisation vise à dépasser",
+          "objective": true
+        }
+      ],
+      "group": "ressources"
+    },
+    {
+      "label": "Énergie par kilo",
+      "hint": "Serre climatisée",
+      "source": "barbosa",
+      "values": [
+        {
+          "text": "Référence"
+        },
+        {
+          "text": "≈ ×82",
+          "note": "Éclairage, pompes, climat"
+        },
+        {
+          "text": "≈ ×82",
+          "note": "Consommation des équipements à mesurer",
+          "objective": true
+        }
+      ],
+      "group": "ressources"
+    },
+    {
+      "label": "Contrôle du pH et de l'EC",
+      "source": "okstate",
+      "values": [
+        {
+          "text": "Analyse de sol ponctuelle"
+        },
+        {
+          "text": "1 relevé par jour",
+          "note": "À la même heure, à la main"
+        },
+        {
+          "text": "En continu",
+          "note": "Mesuré par les sondes",
+          "objective": true
+        }
+      ],
+      "group": "automatisation"
+    },
+    {
+      "label": "Réaction à une dérive",
+      "values": [
+        {
+          "text": "Au prochain passage"
+        },
+        {
+          "text": "Au relevé suivant",
+          "note": "Jusqu'à 24 h plus tard"
+        },
+        {
+          "text": "Alerte sur mobile",
+          "note": "Dès la sortie de plage",
+          "objective": true
+        }
+      ],
+      "group": "automatisation"
+    },
+    {
+      "label": "Temps de surveillance",
+      "values": [
+        {
+          "text": "Tournées au champ"
+        },
+        {
+          "text": "Relevés, notes et réglages chaque jour"
+        },
+        {
+          "text": "Interventions sur alerte",
+          "note": "Dosage du pH automatisé",
+          "objective": true
+        }
+      ],
+      "group": "automatisation"
+    },
+    {
+      "label": "Régularité",
+      "source": "okstate",
+      "values": [
+        {
+          "text": "Dépend de la météo et du sol"
+        },
+        {
+          "text": "Dépend de la fréquence des relevés"
+        },
+        {
+          "text": "pH tenu dans la plage du profil",
+          "note": "Fixée selon la culture, puis ajustée par l'IA",
+          "objective": true
+        }
+      ],
+      "group": "automatisation"
+    },
+    {
+      "label": "Traçabilité",
+      "values": [
+        {
+          "text": "Carnet papier"
+        },
+        {
+          "text": "Carnet ou tableur, saisi à la main"
+        },
+        {
+          "text": "Historique et carnet de culture",
+          "note": "Enregistrés automatiquement"
+        }
+      ],
+      "group": "automatisation"
+    },
+    {
+      "label": "Goût et qualité",
+      "hint": "Tomate sous serre",
+      "source": "wu2004",
+      "group": "optimisation",
+      "values": [
+        {
+          "text": "Dépend du sol et de la météo"
+        },
+        {
+          "text": "Recette d'engrais suivie",
+          "note": "Valeurs repères, sans chercher plus loin"
+        },
+        {
+          "text": "Stress dosés au bon stade",
+          "note": "Ex. : EC relevée pendant la maturation",
+          "objective": true
+        }
+      ]
+    },
+    {
+      "label": "Réglages au fil du cycle",
+      "group": "optimisation",
+      "values": [
+        {
+          "text": "Selon l'expérience du cultivateur"
+        },
+        {
+          "text": "Ajustés à la main, d'après un guide"
+        },
+        {
+          "text": "Ajustés par l'IA à chaque stade",
+          "note": "D'après les sondes, les caméras et les récoltes passées",
+          "objective": true
+        }
+      ]
+    },
+    {
+      "label": "Quantité ou goût",
+      "source": "ciriello",
+      "group": "optimisation",
+      "values": [
+        {
+          "text": "Arbitré au jugé"
+        },
+        {
+          "text": "Arbitré au jugé"
+        },
+        {
+          "text": "Votre priorité, dosée par l'IA",
+          "note": "Chaque stress a un prix : il est pesé avant d'agir",
+          "objective": true
+        }
+      ]
+    }
+  ],
+  "bars": [
+    {
+      "key": "eau",
+      "tab": "Eau",
+      "unit": "Litres d'eau par kilo de laitue récolté",
+      "source": "barbosa",
+      "values": [
+        250,
+        20,
+        20
+      ],
+      "labels": [
+        "≈ 250 L",
+        "≈ 20 L",
+        "≈ 20 L"
+      ],
+      "takeaway": "Environ 12 fois moins d'eau : la solution nutritive circule en circuit fermé au lieu de s'infiltrer dans le sol."
+    },
+    {
+      "key": "rendement",
+      "tab": "Rendement",
+      "unit": "Rendement au m², pleine terre = 100",
+      "source": "wang",
+      "values": [
+        100,
+        234,
+        234
+      ],
+      "labels": [
+        "100",
+        "234",
+        "234"
+      ],
+      "takeaway": "Plus de plants sur la même surface. C'est le point de départ d'HydroGrow : tenir ces réglages à chaque cycle, puis chercher à faire mieux."
+    },
+    {
+      "key": "releves",
+      "tab": "Relevés pH et EC",
+      "unit": "Contrôles de la solution nutritive par jour",
+      "source": "okstate",
+      "values": [
+        0,
+        1,
+        0
+      ],
+      "widths": [
+        0,
+        10,
+        100
+      ],
+      "labels": [
+        "Analyse de sol ponctuelle",
+        "1 relevé conseillé",
+        "En continu (objectif)"
+      ],
+      "takeaway": "À la main, ce qui se passe entre deux relevés reste invisible. Les sondes HydroGrow sont conçues pour mesurer en continu et alerter."
+    },
+    {
+      "key": "energie",
+      "tab": "Énergie",
+      "unit": "Énergie par kilo en serre climatisée, pleine terre = 1",
+      "source": "barbosa",
+      "values": [
+        1,
+        82,
+        82
+      ],
+      "labels": [
+        "1",
+        "≈ 82",
+        "≈ 82"
+      ],
+      "takeaway": "La contrepartie de l'hydroponie sous serre, surtout l'éclairage et le climat. Nous préférons l'afficher : vos propres mesures trancheront."
+    }
+  ],
+  "groups": [
+    {
+      "key": "ressources",
+      "label": "Ressources",
+      "hint": "Les ordres de grandeur de l'hydroponie"
+    },
+    {
+      "key": "automatisation",
+      "label": "Automatisation",
+      "hint": "Tenir la plage, sans relâche"
+    },
+    {
+      "key": "optimisation",
+      "label": "Optimisation",
+      "hint": "Aller au-delà des valeurs repères"
+    }
+  ],
+  "optimisation": {
+    "pillars": [
+      {
+        "key": "auto",
+        "badge": "Le socle",
+        "title": "Automatiser",
+        "icon": "ph-gear-six",
+        "lead": "Tenir la plage, jour et nuit.",
+        "items": [
+          "Mesurer le pH, l'EC et l'eau en continu",
+          "Corriger le pH sans attendre le relevé du lendemain",
+          "Vous alerter dès qu'une valeur sort de la plage"
+        ]
+      },
+      {
+        "key": "opti",
+        "badge": "La différence",
+        "title": "Optimiser",
+        "icon": "ph-sparkle",
+        "highlight": true,
+        "lead": "Viser le meilleur rendu, pas seulement le bon.",
+        "items": [
+          "Comprendre ce dont la plante a besoin à chaque stade",
+          "Doser des stress utiles, au bon moment, pour le goût et la qualité",
+          "Apprendre de chaque récolte pour faire mieux au cycle suivant"
+        ]
+      }
+    ],
+    "stats": [
+      {
+        "value": "+12 à 23 %",
+        "label": "de °Brix",
+        "detail": "surtout des sucres : un fruit plus sucré",
+        "source": "wu2004"
+      },
+      {
+        "value": "+34 à 85 %",
+        "label": "de lycopène",
+        "detail": "le pigment rouge de la tomate, antioxydant",
+        "source": "wu2004"
+      },
+      {
+        "value": "Stable",
+        "label": "rendement",
+        "detail": "pas de différence significative sur 7 semaines de récolte",
+        "source": "wu2004"
+      }
+    ],
+    "tradeoffs": [
+      {
+        "crop": "Laitue",
+        "icon": "ph-leaf",
+        "lever": "Eau claire à la place de la solution, 6 jours avant la récolte",
+        "gain": "Nitrates −53 %",
+        "cost": "Rendement −14 %",
+        "note": "À 3 jours, la perte de rendement devient faible.",
+        "source": "ciriello"
+      },
+      {
+        "crop": "Tomate",
+        "icon": "ph-drop-half",
+        "lever": "Arrosage réduit pendant une partie du cycle",
+        "gain": "Sucres et vitamine C en hausse",
+        "cost": "Rendement en baisse",
+        "note": "Le moment compte : plus tôt, la perte de rendement n'est pas significative.",
+        "source": "lu2019"
+      }
+    ]
+  }
+}

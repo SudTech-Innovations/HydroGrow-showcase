@@ -1,0 +1,190 @@
+---
+import comparison from "@data/comparison.json";
+import Heading from "../../shared/Heading.astro";
+import Text from "../../shared/Text.astro";
+import Button from "../../shared/Button.astro";
+
+// Comparatif critère par critère : onglets et barres animées (données dans data/comparison.json)
+interface Props {
+  title: string;
+  title_suffix?: string;
+  description?: string;
+  button?: { text: string; link: string };
+  remove_top_padding?: boolean;
+}
+
+const { title, title_suffix, description, button, remove_top_padding } = Astro.props;
+const { methods, bars, sources } = comparison;
+const uid = `cmpb-${Math.random().toString(36).slice(2, 8)}`;
+
+const fills = ["bg-pixel", "bg-vivid", "bg-primary"];
+const widthsOf = (bar: any): number[] => {
+  if (bar.widths) return bar.widths;
+  const max = Math.max(...bar.values);
+  return bar.values.map((v: number) => (v > 0 ? Math.max((v / max) * 100, 3) : 0));
+};
+const sourceOf = (id: string) => sources.find((s) => s.id === id);
+---
+
+<section class={remove_top_padding ? "pb-16 lg:pb-24" : "pt-16 pb-16 lg:pt-24 lg:pb-24"} data-cmp-bars>
+  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+    <div class="grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
+      <div>
+        <Heading level={2} class="pb-6">
+          {title}
+          {title_suffix && <span class="text-primary">{title_suffix}</span>}
+        </Heading>
+        {description && <Text text={description} markdown={true} size="lg" class="mb-8" />}
+
+        <div role="tablist" aria-label="Critère de comparaison" class="flex flex-wrap gap-2">
+          {bars.map((bar: any, i: number) => (
+            <button
+              type="button"
+              role="tab"
+              id={`${uid}-tab-${bar.key}`}
+              aria-controls={`${uid}-panel-${bar.key}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              class="cmp-tab rounded-[14px] border border-pixel bg-deep px-4 py-2 text-sm text-gray-700 transition-colors duration-200 hover:border-primary hover:text-primary">
+              {bar.tab}
+            </button>
+          ))}
+        </div>
+
+        {button && (
+          <div class="mt-10 hidden lg:block">
+            <Button href={button.link} variant="secondary" text={button.text} />
+          </div>
+        )}
+      </div>
+
+      <div class="rounded-[28px] border border-pixel/50 bg-deep/70 p-6 sm:p-8">
+        {bars.map((bar: any, i: number) => {
+          const widths = widthsOf(bar);
+          const src = sourceOf(bar.source);
+          return (
+            <div
+              role="tabpanel"
+              id={`${uid}-panel-${bar.key}`}
+              aria-labelledby={`${uid}-tab-${bar.key}`}
+              hidden={i !== 0}
+              class="cmp-panel">
+              <p class="mb-6 text-sm text-gray-400">{bar.unit}</p>
+              <ul class="space-y-5">
+                {methods.map((m: any, j: number) => {
+                  const w = widths[j];
+                  const inside = w >= 40;
+                  return (
+                    <li>
+                      <p class={`mb-2 flex items-center gap-2 text-sm ${m.highlight ? "text-primary" : "text-gray-600"}`}>
+                        <i class={m.icon} aria-hidden="true" />
+                        {m.name}
+                      </p>
+                      <div class="flex h-11 items-center gap-3 rounded-[14px] bg-night/70">
+                        <div
+                          class={`cmp-fill flex h-full items-center rounded-[14px] ${fills[j]} ${w === 0 ? "hidden" : ""}`}
+                          style={`--w:${w}%`}>
+                          {inside && (
+                            <span class={`px-4 font-display text-lg whitespace-nowrap ${m.highlight ? "text-night" : "text-mist"}`}>
+                              {bar.labels[j]}
+                            </span>
+                          )}
+                        </div>
+                        {!inside && (
+                          <span class={`font-display text-lg whitespace-nowrap ${w === 0 ? "pl-4 text-gray-400" : m.highlight ? "text-primary" : "text-mist"}`}>
+                            {bar.labels[j]}
+                          </span>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p class="mt-7 border-t border-pixel/40 pt-5 text-base text-gray-600">{bar.takeaway}</p>
+              {src && (
+                <p class="mt-3 text-xs text-gray-400">
+                  Source :{" "}
+                  <a href={src.url} class="underline underline-offset-4 hover:text-primary" target="_blank" rel="noopener noreferrer">
+                    {src.label}
+                  </a>
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {button && (
+        <div class="lg:hidden">
+          <Button href={button.link} variant="secondary" text={button.text} />
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cmp-tab[aria-selected="true"] {
+    background: var(--color-growth);
+    border-color: var(--color-growth);
+    color: var(--color-night);
+  }
+  .cmp-fill {
+    width: var(--w);
+    transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* Avant l'animation, les barres partent de zéro (sans JavaScript, elles restent à leur valeur) */
+  [data-cmp-ready] .cmp-panel:not(.is-on) .cmp-fill {
+    width: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cmp-fill {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-cmp-bars]").forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    root.setAttribute("data-cmp-ready", "");
+
+    const show = (index: number, focus = false) => {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute("aria-selected", String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panels[i].hidden = !on;
+        panels[i].classList.remove("is-on");
+      });
+      if (focus) tabs[index].focus();
+      // Laisse le panneau s'afficher à zéro avant de lancer la transition
+      requestAnimationFrame(() => requestAnimationFrame(() => panels[index].classList.add("is-on")));
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => show(i));
+      tab.addEventListener("keydown", (e) => {
+        const keys: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+        if (!(e.key in keys)) return;
+        e.preventDefault();
+        show((keys[e.key] + tabs.length) % tabs.length, true);
+      });
+    });
+
+    // Première animation quand le bloc entre à l'écran
+    if (!("IntersectionObserver" in window)) return show(0);
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          const current = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+          show(Math.max(current, 0));
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(panels[0].parentElement ?? root);
+  });
+</script>
