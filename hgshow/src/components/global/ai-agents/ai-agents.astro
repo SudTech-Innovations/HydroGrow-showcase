@@ -3,7 +3,7 @@ import ai from "@data/ai.json";
 import Heading from "../../shared/Heading.astro";
 import Text from "../../shared/Text.astro";
 
-// Les six agents d'HydroGrow : schéma cliquable (bureau) ou pastilles (mobile), fiche détaillée de l'agent choisi,
+// Les six agents d'HydroGrow : schéma cliquable, horizontal sur bureau et vertical sur mobile, fiche détaillée de l'agent choisi,
 // puis les principes qui justifient plusieurs agents plutôt qu'une seule IA. Données dans data/ai.json
 interface Props {
   title: string;
@@ -49,6 +49,28 @@ const edges = [
   { a: "atlas orbit", d: "M757 165 L688 165", kind: "talk" },
   { a: "atlas pulse", d: "M857 119 C857 80 370 80 370 119", kind: "talk", label: "Conseils", lx: 615, ly: 76 },
   { a: "echo", d: "M857 366 L857 466", kind: "talk" },
+];
+
+// Schéma mobile, vertical : repère de 360 × 610. Les liens vont de centre à centre, sous les boutons opaques,
+// pour rester justes quelle que soit la hauteur réelle des boutons
+const MW = 360, MH = 610;
+const posSm: Record<string, { x: number; y: number; w: number; stack?: boolean }> = {
+  atlas: { x: 92, y: 146, w: 150 },
+  echo: { x: 270, y: 146, w: 150 },
+  argos: { x: 56, y: 312, w: 88, stack: true },
+  pulse: { x: 158, y: 312, w: 88, stack: true },
+  orbit: { x: 260, y: 312, w: 88, stack: true },
+  nexus: { x: 158, y: 440, w: 170 },
+};
+const edgesSm = [
+  { a: "argos nexus", d: "M56 312 C56 395 120 405 158 440", kind: "act" },
+  { a: "pulse nexus", d: "M158 312 L158 440", kind: "act" },
+  { a: "orbit nexus", d: "M260 312 C260 395 196 405 158 440", kind: "act" },
+  { a: "nexus", d: "M158 440 L158 572", kind: "cmd", label: "Ordres vérifiés", lx: 172, ly: 524, anchor: "start" },
+  { a: "echo nexus", d: "M336 146 L336 418 Q336 440 314 440 L158 440", kind: "talk", label: "Vos demandes", lx: 326, ly: 400, anchor: "end" },
+  { a: "atlas pulse", d: "M92 146 C92 230 158 220 158 312", kind: "talk", label: "Conseils", lx: 84, ly: 216, anchor: "end" },
+  { a: "atlas orbit", d: "M92 146 C92 250 260 215 260 312", kind: "talk" },
+  { a: "echo", d: "M270 36 L270 146", kind: "talk" },
 ];
 ---
 
@@ -121,27 +143,56 @@ const edges = [
       </p>
     </div>
 
-    <!-- Mobile et tablette : pastilles par famille -->
-    <div class="space-y-5 lg:hidden">
-      {families.map((f: any) => (
-        <div>
-          <p class="mb-2 text-sm font-semibold text-mist">{f.label} <span class="font-normal text-gray-400">· {f.hint}</span></p>
-          <div class="flex flex-wrap gap-2">
-            {agents.filter((a: any) => a.family === f.key).map((a: any) => (
-              <button
-                type="button"
-                class="agents-chip flex items-center gap-2 rounded-full border px-4 py-2 text-sm"
-                style={`--c:${a.color}`}
-                data-agent={a.key}
-                aria-controls={`${uid}-panel`}
-                aria-pressed={a.key === default_agent ? "true" : "false"}>
+    <!-- Mobile et tablette : le même schéma, en vertical -->
+    <div class="lg:hidden">
+      <div class="agents-map relative mx-auto w-full max-w-[400px]" style={`aspect-ratio:${MW}/${MH}`}>
+        <svg viewBox={`0 0 ${MW} ${MH}`} class="absolute inset-0 h-full w-full" aria-hidden="true">
+          <rect x="6" y="78" width="348" height="120" rx="28" class="agents-frame" />
+          <rect x="6" y="222" width="348" height="270" rx="28" class="agents-frame" />
+          {edgesSm.map((e) => (
+            <g class={`agents-edge agents-edge-${e.kind}`} data-a={e.a}>
+              <path d={e.d} class="agents-edge-base" />
+              <path d={e.d} class="agents-edge-flow" />
+              {e.label && <text x={e.lx} y={e.ly} text-anchor={e.anchor} class="agents-edge-label agents-edge-label-sm">{e.label}</text>}
+            </g>
+          ))}
+        </svg>
+
+        <span class="agents-frame-label-sm absolute" style={`left:${pct(26, MW)};top:${pct(90, MH)}`}>{families[1].label}</span>
+        <span class="agents-frame-label-sm absolute" style={`left:${pct(26, MW)};top:${pct(234, MH)}`}>{families[0].label}</span>
+
+        {Object.entries(posSm).map(([k, p]) => {
+          const a = byKey[k];
+          return (
+            <button
+              type="button"
+              class={`agents-node absolute -translate-x-1/2 -translate-y-1/2 rounded-[20px] border bg-night ${p.stack ? "flex flex-col items-center gap-1 px-1 py-2" : "flex items-center gap-2 px-2 py-2"}`}
+              style={`left:${pct(p.x, MW)};top:${pct(p.y, MH)};width:${pct(p.w, MW)};--c:${a.color}`}
+              data-agent={k}
+              aria-controls={`${uid}-panel`}
+              aria-pressed={k === default_agent ? "true" : "false"}>
+              <span class="agents-node-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-[14px] text-lg">
                 <i class={a.icon} aria-hidden="true" />
-                {a.name}
-              </button>
-            ))}
-          </div>
+              </span>
+              <span class="block min-w-0 truncate font-display text-base leading-tight text-mist">{a.name}</span>
+            </button>
+          );
+        })}
+
+        <div class="agents-fixed absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-2 rounded-[20px] border border-dashed border-pixel bg-night px-2 py-2"
+          style={`left:${pct(158, MW)};top:${pct(572, MH)};width:${pct(190, MW)}`}>
+          <i class="ph-cpu text-xl text-gray-400" aria-hidden="true" />
+          <span class="text-sm text-mist">Le matériel</span>
         </div>
-      ))}
+        <div class="agents-fixed absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-2 rounded-[20px] border border-dashed border-pixel bg-night px-2 py-2"
+          style={`left:${pct(270, MW)};top:${pct(36, MH)};width:${pct(120, MW)}`}>
+          <i class="ph-user text-xl text-gray-400" aria-hidden="true" />
+          <span class="text-sm text-mist">Vous</span>
+        </div>
+      </div>
+      <p class="mt-3 text-center text-sm text-gray-400">
+        <i class="ph-hand-pointing mr-1" aria-hidden="true" />Touchez un agent pour voir son rôle.
+      </p>
     </div>
 
     <!-- Fiche de l'agent choisi -->
@@ -278,8 +329,7 @@ const edges = [
     }
   }
 
-  .agents-node,
-  .agents-chip {
+  .agents-node {
     border-color: color-mix(in srgb, var(--c) 30%, var(--color-pixel));
     transition: border-color 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease, transform 0.35s ease, background-color 0.35s ease;
     cursor: pointer;
@@ -300,16 +350,17 @@ const edges = [
   .agents-node.is-dim {
     opacity: 0.55;
   }
-  .agents-chip {
-    color: var(--color-gray-600);
+  .agents-edge-label-sm {
+    font-size: 14px;
   }
-  .agents-chip i {
-    color: var(--c);
-  }
-  .agents-chip[aria-pressed="true"] {
-    border-color: var(--c);
-    background: color-mix(in srgb, var(--c) 14%, transparent);
-    color: var(--color-mist);
+  .agents-frame-label-sm {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--color-gray-400);
+    white-space: nowrap;
   }
   .agents-accent {
     color: var(--c);
