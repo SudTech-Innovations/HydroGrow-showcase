@@ -16,6 +16,10 @@
           "dropdown_link": "/features/"
         },
         {
+          "dropdown_text": "Intelligence artificielle",
+          "dropdown_link": "/intelligence-artificielle/"
+        },
+        {
           "dropdown_text": "Comparatif",
           "dropdown_link": "/comparatif/"
         }

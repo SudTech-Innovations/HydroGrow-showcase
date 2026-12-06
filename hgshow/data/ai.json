@@ -1,0 +1,229 @@
+{
+  "_comment": "Page /intelligence-artificielle/ : preuves sourcées, rôle des six agents et scénario illustratif. Tout ce qui concerne HydroGrow est prévu, pas encore mesuré : aucun chiffre interne non mesuré ici.",
+  "sources": [
+    {
+      "id": "wu2004",
+      "label": "Wu, Buck et Kubota, 2004 : tomates hydroponiques, EC de 2,6 contre 4,5 dS/m, °Brix +12 à 23 % sans différence significative de rendement",
+      "url": "https://doi.org/10.17660/ActaHortic.2004.659.70"
+    },
+    {
+      "id": "hemming",
+      "label": "Hemming et al., 2020 : Autonomous Greenhouse Challenge (Wageningen), six mois de tomates cerises, les cinq équipes pilotées par IA devant la serre de référence conduite par des producteurs",
+      "url": "https://doi.org/10.3390/s20226430"
+    },
+    {
+      "id": "mohanty",
+      "label": "Mohanty, Hughes et Salathé, 2016 : diagnostic de maladies sur photos de feuilles, 99,35 % de précision en conditions de laboratoire, 31,4 % sur des photos prises dans d'autres conditions",
+      "url": "https://arxiv.org/abs/1604.03169"
+    }
+  ],
+  "proofs": [
+    {
+      "icon": "ph-chart-line-up",
+      "title": "La bonne valeur change en cours de route",
+      "rule": "Une règle fixe garde la même EC du semis à la récolte.",
+      "ai": "Orbit ajustera les réglages à chaque stade, pour viser le rendement ou le goût.",
+      "stat": "+12 à 23 %",
+      "stat_label": "de sucres dans la tomate",
+      "detail": "avec une solution plus concentrée, sans perte significative de rendement",
+      "source": "wu2004",
+      "link": { "text": "Voir le stress dosé", "href": "/comparatif/" }
+    },
+    {
+      "icon": "ph-trophy",
+      "title": "Des IA ont déjà fait mieux que des experts",
+      "rule": "Une consigne écrite à l'avance ne voit ni le climat du jour ni l'état de la culture.",
+      "ai": "Des agents croiseront en continu le climat, l'eau et la plante pour décider.",
+      "stat": "5 sur 5",
+      "stat_label": "équipes pilotées par IA",
+      "detail": "devant la serre conduite par des producteurs, en bénéfice net, sur six mois de tomates cerises",
+      "source": "hemming"
+    },
+    {
+      "icon": "ph-eye",
+      "title": "Voir ce qu'aucune sonde ne mesure",
+      "rule": "Une sonde mesure l'eau. Elle ne voit ni une carence sur une feuille, ni un ravageur.",
+      "ai": "Argos analysera les images de vos caméras, puis apprendra sur vos propres cultures.",
+      "stat": "99 % → 31 %",
+      "stat_label": "de précision hors du laboratoire",
+      "detail": "un modèle d'images testé sur des photos prises ailleurs : c'est pourquoi le diagnostic d'Argos se confirme sur place",
+      "source": "mohanty"
+    }
+  ],
+  "families": [
+    {
+      "key": "act",
+      "label": "La tétrade qui agit",
+      "hint": "Ses décisions finissent sur le matériel, toujours par Nexus"
+    },
+    {
+      "key": "talk",
+      "label": "Le duo qui parle",
+      "hint": "Il informe et conseille, sans commander la culture"
+    }
+  ],
+  "agents": [
+    {
+      "key": "pulse",
+      "name": "Pulse",
+      "family": "act",
+      "icon": "ph-heartbeat",
+      "color": "#5be3a8",
+      "role": "Le court terme",
+      "tagline": "L'automatisation : tenir la culture dans sa plage, à toute heure.",
+      "horizon": "De la minute à quelques heures",
+      "does": [
+        "Corriger les dérives du pH sans attendre",
+        "Compenser l'eau évaporée et rythmer l'arrosage",
+        "Donner l'alerte quand une valeur sort de la plage"
+      ],
+      "doesnt": "Il ne cherche pas à améliorer la récolte : il la protège.",
+      "why": "Réagir vite et voir loin sont deux métiers. Une correction de pH doit partir en quelques minutes ; la mêler aux calculs d'un cycle de trois mois la ralentirait. En automatisme, on sépare ainsi depuis longtemps une boucle rapide et une boucle lente : c'est la régulation en cascade."
+    },
+    {
+      "key": "orbit",
+      "name": "Orbit",
+      "family": "act",
+      "icon": "ph-planet",
+      "color": "#f2b94b",
+      "role": "Le long terme",
+      "tagline": "L'optimisation : viser le meilleur rendu, pas seulement le bon.",
+      "horizon": "Tout le cycle, semaine après semaine",
+      "does": [
+        "Viser le rendement ou le goût, selon votre priorité",
+        "Ajuster la lumière du jour et l'EC à chaque stade",
+        "Doser des stress utiles au bon moment, et affiner la date de récolte avec Argos"
+      ],
+      "doesnt": "Il n'agit jamais seul sur le matériel : ses plans passent par Nexus.",
+      "why": "Optimiser, c'est accepter un risque calculé, comme un stress dosé. Ce rôle doit rester séparé de celui qui protège la culture : quand les deux s'opposent, le conflit devient visible et se tranche selon des règles claires, au lieu de se perdre dans un seul calcul."
+    },
+    {
+      "key": "argos",
+      "name": "Argos",
+      "family": "act",
+      "icon": "ph-eye",
+      "color": "#6aa8ff",
+      "role": "La vision",
+      "tagline": "Il voit le monde réel, là où les sondes s'arrêtent.",
+      "horizon": "À chaque image",
+      "does": [
+        "Repérer carences, brûlures d'engrais, ravageurs et moisissures",
+        "Suivre la surface couverte par le feuillage",
+        "Estimer la maturité des fruits et des feuilles"
+      ],
+      "doesnt": "Il ne commande rien : il décrit ce qu'il voit, et son diagnostic se confirme sur place.",
+      "why": "Une sonde mesure l'eau, pas la feuille. L'analyse d'images demande des modèles à part, entraînés sur des photos. Et une caméra en panne ne doit jamais empêcher Pulse de tenir le pH."
+    },
+    {
+      "key": "nexus",
+      "name": "Nexus",
+      "family": "act",
+      "icon": "ph-shield-check",
+      "color": "#eaf3ee",
+      "role": "Le gardien",
+      "tagline": "Aucun ordre n'atteint le matériel sans passer par lui.",
+      "horizon": "À chaque ordre",
+      "does": [
+        "Départager les demandes de Pulse, d'Orbit, d'Argos et d'Echo",
+        "Vérifier chaque ordre contre des limites fixes avant de l'envoyer",
+        "Consigner chaque décision et sa raison dans un journal"
+      ],
+      "doesnt": "Il n'invente pas de stratégie : il autorise, bloque ou arbitre.",
+      "why": "Celui qui propose ne doit pas être celui qui valide. Dans l'industrie, la sécurité reste indépendante de la commande. Nexus s'exécute sur place, et ses règles strictes (dose maximale, pompe coupée si le bac est bas) prennent le relais si une IA se trompe, tarde ou ne répond plus."
+    },
+    {
+      "key": "echo",
+      "name": "Echo",
+      "family": "talk",
+      "icon": "ph-chats-circle",
+      "color": "#b9a6ff",
+      "role": "La conversation",
+      "tagline": "Il vous répond, en clair, sur vos cultures.",
+      "horizon": "À votre demande",
+      "does": [
+        "Répondre à vos questions sur vos cultures",
+        "Expliquer pourquoi le système a agi",
+        "Transmettre vos demandes à Nexus"
+      ],
+      "doesnt": "Aucun impact direct sur les cultures : vos demandes passent par Nexus, comme les autres.",
+      "why": "Les modèles de langage peuvent inventer des faits. En tenant Echo à l'écart des commandes, une phrase mal comprise ne peut pas devenir une dose d'engrais."
+    },
+    {
+      "key": "atlas",
+      "name": "Atlas",
+      "family": "talk",
+      "icon": "ph-graph",
+      "color": "#5fd3e6",
+      "role": "Les statistiques",
+      "tagline": "Il relie les données pour trouver ce qui compte vraiment.",
+      "horizon": "D'un cycle à l'autre",
+      "does": [
+        "Croiser mesures, climat, images et récoltes",
+        "Chercher ce qui a fait la différence dans une bonne récolte",
+        "Affiner les profils de culture et conseiller Pulse et Orbit"
+      ],
+      "doesnt": "Il ne pilote rien en direct : il travaille sur l'historique.",
+      "why": "Chercher des corrélations demande de brasser des mois de données, sans se presser. Ce travail lent n'a rien à faire dans la boucle qui pilote la culture en temps réel."
+    }
+  ],
+  "principles": [
+    {
+      "icon": "ph-timer",
+      "title": "Deux horloges",
+      "text": "Un réflexe se compte en minutes, une stratégie en semaines. Pulse et Orbit ne vivent pas au même rythme."
+    },
+    {
+      "icon": "ph-shield-check",
+      "title": "Proposer n'est pas valider",
+      "text": "Les agents proposent, Nexus vérifie. Une erreur d'IA bute sur des limites qu'elle ne peut pas changer."
+    },
+    {
+      "icon": "ph-puzzle-piece",
+      "title": "Une panne reste locale",
+      "text": "Caméra coupée : Pulse tient le pH. IA trop lente : les règles strictes de Nexus prennent le relais."
+    },
+    {
+      "icon": "ph-magnifying-glass",
+      "title": "Des choix lisibles",
+      "text": "Chaque agent a un rôle borné. On sait qui a proposé quoi, pourquoi, et on peut tester chacun séparément."
+    }
+  ],
+  "scenario": [
+    {
+      "time": "06 h 10",
+      "agent": "argos",
+      "text": "Les premières grappes virent au rouge : la maturation commence."
+    },
+    {
+      "time": "06 h 15",
+      "agent": "orbit",
+      "text": "Votre priorité est le goût. Il propose de relever l'EC pendant la maturation, comme dans les essais sur la tomate."
+    },
+    {
+      "time": "06 h 15",
+      "agent": "nexus",
+      "text": "La proposition reste sous la limite de votre profil : ordre accepté et consigné au journal."
+    },
+    {
+      "time": "14 h 30",
+      "agent": "pulse",
+      "text": "Journée chaude : l'eau s'évapore, le niveau baisse et l'EC grimpe plus vite que prévu. Il demande un appoint d'eau."
+    },
+    {
+      "time": "14 h 30",
+      "agent": "nexus",
+      "text": "Conflit entre Orbit et Pulse. La protection de la culture passe d'abord : appoint autorisé, la hausse d'EC reprendra plus tard.",
+      "highlight": true
+    },
+    {
+      "time": "18 h 00",
+      "agent": "echo",
+      "text": "Vous demandez pourquoi l'EC a baissé. Il vous explique l'arbitrage de 14 h 30, en deux phrases."
+    },
+    {
+      "time": "Fin du cycle",
+      "agent": "atlas",
+      "text": "Il relie les relevés, les images et le goût noté à la récolte, pour affiner le profil Tomate du cycle suivant."
+    }
+  ]
+}

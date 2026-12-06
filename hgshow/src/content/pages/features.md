@@ -49,10 +49,10 @@ content_blocks:
     image_alt: Caméra et tableau de bord IA analysant la santé et la croissance d'une laitue
     title: Des conseils adaptés à vos plantes
     description: >-
-      Nexus, notre intelligence artificielle, analysera vos mesures et vous proposera des conseils adaptés. Il est aussi conçu pour repérer les anomalies avant qu'elles ne s'aggravent.
+      Six agents d'intelligence artificielle, chacun spécialisé, analyseront vos mesures et vos images pour vous proposer des conseils adaptés. Ils sont aussi conçus pour repérer les anomalies avant qu'elles ne s'aggravent, sous le contrôle de Nexus, le gardien qui vérifie chaque ordre.
     button:
-      link: /contact/
-      text: Être informé du lancement
+      link: /intelligence-artificielle/
+      text: Découvrir notre IA
     reversed: false
   - _name: global/feature
     image: /images/feature/feature-card-alertes.webp

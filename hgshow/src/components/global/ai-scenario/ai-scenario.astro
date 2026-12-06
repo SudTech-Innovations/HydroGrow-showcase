@@ -1,0 +1,133 @@
+---
+import ai from "@data/ai.json";
+import Heading from "../../shared/Heading.astro";
+import Text from "../../shared/Text.astro";
+import Button from "../../shared/Button.astro";
+
+// Une journée illustrative où les six agents coopèrent (data/ai.json, clé scenario)
+interface Props {
+  title: string;
+  title_suffix?: string;
+  description?: string;
+  note?: string;
+  button?: { text: string; link: string };
+  secondary_button?: { text: string; link: string };
+  remove_top_padding?: boolean;
+}
+
+const { title, title_suffix, description, note, button, secondary_button, remove_top_padding } = Astro.props;
+const { scenario, agents } = ai;
+const agentOf = (k: string) => agents.find((a: any) => a.key === k) as any;
+---
+
+<section class={remove_top_padding ? "pb-16 lg:pb-24" : "pt-16 pb-16 lg:pt-24 lg:pb-24"} data-scenario>
+  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+    <div class="w-full lg:w-2/3 mx-auto text-center pb-12">
+      <Heading level={2} class="pb-6">
+        {title}
+        {title_suffix && <span class="text-primary">{title_suffix}</span>}
+      </Heading>
+      {description && <Text text={description} markdown={true} size="lg" />}
+    </div>
+
+    <ol class="scn-list relative mx-auto max-w-3xl">
+      {scenario.map((s: any, i: number) => {
+        const a = agentOf(s.agent);
+        return (
+          <li class="scn-step relative grid grid-cols-[4.5rem_1fr] gap-4 pb-6 sm:grid-cols-[6rem_1fr] sm:gap-6" style={`--c:${a.color};--i:${i}`}>
+            <span class="pt-4 text-right text-sm text-gray-400">{s.time}</span>
+            <div class={`scn-card relative rounded-[20px] border p-5 ${s.highlight ? "scn-card-hl bg-deep/80" : "border-pixel/40 bg-deep/50"}`}>
+              <span class="scn-dot" aria-hidden="true"></span>
+              <p class="flex items-center gap-2 text-sm font-semibold">
+                <i class={`${a.icon} scn-accent text-lg`} aria-hidden="true" />
+                <span class="scn-accent">{a.name}</span>
+                <span class="font-normal text-gray-400">· {a.role}</span>
+              </p>
+              <p class="mt-2 text-base text-gray-700">{s.text}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+
+    {note && <p class="mx-auto mt-2 max-w-3xl text-center text-sm text-gray-400">{note}</p>}
+
+    {(button || secondary_button) && (
+      <div class="mt-10 flex flex-wrap justify-center gap-4">
+        {button && <Button href={button.link} text={button.text} />}
+        {secondary_button && <Button href={secondary_button.link} text={secondary_button.text} variant="secondary" />}
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  /* Fil vertical de la journée */
+  .scn-list::before {
+    content: "";
+    position: absolute;
+    top: 1.5rem;
+    bottom: 2.5rem;
+    left: calc(4.5rem + 0.5rem);
+    width: 2px;
+    background: linear-gradient(to bottom, var(--color-pixel), color-mix(in srgb, var(--color-pixel) 20%, transparent));
+  }
+  @media (min-width: 640px) {
+    .scn-list::before {
+      left: calc(6rem + 0.75rem);
+    }
+  }
+  .scn-dot {
+    position: absolute;
+    top: 1.35rem;
+    left: -0.95rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background: var(--c);
+    box-shadow: 0 0 0 4px var(--color-night);
+  }
+  @media (min-width: 640px) {
+    .scn-dot {
+      left: -1.2rem;
+    }
+  }
+  .scn-accent {
+    color: var(--c);
+  }
+  .scn-card-hl {
+    border-color: color-mix(in srgb, var(--c) 70%, transparent);
+    box-shadow: 0 12px 40px -18px color-mix(in srgb, var(--c) 60%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scenario].is-ready .scn-step {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    [data-scenario].is-ready .scn-step.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-scenario]").forEach((root) => {
+    if (!("IntersectionObserver" in window)) return;
+    root.classList.add("is-ready");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.4, rootMargin: "0px 0px -10% 0px" },
+    );
+    root.querySelectorAll(".scn-step").forEach((s) => io.observe(s));
+  });
+</script>
