@@ -1,11 +1,11 @@
 {
   "slug": "7-defi-de-noel-jour-6-quiz",
-  "version": 11,
+  "version": 13,
   "titre": "Défi de Noël · Jour 6 : quiz",
   "format": "story",
   "pied": "aucun",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "idee",
   "date": "2026-12-06",
   "legende": {
     "texte": "Les légumes cultivés en hydroponie, sans terre, ont-ils moins de vitamines ? Faites votre choix avant la réponse.\n\nUn indice : le basilic et la tomate ne répondent pas de la même façon.\n\nSources : Plants, 2025 (doi 10.3390/plants14142179) ; Food Science & Nutrition, 2025 (doi 10.1002/fsn3.70403).\n\nJour 6 du défi de Noël. Demain, un peu d'histoire.\n\nhydrogrow.fr (lien en bio)",
@@ -63,7 +63,7 @@
     }
   ],
   "demandes": [],
-  "modifie": "2026-12-03T20:46:38.641Z",
+  "modifie": "2026-12-07T18:45:57.532Z",
   "decor": "hiver",
   "prompts": []
 }

@@ -1,0 +1,117 @@
+{
+  "slug": "22-defi-de-noel-jour-18-les-algues",
+  "version": 4,
+  "titre": "Défi de Noël · Jour 18 : les algues",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-18",
+  "legende": {
+    "texte": "Du vert dans le réservoir ? Ce sont sans doute des algues, et la lumière les aide à s'installer.\n\nIl leur faut de l'eau, des nutriments et de la lumière. La solution nutritive fournit déjà les deux premiers : c'est sur la lumière que vous pouvez agir.\n\nTrois gestes :\n1. Garder un réservoir opaque et fermé.\n2. Boucher les trous vides des plaques de culture.\n3. Nettoyer et désinfecter le matériel entre deux cultures.\n\nPrévenir demande moins d'efforts que s'en débarrasser.\n\nOù les voyez-vous apparaître chez vous ?\n\nSources : University of Connecticut, « Managing Algae in the Greenhouse » ; Oklahoma State University, « Algae Control for Greenhouse Production ».\n\nJour 18 du défi de Noël.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "algues",
+      "entretien",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "gdzsws51",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "18",
+        "mois": "déc.",
+        "sur": "Entretien",
+        "titre": "Du vert dans le\n*réservoir ?*",
+        "infos": "Sans doute des algues\nOn peut les prévenir",
+        "pastille": "Défi de Noël · jour 18",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 18 : du vert dans le réservoir ? Sans doute des algues, que l'on peut prévenir."
+    },
+    {
+      "id": "1m9npq52",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Pourquoi là ?",
+        "icone": "idee",
+        "titre": "Trois *ingrédients*",
+        "texte": "Les algues ont besoin des trois.",
+        "cartes": "Eau | Elle est déjà là.\nNutriments | La solution en apporte.\nLumière | Celle-ci, on peut la couper.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Les algues ont besoin d'eau, de nutriments et de lumière ; c'est la lumière que l'on peut couper."
+    },
+    {
+      "id": "nlmr8r9u",
+      "modele": "fetes-cadeaux",
+      "champs": {
+        "fond": "profond",
+        "cercles": "aucun",
+        "sur": "Prévenir",
+        "titre": "Trois gestes *simples*",
+        "etapes": "Couvrir | Réservoir opaque et fermé.\nBoucher | Les trous vides.\nNettoyer | Entre deux cultures.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Trois gestes : couvrir le réservoir, boucher les trous vides et nettoyer entre deux cultures."
+    },
+    {
+      "id": "c7fmh3lr",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Gardez-le à\n*l'ombre.*",
+        "texte": "Enregistrez ce post pour\nvotre prochain nettoyage.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Gardez le réservoir à l'ombre ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "32r9y6ia",
+      "diapo": "gdzsws51",
+      "texte": "Photographie réaliste, format vertical 4:5, ambiance calme de nuit d'hiver. Dans le quart inférieur droit, un réservoir transparent d'hydroponie sans marque, dont les parois portent un léger voile d'algues vertes, avec de l'eau et quelques racines visibles, son couvercle opaque posé à côté. Lumière douce et latérale, une discrète branche de sapin et quelques points lumineux chauds flous. Tout le reste de l'image, surtout la gauche et le haut, est un fond uni bleu nuit très sombre (#08172B), vide, pour accueillir du texte. Couleurs sobres, bleu profond et vert doux. Aucun texte, aucun logo, aucune personne.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-07T19:28:52.107Z"
+    }
+  ],
+  "modifie": "2026-12-07T19:28:52.107Z",
+  "decor": "hiver"
+}

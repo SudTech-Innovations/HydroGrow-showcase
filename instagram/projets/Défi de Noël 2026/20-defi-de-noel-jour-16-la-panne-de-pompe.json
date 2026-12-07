@@ -1,0 +1,117 @@
+{
+  "slug": "20-defi-de-noel-jour-16-la-panne-de-pompe",
+  "version": 4,
+  "titre": "Défi de Noël · Jour 16 : la panne de pompe",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-16",
+  "legende": {
+    "texte": "Panne de pompe : en combien de temps les plantes manquent-elles d'eau ? Il n'existe pas de délai universel.\n\nTout dépend du système. En NFT, un mince film d'eau coule le long des racines : une panne peut faire flétrir les plantes tout de suite. En eau profonde, le bac garde son eau, mais l'oxygène n'est plus renouvelé.\n\nTrois réflexes :\n1. Distinguer une coupure de courant d'une pompe en panne.\n2. Couper l'alimentation, puis vérifier le niveau, la crépine et les tuyaux.\n3. Remettre de l'eau sur les racines : pompe de secours ou arrosage à la main, selon le système.\n\nEt gardez un œil sur les plantes les jours suivants.\n\nAvez-vous déjà eu une panne ?\n\nSource : Oregon State University, « Hydro hints: Nutrient film technique », 2025.\n\nJour 16 du défi de Noël. Demain, un vrai ou faux.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "pompe",
+      "astucejardinage",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "w4k7rdiw",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "16",
+        "mois": "déc.",
+        "sur": "L'imprévu",
+        "titre": "La pompe s'arrête :\n*que faire ?*",
+        "infos": "Pas de délai universel\nTrois réflexes utiles",
+        "pastille": "Défi de Noël · jour 16",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 16 : la pompe s'arrête, que faire ?"
+    },
+    {
+      "id": "w0ulmrpe",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Combien de temps ?",
+        "icone": "idee",
+        "titre": "Cela dépend du *système*",
+        "texte": "Deux exemples.",
+        "cartes": "Film d'eau (NFT) | Flétrissement parfois immédiat.\nEau profonde | L'eau reste, l'oxygène baisse.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Le délai dépend du système : en film d'eau, les plantes peuvent flétrir tout de suite ; en eau profonde, l'eau reste mais l'oxygène baisse."
+    },
+    {
+      "id": "uk67xdmc",
+      "modele": "fetes-cadeaux",
+      "champs": {
+        "fond": "profond",
+        "cercles": "aucun",
+        "sur": "Les réflexes",
+        "titre": "Dans *l'ordre*",
+        "etapes": "Courant | Coupure ou pompe en panne ?\nCircuit | Débrancher, puis vérifier.\nRacines | Leur redonner de l'eau.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Trois réflexes : vérifier le courant, débrancher puis contrôler le circuit, redonner de l'eau aux racines."
+    },
+    {
+      "id": "oanbsx89",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Demain, vrai\nou *faux ?*",
+        "texte": "Enregistrez ce post\npour le jour d'une panne.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Demain, un vrai ou faux ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "n0q4b5g5",
+      "diapo": "w4k7rdiw",
+      "texte": "Photographie réaliste, format vertical 4:5, ambiance calme de nuit d'hiver. Dans le quart inférieur droit, une petite pompe à eau immergée noire, sans marque, posée sur un établi à côté d'un tuyau transparent et d'un bac hydroponique rectangulaire simple avec quelques jeunes salades. Lumière douce et latérale, une discrète branche de sapin et quelques points lumineux chauds flous. Tout le reste de l'image, surtout la gauche et le haut, est un mur uni bleu nuit très sombre (#08172B), vide, pour accueillir du texte. Couleurs sobres, bleu profond et vert doux. Aucun texte, aucun logo, aucune personne.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-07T19:28:52.045Z"
+    }
+  ],
+  "modifie": "2026-12-07T19:28:52.045Z",
+  "decor": "hiver"
+}

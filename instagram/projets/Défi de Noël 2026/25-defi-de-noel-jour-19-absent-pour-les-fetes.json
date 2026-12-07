@@ -1,0 +1,117 @@
+{
+  "slug": "25-defi-de-noel-jour-19-absent-pour-les-fetes",
+  "version": 3,
+  "titre": "Défi de Noël · Jour 19 : absent pour les fêtes",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-19",
+  "legende": {
+    "texte": "Absent pour les fêtes ? Quelques minutes avant de partir évitent bien des surprises à vos cultures.\n\nÀ vérifier :\n1. Le niveau d'eau : compléter, en gardant la bonne concentration.\n2. La pompe : filtre propre, tuyaux bien branchés.\n3. La lumière : un programmateur réglé et testé.\n4. Le pH et l'EC : les mesurer, et corriger quelques jours avant si besoin.\n\nSi l'absence dure, demandez à une personne de passer, avec une consigne écrite sur une feuille près du bac.\n\nQui veille sur vos plantes quand vous partez ?\n\nJour 19 du défi de Noël.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "vacances",
+      "astucejardinage",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "qvyj5y7l",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "19",
+        "mois": "déc.",
+        "sur": "Avant de partir",
+        "titre": "Absent pour\nles *fêtes ?*",
+        "infos": "Quatre vérifications\nÀ faire avant le départ",
+        "pastille": "Défi de Noël · jour 19",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 19 : absent pour les fêtes ? Quatre vérifications avant le départ."
+    },
+    {
+      "id": "h4vgknop",
+      "modele": "fetes-cadeaux",
+      "champs": {
+        "fond": "profond",
+        "cercles": "aucun",
+        "sur": "La liste",
+        "titre": "Avant de *partir*",
+        "etapes": "Eau | Niveau complété.\nPompe | Filtre propre, tuyaux fixés.\nLumière | Programmateur testé.\nMesures | pH et EC relevés.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Liste avant de partir : niveau d'eau complété, pompe propre et tuyaux fixés, programmateur testé, pH et EC relevés."
+    },
+    {
+      "id": "5zijxqv5",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Plus d'une semaine ?",
+        "icone": "calendrier",
+        "titre": "Prévoir un *relais*",
+        "texte": "Une personne qui passe.",
+        "cartes": "Consigne | Une feuille près du bac.\nContact | Votre numéro, au cas où.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Pour une longue absence : prévoir une personne qui passe, avec une consigne écrite près du bac et votre numéro."
+    },
+    {
+      "id": "mbfsnke1",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Partez l'esprit\n*tranquille.*",
+        "texte": "Enregistrez cette liste\navant votre départ.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Enregistrez la liste avant de partir et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "l11yr6sf",
+      "diapo": "qvyj5y7l",
+      "texte": "Photographie réaliste, format vertical 4:5, soir d'hiver calme. Dans le quart inférieur droit, une petite valise fermée posée près d'un bac hydroponique rectangulaire simple avec de jeunes salades, éclairé par une lampe horticole blanche séparée, sans marque, et un programmateur de prise à côté. Une discrète branche de sapin et quelques points lumineux chauds flous. Tout le reste de l'image, surtout la gauche et le haut, est un mur uni bleu nuit très sombre (#08172B), vide, pour accueillir du texte. Couleurs sobres, bleu profond et vert doux. Aucun texte, aucun logo, aucune personne.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-07T19:35:47.262Z"
+    }
+  ],
+  "modifie": "2026-12-07T19:35:47.262Z",
+  "decor": "hiver"
+}

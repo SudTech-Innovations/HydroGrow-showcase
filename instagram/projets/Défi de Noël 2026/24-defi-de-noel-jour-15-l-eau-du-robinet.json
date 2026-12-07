@@ -1,0 +1,117 @@
+{
+  "slug": "24-defi-de-noel-jour-15-l-eau-du-robinet",
+  "version": 3,
+  "titre": "Défi de Noël · Jour 15 : l'eau du robinet",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-15",
+  "legende": {
+    "texte": "Eau du robinet : peut-on cultiver avec ? Souvent oui, mais une eau claire n'est pas une eau vide.\n\nElle contient déjà des sels et des minéraux, qui comptent dans la solution nutritive.\n\nTrois étapes avant de commencer :\n1. Demander le rapport d'analyse à votre distributeur d'eau.\n2. Mesurer le pH et l'EC avant d'ajouter l'engrais.\n3. Regarder l'alcalinité : quand elle est élevée, le pH est plus difficile à faire baisser.\n\nL'EC donne un total : elle ne dit pas quels sels sont présents. Pour le savoir, il faut une analyse en laboratoire.\n\nConnaissez-vous la dureté de votre eau ?\n\nSource : Penn State Extension, « A Water Quality Toolkit for Greenhouse and Nursery Production ».\n\nJour 15 du défi de Noël. Demain, la panne de pompe.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "eaudurobinet",
+      "astucejardinage",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "owwg0ik6",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "15",
+        "mois": "déc.",
+        "sur": "L'eau de départ",
+        "titre": "L'eau du robinet\n*convient-elle ?*",
+        "infos": "Souvent oui\nÀ vérifier d'abord",
+        "pastille": "Défi de Noël · jour 15",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 15 : l'eau du robinet convient-elle pour cultiver ? Souvent oui, après vérification."
+    },
+    {
+      "id": "d4dws9kv",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "À savoir",
+        "icone": "idee",
+        "titre": "Claire, mais *pas vide*",
+        "texte": "Elle apporte déjà des éléments.",
+        "cartes": "Minéraux | Calcium et magnésium, souvent.\nAlcalinité | Elle freine la baisse du pH.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Une eau claire contient déjà des minéraux, souvent du calcium et du magnésium ; son alcalinité freine la baisse du pH."
+    },
+    {
+      "id": "it42tv93",
+      "modele": "fetes-cadeaux",
+      "champs": {
+        "fond": "profond",
+        "cercles": "aucun",
+        "sur": "Avant de semer",
+        "titre": "Trois *vérifications*",
+        "etapes": "Rapport | Le demander au distributeur.\nMesure | pH et EC, avant l'engrais.\nAnalyse | En laboratoire, en cas de doute.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Trois vérifications : demander le rapport du distributeur, mesurer le pH et l'EC avant l'engrais, faire analyser en laboratoire en cas de doute."
+    },
+    {
+      "id": "vis301d5",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Demain, la\n*pompe.*",
+        "texte": "Enregistrez ce post avant\nvotre prochaine culture.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Demain, la panne de pompe ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "xsg1m6zi",
+      "diapo": "owwg0ik6",
+      "texte": "Photographie réaliste, format vertical 4:5, ambiance calme de nuit d'hiver. Dans le quart inférieur droit, un robinet de cuisine sobre, sans marque, d'où coule un filet d'eau claire dans une carafe en verre, à côté d'un bac hydroponique rectangulaire simple avec quelques jeunes pousses. Lumière douce et latérale qui fait briller l'eau, une discrète branche de sapin et quelques points lumineux chauds flous. Tout le reste de l'image, surtout la gauche et le haut, est un mur uni bleu nuit très sombre (#08172B), vide, pour accueillir du texte. Couleurs sobres, bleu profond et vert doux. Aucun texte, aucun logo, aucune personne.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-07T19:35:47.231Z"
+    }
+  ],
+  "modifie": "2026-12-07T19:35:47.231Z",
+  "decor": "hiver"
+}

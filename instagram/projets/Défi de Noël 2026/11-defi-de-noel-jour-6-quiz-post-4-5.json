@@ -1,11 +1,11 @@
 {
   "slug": "11-defi-de-noel-jour-6-quiz-post-4-5",
-  "version": 11,
+  "version": 12,
   "titre": "Défi de Noël · Jour 6 : quiz (post 4:5)",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "pret",
+  "statut": "publie",
   "date": "2026-12-06",
   "origine": "7-defi-de-noel-jour-6-quiz",
   "decor": "hiver",
@@ -117,5 +117,5 @@
       "quand": "2026-12-02T20:01:22.325Z"
     }
   ],
-  "modifie": "2026-12-03T20:55:39.741Z"
+  "modifie": "2026-12-07T18:45:33.091Z"
 }

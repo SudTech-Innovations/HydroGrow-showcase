@@ -1,0 +1,119 @@
+{
+  "slug": "23-defi-de-noel-jour-20-le-jour-le-plus-court",
+  "version": 3,
+  "titre": "Défi de Noël · Jour 20 : le jour le plus court",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-20",
+  "legende": {
+    "texte": "Demain, lundi 21 décembre, c'est le solstice d'hiver : le jour le plus court de l'année.\n\nEntre le lever et le coucher du soleil, comptez environ :\n• Lille : 8 h\n• Paris : 8 h 15\n• Marseille : 9 h\n\nEn juin, Paris en a environ 16. Et derrière une vitre, par temps gris, les plantes reçoivent encore moins de lumière qu'on ne l'imagine.\n\nSous lampe, restez simple : des heures fixes grâce à un programmateur, une vraie nuit, et la distance indiquée sur la notice.\n\nComment vivent vos plantes en ce moment ?\n\nDurées calculées pour le centre de chaque ville, sans tenir compte du relief ni des nuages.\n\nJour 20 du défi de Noël.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "solstice",
+      "lumiere",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "krdb1jne",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "20",
+        "mois": "déc.",
+        "sur": "Solstice d'hiver",
+        "titre": "Demain, le jour\nle plus *court*",
+        "infos": "Peu de soleil\nUne lampe peut aider",
+        "pastille": "Défi de Noël · jour 20",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 20 : demain, le jour le plus court de l'année."
+    },
+    {
+      "id": "22xrp782",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "haut-droite",
+        "sur": "Le 21 décembre",
+        "icone": "soleil",
+        "titre": "Combien de *soleil ?*",
+        "texte": "Du lever au coucher, environ :",
+        "cartes": "Lille | 8 h de jour.\nParis | 8 h 15.\nMarseille | 9 h.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Durée du jour le 21 décembre : environ 8 h à Lille, 8 h 15 à Paris et 9 h à Marseille."
+    },
+    {
+      "id": "gjnlv7pf",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Sous lampe",
+        "icone": "calendrier",
+        "titre": "Rester *régulier*",
+        "texte": "Trois repères simples.",
+        "cartes": "Heures fixes | Avec un programmateur.\nNuit | Garder une période noire.\nDistance | Suivre la notice.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Sous lampe : des heures fixes, une période de nuit et la distance indiquée par la notice."
+    },
+    {
+      "id": "sf9z2y5a",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Bientôt, les jours\n*rallongent.*",
+        "texte": "Enregistrez ce post\npour cet hiver.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Après le solstice, les jours rallongent ; enregistrez le post et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "s4mam6sb",
+      "diapo": "krdb1jne",
+      "texte": "Photographie réaliste, format vertical 4:5, soir d'hiver calme. Dans le tiers inférieur droit, de jeunes salades et du basilic dans un bac rectangulaire simple, éclairés par une lampe horticole blanche séparée, sans marque, devant une fenêtre givrée où l'on devine un dernier reste de jour bleuté. Une discrète branche de sapin et quelques points lumineux chauds flous. Tout le reste de l'image, surtout la gauche et le haut, est un mur uni bleu nuit très sombre (#08172B), vide, pour accueillir du texte. Couleurs sobres, bleu profond et vert doux. Aucun texte, aucun logo, aucune personne.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-07T19:28:52.138Z"
+    }
+  ],
+  "modifie": "2026-12-07T19:28:52.138Z",
+  "decor": "hiver"
+}

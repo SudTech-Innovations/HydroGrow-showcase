@@ -1,14 +1,14 @@
 {
   "slug": "16-defi-de-noel-jour-11-des-salades-dans-l-espace",
-  "version": 5,
+  "version": 14,
   "titre": "Défi de Noël · Jour 11 : des salades dans l'espace",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "pret",
   "date": "2026-12-11",
   "legende": {
-    "texte": "Des salades dans l'espace : le 10 août 2015, l'équipage de la Station a goûté une laitue cultivée à bord.\n\nElle venait de Veggie, un potager de la NASA grand comme une valise de cabine. Ce n'est pas tout à fait de l'hydroponie : les racines poussent dans des coussins d'argile et d'engrais, qui répartissent l'eau et l'air en apesanteur. Au-dessus, des LED donnent une lumière rose.\n\nLe 30 novembre 2020, l'astronaute Kate Rubins récolte 20 radis dans un module plus automatisé. Des caméras et plus de 180 capteurs le relient à une équipe au sol.\n\nEn orbite comme à la maison, l'idée reste la même : suivre l'eau, la lumière et les nutriments.\n\nEt vous, que feriez-vous pousser là-haut ?\n\nSources : NASA, « Growing Plants in Space », « Veggie Fact Sheet » et « Astronauts Harvest Radish Crop » (nasa.gov).\n\nJour 11 du défi de Noël. Demain, les coulisses : les sondes.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "Des salades dans l'espace : le 10 août 2015, l'équipage de la Station a goûté une laitue cultivée à bord.\n\nElle venait de Veggie, un potager de la NASA grand comme une valise de cabine. Ce n'est pas tout à fait de l'hydroponie : les racines poussent dans des coussins d'argile et d'engrais, qui répartissent l'eau et l'air en apesanteur. Au-dessus, des LED donnent une lumière rose.\n\nLe 30 novembre 2020, l'astronaute Kate Rubins récolte 20 radis dans une chambre de culture plus automatisée. Des caméras et plus de 180 capteurs la relient à une équipe au sol.\n\nEn orbite comme à la maison, l'idée reste la même : suivre l'eau, la lumière et les nutriments.\n\nEt vous, que feriez-vous pousser là-haut ?\n\nSources : NASA, « Growing Plants in Space », « Veggie Fact Sheet » et « Astronauts Harvest Radish Crop » (nasa.gov).\n\nJour 11 du défi de Noël. Demain, les coulisses : les sondes.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -33,13 +33,13 @@
         "pastille": "Défi de Noël · jour 11",
         "ornements": true,
         "taille": 100,
-        "decorImage": "",
+        "decorImage": "/medias/defi-de-noel-jour-11-des-salades-dans-l-espace-2.jpg",
         "decorPosition": "fond",
         "decorTaille": 40,
-        "decorOpacite": 100,
+        "decorOpacite": 35,
         "decorFusion": "net"
       },
-      "alt": "Calendrier de l'Avent, jour 11 : des salades cultivées et goûtées à bord de la Station spatiale."
+      "alt": "Calendrier de l'Avent, jour 11, « Des salades dans l'espace » : en fond, illustration de laitues sous une lumière rose, près d'un hublot donnant sur la Terre."
     },
     {
       "id": "sqd56hy0",
@@ -112,8 +112,16 @@
       "position": "fond",
       "auteur": "Claude",
       "quand": "2026-12-03T20:50:06.652Z"
+    },
+    {
+      "id": "dr76mp8b",
+      "diapo": "bb2d62jp",
+      "texte": "Crée une photographie réaliste verticale au format 4:5, en haute définition, sombre et calme. Dans le quart inférieur droit, un petit jardin de culture à bord d'une station spatiale : des laitues romaines rouge sombre et vertes poussent dans des coussins en tissu noir mat, sous un panneau LED plat et rectangulaire qui diffuse une lumière rose très douce, limitée aux feuilles. En haut à gauche, un petit hublot rond montre la courbe bleutée de la Terre. Tout le reste est une paroi unie nuit marine (#08172B), avec des ombres bleu profond (#12305A). Le centre et la moitié gauche restent presque vides, car du texte sera posé par-dessus. Le rose ne déborde jamais sur la paroi. Aucune personne, aucun écran, aucun drapeau, aucun écusson, aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun filigrane.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-07T18:54:26.581Z"
     }
   ],
-  "modifie": "2026-12-03T20:50:06.652Z",
+  "modifie": "2026-12-07T18:58:53.020Z",
   "decor": "hiver"
 }

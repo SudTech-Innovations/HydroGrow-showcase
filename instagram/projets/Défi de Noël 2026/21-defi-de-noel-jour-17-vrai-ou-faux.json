@@ -1,0 +1,119 @@
+{
+  "slug": "21-defi-de-noel-jour-17-vrai-ou-faux",
+  "version": 3,
+  "titre": "Défi de Noël · Jour 17 : vrai ou faux",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "brouillon",
+  "date": "2026-12-17",
+  "legende": {
+    "texte": "Trois idées reçues sur la culture sans terre : vrai ou faux ? Répondez avant de faire défiler.\n\n1. Sans terre, pas de maladies.\nFaux. Elles peuvent venir de l'eau, des semences ou des outils, et circuler avec la solution.\n\n2. Une pompe est obligatoire.\nFaux. La méthode Kratky s'en passe, pour des cultures courtes comme la laitue.\n\n3. Plus d'engrais, plus de pousse.\nFaux. Une solution trop concentrée rend l'absorption de l'eau plus difficile.\n\nCombien en aviez-vous ?\n\nSources : Sutton et al., 2006 (doi 10.1590/S0100-54052006000400001) ; B. Kratky, University of Hawaii ; Penn State Extension.\n\nJour 17 du défi de Noël. Demain, les algues.\n\nhydrogrow.fr (lien en bio)",
+    "hashtags": [
+      "hydroponie",
+      "noel",
+      "quiz",
+      "vraioufaux",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "1lptapoi",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "17",
+        "mois": "déc.",
+        "sur": "Quiz du jour",
+        "titre": "Sans terre :\n*vrai ou faux ?*",
+        "infos": "1. Aucune maladie\n2. Pompe obligatoire\n3. Plus d'engrais, mieux",
+        "pastille": "Défi de Noël · jour 17",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 17, vrai ou faux : sans terre, aucune maladie ? Une pompe obligatoire ? Plus d'engrais, mieux ?"
+    },
+    {
+      "id": "mpwsoxj9",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "haut-droite",
+        "sur": "Les réponses",
+        "icone": "idee",
+        "titre": "Trois fois *faux*",
+        "texte": "Voici pourquoi.",
+        "cartes": "1. Maladies | L'eau peut les transporter.\n2. Pompe | La méthode Kratky s'en passe.\n3. Engrais | Trop, et la plante boit mal.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Trois fois faux : l'eau peut transporter des maladies, la méthode Kratky se passe de pompe, et trop d'engrais gêne l'absorption de l'eau."
+    },
+    {
+      "id": "n2flur6i",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "À retenir",
+        "icone": "recolte",
+        "titre": "Deux bons réflexes",
+        "texte": "Simples, à chaque culture.",
+        "cartes": "Propreté | Nettoyer entre deux cultures.\nDosage | Mesurer avant d'ajouter.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Deux réflexes : nettoyer entre deux cultures et mesurer avant d'ajouter de l'engrais."
+    },
+    {
+      "id": "lsuukdlm",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Demain, les\n*algues.*",
+        "texte": "Combien en aviez-vous ?\nDites-le en commentaire.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Demain, les algues ; donnez votre score en commentaire et retrouvez le blog sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "yaq62cn8",
+      "diapo": "1lptapoi",
+      "texte": "Photographie réaliste, format vertical 4:5, ambiance calme de nuit d'hiver. Dans le quart inférieur droit, un bocal en verre transparent rempli d'eau claire, une jeune salade posée dans un panier au-dessus, ses racines blanches bien visibles dans l'eau. Aucune terre. Lumière douce et latérale qui fait ressortir les racines, une discrète branche de sapin et quelques points lumineux chauds flous. Tout le reste de l'image, surtout la gauche et le haut, est un fond uni bleu nuit très sombre (#08172B), vide, pour accueillir du texte. Couleurs sobres, bleu profond et vert doux. Aucun texte, aucun logo, aucune personne.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-07T19:28:52.075Z"
+    }
+  ],
+  "modifie": "2026-12-07T19:28:52.075Z",
+  "decor": "hiver"
+}

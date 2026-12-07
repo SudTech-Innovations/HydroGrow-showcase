@@ -1,6 +1,6 @@
 {
   "slug": "12-test",
-  "version": 22,
+  "version": 26,
   "titre": "Test",
   "format": "portrait",
   "pied": "site",
@@ -34,7 +34,7 @@
           {
             "id": "demo1",
             "type": "loupe",
-            "x": 50.4,
+            "x": 49,
             "y": 52.2,
             "texte": "Le niveau se lit à hauteur d'œil",
             "cote": "",
@@ -54,12 +54,12 @@
           {
             "id": "lbv8trqh",
             "type": "loupe",
-            "x": 57.7,
-            "y": 76.2,
+            "x": 50.3,
+            "y": 18.9,
             "texte": "",
             "cote": "",
-            "bx": 22.2,
-            "by": 32.1,
+            "bx": 20.6,
+            "by": 69.7,
             "taille": 38,
             "grossissement": 2.5
           }
@@ -77,7 +77,7 @@
   ],
   "demandes": [],
   "prompts": [],
-  "modifie": "2026-12-03T20:44:58.069Z",
+  "modifie": "2026-12-07T08:02:20.770Z",
   "anciensNoms": [
     "12-nouveau-post"
   ]

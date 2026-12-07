@@ -1,11 +1,11 @@
 {
   "slug": "19-defi-de-noel-jour-14-sondage",
-  "version": 6,
+  "version": 11,
   "titre": "Défi de Noël · Jour 14 : sondage",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "pret",
   "date": "2026-12-14",
   "legende": {
     "texte": "Quelle herbe aromatique est indispensable à votre réveillon : aneth, ciboulette, basilic ou coriandre ?\n\nVotez en commentaire avec son numéro :\n1. Aneth, avec le saumon fumé\n2. Ciboulette, sur les œufs ou dans une crème\n3. Basilic, avec la tomate ou en pesto\n4. Coriandre, avec des crevettes et du citron vert\n\nToutes les quatre se cultivent en hydroponie, et toutes gagnent à être ajoutées au dernier moment.\n\nUne autre a votre préférence ? Persil, menthe, estragon : on veut la connaître aussi.\n\nJour 14 du défi de Noël : deux semaines déjà.\n\nhydrogrow.fr (lien en bio)",
@@ -33,13 +33,13 @@
         "pastille": "Défi de Noël · jour 14",
         "ornements": true,
         "taille": 100,
-        "decorImage": "",
+        "decorImage": "/medias/defi-de-noel-jour-14-sondage.jpg",
         "decorPosition": "fond",
         "decorTaille": 40,
-        "decorOpacite": 100,
+        "decorOpacite": 55,
         "decorFusion": "net"
       },
-      "alt": "Calendrier de l'Avent, jour 14 : quelle herbe pour le réveillon, aneth, ciboulette, basilic ou coriandre ?"
+      "alt": "Calendrier de l'Avent, jour 14, « Votre herbe du réveillon ? » : aneth, ciboulette, basilic et coriandre dans un bac hydroponique éclairé, près d'un sapin, sur fond bleu nuit."
     },
     {
       "id": "rnu3fmkb",
@@ -49,7 +49,7 @@
         "cercles": "haut-droite",
         "sur": "Les candidates",
         "titre": "Votez 1, 2,\n3 ou *4*",
-        "etapes": "Aneth | Avec le saumon fumé.\nCiboulette | Sur les œufs ou dans une crème.\nBasilic | Avec la tomate ou en pesto.\nCoriandre | Avec des crevettes et du citron vert.",
+        "etapes": "Aneth | Avec le saumon fumé.\nCiboulette | Œufs ou crème.\nBasilic | Tomate ou pesto.\nCoriandre | Crevettes et citron vert.",
         "ornements": true,
         "taille": 100,
         "decorImage": "",
@@ -112,6 +112,6 @@
       "quand": "2026-12-03T20:50:06.794Z"
     }
   ],
-  "modifie": "2026-12-03T20:50:06.794Z",
+  "modifie": "2026-12-07T19:21:27.563Z",
   "decor": "hiver"
 }

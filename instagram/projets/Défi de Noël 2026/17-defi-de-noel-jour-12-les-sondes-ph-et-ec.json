@@ -1,14 +1,14 @@
 {
   "slug": "17-defi-de-noel-jour-12-les-sondes-ph-et-ec",
-  "version": 6,
+  "version": 10,
   "titre": "Défi de Noël · Jour 12 : les sondes pH et EC",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "pret",
   "date": "2026-12-12",
   "legende": {
-    "texte": "Une sonde pH ou EC donne un chiffre. En hydroponie, encore faut-il qu'il soit juste.\n\nLe pH indique l'acidité de la solution : il joue sur l'accès des racines aux nutriments. L'EC, en mS/cm, estime la quantité de sels dissous, sans dire lesquels ni en quelle proportion.\n\nUn exemple : pour du basilic, l'université d'État de l'Oklahoma conseille un pH de 5,5 à 6,0 et une EC de 1,0 à 1,6 mS/cm.\n\nAvec le temps, une sonde dérive. L'université d'État du Michigan conseille de l'étalonner avant chaque série de mesures, et au moins plusieurs fois par saison. Pour l'entretien, la notice du fabricant fait foi.\n\nVous l'étalonnez à quel rythme ?\n\nSources : Oklahoma State University Extension, fiche HLA-6722 ; Michigan State University Extension, « Calibrate your pH and EC meter in your greenhouse ».\n\nJour 12 du défi de Noël. Demain, une idée anti-gaspi.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "Une sonde pH ou EC donne un chiffre. En hydroponie, encore faut-il qu'il soit juste.\n\nLe pH indique l'acidité de la solution : il joue sur l'accès des racines aux nutriments. L'EC, en mS/cm, estime la quantité de sels dissous, sans dire lesquels ni en quelle proportion.\n\nUn exemple : pour du basilic, l'université d'État de l'Oklahoma conseille un pH de 5,5 à 6,0 et une EC de 1,0 à 1,6 mS/cm.\n\nAvec le temps, une sonde dérive. L'université d'État du Michigan conseille de l'étalonner avant chaque série de mesures, et au moins quelques fois par saison. Pour l'entretien, la notice du fabricant fait foi.\n\nVous l'étalonnez à quel rythme ?\n\nSources : Oklahoma State University Extension, fiche HLA-6722 ; Michigan State University Extension, « Calibrate your pH and EC meter in your greenhouse » ; New Mexico State University, guide H-336 (conservation des sondes pH).\n\nJour 12 du défi de Noël. Demain, une idée anti-gaspi.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -29,17 +29,17 @@
         "mois": "déc.",
         "sur": "Coulisses",
         "titre": "pH et EC : une sonde,\nça se *vérifie*",
-        "infos": "Ce que dit le chiffre\nL'étalonnage en 3 gestes",
+        "infos": "Lire le chiffre\nÉtalonner en 3 gestes",
         "pastille": "Défi de Noël · jour 12",
         "ornements": true,
         "taille": 100,
-        "decorImage": "",
+        "decorImage": "/medias/defi-de-noel-jour-12-les-sondes-ph-et-ec.jpg",
         "decorPosition": "fond",
         "decorTaille": 40,
-        "decorOpacite": 100,
+        "decorOpacite": 70,
         "decorFusion": "net"
       },
-      "alt": "Calendrier de l'Avent, jour 12 : une sonde pH ou EC, ça se vérifie."
+      "alt": "Calendrier de l'Avent, jour 12, « pH et EC : une sonde, ça se vérifie » : une sonde plongée dans un bécher, deux flacons et un pied de basilic sur fond bleu nuit."
     },
     {
       "id": "dxmfqtmz",
@@ -70,7 +70,7 @@
         "cercles": "bas-droite",
         "sur": "En coulisses",
         "titre": "Étalonner\nen *3 gestes*",
-        "etapes": "Rincer | La sonde, avant chaque solution.\nÉtalonner | Avec des solutions de référence.\nRanger | La sonde pH dans son liquide de conservation.",
+        "etapes": "Rincer | À l'eau distillée, avant chaque solution.\nÉtalonner | Avec des solutions de référence.\nRanger | La sonde pH dans son liquide de conservation.",
         "ornements": true,
         "taille": 100,
         "decorImage": "",
@@ -79,7 +79,7 @@
         "decorOpacite": 100,
         "decorFusion": "net"
       },
-      "alt": "Étalonner en 3 gestes : rincer la sonde, l'étalonner avec des solutions de référence, la ranger dans son liquide de conservation."
+      "alt": "Étalonner en 3 gestes : rincer la sonde à l'eau distillée, l'étalonner avec des solutions de référence, ranger la sonde pH dans son liquide de conservation."
     },
     {
       "id": "5k0e8yyj",
@@ -112,6 +112,6 @@
       "quand": "2026-12-03T20:50:06.698Z"
     }
   ],
-  "modifie": "2026-12-03T20:50:06.698Z",
+  "modifie": "2026-12-07T19:04:51.708Z",
   "decor": "hiver"
 }

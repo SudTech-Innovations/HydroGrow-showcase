@@ -1,14 +1,14 @@
 {
   "slug": "18-defi-de-noel-jour-13-anti-gaspi",
-  "version": 6,
+  "version": 10,
   "titre": "Défi de Noël · Jour 13 : anti-gaspi",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "pret",
   "date": "2026-12-13",
   "legende": {
-    "texte": "Herbes aromatiques, version anti-gaspi : avec une plante en pot, on peut couper juste ce qu'il faut.\n\nEn France, chaque personne a jeté en moyenne 19 kg de nourriture comestible à la maison en 2024. Quelques brins ne changent pas tout, mais le geste est simple.\n\n✂️ Ciboulette : prélevez une partie de la touffe, à 5 cm environ de la base. Le reste continue de pousser.\n🌿 Aneth : commencez par les brins extérieurs.\n🧊 Surplus : ciselez, répartissez dans un bac à glaçons avec un peu d'eau, congelez. Un glaçon suffit pour une soupe ou une sauce.\n\nEn terre ou en hydroponie, le principe est le même.\n\nQuelle herbe finit le plus souvent oubliée dans votre frigo ?\n\nSources : SDES, « Déchets et gaspillage alimentaires en France en 2024 » ; University of Wisconsin Extension (ciboulette) ; Penn State Extension (congélation).\n\nJour 13 du défi de Noël. Demain, on vous pose la question.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "Herbes aromatiques, version anti-gaspi : avec une plante en pot, on peut couper juste ce qu'il faut.\n\nEn France, chaque personne a jeté en moyenne 19 kg de nourriture comestible à la maison en 2024. Quelques brins ne changent pas tout, mais le geste est simple.\n\n✂️ Ciboulette : prélevez une partie de la touffe, à 5 cm environ de la base. Le reste continue de pousser.\n🌿 Aneth : coupez seulement les feuilles dont vous avez besoin.\n🧊 Surplus : ciselez, répartissez dans un bac à glaçons avec un peu d'eau, congelez. Ajoutez le glaçon tel quel à une soupe ou une sauce.\n\nEn terre ou en hydroponie, le principe est le même.\n\nQuelle herbe finit le plus souvent oubliée dans votre frigo ?\n\nSources : SDES, « Déchets et gaspillage alimentaires en France en 2024 » ; University of Wisconsin Extension (ciboulette) ; Penn State Extension (congélation).\n\nJour 13 du défi de Noël. Demain, on vous pose la question.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -33,13 +33,13 @@
         "pastille": "Défi de Noël · jour 13",
         "ornements": true,
         "taille": 100,
-        "decorImage": "",
+        "decorImage": "/medias/defi-de-noel-jour-13-anti-gaspi.jpg",
         "decorPosition": "fond",
         "decorTaille": 40,
-        "decorOpacite": 100,
+        "decorOpacite": 70,
         "decorFusion": "net"
       },
-      "alt": "Calendrier de l'Avent, jour 13 : couper juste ce qu'il faut d'herbes fraîches."
+      "alt": "Calendrier de l'Avent, jour 13, « Couper juste ce qu'il faut » : ciboulette et aneth en pot, ciseaux, brins coupés et herbes dans un bac à glaçons sur fond bleu nuit."
     },
     {
       "id": "nds34nu8",
@@ -72,7 +72,7 @@
         "icone": "recolte",
         "titre": "Cueillir, puis congeler",
         "texte": "En pot, le reste continue de pousser.",
-        "cartes": "Ciboulette | Quelques brins, à 5 cm de la base.\nAneth | Les brins extérieurs d'abord.\nSurplus | Ciselé, puis congelé en bac à glaçons.",
+        "cartes": "Ciboulette | Quelques brins, à 5 cm de la base.\nAneth | Seulement les feuilles utiles.\nSurplus | Ciselé, puis congelé en bac à glaçons.",
         "ornements": true,
         "taille": 100,
         "decorImage": "",
@@ -81,7 +81,7 @@
         "decorOpacite": 100,
         "decorFusion": "net"
       },
-      "alt": "Couper quelques brins de ciboulette à 5 cm de la base, les brins extérieurs de l'aneth, et congeler le surplus en bac à glaçons."
+      "alt": "Couper quelques brins de ciboulette à 5 cm de la base, seulement les feuilles d'aneth utiles, et congeler le surplus en bac à glaçons."
     },
     {
       "id": "5xbnhw5n",
@@ -114,6 +114,6 @@
       "quand": "2026-12-03T20:50:06.745Z"
     }
   ],
-  "modifie": "2026-12-03T20:50:06.745Z",
+  "modifie": "2026-12-07T19:14:22.189Z",
   "decor": "hiver"
 }

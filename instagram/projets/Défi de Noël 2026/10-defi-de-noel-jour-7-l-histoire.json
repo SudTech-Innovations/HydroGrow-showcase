@@ -1,11 +1,11 @@
 {
   "slug": "10-defi-de-noel-jour-7-l-histoire",
-  "version": 13,
+  "version": 14,
   "titre": "Défi de Noël · Jour 7 : l'histoire",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "pret",
+  "statut": "publie",
   "date": "2026-12-07",
   "legende": {
     "texte": "L'hydroponie a plus de 160 ans : dès 1860, un botaniste faisait pousser des plantes sans terre.\n\nJulius von Sachs montre alors que de l'eau et des minéraux dissous suffisent à mener une plante jusqu'à la graine. Un autre Allemand, Wilhelm Knop, met au point une solution nutritive restée célèbre.\n\nEn 1937, William Gericke, de l'université de Californie, publie le mot « hydroponie » dans la revue Science. Il vient du grec : hydro pour l'eau, ponos pour le travail. Son collègue William Setchell le lui avait soufflé.\n\nUn an plus tard, la presse scientifique raconte un potager sans terre sur l'atoll de Wake, une escale de la Pan Am où la terre manquait.\n\nVous la pensiez plus récente ?\n\nSources : W. F. Gericke, Science, 1937 (doi 10.1126/science.85.2198.177) ; Science News, 14 mai 1938 ; Wikipédia, « Hydroponics ».\n\nJour 7 du défi de Noël : une semaine déjà. Demain, du rouge et du vert.\n\nhydrogrow.fr (lien en bio)",
@@ -91,7 +91,7 @@
     }
   ],
   "demandes": [],
-  "modifie": "2026-12-03T21:01:30.104Z",
+  "modifie": "2026-12-07T18:46:06.427Z",
   "decor": "hiver",
   "prompts": [
     {
