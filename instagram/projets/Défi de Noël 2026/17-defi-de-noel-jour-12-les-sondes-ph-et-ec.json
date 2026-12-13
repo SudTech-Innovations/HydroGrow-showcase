@@ -1,11 +1,11 @@
 {
   "slug": "17-defi-de-noel-jour-12-les-sondes-ph-et-ec",
-  "version": 10,
+  "version": 11,
   "titre": "Défi de Noël · Jour 12 : les sondes pH et EC",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "pret",
+  "statut": "publie",
   "date": "2026-12-12",
   "legende": {
     "texte": "Une sonde pH ou EC donne un chiffre. En hydroponie, encore faut-il qu'il soit juste.\n\nLe pH indique l'acidité de la solution : il joue sur l'accès des racines aux nutriments. L'EC, en mS/cm, estime la quantité de sels dissous, sans dire lesquels ni en quelle proportion.\n\nUn exemple : pour du basilic, l'université d'État de l'Oklahoma conseille un pH de 5,5 à 6,0 et une EC de 1,0 à 1,6 mS/cm.\n\nAvec le temps, une sonde dérive. L'université d'État du Michigan conseille de l'étalonner avant chaque série de mesures, et au moins quelques fois par saison. Pour l'entretien, la notice du fabricant fait foi.\n\nVous l'étalonnez à quel rythme ?\n\nSources : Oklahoma State University Extension, fiche HLA-6722 ; Michigan State University Extension, « Calibrate your pH and EC meter in your greenhouse » ; New Mexico State University, guide H-336 (conservation des sondes pH).\n\nJour 12 du défi de Noël. Demain, une idée anti-gaspi.\n\nhydrogrow.fr (lien en bio)",
@@ -112,6 +112,6 @@
       "quand": "2026-12-03T20:50:06.698Z"
     }
   ],
-  "modifie": "2026-12-07T19:04:51.708Z",
+  "modifie": "2026-12-13T20:25:04.721Z",
   "decor": "hiver"
 }

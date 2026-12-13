@@ -1,0 +1,123 @@
+{
+  "slug": "23-defi-de-noel-jour-20-le-programmateur",
+  "version": 20,
+  "titre": "Défi de Noël · Jour 20 : le programmateur",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "pret",
+  "date": "2026-12-20",
+  "legende": {
+    "texte": "Un simple programmateur de lampe, c'est bien pour commencer. Mais ce n'est pas suffisant.\n\nCe qu'il fait bien :\n• allumer et éteindre à heure fixe\n• garder une vraie nuit\n\nSes limites : il suit l'horloge, pas la culture. Une lampe en panne, une pièce trop chaude, des plantes qui grandissent et dont les besoins changent : il ne voit rien de tout ça.\n\nC'est justement ce que HydroGrow veut automatiser.\n\nComment éclairez-vous vos plantes ?\n\nJour 20 du défi de Noël.\n\nhydrogrow.fr (lien en bio)\n\n#hydroponie #culturesansterre #lumiere #eclairage #HydroGrow",
+    "hashtags": [
+      "hydroponie",
+      "culturesansterre",
+      "lumiere",
+      "eclairage",
+      "HydroGrow"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "krdb1jne",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "20",
+        "mois": "déc.",
+        "sur": "Lumière de culture",
+        "titre": "Le programmateur,\nun bon *début*",
+        "infos": "Il allume et il éteint\nMais il ne voit rien",
+        "pastille": "",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "/medias/defi-de-noel-jour-20-le-jour-le-plus-court.jpeg",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 50,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 20 : un programmateur de lampe est un bon début, mais il ne voit rien."
+    },
+    {
+      "id": "22xrp782",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "haut-droite",
+        "sur": "Pour démarrer",
+        "icone": "calendrier",
+        "titre": "Ce qu'il fait *bien*",
+        "texte": "Il règle l'essentiel.",
+        "cartes": "Heures fixes | Allume et éteint à l'heure.\nNuit | Garantit une période noire.\nSimplicité | Facile à installer.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Ce que fait bien un programmateur : des heures fixes, une vraie nuit, une installation simple."
+    },
+    {
+      "id": "vl4pf1m6",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "sur": "Ses limites",
+        "icone": "soleil",
+        "titre": "Mais il reste *aveugle*",
+        "texte": "Il suit l'heure, pas la culture.",
+        "cartes": "Panne de lampe | Il ne s'en rend pas compte.\nChaleur | Il ne la mesure pas.\nPlante qui grandit | Le réglage ne change pas.",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Les limites du programmateur : il ne détecte pas une lampe en panne, ne mesure pas la chaleur et ne s'adapte pas à la croissance."
+    },
+    {
+      "id": "sf9z2y5a",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Un bon début,\npas *la fin.*",
+        "texte": "Demain, jour 21 :\nle solstice d'hiver.",
+        "pastille": "Le blog : hydrogrow.fr",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Un programmateur est un bon début, pas la fin. Demain, jour 21 : le solstice d'hiver. Le blog est sur hydrogrow.fr."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "s4mam6sb",
+      "diapo": "krdb1jne",
+      "texte": "Photographie réaliste, format vertical 4:5, soir d'hiver calme. Dans le tiers inférieur droit, de jeunes salades et du basilic dans un bac rectangulaire simple, éclairés par une lampe horticole blanche séparée, sans marque, devant une fenêtre givrée où l'on devine un dernier reste de jour bleuté. Une discrète branche de sapin et quelques points lumineux chauds flous. Tout le reste de l'image, surtout la gauche et le haut, est un mur uni bleu nuit très sombre (#08172B), vide, pour accueillir du texte. Couleurs sobres, bleu profond et vert doux. Aucun texte, aucun logo, aucune personne.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-07T19:28:52.138Z"
+    }
+  ],
+  "modifie": "2026-12-13T21:39:26.624Z",
+  "decor": "hiver",
+  "anciensNoms": [
+    "23-defi-de-noel-jour-20-la-lampe-reguliere",
+    "23-defi-de-noel-jour-20-le-jour-le-plus-court"
+  ]
+}

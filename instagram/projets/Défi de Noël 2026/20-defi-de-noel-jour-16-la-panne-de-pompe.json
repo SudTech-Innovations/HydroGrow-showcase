@@ -1,11 +1,11 @@
 {
   "slug": "20-defi-de-noel-jour-16-la-panne-de-pompe",
-  "version": 4,
+  "version": 8,
   "titre": "Défi de Noël · Jour 16 : la panne de pompe",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "pret",
   "date": "2026-12-16",
   "legende": {
     "texte": "Panne de pompe : en combien de temps les plantes manquent-elles d'eau ? Il n'existe pas de délai universel.\n\nTout dépend du système. En NFT, un mince film d'eau coule le long des racines : une panne peut faire flétrir les plantes tout de suite. En eau profonde, le bac garde son eau, mais l'oxygène n'est plus renouvelé.\n\nTrois réflexes :\n1. Distinguer une coupure de courant d'une pompe en panne.\n2. Couper l'alimentation, puis vérifier le niveau, la crépine et les tuyaux.\n3. Remettre de l'eau sur les racines : pompe de secours ou arrosage à la main, selon le système.\n\nEt gardez un œil sur les plantes les jours suivants.\n\nAvez-vous déjà eu une panne ?\n\nSource : Oregon State University, « Hydro hints: Nutrient film technique », 2025.\n\nJour 16 du défi de Noël. Demain, un vrai ou faux.\n\nhydrogrow.fr (lien en bio)",
@@ -33,10 +33,10 @@
         "pastille": "Défi de Noël · jour 16",
         "ornements": true,
         "taille": 100,
-        "decorImage": "",
+        "decorImage": "/medias/defi-de-noel-jour-16-la-panne-de-pompe.jpeg",
         "decorPosition": "fond",
         "decorTaille": 40,
-        "decorOpacite": 100,
+        "decorOpacite": 50,
         "decorFusion": "net"
       },
       "alt": "Calendrier de l'Avent, jour 16 : la pompe s'arrête, que faire ?"
@@ -112,6 +112,6 @@
       "quand": "2026-12-07T19:28:52.045Z"
     }
   ],
-  "modifie": "2026-12-07T19:28:52.045Z",
+  "modifie": "2026-12-13T20:32:17.416Z",
   "decor": "hiver"
 }

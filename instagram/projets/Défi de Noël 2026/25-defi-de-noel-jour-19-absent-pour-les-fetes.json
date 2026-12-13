@@ -1,14 +1,14 @@
 {
   "slug": "25-defi-de-noel-jour-19-absent-pour-les-fetes",
-  "version": 3,
+  "version": 19,
   "titre": "Défi de Noël · Jour 19 : absent pour les fêtes",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "pret",
   "date": "2026-12-19",
   "legende": {
-    "texte": "Absent pour les fêtes ? Quelques minutes avant de partir évitent bien des surprises à vos cultures.\n\nÀ vérifier :\n1. Le niveau d'eau : compléter, en gardant la bonne concentration.\n2. La pompe : filtre propre, tuyaux bien branchés.\n3. La lumière : un programmateur réglé et testé.\n4. Le pH et l'EC : les mesurer, et corriger quelques jours avant si besoin.\n\nSi l'absence dure, demandez à une personne de passer, avec une consigne écrite sur une feuille près du bac.\n\nQui veille sur vos plantes quand vous partez ?\n\nJour 19 du défi de Noël.\n\nhydrogrow.fr (lien en bio)",
+    "texte": "Absent pour les fêtes ? Sans HydroGrow, c'est compliqué, mais c'est possible.\n\nQuelques minutes avant de partir évitent bien des surprises à vos cultures.\n\nÀ vérifier :\n1. Le niveau d'eau : compléter, en gardant la bonne concentration.\n2. La pompe : filtre propre, tuyaux bien branchés.\n3. La lumière : un programmateur réglé et testé.\n4. Le pH et l'EC : les mesurer, et corriger quelques jours avant si besoin.\n\nAvec une pompe, une panne met la culture en danger en heures, pas en jours. Les durées de la diapo 2, du premier stress à la perte de la culture, sont des ordres de grandeur issus de guides de culture, pas des mesures : elles varient avec la chaleur et la taille des plantes.\n\nSi l'absence dure, demandez à une personne de passer, avec une consigne écrite sur une feuille près du bac.\n\nC'est justement ce que HydroGrow veut automatiser.\n\nQui veille sur vos plantes quand vous partez ?\n\nSources : Rise Gardens, « Hydroponic plants wilting » ; Aquifarm, « Dealing with power outage hydroponics » ; D. McCreary, « Hydroponics », chapitre Water transport ; Oregon State University Extension, EM 9455.\n\nJour 19 du défi de Noël.\n\nhydrogrow.fr (lien en bio)",
     "hashtags": [
       "hydroponie",
       "noel",
@@ -29,8 +29,29 @@
         "mois": "déc.",
         "sur": "Avant de partir",
         "titre": "Absent pour\nles *fêtes ?*",
-        "infos": "Quatre vérifications\nÀ faire avant le départ",
+        "infos": "Sans HydroGrow, c'est compliqué\nMais c'est possible",
         "pastille": "Défi de Noël · jour 19",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "/medias/defi-de-noel-jour-19-absent-pour-les-fetes.jpeg",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 50,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 19 : absent pour les fêtes ? Sans HydroGrow, c'est compliqué, mais c'est possible."
+    },
+    {
+      "id": "fnftghmn",
+      "modele": "fetes-astuce",
+      "champs": {
+        "fond": "profond",
+        "cercles": "haut-droite",
+        "sur": "Risque pour la culture",
+        "icone": "idee",
+        "titre": "Quelques *heures*",
+        "texte": "Du stress à la perte, selon des guides.",
+        "cartes": "Pompe à eau | Stress dès 2 à 4 h.\nPompe à air | Racines en difficulté, 2 à 6 h.\nSans air | Culture perdue en 24 à 48 h.",
         "ornements": true,
         "taille": 100,
         "decorImage": "",
@@ -39,7 +60,7 @@
         "decorOpacite": 100,
         "decorFusion": "net"
       },
-      "alt": "Calendrier de l'Avent, jour 19 : absent pour les fêtes ? Quatre vérifications avant le départ."
+      "alt": "Risque pour la culture, selon des guides : stress dès 2 à 4 heures après une panne de pompe à eau, racines en difficulté en 2 à 6 heures sans pompe à air, culture perdue en 24 à 48 heures sans air."
     },
     {
       "id": "h4vgknop",
@@ -66,7 +87,7 @@
       "champs": {
         "fond": "nuit",
         "cercles": "haut-droite",
-        "sur": "Plus d'une semaine ?",
+        "sur": "Absence longue ?",
         "icone": "calendrier",
         "titre": "Prévoir un *relais*",
         "texte": "Une personne qui passe.",
@@ -112,6 +133,6 @@
       "quand": "2026-12-07T19:35:47.262Z"
     }
   ],
-  "modifie": "2026-12-07T19:35:47.262Z",
+  "modifie": "2026-12-13T20:58:27.821Z",
   "decor": "hiver"
 }

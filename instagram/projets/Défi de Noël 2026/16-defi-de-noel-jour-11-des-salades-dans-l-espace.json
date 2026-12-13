@@ -1,11 +1,11 @@
 {
   "slug": "16-defi-de-noel-jour-11-des-salades-dans-l-espace",
-  "version": 14,
+  "version": 15,
   "titre": "Défi de Noël · Jour 11 : des salades dans l'espace",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "pret",
+  "statut": "publie",
   "date": "2026-12-11",
   "legende": {
     "texte": "Des salades dans l'espace : le 10 août 2015, l'équipage de la Station a goûté une laitue cultivée à bord.\n\nElle venait de Veggie, un potager de la NASA grand comme une valise de cabine. Ce n'est pas tout à fait de l'hydroponie : les racines poussent dans des coussins d'argile et d'engrais, qui répartissent l'eau et l'air en apesanteur. Au-dessus, des LED donnent une lumière rose.\n\nLe 30 novembre 2020, l'astronaute Kate Rubins récolte 20 radis dans une chambre de culture plus automatisée. Des caméras et plus de 180 capteurs la relient à une équipe au sol.\n\nEn orbite comme à la maison, l'idée reste la même : suivre l'eau, la lumière et les nutriments.\n\nEt vous, que feriez-vous pousser là-haut ?\n\nSources : NASA, « Growing Plants in Space », « Veggie Fact Sheet » et « Astronauts Harvest Radish Crop » (nasa.gov).\n\nJour 11 du défi de Noël. Demain, les coulisses : les sondes.\n\nhydrogrow.fr (lien en bio)",
@@ -122,6 +122,6 @@
       "quand": "2026-12-07T18:54:26.581Z"
     }
   ],
-  "modifie": "2026-12-07T18:58:53.020Z",
+  "modifie": "2026-12-13T20:24:59.336Z",
   "decor": "hiver"
 }

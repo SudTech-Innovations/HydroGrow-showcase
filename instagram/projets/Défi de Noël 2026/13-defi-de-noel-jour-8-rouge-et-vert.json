@@ -1,11 +1,11 @@
 {
   "slug": "13-defi-de-noel-jour-8-rouge-et-vert",
-  "version": 10,
+  "version": 11,
   "titre": "Défi de Noël · Jour 8 : rouge et vert",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "pret",
+  "statut": "publie",
   "date": "2026-12-08",
   "legende": {
     "texte": "Du rouge et du vert dans l'assiette de Noël, sans colorant : une salade Lollo Rossa et du basilic.\n\nLa Lollo Rossa est une laitue frisée originaire d'Italie. Son rouge vient des anthocyanes, des pigments naturels. Plus elle reçoit de lumière, plus elle en fabrique : en hydroponie, sous LED, la couleur se travaille donc aussi.\n\nLe basilic, lui, n'aime pas le froid. Sous 12 °C, ses feuilles s'abîment et brunissent. Gardez-le dans la cuisine, les tiges dans un verre d'eau.\n\n🥗 L'idée : la laitue en lit, le basilic déchiré à la main au dernier moment, un filet d'huile d'olive.\n\nEt sur votre table, quelles couleurs ?\n\nSources : Frontiers in Plant Science, 2020 (doi 10.3389/fpls.2020.598082) et 2023 (doi 10.3389/fpls.2023.1237577) ; Le Temps, « Lollo rosso, boucles rousses ».\n\nJour 8 du défi de Noël. Demain, une astuce d'hiver sur l'eau.\n\nhydrogrow.fr (lien en bio)",
@@ -114,6 +114,6 @@
       "quand": "2026-12-03T20:50:06.529Z"
     }
   ],
-  "modifie": "2026-12-03T21:05:11.937Z",
+  "modifie": "2026-12-13T20:24:37.118Z",
   "decor": "hiver"
 }

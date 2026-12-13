@@ -1,11 +1,11 @@
 {
   "slug": "21-defi-de-noel-jour-17-vrai-ou-faux",
-  "version": 3,
+  "version": 10,
   "titre": "Défi de Noël · Jour 17 : vrai ou faux",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "pret",
   "date": "2026-12-17",
   "legende": {
     "texte": "Trois idées reçues sur la culture sans terre : vrai ou faux ? Répondez avant de faire défiler.\n\n1. Sans terre, pas de maladies.\nFaux. Elles peuvent venir de l'eau, des semences ou des outils, et circuler avec la solution.\n\n2. Une pompe est obligatoire.\nFaux. La méthode Kratky s'en passe, pour des cultures courtes comme la laitue.\n\n3. Plus d'engrais, plus de pousse.\nFaux. Une solution trop concentrée rend l'absorption de l'eau plus difficile.\n\nCombien en aviez-vous ?\n\nSources : Sutton et al., 2006 (doi 10.1590/S0100-54052006000400001) ; B. Kratky, University of Hawaii ; Penn State Extension.\n\nJour 17 du défi de Noël. Demain, les algues.\n\nhydrogrow.fr (lien en bio)",
@@ -29,17 +29,17 @@
         "mois": "déc.",
         "sur": "Quiz du jour",
         "titre": "Sans terre :\n*vrai ou faux ?*",
-        "infos": "1. Aucune maladie\n2. Pompe obligatoire\n3. Plus d'engrais, mieux",
+        "infos": "Il n'y a aucune maladie\nUne pompe est obligatoire\nPlus d'engrais, plus de pousse",
         "pastille": "Défi de Noël · jour 17",
         "ornements": true,
         "taille": 100,
-        "decorImage": "",
+        "decorImage": "/medias/defi-de-noel-jour-17-vrai-ou-faux.jpeg",
         "decorPosition": "fond",
         "decorTaille": 40,
-        "decorOpacite": 100,
+        "decorOpacite": 50,
         "decorFusion": "net"
       },
-      "alt": "Calendrier de l'Avent, jour 17, vrai ou faux : sans terre, aucune maladie ? Une pompe obligatoire ? Plus d'engrais, mieux ?"
+      "alt": "Calendrier de l'Avent, jour 17, vrai ou faux : sans terre, il n'y a aucune maladie ? Une pompe est obligatoire ? Plus d'engrais, plus de pousse ?"
     },
     {
       "id": "mpwsoxj9",
@@ -50,8 +50,8 @@
         "sur": "Les réponses",
         "icone": "idee",
         "titre": "Trois fois *faux*",
-        "texte": "Voici pourquoi.",
-        "cartes": "1. Maladies | L'eau peut les transporter.\n2. Pompe | La méthode Kratky s'en passe.\n3. Engrais | Trop, et la plante boit mal.",
+        "texte": "",
+        "cartes": "Il n'y a aucune maladie | L'eau peut les transporter.\nUne pompe est obligatoire | Kratky s'en passe.\nPlus d'engrais, plus de pousse | Trop, la plante boit mal.",
         "ornements": true,
         "taille": 100,
         "decorImage": "",
@@ -71,7 +71,7 @@
         "sur": "À retenir",
         "icone": "recolte",
         "titre": "Deux bons réflexes",
-        "texte": "Simples, à chaque culture.",
+        "texte": "À chaque culture.",
         "cartes": "Propreté | Nettoyer entre deux cultures.\nDosage | Mesurer avant d'ajouter.",
         "ornements": true,
         "taille": 100,
@@ -114,6 +114,6 @@
       "quand": "2026-12-07T19:28:52.075Z"
     }
   ],
-  "modifie": "2026-12-07T19:28:52.075Z",
+  "modifie": "2026-12-13T20:38:19.207Z",
   "decor": "hiver"
 }

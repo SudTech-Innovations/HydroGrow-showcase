@@ -1,0 +1,75 @@
+{
+  "slug": "30-defi-de-noel-jour-25-joyeux-noel",
+  "version": 10,
+  "titre": "Défi de Noël · Jour 25 : joyeux Noël",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "pret",
+  "date": "2026-12-25",
+  "legende": {
+    "texte": "Joyeux Noël à toutes et à tous.\n\nMerci d'avoir suivi ce défi, jour après jour. Profitez de cette journée avec les vôtres.\n\nJour 25 du défi de Noël.",
+    "hashtags": [
+      "joyeuxnoel",
+      "noel",
+      "defidenoel"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "io66aucr",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "25",
+        "mois": "déc.",
+        "sur": "Dernier jour",
+        "titre": "Joyeux\n*Noël*",
+        "infos": "Merci d'être là\nÀ bientôt",
+        "pastille": "",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "/medias/defi-de-noel-jour-25-joyeux-noel.jpeg",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 50,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 25 : joyeux Noël."
+    },
+    {
+      "id": "9n4jxyhz",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Belle journée\n*de Noël.*",
+        "texte": "Merci d'avoir suivi\nce défi.",
+        "pastille": "",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Belle journée de Noël, et merci d'avoir suivi ce défi."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "fbt174tq",
+      "diapo": "io66aucr",
+      "texte": "Photographie réaliste, format vertical 4:5, matin de Noël calme. Dans le quart inférieur droit, un petit pot de basilic frais posé sur une table en bois, à côté d'un petit paquet cadeau sobre, sans motif, et d'une branche de sapin. Lumière douce et latérale, quelques points lumineux chauds flous. Tout le reste de l'image, surtout la gauche et le haut, est un fond uni bleu nuit très sombre (#08172B), vide, pour accueillir du texte. Couleurs sobres, bleu profond et vert doux. Aucun texte, aucun chiffre, aucun logo, aucune personne.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-13T22:12:13.561Z"
+    }
+  ],
+  "modifie": "2026-12-13T22:27:49.502Z",
+  "decor": "hiver"
+}

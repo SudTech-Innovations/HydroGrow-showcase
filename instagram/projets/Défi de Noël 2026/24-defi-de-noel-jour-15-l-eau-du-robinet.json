@@ -1,11 +1,11 @@
 {
   "slug": "24-defi-de-noel-jour-15-l-eau-du-robinet",
-  "version": 3,
+  "version": 6,
   "titre": "Défi de Noël · Jour 15 : l'eau du robinet",
   "format": "portrait",
   "pied": "pagination",
   "site": "hydrogrow.fr",
-  "statut": "brouillon",
+  "statut": "pret",
   "date": "2026-12-15",
   "legende": {
     "texte": "Eau du robinet : peut-on cultiver avec ? Souvent oui, mais une eau claire n'est pas une eau vide.\n\nElle contient déjà des sels et des minéraux, qui comptent dans la solution nutritive.\n\nTrois étapes avant de commencer :\n1. Demander le rapport d'analyse à votre distributeur d'eau.\n2. Mesurer le pH et l'EC avant d'ajouter l'engrais.\n3. Regarder l'alcalinité : quand elle est élevée, le pH est plus difficile à faire baisser.\n\nL'EC donne un total : elle ne dit pas quels sels sont présents. Pour le savoir, il faut une analyse en laboratoire.\n\nConnaissez-vous la dureté de votre eau ?\n\nSource : Penn State Extension, « A Water Quality Toolkit for Greenhouse and Nursery Production ».\n\nJour 15 du défi de Noël. Demain, la panne de pompe.\n\nhydrogrow.fr (lien en bio)",
@@ -33,10 +33,10 @@
         "pastille": "Défi de Noël · jour 15",
         "ornements": true,
         "taille": 100,
-        "decorImage": "",
+        "decorImage": "/medias/defi-de-noel-jour-15-l-eau-du-robinet.jpeg",
         "decorPosition": "fond",
         "decorTaille": 40,
-        "decorOpacite": 100,
+        "decorOpacite": 50,
         "decorFusion": "net"
       },
       "alt": "Calendrier de l'Avent, jour 15 : l'eau du robinet convient-elle pour cultiver ? Souvent oui, après vérification."
@@ -112,6 +112,6 @@
       "quand": "2026-12-07T19:35:47.231Z"
     }
   ],
-  "modifie": "2026-12-07T19:35:47.231Z",
+  "modifie": "2026-12-13T20:28:59.267Z",
   "decor": "hiver"
 }

@@ -1,0 +1,75 @@
+{
+  "slug": "29-defi-de-noel-jour-24-reveillons",
+  "version": 14,
+  "titre": "Défi de Noël · Jour 24 : réveillons",
+  "format": "portrait",
+  "pied": "pagination",
+  "site": "hydrogrow.fr",
+  "statut": "pret",
+  "date": "2026-12-24",
+  "legende": {
+    "texte": "Bons réveillons à toutes et à tous : une table, des proches, et le temps de souffler.\n\nPrenez le temps, profitez des vôtres.\n\nJour 24 du défi de Noël.",
+    "hashtags": [
+      "noel",
+      "reveillon",
+      "defidenoel"
+    ],
+    "variantes": []
+  },
+  "diapos": [
+    {
+      "id": "cdbzpyy4",
+      "modele": "fetes-avent",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "haut-droite",
+        "jour": "24",
+        "mois": "déc.",
+        "sur": "Réveillon",
+        "titre": "Bons\n*réveillons*",
+        "infos": "Prenez le temps\nProfitez des vôtres",
+        "pastille": "",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "/medias/defi-de-noel-jour-24-reveillons.jpeg",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 50,
+        "decorFusion": "net"
+      },
+      "alt": "Calendrier de l'Avent, jour 24 : bons réveillons."
+    },
+    {
+      "id": "zdizchfg",
+      "modele": "fetes-fin",
+      "champs": {
+        "fond": "nuit",
+        "cercles": "centre",
+        "titre": "Passez un\n*bon réveillon.*",
+        "texte": "",
+        "pastille": "",
+        "ornements": true,
+        "taille": 100,
+        "decorImage": "",
+        "decorPosition": "fond",
+        "decorTaille": 40,
+        "decorOpacite": 100,
+        "decorFusion": "net"
+      },
+      "alt": "Passez un beau réveillon, avec les vôtres, sans vous presser."
+    }
+  ],
+  "demandes": [],
+  "prompts": [
+    {
+      "id": "mycy5c2q",
+      "diapo": "cdbzpyy4",
+      "texte": "Photographie réaliste, format vertical 4:5, ambiance calme de soirée de réveillon. Dans le quart inférieur droit, un coin de table dressée : une bougie allumée, un verre en cristal et un petit pot de basilic frais, avec une discrète branche de sapin. Lumière chaude, douce et latérale, quelques points lumineux dorés flous. Tout le reste de l'image, surtout la gauche et le haut, est un fond uni bleu nuit très sombre (#08172B), vide, pour accueillir du texte. Couleurs sobres, bleu profond et vert doux, avec une touche chaude. Aucun texte, aucun chiffre, aucun logo, aucune personne.",
+      "position": "fond",
+      "auteur": "Claude",
+      "quand": "2026-12-13T22:12:13.529Z"
+    }
+  ],
+  "modifie": "2026-12-13T22:26:59.423Z",
+  "decor": "hiver"
+}
