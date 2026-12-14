@@ -10,6 +10,15 @@ node instagram/studio/serveur.mjs
 
 Puis ouvrir http://localhost:4400. Il faut Node 22 ou plus et Chrome (ou Edge) pour l'export. Aucune dépendance à installer.
 
+### Les articles et photos du site
+
+Le studio les télécharge depuis `https://hydrogrow.fr/studio/contenu.json` (au lancement, puis toutes les heures, et quand on ouvre la liste des articles) et les garde dans `instagram/site-cache`. Il n'a pas besoin du code du site, et continue avec sa copie si le site ne répond pas. Un article apparaît donc une fois **publié en ligne**.
+
+| Variable | Rôle | Par défaut |
+|---|---|---|
+| `HG_SITE` | Adresse du site à lire (par exemple `http://localhost:4321` avec `npm run dev`) | `https://hydrogrow.fr` |
+| `STUDIO_DONNEES` | Dossier des données : projets, médias, réglages, statistiques, jeton | `instagram` |
+
 ## Avec une IA, en même temps que vous
 
 Une IA (Claude ou une autre) peut créer, relire et modifier les posts pendant que vous travaillez. Ses changements apparaissent en direct, et les vôtres ne sont jamais écrasés. Avec Claude Code dans ce dépôt, il suffit d'accepter le serveur `studio-instagram`. Tout est expliqué dans [IA.md](IA.md).

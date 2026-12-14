@@ -35,26 +35,28 @@ import { TEXTE_MAX, calculerBilan, estMois, moisDisponibles, nomMois } from "./p
 import { planVideo } from "./public/video.js";
 import { creerSauvegardes, deplacer as deplacerFichier } from "./sauvegarde.mjs";
 import { creerStatistiques } from "./statistiques.mjs";
+import { creerSite } from "./site.mjs";
 import { ouvrirNavigateur } from "./navigateur.mjs";
 import { apercuVideo, rendreVideos } from "./video.mjs";
 import { arreterPartage, partageDe, partager, plageVideo, renommerPartage, zip } from "./transfert.mjs";
 
 const ici = dirname(fileURLToPath(import.meta.url));
+// Les données (projets, photos, réglages…) : à côté du studio, ou dans STUDIO_DONNEES
+const donnees = resolve(process.env.STUDIO_DONNEES ?? resolve(ici, ".."));
+const site = creerSite({ cache: join(donnees, "site-cache") });
 export const DOSSIERS = {
   public: join(ici, "public"),
-  instagram: resolve(ici, ".."),
-  exports: resolve(ici, "../exports"),
-  projets: resolve(ici, "../projets"),
-  medias: resolve(ici, "../medias"),
-  images: resolve(ici, "../../hgshow/src/assets/images"), // photos optimisées par le site
-  imagesPubliques: resolve(ici, "../../hgshow/public/images"), // logos, SVG, favicons
-  blog: resolve(ici, "../../hgshow/src/content/blog"),
-  bibliotheque: resolve(ici, "../bibliotheque"), // idées, séries, blocs et groupes de hashtags favoris, réglages
-  historique: resolve(ici, "../historique"), // versions successives des projets (EDI-05), hors git
-  corbeille: resolve(ici, "../corbeille"), // projets et médias supprimés, récupérables 30 jours (GES-03, GES-07), hors git
-  sauvegardes: resolve(ici, "../sauvegardes"), // archives de toutes les données (GES-09), hors git
-  releves: resolve(ici, "../releves"), // un fichier par relevé des statistiques Instagram (PUB-06), hors git
-  prive: resolve(ici, "../prive"), // jeton Instagram (PUB-06) : hors git et hors sauvegardes
+  instagram: donnees,
+  exports: join(donnees, "exports"),
+  projets: join(donnees, "projets"),
+  medias: join(donnees, "medias"),
+  ...site.dossiers, // images et imagesPubliques : copie des photos et logos du site
+  bibliotheque: join(donnees, "bibliotheque"), // idées, séries, blocs et groupes de hashtags favoris, réglages
+  historique: join(donnees, "historique"), // versions successives des projets (EDI-05), hors git
+  corbeille: join(donnees, "corbeille"), // projets et médias supprimés, récupérables 30 jours (GES-03, GES-07), hors git
+  sauvegardes: join(donnees, "sauvegardes"), // archives de toutes les données (GES-09), hors git
+  releves: join(donnees, "releves"), // un fichier par relevé des statistiques Instagram (PUB-06), hors git
+  prive: join(donnees, "prive"), // jeton Instagram (PUB-06) : hors git et hors sauvegardes
 };
 for (const d of [DOSSIERS.projets, DOSSIERS.medias, DOSSIERS.exports, DOSSIERS.bibliotheque, DOSSIERS.historique, DOSSIERS.corbeille, DOSSIERS.sauvegardes, DOSSIERS.releves]) mkdirSync(d, { recursive: true });
 
@@ -1713,34 +1715,10 @@ export async function apercuMedia(url, largeur = 640) {
   });
 }
 
-// Lecture volontairement simple du front matter des articles (une clé par ligne)
-function lireArticle(nom, md) {
-  const m = md.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
-  if (!m) return null;
-  const fm = m[1];
-  const champ = (cle) => fm.match(new RegExp(`^${cle}:\\s*(.*)$`, "m"))?.[1]?.trim() ?? "";
-  const sansGuillemets = (s) => s.replace(/^"(.*)"$/, "$1");
-  if (champ("draft") === "true") return null;
-  let tags = [];
-  try { tags = JSON.parse(champ("tags") || "[]"); } catch {}
-  return {
-    slug: nom.replace(/\.md$/, ""),
-    titre: sansGuillemets(champ("title")),
-    date: champ("date"),
-    tags,
-    image: champ("featured_image").match(/image:\s*([^,}]+)/)?.[1]?.trim() ?? "",
-    imageAlt: champ("featured_image").match(/image_alt:\s*([^}]+)/)?.[1]?.trim() ?? "",
-    description: fm.match(/page_description:\s*"([^"]*)"/)?.[1] ?? "",
-    corps: m[2],
-  };
-}
+// Articles publiés sur le site, du plus récent au plus ancien
 export async function articles() {
-  const out = [];
-  for (const f of (await readdir(DOSSIERS.blog).catch(() => [])).filter((f) => f.endsWith(".md"))) {
-    const a = lireArticle(f, await readFile(join(DOSSIERS.blog, f), "utf8"));
-    if (a) out.push(a);
-  }
-  return out.sort((a, b) => b.date.localeCompare(a.date));
+  await site.synchroniser(5 * 60_000);
+  return (await site.articles()).sort((a, b) => b.date.localeCompare(a.date));
 }
 
 // ---------- Rendu avec Chrome ----------
@@ -2609,7 +2587,8 @@ function servirTexte(res, texte) {
   res.end(texte);
 }
 
-export function demarrer(port = PORT) {
+export async function demarrer(port = PORT) {
+  await site.demarrer();
   portActif = port;
   const serveur = createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");

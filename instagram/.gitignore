@@ -11,3 +11,5 @@ prive/
 # Chiffres relevés sur Instagram : propres au compte, compris dans les sauvegardes
 bibliotheque/stats-*.json
 releves/
+# Copie des articles et photos du site, refaite par le studio (site.mjs)
+site-cache/
