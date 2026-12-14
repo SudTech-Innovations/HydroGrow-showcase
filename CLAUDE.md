@@ -2,6 +2,8 @@
 
 Site vitrine dans `hgshow/` (Astro, Tailwind v4), destiné à des clients professionnels. Charte graphique dans `hydrogrow DA/`.
 
+Le Studio Instagram est dans le dépôt privé `HydroGrow-studio`. Il lit les articles et les images par `/studio/contenu.json` (`hgshow/src/pages/studio/`) : ne pas retirer ni changer ce flux sans adapter le studio.
+
 ## Charte graphique : obligatoire
 
 - Avant de créer ou de modifier une page, un composant, du CSS, des classes Tailwind, une animation ou un visuel HydroGrow : **lire le skill `hydrogrow-da`** (`.claude/skills/hydrogrow-da/SKILL.md`) et l'appliquer.
