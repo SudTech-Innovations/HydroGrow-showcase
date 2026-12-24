@@ -17,13 +17,13 @@ content_blocks:
     hero_images:
       - image: /images/about/aboutfeature-four.webp
         image_alt: Équipe HydroGrow réunie autour d'une installation pilote en serre
-        placement: back_top_left
+        focus: 50% 85%
       - image: /images/about/aboutfeature-two.webp
         image_alt: Ingénieurs calibrant une sonde et assemblant un contrôleur IoT
-        placement: front_bottom
+        focus: 50% 60%
       - image: /images/about/aboutfeature-three.webp
         image_alt: Serre connectée avec des bacs hydroponiques
-        placement: back_top_right
+        focus: 50% 45%
     button:
       text: Être informé du lancement
       link: /contact/?sujet=lancement

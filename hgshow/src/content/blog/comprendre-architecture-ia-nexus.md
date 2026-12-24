@@ -96,7 +96,7 @@ Pas encore. En revanche, une première version du logiciel a affiché des mesure
 De mesures réelles. La température de l'eau, le niveau et le climat ont déjà été relevés par des capteurs. Le pH et l'EC se saisissaient à la main, en attendant les sondes prévues.
 
 **Sera-t-il seul dans son coin ?**\
-Non : capteurs, boîtier de contrôle, application et IA sont pensés comme un même ensemble, avec une caméra et un pilotage sur place envisagés dans les [formules et packs](/pricing/).
+Non : capteurs, boîtier de contrôle, application et IA sont pensés comme un même ensemble, avec une caméra et un pilotage sur place envisagés dans les [formules et packs](/tarifs/).
 
 **Est-ce figé ?**\
 Pas du tout. Nous retravaillons la méthode et le code, et cette architecture peut encore évoluer.

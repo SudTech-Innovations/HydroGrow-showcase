@@ -55,7 +55,7 @@ Beaucoup de solutions connectées dépendent du cloud, des serveurs à distance.
 
 1. **Un cerveau local** (un boîtier de contrôle installé sur place) : la logique critique, comme la régulation du pH et les cycles d'arrosage, reste dans votre installation.
 2. **Un fonctionnement hors ligne** : en cas de coupure internet, le système est prévu pour continuer à gérer la culture et à enregistrer les données.
-3. **Nexus en local** : les boîtiers enverront leurs données à [notre intelligence artificielle, Nexus](/blog/comprendre-architecture-ia-nexus/), qui tournera elle aussi sur place. Elle figure dans la [formule Agronome Pro](/pricing/).
+3. **Nexus en local** : les boîtiers enverront leurs données à [notre intelligence artificielle, Nexus](/blog/comprendre-architecture-ia-nexus/), qui tournera elle aussi sur place. Elle figure dans la [formule Agronome Pro](/tarifs/).
 4. **Un jumeau numérique dans le cloud** (une réplique virtuelle de votre installation) : c'est l'objectif que nous visons, en complément de l'IA sur place (*Edge AI*).
 
 Une coupure d'internet n'est pas une coupure de courant. Sans électricité, un pilotage local s'arrête aussi : prévoyez une alimentation de secours pour les équipements vitaux.
@@ -82,10 +82,10 @@ L'objectif n'est pas de compliquer votre installation, mais de vous faire gagner
 
 **Le minuteur** exécute. Il ne regarde rien, n'apprend rien et ne prévient personne.
 
-**Nos débuts,** en 2023 : un logiciel de gestion d'hydroponie, devenu un [projet mené en équipe](/about/).
+**Nos débuts,** en 2023 : un logiciel de gestion d'hydroponie, devenu un [projet mené en équipe](/a-propos/).
 
 **La première version** a commencé à écouter la culture : température de l'eau, niveau et climat mesurés par des capteurs, affichage, historique, alertes et carnet de culture.
 
-**La prochaine marche** doit boucler la boucle. Les sondes de pH et d'EC, le dosage et un pilotage local, sans dépendre d'internet, sont prévus dans les [formules et packs](/pricing/). Capteurs, boîtier de contrôle et application agiront comme un seul système.
+**La prochaine marche** doit boucler la boucle. Les sondes de pH et d'EC, le dosage et un pilotage local, sans dépendre d'internet, sont prévus dans les [formules et packs](/tarifs/). Capteurs, boîtier de contrôle et application agiront comme un seul système.
 
 Nous y travaillons activement. Prêt à passer du tic-tac au dialogue ? [Être informé du lancement](/contact/).

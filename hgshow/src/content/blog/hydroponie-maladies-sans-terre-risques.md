@@ -67,6 +67,6 @@ Un journal sanitaire, même court, aide ensuite à relier un problème à un lot
 
 **À ses capteurs la vigie.** Température de l'eau, niveau et climat, qui peuvent peser sur la santé des plantes, ont déjà été mesurés.
 
-**Bientôt, un regard de plus.** Une [caméra avec analyse d'images](/blog/la-vision-par-ordinateur-au-service-des-plantes/) est prévue dans le [Pack Total IA](/pricing/), au sein d'un ensemble réunissant capteurs, boîtier de contrôle et application.
+**Bientôt, un regard de plus.** Une [caméra avec analyse d'images](/blog/la-vision-par-ordinateur-au-service-des-plantes/) est prévue dans le [Pack Total IA](/tarifs/), au sein d'un ensemble réunissant capteurs, boîtier de contrôle et application.
 
 Formez le duo : [Être informé du lancement](/contact/).

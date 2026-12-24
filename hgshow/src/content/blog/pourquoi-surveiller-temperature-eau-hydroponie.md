@@ -68,6 +68,6 @@ Trois relevés par jour, tous les jours… La motivation fond plus vite qu'un gl
 | Chercher la cause de mémoire | Carnet de culture pour noter les événements |
 | Comparer avec le bac et l'air | Niveau et climat également mesurés |
 
-La suite se prépare : la sonde figure dès le Pack Essentiel des [packs matériel](/pricing/), et vos seuils suivront votre culture, avec les [autres données à surveiller](/blog/5-donnees-a-surveiller-hydroponie/).
+La suite se prépare : la sonde figure dès le Pack Essentiel des [packs matériel](/tarifs/), et vos seuils suivront votre culture, avec les [autres données à surveiller](/blog/5-donnees-a-surveiller-hydroponie/).
 
 Gardez la tête froide : [Être informé du lancement](/contact/).

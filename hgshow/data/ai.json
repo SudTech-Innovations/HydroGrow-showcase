@@ -40,48 +40,100 @@
       "source": "mohanty"
     }
   ],
+  "families": [
+    {
+      "key": "act",
+      "label": "Quatre agents pour la culture"
+    },
+    {
+      "key": "talk",
+      "label": "Deux pour informer"
+    }
+  ],
   "agents": [
     {
       "key": "argos",
       "name": "Argos",
       "icon": "ph-eye",
       "role": "La vision",
-      "text": "Regarde les plantes : carences, ravageurs, maturité."
+      "text": "Il regarde les plantes, là où les sondes ne mesurent que l'eau.",
+      "family": "act",
+      "does": [
+        "Repérer carences, ravageurs et moisissures",
+        "Suivre la croissance du feuillage",
+        "Estimer la maturité des fruits"
+      ],
+      "doesnt": "Il ne commande rien : son diagnostic se confirmera sur place."
     },
     {
       "key": "pulse",
       "name": "Pulse",
       "icon": "ph-heartbeat",
       "role": "Le court terme",
-      "text": "Réagit vite : pH, eau, alertes."
+      "text": "Il tient la culture dans sa plage, à toute heure.",
+      "family": "act",
+      "does": [
+        "Corriger les dérives du pH",
+        "Compenser l'eau évaporée",
+        "Donner l'alerte quand une valeur sort de la plage"
+      ],
+      "doesnt": "Il ne cherche pas à améliorer la récolte : il la protège."
     },
     {
       "key": "orbit",
       "name": "Orbit",
       "icon": "ph-planet",
       "role": "Le long terme",
-      "text": "Voit loin : rendement ou goût, sur tout le cycle."
+      "text": "Il voit loin et prépare la meilleure récolte.",
+      "family": "act",
+      "does": [
+        "Viser le rendement ou le goût, selon votre priorité",
+        "Ajuster lumière et nutriments à chaque stade",
+        "Affiner la date de récolte avec Argos"
+      ],
+      "doesnt": "Il n'agit jamais seul : ses plans passent par Nexus."
     },
     {
       "key": "nexus",
       "name": "Nexus",
       "icon": "ph-shield-check",
       "role": "Le gardien",
-      "text": "Le gardien. Il compare chaque ordre à des limites fixes, tranche les désaccords et note sa décision."
+      "text": "Aucun ordre n'atteindra le matériel sans passer par lui.",
+      "family": "act",
+      "does": [
+        "Comparer chaque ordre à des limites fixes",
+        "Trancher quand deux agents ne sont pas d'accord",
+        "Noter chaque décision et sa raison"
+      ],
+      "doesnt": "Il n'invente pas de stratégie : il autorise, bloque ou arbitre."
     },
     {
       "key": "echo",
       "name": "Echo",
       "icon": "ph-chats-circle",
       "role": "La conversation",
-      "text": "Répond à vos questions et explique chaque décision."
+      "text": "Il vous répond, en clair, sur vos cultures.",
+      "family": "talk",
+      "does": [
+        "Répondre à vos questions",
+        "Expliquer pourquoi le système a agi",
+        "Transmettre vos demandes à Nexus"
+      ],
+      "doesnt": "Il ne touche pas aux cultures : vos demandes passent par Nexus."
     },
     {
       "key": "atlas",
       "name": "Atlas",
       "icon": "ph-graph",
       "role": "Les statistiques",
-      "text": "Compare les cycles pour affiner vos profils."
+      "text": "Il compare les cycles pour trouver ce qui compte vraiment.",
+      "family": "talk",
+      "does": [
+        "Croiser mesures, images et récoltes",
+        "Chercher ce qui a fait une bonne récolte",
+        "Conseiller Pulse et Orbit"
+      ],
+      "doesnt": "Il ne pilote rien en direct : il travaille sur l'historique."
     }
   ],
   "scenario": [

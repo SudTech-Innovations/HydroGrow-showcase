@@ -5,12 +5,14 @@ import Button from "../../shared/Button.astro";
 import Heading from "../../shared/Heading.astro";
 import SectionHead from "../../shared/SectionHead.astro";
 
-// Les fonctionnalités : la première en grand, les suivantes deux par deux
+// Les fonctionnalités en mosaïque de trois colonnes : les photos gardent leur format, une photo en paysage en occupe deux
 interface Feature {
   image: string;
   image_alt: string;
   // Partie de la photo à garder au cadrage (object-position), par exemple « 50% 62% »
   focus?: string;
+  // Photo en paysage, sur deux colonnes
+  wide?: boolean;
   title: string;
   text: string;
   link?: { text: string; href: string };
@@ -24,53 +26,43 @@ interface Props {
 }
 
 const { title, title_suffix, description, features } = Astro.props;
-const [main, ...others] = features;
 ---
 
 <section class="pt-16 lg:pt-24">
   <div class="max-w-7xl mx-auto px-6 lg:px-14">
     <SectionHead title={title} title_suffix={title_suffix} description={description} />
 
-    <div class="grid items-center gap-4 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
-      <div class="card-image-wrapper overflow-hidden rounded-[20px] lg:rounded-[28px]">
-        <Image
-          src={resolveImage(main.image)}
-          alt={main.image_alt}
-          width={1280}
-          widths={[480, 800, 1280]}
-          sizes="(min-width: 1024px) 640px, 100vw"
-          class="aspect-16/10 w-full object-cover"
-          style={main.focus && `object-position: ${main.focus}`}
-          loading="lazy"
-        />
-      </div>
-      <div>
-        <Heading level={3} size={2}>{main.title}</Heading>
-        <p class="mt-2 text-base text-gray-600 lg:mt-4 lg:text-lg">{main.text}</p>
-      </div>
-    </div>
-
-    <ul class="mt-9 grid gap-9 md:grid-cols-2 lg:mt-12 lg:gap-12">
+    <ul class="grid gap-9 md:grid-flow-dense md:grid-cols-2 md:gap-x-6 md:gap-y-12 lg:grid-cols-3">
       {
-        others.map((f) => (
-          <li>
-            <div class="card-image-wrapper overflow-hidden rounded-[20px]">
+        features.map((f) => (
+          <li
+            class={`grid content-start lg:row-span-2 lg:grid-rows-subgrid lg:gap-y-0 ${f.wide ? "md:col-span-2" : ""}`}
+          >
+            <div
+              class={`card-image-wrapper relative overflow-hidden rounded-[20px] ${f.wide ? "aspect-4/3 md:aspect-video lg:aspect-auto" : "aspect-square md:aspect-13/14"}`}
+            >
               <Image
                 src={resolveImage(f.image)}
                 alt={f.image_alt}
-                width={1120}
-                widths={[480, 800, 1120]}
-                sizes="(min-width: 768px) 50vw, 100vw"
-                class="aspect-16/10 w-full object-cover"
+                width={f.wide ? 1600 : 900}
+                widths={f.wide ? [480, 800, 1200, 1600] : [400, 700, 900]}
+                sizes={
+                  f.wide
+                    ? "(min-width: 1280px) 780px, (min-width: 1024px) 66vw, 100vw"
+                    : "(min-width: 1280px) 380px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                }
+                class="absolute inset-0 h-full w-full object-cover"
                 style={f.focus && `object-position: ${f.focus}`}
                 loading="lazy"
               />
             </div>
-            <Heading level={3} class="mt-4 lg:mt-5">
-              {f.title}
-            </Heading>
-            <p class="mt-2 text-base text-gray-600">{f.text}</p>
-            {f.link && <Button href={f.link.href} text={f.link.text} variant="link" size="md" class="mt-1 min-h-11" />}
+            <div class="pt-4 lg:pt-5">
+              <Heading level={3}>{f.title}</Heading>
+              <p class="mt-2 max-w-xl text-base text-gray-600">{f.text}</p>
+              {f.link && (
+                <Button href={f.link.href} text={f.link.text} variant="link" size="md" class="mt-1 min-h-11" />
+              )}
+            </div>
           </li>
         ))
       }

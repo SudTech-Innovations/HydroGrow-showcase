@@ -96,7 +96,7 @@ Cherchez surtout une tendance. Une hausse lente et répétée renseigne sur l'ea
 
 ### Régulateur de pH automatique : à quoi sert-il ?
 
-Un régulateur de pH automatique associe une sonde, un boîtier et des pompes qui injectent le correcteur. Pour les exploitations commerciales, Oklahoma State University note qu'un suivi automatisé du pH et de l'EC économise du travail et limite les erreurs. Il ne dispense ni d'étalonner la sonde ni de limiter les doses. La régulation du pH est prévue dans les [packs matériel](/pricing/) : découvrez les [fonctionnalités prévues d'HydroGrow](/features/), encore en développement.
+Un régulateur de pH automatique associe une sonde, un boîtier et des pompes qui injectent le correcteur. Pour les exploitations commerciales, Oklahoma State University note qu'un suivi automatisé du pH et de l'EC économise du travail et limite les erreurs. Il ne dispense ni d'étalonner la sonde ni de limiter les doses. La régulation du pH est prévue dans les [packs matériel](/tarifs/) : découvrez les [fonctionnalités prévues d'HydroGrow](/fonctionnalites/), encore en développement.
 
 ## De la goutte à la courbe : le pH avec HydroGrow
 
@@ -106,6 +106,6 @@ Un chiffre isolé dit peu. Une courbe raconte une histoire. Voici le trajet que 
 2. **Tracer.** La courbe montrait son évolution, à côté de vos notes de culture.
 3. **Alerter.** Une valeur hors plage était signalée.
 4. **Mesurer en continu.** Prochaine étape : la sonde de pH, prévue dès le Pack Essentiel.
-5. **Corriger.** Les pompes de régulation sont prévues à partir du Pack Confort, détaillé avec les [formules et packs](/pricing/). Nous voulons aussi qu'HydroGrow apprenne à adapter seul le pH à votre culture : cet apprentissage reste à développer.
+5. **Corriger.** Les pompes de régulation sont prévues à partir du Pack Confort, détaillé avec les [formules et packs](/tarifs/). Nous voulons aussi qu'HydroGrow apprenne à adapter seul le pH à votre culture : cet apprentissage reste à développer.
 
 L'étalonnage restera votre geste, et vous garderez [la main sur l'automatisation](/blog/automatiser-sans-perdre-controle-hydroponie/). Ce pH qui grimpe en silence, autant le voir venir : [Être informé du lancement](/contact/).

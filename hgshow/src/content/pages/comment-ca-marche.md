@@ -22,7 +22,7 @@ content_blocks:
         text: Vos capteurs arriveront pré-assemblés et calibrés. Il ne restera qu'à les poser.
         link:
           text: Comparer les packs
-          href: /pricing/#materiel
+          href: /tarifs/#materiel
       - visual: live
         when: Quelques minutes plus tard
         title: Connecter
@@ -63,5 +63,5 @@ content_blocks:
       link: /contact/?sujet=lancement
     secondary_button:
       text: "Voir les fonctionnalités"
-      link: /features/
+      link: /fonctionnalites/
 ---

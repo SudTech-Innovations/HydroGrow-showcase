@@ -97,7 +97,7 @@ Réglez d'abord l'EC, puis le pH, comme le conseille Oklahoma State University :
 C'est déjà arrivé : dans notre première version, l'EC se saisissait à la main, s'affichait en courbe et déclenchait une alerte hors plage. Le carnet de culture accueillait vos observations.
 
 **Et sans saisie ?**\
-Une sonde d'EC est prévue dans les [packs matériel](/pricing/). La température de l'eau et le niveau, eux, ont déjà été mesurés par des capteurs.
+Une sonde d'EC est prévue dans les [packs matériel](/tarifs/). La température de l'eau et le niveau, eux, ont déjà été mesurés par des capteurs.
 
 **Le dosage suivra-t-il ?**\
 Le dosage automatique des nutriments est prévu à partir du Pack Confort.

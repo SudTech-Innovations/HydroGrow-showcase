@@ -63,7 +63,7 @@ content_blocks:
         text: Une alerte quand une valeur s'écarte, plutôt que des rondes.
     button:
       text: Voir les fonctionnalités
-      link: /features/
+      link: /fonctionnalites/
   - _name: global/video-left-right
     title: Produire
     title_suffix: local

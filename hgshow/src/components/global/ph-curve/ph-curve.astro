@@ -1,4 +1,5 @@
 ---
+import CurveDraw from "../../shared/CurveDraw.astro";
 import SectionHead from "../../shared/SectionHead.astro";
 
 // Courbe de pH illustrative sur 72 h : relevé manuel quotidien contre régulation continue
@@ -106,7 +107,7 @@ const hoursOutside = Math.round(outside);
 const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 });
 ---
 
-<section class="pt-16 lg:pt-24" data-ph-curve>
+<section class="pt-16 lg:pt-24" data-curve>
   <div class="max-w-7xl mx-auto px-6 lg:px-14">
     <SectionHead title={title} title_suffix={title_suffix} description={description} />
 
@@ -324,40 +325,4 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 
   </div>
 </section>
 
-<style>
-  /* Tracé progressif quand le bloc apparaît */
-  [data-ph-ready] .curve-line {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-  [data-ph-ready] .curve-dot {
-    opacity: 0;
-    transition: opacity 0.4s 1.6s;
-  }
-  [data-ph-ready].is-drawn .curve-line {
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset 2.2s cubic-bezier(0.45, 0, 0.2, 1);
-  }
-  [data-ph-ready].is-drawn .curve-dot {
-    opacity: 1;
-  }
-</style>
-
-<script>
-  document.querySelectorAll<HTMLElement>("[data-ph-curve]").forEach((root) => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || !("IntersectionObserver" in window)) return;
-    // Tracé progressif : pathLength="1" sur chaque courbe, quelle que soit la géométrie affichée
-    root.setAttribute("data-ph-ready", "");
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          io.disconnect();
-          root.classList.add("is-drawn");
-        }
-      },
-      { threshold: 0.4 },
-    );
-    root.querySelectorAll("svg").forEach((svg) => io.observe(svg));
-  });
-</script>
+<CurveDraw />

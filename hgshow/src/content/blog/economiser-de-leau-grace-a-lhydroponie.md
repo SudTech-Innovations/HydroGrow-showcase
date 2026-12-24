@@ -67,4 +67,4 @@ Un niveau trop bas peut aussi exposer la pompe à une [panne](/blog/panne-de-pom
 | Quel cycle a consommé le plus ? | Historique, courbes et carnet de culture | Comparaison entre cycles |
 | Comment arroser juste ? | À régler par vous | Pilotage de l'irrigation |
 
-Le détail du matériel prévu se trouve dans les [formules et packs](/pricing/). Faites parler vos litres : [Être informé du lancement](/contact/).
+Le détail du matériel prévu se trouve dans les [formules et packs](/tarifs/). Faites parler vos litres : [Être informé du lancement](/contact/).

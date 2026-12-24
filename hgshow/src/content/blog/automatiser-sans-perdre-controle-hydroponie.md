@@ -66,7 +66,7 @@ Capteurs, boîtier de contrôle, application : nous pensons les trois ensemble, 
 1. **Voir.** Notre première version a déjà affiché les mesures, avec des capteurs de température d'eau, de niveau et de climat.
 2. **Se souvenir.** Elle a gardé leur historique et tenu un carnet de culture.
 3. **Être prévenu.** Des alertes ont signalé les valeurs hors plage.
-4. **Déléguer.** C'est la marche suivante : irrigation, éclairage et dosage pilotés sur place, tels que prévus dans les [formules et packs](/pricing/).
+4. **Déléguer.** C'est la marche suivante : irrigation, éclairage et dosage pilotés sur place, tels que prévus dans les [formules et packs](/tarifs/).
 5. **Optimiser.** Puis viendront les conseils de [notre IA Nexus](/blog/comprendre-architecture-ia-nexus/), que vous restez libre de suivre.
 
 Les trois premières marches ont été testées, les deux suivantes sont en préparation. Envie de monter avec nous ? [Être informé du lancement](/contact/).

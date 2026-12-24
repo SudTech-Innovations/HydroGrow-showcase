@@ -8,12 +8,12 @@
       "dropdown": []
     },
     {
-      "link": "/features/",
+      "link": "/fonctionnalites/",
       "text": "Solution",
       "dropdown": [
         {
           "dropdown_text": "Fonctionnalités",
-          "dropdown_link": "/features/",
+          "dropdown_link": "/fonctionnalites/",
           "dropdown_icon": "ph-squares-four",
           "dropdown_description": "Capteurs, boîtier et application"
         },
@@ -38,12 +38,12 @@
       ]
     },
     {
-      "link": "/pricing/",
+      "link": "/tarifs/",
       "text": "Tarifs",
       "dropdown": []
     },
     {
-      "link": "/about/",
+      "link": "/a-propos/",
       "text": "À propos",
       "dropdown": []
     },

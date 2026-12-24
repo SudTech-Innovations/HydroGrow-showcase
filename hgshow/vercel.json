@@ -1,6 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
+    { "source": "/about/", "destination": "/a-propos/", "permanent": true },
+    { "source": "/about", "destination": "/a-propos/", "permanent": true },
+    { "source": "/features/", "destination": "/fonctionnalites/", "permanent": true },
+    { "source": "/features", "destination": "/fonctionnalites/", "permanent": true },
+    { "source": "/pricing/", "destination": "/tarifs/", "permanent": true },
+    { "source": "/pricing", "destination": "/tarifs/", "permanent": true },
     { "source": "/tags/tableau%20de%20bord/", "destination": "/tags/tableau-de-bord/", "permanent": true },
     { "source": "/tags/tableau%20de%20bord", "destination": "/tags/tableau-de-bord/", "permanent": true },
     { "source": "/tags/pr%C3%A9vention/", "destination": "/tags/prevention/", "permanent": true },

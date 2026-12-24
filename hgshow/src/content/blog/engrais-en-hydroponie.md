@@ -102,6 +102,6 @@ HydroGrow est conçu comme un ensemble complet : capteurs, boîtier de contrôle
 
 **À HydroGrow la mémoire.** La première version, encore en développement, a déjà tenu un carnet de culture (plantes, dates, notes) et accepté un pH et une EC saisis à la main. Ses courbes ont suivi la température de l'eau, le niveau et le climat.
 
-**La suite au programme.** Des sondes de pH et d'EC sont prévues dès le Pack Essentiel, et le dosage automatique des nutriments à partir du Pack Confort, pour relier chaque apport à ce que la solution devient. Les [packs matériel](/pricing/) et les [fonctionnalités prévues](/features/) sont encore en développement.
+**La suite au programme.** Des sondes de pH et d'EC sont prévues dès le Pack Essentiel, et le dosage automatique des nutriments à partir du Pack Confort, pour relier chaque apport à ce que la solution devient. Les [packs matériel](/tarifs/) et les [fonctionnalités prévues](/fonctionnalites/) sont encore en développement.
 
 Votre prochaine recette mérite mieux qu'une note perdue : [Être informé du lancement](/contact/).

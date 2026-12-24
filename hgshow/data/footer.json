@@ -9,7 +9,7 @@
       "links": [
         {
           "text": "Fonctionnalités",
-          "link": "/features/"
+          "link": "/fonctionnalites/"
         },
         {
           "text": "Comment ça marche",
@@ -30,7 +30,7 @@
       "links": [
         {
           "text": "Tarifs",
-          "link": "/pricing/"
+          "link": "/tarifs/"
         },
         {
           "text": "Blog",
@@ -47,7 +47,7 @@
       "links": [
         {
           "text": "À propos",
-          "link": "/about/"
+          "link": "/a-propos/"
         },
         {
           "text": "Contact",

@@ -68,6 +68,6 @@ Les premières briques existent déjà dans notre histoire :
 - des capteurs ont mesuré le **niveau**, la **température de l'eau** et le **climat** ;
 - une première version a tracé les **courbes** et déclenché des **alertes** hors plage.
 
-À venir : sondes de pH et d'EC, et caméra du Pack Total IA, présentées dans les [formules et packs](/pricing/). Capteurs, boîtier de contrôle et application travailleront alors en équipe.
+À venir : sondes de pH et d'EC, et caméra du Pack Total IA, présentées dans les [formules et packs](/tarifs/). Capteurs, boîtier de contrôle et application travailleront alors en équipe.
 
 Envie d'avoir ce temps d'avance ? [Être informé du lancement](/contact/).

@@ -104,7 +104,7 @@ Imaginez la suite, telle que nous voulons la rendre possible. L'eau cesse de cir
 Où en sommes-nous vraiment ?
 
 - Une première version a **déjà** mesuré le niveau et la température de l'eau avec des capteurs, gardé leur historique et signalé les valeurs hors plage.
-- Le contrôle de la pompe, la mesure du débit (Pack Total IA) et le pilotage local sont **prévus** dans les [formules et packs](/pricing/).
+- Le contrôle de la pompe, la mesure du débit (Pack Total IA) et le pilotage local sont **prévus** dans les [formules et packs](/tarifs/).
 - La détection d'anomalies par [notre IA Nexus](/blog/comprendre-architecture-ia-nexus/) viendra compléter l'ensemble.
 
 Rien de tout cela ne remplacera votre maintenance. Pour des nuits plus sereines : [Être informé du lancement](/contact/).

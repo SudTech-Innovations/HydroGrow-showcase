@@ -77,7 +77,7 @@ Cette étude ne porte pas sur HydroGrow, et les méthodes ont évolué depuis. E
 
 Une feuille pâlit : que se passait-il autour d'elle ? C'est le duo que HydroGrow veut former, avec caméra, capteurs, boîtier de contrôle et application dans le même ensemble.
 
-**L'œil, à venir.** La caméra du [Pack Total IA](/pricing/), l'analyse d'images par Argos, le score de santé et le time-lapse restent à développer et à valider.
+**L'œil, à venir.** La caméra du [Pack Total IA](/tarifs/), l'analyse d'images par Argos, le score de santé et le time-lapse restent à développer et à valider.
 
 **Le contexte, déjà amorcé.** Des capteurs ont mesuré la température de l'eau, le niveau et le climat, dont la lumière. Une première version du logiciel a affiché ces mesures, tracé leur historique, déclenché des alertes et tenu un carnet de culture. Les sondes de pH et d'EC sont prévues.
 

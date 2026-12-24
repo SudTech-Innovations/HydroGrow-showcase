@@ -100,6 +100,6 @@ Votre analyse est une photo. Votre culture, elle, est un film. HydroGrow ne remp
 | Une température et un niveau jugés à l'œil | Eau et niveau déjà mesurés par des capteurs |
 | Une dérive découverte tard | Des alertes hors plage, déjà expérimentées |
 
-Les sondes et le reste du matériel prévu sont à retrouver dans les [packs matériel](/pricing/).
+Les sondes et le reste du matériel prévu sont à retrouver dans les [packs matériel](/tarifs/).
 
 Donnez une suite à votre analyse : [Être informé du lancement](/contact/).

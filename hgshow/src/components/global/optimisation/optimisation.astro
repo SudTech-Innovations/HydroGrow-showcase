@@ -1,10 +1,12 @@
 ---
 import data from "@data/comparison.json";
+import CurveDraw from "../../shared/CurveDraw.astro";
 import SectionHead from "../../shared/SectionHead.astro";
 import Sources from "../../shared/Sources.astro";
 import { typo } from "../../../shared/typography";
 
-// Le stress dosé en trois résultats d'étude, puis toutes les sources de la page (data/comparison.json)
+// Le stress dosé : la concentration en engrais sur un cycle de tomate, trois résultats d'étude,
+// puis toutes les sources de la page (data/comparison.json)
 interface Props {
   title: string;
   title_suffix?: string;
@@ -14,22 +16,245 @@ interface Props {
 
 const { title, title_suffix, description, note } = Astro.props;
 const { stats, sources } = typo(data);
+
+// Schéma : EC de la solution sur un cycle de tomate (semaines), valeurs de l'essai de Wu et al.
+const WEEKS = 16;
+const EC_MIN = 1.5,
+  EC_MAX = 5.5;
+const BASE = 2.6,
+  HIGH = 4.5,
+  RAMP_FROM = 8,
+  RAMP_TO = 10;
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const optiEc = (w: number) => {
+  if (w <= RAMP_FROM) return BASE + 0.05 * Math.sin(w * 1.7);
+  if (w >= RAMP_TO) return HIGH + 0.06 * Math.sin(w * 2.3);
+  return BASE + (HIGH - BASE) * smooth((w - RAMP_FROM) / (RAMP_TO - RAMP_FROM));
+};
+// Deux géométries : large (bureau) et compacte (petit écran), choisies selon la largeur disponible (container query)
+const layout = (c: {
+  id: string;
+  W: number;
+  H: number;
+  X0: number;
+  X1: number;
+  Y_TOP: number;
+  Y_BOTTOM: number;
+  fs: number;
+  weeks: number[];
+  ecTicks: number[];
+  phases: { from: number; to: number; label: string }[];
+}) => {
+  const x = (w: number) => c.X0 + (w / WEEKS) * (c.X1 - c.X0);
+  const y = (ec: number) => c.Y_BOTTOM - ((ec - EC_MIN) / (EC_MAX - EC_MIN)) * (c.Y_BOTTOM - c.Y_TOP);
+  const manual: string[] = [];
+  const opti: string[] = [];
+  for (let w = 0; w <= WEEKS + 1e-9; w += 0.1) {
+    manual.push(`${x(w).toFixed(1)},${y(BASE).toFixed(1)}`);
+    opti.push(`${x(w).toFixed(1)},${y(optiEc(w)).toFixed(1)}`);
+  }
+  return { ...c, x, y, manual: manual.join(" "), opti: opti.join(" ") };
+};
+const charts = [
+  layout({
+    id: "wide",
+    W: 800,
+    H: 290,
+    X0: 56,
+    X1: 784,
+    Y_TOP: 40,
+    Y_BOTTOM: 252,
+    fs: 13,
+    weeks: [0, 4, 8, 12, 16],
+    ecTicks: [2, 3, 4, 5],
+    phases: [
+      { from: 0, to: 6, label: "Croissance" },
+      { from: 6, to: 9, label: "Floraison" },
+      { from: 9, to: 16, label: "Maturation des fruits" },
+    ],
+  }),
+  layout({
+    id: "compact",
+    W: 360,
+    H: 290,
+    X0: 40,
+    X1: 346,
+    Y_TOP: 48,
+    Y_BOTTOM: 248,
+    fs: 16,
+    weeks: [0, 8, 16],
+    ecTicks: [2, 3, 4, 5],
+    phases: [
+      { from: 0, to: 6, label: "Croissance" },
+      { from: 6, to: 9, label: "" },
+      { from: 9, to: 16, label: "Maturation" },
+    ],
+  }),
+];
+const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 });
 ---
 
-<section class="pt-16 lg:pt-24">
-  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+<section class="pt-16 lg:pt-24" data-curve>
+  <div class="mx-auto max-w-7xl px-6 lg:px-14">
     <SectionHead title={title} title_suffix={title_suffix} description={description} />
-    <ul class="grid gap-5 md:grid-cols-3 md:gap-6 md:text-center">
-      {
-        stats.map((s) => (
-          <li>
-            <p class="font-display text-[34px] leading-[38px] text-mist lg:text-[44px] lg:leading-[48px]">{s.value}</p>
-            <p class="mt-1 text-base text-gray-600 lg:text-lg">{s.label}</p>
+
+    <div class="grid grid-cols-[minmax(0,1fr)] items-center gap-7 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
+      <div class="min-w-0">
+        <ul class="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600">
+          <li class="flex items-center gap-2">
+            <span class="h-[3px] w-5 rounded bg-amber" aria-hidden="true"></span>
+            Même dose tout le cycle
           </li>
-        ))
-      }
-    </ul>
-    {note && <p class="mt-8 text-sm text-gray-500 md:text-center">{note}</p>}
+          <li class="flex items-center gap-2">
+            <span class="h-[3px] w-5 rounded bg-primary" aria-hidden="true"></span>
+            HydroGrow (objectif)
+          </li>
+        </ul>
+        <div class="@container">
+          {
+            charts.map((c) => (
+              <svg
+                viewBox={`0 0 ${c.W} ${c.H}`}
+                class={`${c.id === "wide" ? "hidden h-auto w-full @min-[600px]:block" : "mx-auto block h-auto w-full max-w-[440px] @min-[600px]:hidden"}`}
+                role="img"
+                aria-labelledby={`opti-title-${c.id} opti-desc-${c.id}`}
+              >
+                <title id={`opti-title-${c.id}`}>EC de la solution nutritive sur un cycle de tomate</title>
+                <desc id={`opti-desc-${c.id}`}>
+                  Schéma illustratif. En hydroponie classique, l'EC reste à 2,6 tout le cycle. Avec HydroGrow
+                  (objectif), elle reste à 2,6 pendant la croissance, puis monte à 4,5 pendant la maturation des fruits
+                  pour concentrer les sucres.
+                </desc>
+
+                {c.phases.map((ph, i) => (
+                  <g>
+                    {i > 0 && (
+                      <line
+                        x1={c.x(ph.from)}
+                        x2={c.x(ph.from)}
+                        y1={c.Y_TOP - 22}
+                        y2={c.Y_BOTTOM}
+                        stroke="var(--color-pixel)"
+                        stroke-opacity="0.6"
+                        stroke-dasharray="3 5"
+                      />
+                    )}
+                    {ph.label && (
+                      <text
+                        x={(c.x(ph.from) + c.x(ph.to)) / 2}
+                        y={c.Y_TOP - 22}
+                        text-anchor="middle"
+                        font-size={c.fs}
+                        fill="var(--color-gray-500)"
+                      >
+                        {ph.label}
+                      </text>
+                    )}
+                  </g>
+                ))}
+
+                {/* Zone de stress dosé */}
+                <rect
+                  x={c.x(RAMP_FROM)}
+                  y={c.y(HIGH + 0.4)}
+                  width={c.x(WEEKS) - c.x(RAMP_FROM)}
+                  height={c.y(BASE) - c.y(HIGH + 0.4)}
+                  fill="var(--color-growth)"
+                  fill-opacity="0.07"
+                  rx="10"
+                />
+                <text x={c.x(12.5)} y={c.y(3.5)} text-anchor="middle" font-size={c.fs} fill="var(--color-growth)">
+                  stress dosé
+                </text>
+
+                {c.ecTicks.map((e) => (
+                  <g>
+                    <line
+                      x1={c.X0}
+                      x2={c.X1}
+                      y1={c.y(e)}
+                      y2={c.y(e)}
+                      stroke="var(--color-pixel)"
+                      stroke-opacity="0.25"
+                    />
+                    <text
+                      x={c.X0 - 8}
+                      y={c.y(e) + c.fs / 3}
+                      text-anchor="end"
+                      font-size={c.fs - 1}
+                      fill="var(--color-gray-400)"
+                    >
+                      {fmt(e)}
+                    </text>
+                  </g>
+                ))}
+                {c.weeks.map((w) => (
+                  <text
+                    x={c.x(w)}
+                    y={c.Y_BOTTOM + c.fs + 13}
+                    text-anchor={w === WEEKS ? "end" : w === 0 && c.id === "compact" ? "start" : "middle"}
+                    font-size={c.fs - 1}
+                    fill="var(--color-gray-400)"
+                  >
+                    sem. {w}
+                  </text>
+                ))}
+                <text x={c.X0 - 8} y={c.Y_TOP - 4} text-anchor="end" font-size={c.fs - 1} fill="var(--color-gray-400)">
+                  EC
+                </text>
+
+                <polyline
+                  class="curve-line"
+                  pathLength="1"
+                  points={c.manual}
+                  fill="none"
+                  stroke="var(--color-amber)"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                />
+                <polyline
+                  class="curve-line"
+                  pathLength="1"
+                  points={c.opti}
+                  fill="none"
+                  stroke="var(--color-growth)"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                />
+                <text
+                  x={c.X1 - 4}
+                  y={c.y(BASE) + c.fs + 9}
+                  text-anchor="end"
+                  font-size={c.fs - 1}
+                  fill="var(--color-amber)"
+                >
+                  2,6
+                </text>
+                <text x={c.X1 - 4} y={c.y(HIGH) - 12} text-anchor="end" font-size={c.fs - 1} fill="var(--color-growth)">
+                  4,5
+                </text>
+              </svg>
+            ))
+          }
+        </div>
+        {note && <p class="mt-4 text-sm text-gray-500">{note}</p>}
+      </div>
+
+      <ul>
+        {
+          stats.map((s) => (
+            <li class="border-b border-pixel/50 py-5 first:pt-0 last:border-0 last:pb-0">
+              <p class="font-display text-[34px] leading-[38px] text-primary lg:text-[40px] lg:leading-[44px]">
+                {s.value}
+              </p>
+              <p class="mt-1 text-base text-gray-600">{s.label}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
     <Sources sources={sources} />
   </div>
 </section>
+
+<CurveDraw />

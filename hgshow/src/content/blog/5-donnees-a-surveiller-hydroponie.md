@@ -54,7 +54,7 @@ Un relevé manuel est utile, mais il devient vite fragmenté, surtout à plusieu
 
 ## Cinq données, un seul écran : le pari HydroGrow
 
-HydroGrow est né en 2023 d'un logiciel de gestion d'hydroponie, devenu un [projet mené en équipe](/about/). Notre envie : des capteurs, un boîtier et une application qui parlent la même langue.
+HydroGrow est né en 2023 d'un logiciel de gestion d'hydroponie, devenu un [projet mené en équipe](/a-propos/). Notre envie : des capteurs, un boîtier et une application qui parlent la même langue.
 
 | Votre donnée | Déjà testé sur la première version | Au programme |
 |---|---|---|
@@ -64,6 +64,6 @@ HydroGrow est né en 2023 d'un logiciel de gestion d'hydroponie, devenu un [proj
 | Niveau | Mesure par capteur | Intégration aux packs |
 | Climat de l'air | Mesure par capteur | Intégration aux packs |
 
-Cette première version affichait aussi les courbes et les alertes. La suite se découvre avec les [formules et packs](/pricing/), et l'objectif reste de [voir le problème avant la plante](/blog/detecter-probleme-avant-symptomes/).
+Cette première version affichait aussi les courbes et les alertes. La suite se découvre avec les [formules et packs](/tarifs/), et l'objectif reste de [voir le problème avant la plante](/blog/detecter-probleme-avant-symptomes/).
 
 Prêt à ranger vos relevés volants ? [Être informé du lancement](/contact/).

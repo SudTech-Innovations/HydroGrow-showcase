@@ -27,7 +27,8 @@ content_blocks:
     title_suffix: optimiser
     description: >-
       Un engrais plus concentré au bon moment rend la tomate plus savoureuse. HydroGrow veut doser ces stress utiles pour vous.
-    note: Tomate sous serre, Wu, Buck et Kubota, 2004. Résultats d'une étude, pas de HydroGrow.
+    note: >-
+      Schéma illustratif. L'EC mesure la concentration en engrais (mS/cm). Valeurs et résultats : tomate sous serre, Wu, Buck et Kubota, 2004, pas HydroGrow. Le calendrier est un exemple.
   - _name: global/cta
     title: "L'avenir est local. Cultivez-le avec HydroGrow."
     description: "Recevez un message quand HydroGrow sera disponible."

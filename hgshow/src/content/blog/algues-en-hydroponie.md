@@ -86,7 +86,7 @@ Un système en NFT (un mince film d'eau le long des racines), une culture sur ra
 ## Des algues ? Trois questions posées à HydroGrow
 
 **HydroGrow saura-t-il repérer des algues ?**\
-Pas aujourd'hui. Une caméra avec analyse d'images est prévue dans le [Pack Total IA](/pricing/) pour suivre l'aspect des plantes ; nous ne promettons pas qu'elle verra l'intérieur d'un réservoir fermé.
+Pas aujourd'hui. Une caméra avec analyse d'images est prévue dans le [Pack Total IA](/tarifs/) pour suivre l'aspect des plantes ; nous ne promettons pas qu'elle verra l'intérieur d'un réservoir fermé.
 
 **Qu'a déjà mesuré la première version ?**\
 La température de l'eau, le niveau et le climat, dont la lumière, avec un historique, des courbes et des alertes hors plage. De quoi replacer une poussée d'algues dans son contexte : chaleur, lumière, appoints.

@@ -1,12 +1,10 @@
 ---
 import data from "@data/ai.json";
-import Heading from "../../shared/Heading.astro";
 import SectionHead from "../../shared/SectionHead.astro";
-import Agent from "./Agent.astro";
 import { typo } from "../../../shared/typography";
 
-// Les six agents (data/ai.json) en trois temps : trois proposent, Nexus vérifie, le matériel agit.
-// Echo et Atlas informent, à part.
+// Les six agents (data/ai.json) : schéma cliquable, horizontal sur bureau et vertical sur mobile,
+// puis la fiche de l'agent choisi
 interface Props {
   title: string;
   title_suffix?: string;
@@ -14,58 +12,469 @@ interface Props {
 }
 
 const { title, title_suffix, description } = Astro.props;
-const { agents } = typo(data);
-const pick = (...keys: string[]) => keys.map((key) => agents.find((a) => a.key === key)!);
-const [nexus] = pick("nexus");
-const card = "rounded-[20px] border p-6 lg:p-7";
-const number =
-  "flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[15px] font-semibold text-night";
-const tile =
-  "flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border border-pixel/50 bg-night text-2xl text-primary";
-const arrow = "flex items-center justify-center text-[28px] text-primary";
+const { agents, families } = typo(data);
+const byKey = Object.fromEntries(agents.map((a) => [a.key, a]));
+// Agent affiché au chargement
+const DEFAULT = "nexus";
+
+// Schéma : coordonnées dans un repère de 1000 × 580, converties en pourcentages pour placer les boutons
+const W = 1000,
+  H = 580;
+const pos: Record<string, { x: number; y: number; w: number }> = {
+  argos: { x: 145, y: 165, w: 185 },
+  pulse: { x: 370, y: 165, w: 185 },
+  orbit: { x: 595, y: 165, w: 185 },
+  nexus: { x: 370, y: 320, w: 220 },
+  atlas: { x: 857, y: 165, w: 200 },
+  echo: { x: 857, y: 320, w: 200 },
+};
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+// Liens : de, vers, tracé, libellé, style
+const edges = [
+  { a: "argos nexus", d: "M145 197 C145 262 280 262 310 288", kind: "act" },
+  { a: "pulse nexus", d: "M370 197 L370 288", kind: "act" },
+  { a: "orbit nexus", d: "M595 197 C595 262 460 262 430 288", kind: "act" },
+  { a: "nexus", d: "M370 352 L370 470", kind: "cmd", label: "Ordres vérifiés", lx: 385, ly: 420 },
+  { a: "echo nexus", d: "M757 320 L480 320", kind: "talk", label: "Vos demandes", lx: 630, ly: 308 },
+  { a: "atlas orbit", d: "M757 165 L688 165", kind: "talk" },
+  { a: "atlas pulse", d: "M857 133 C857 80 370 80 370 133", kind: "talk", label: "Conseils", lx: 615, ly: 76 },
+  { a: "echo", d: "M857 352 L857 480", kind: "talk" },
+];
+
+// Schéma mobile, vertical : repère de 360 × 610. Les liens vont de centre à centre, sous les boutons opaques,
+// pour rester justes quelle que soit la hauteur réelle des boutons
+const MW = 360,
+  MH = 610;
+const posSm: Record<string, { x: number; y: number; w: number; stack?: boolean }> = {
+  atlas: { x: 92, y: 146, w: 150 },
+  echo: { x: 270, y: 146, w: 150 },
+  argos: { x: 56, y: 312, w: 88, stack: true },
+  pulse: { x: 158, y: 312, w: 88, stack: true },
+  orbit: { x: 260, y: 312, w: 88, stack: true },
+  nexus: { x: 158, y: 440, w: 170 },
+};
+const edgesSm = [
+  { a: "argos nexus", d: "M56 312 C56 395 120 405 158 440", kind: "act" },
+  { a: "pulse nexus", d: "M158 312 L158 440", kind: "act" },
+  { a: "orbit nexus", d: "M260 312 C260 395 196 405 158 440", kind: "act" },
+  { a: "nexus", d: "M158 440 L158 572", kind: "cmd", label: "Ordres vérifiés", lx: 172, ly: 524, anchor: "start" },
+  {
+    a: "echo nexus",
+    d: "M336 146 L336 418 Q336 440 314 440 L158 440",
+    kind: "talk",
+    label: "Vos demandes",
+    lx: 326,
+    ly: 480,
+    anchor: "end",
+  },
+  {
+    a: "atlas pulse",
+    d: "M92 146 C92 230 158 220 158 312",
+    kind: "talk",
+    label: "Conseils",
+    lx: 84,
+    ly: 216,
+    anchor: "end",
+  },
+  { a: "atlas orbit", d: "M92 146 C92 250 260 215 260 312", kind: "talk" },
+  { a: "echo", d: "M270 36 L270 146", kind: "talk" },
+];
 ---
 
-<section class="pt-16 lg:pt-24">
-  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+<section class="pt-16 lg:pt-24" data-agents id="agents">
+  <div class="mx-auto max-w-7xl px-6 lg:px-14">
     <SectionHead title={title} title_suffix={title_suffix} description={description} />
 
-    <div class="grid gap-3 lg:grid-cols-[1.3fr_32px_1fr_32px_1fr] lg:gap-4">
-      <div class={`${card} border-pixel/50 bg-gray-50`}>
-        <div class="flex items-center gap-3">
-          <span class={number}>1</span>
-          <Heading level={3}>Ils proposent</Heading>
+    <!-- Bureau : le schéma, chaque agent est un bouton -->
+    <div class="hidden lg:block">
+      <div class="agents-map relative mx-auto w-full max-w-5xl" style={`aspect-ratio:${W}/${H}`}>
+        <svg viewBox={`0 0 ${W} ${H}`} class="absolute inset-0 h-full w-full" aria-hidden="true">
+          <!-- Cadres des deux familles -->
+          <rect x="25" y="40" width="690" height="352" rx="28" class="agents-frame"></rect>
+          <text x="52" y="74" class="agents-frame-label">{families[0].label}</text>
+          <rect x="740" y="40" width="235" height="352" rx="28" class="agents-frame"></rect>
+          <text x="857" y="74" text-anchor="middle" class="agents-frame-label">{families[1].label}</text>
+          {
+            edges.map((e) => (
+              <g class={`agents-edge agents-edge-${e.kind}`} data-a={e.a}>
+                <path d={e.d} class="agents-edge-base" />
+                <path d={e.d} class="agents-edge-flow" />
+                {e.label && (
+                  <text x={e.lx} y={e.ly} text-anchor={e.kind === "cmd" ? "start" : "middle"} class="agents-edge-label">
+                    {e.label}
+                  </text>
+                )}
+              </g>
+            ))
+          }
+        </svg>
+
+        {
+          Object.entries(pos).map(([k, p]) => {
+            const a = byKey[k];
+            return (
+              <button
+                type="button"
+                class="agents-node absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[20px] border bg-night px-4 py-3 text-left"
+                style={`left:${pct(p.x, W)};top:${pct(p.y, H)};width:${pct(p.w, W)}`}
+                data-agent={k}
+                aria-controls={`agents-panel`}
+                aria-pressed={k === DEFAULT ? "true" : "false"}
+              >
+                <span class="agents-node-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] text-xl">
+                  <i class={a.icon} aria-hidden="true" />
+                </span>
+                <span class="min-w-0">
+                  <span class="block font-display text-lg leading-tight text-mist">{a.name}</span>
+                  <span class="block text-[13px] leading-tight text-gray-400">{a.role}</span>
+                </span>
+              </button>
+            );
+          })
+        }
+
+        <!-- Éléments fixes : matériel et utilisateur -->
+        <div
+          class="agents-fixed absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[20px] border border-dashed border-pixel px-4 py-3"
+          style={`left:${pct(370, W)};top:${pct(505, H)};width:${pct(300, W)}`}
+        >
+          <i class="ph-cpu text-2xl text-gray-400" aria-hidden="true"></i>
+          <span>
+            <span class="block text-base text-mist">Le matériel</span>
+            <span class="block text-[13px] text-gray-400">Pompes, vannes, éclairage</span>
+          </span>
         </div>
-        <div class="mt-5 space-y-5">
-          {pick("argos", "pulse", "orbit").map((a) => <Agent {...a} />)}
+        <div
+          class="agents-fixed absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[20px] border border-dashed border-pixel px-4 py-3"
+          style={`left:${pct(857, W)};top:${pct(505, H)};width:${pct(200, W)}`}
+        >
+          <i class="ph-user text-2xl text-gray-400" aria-hidden="true"></i>
+          <span class="block text-base text-mist">Vous</span>
         </div>
       </div>
-      <div class={arrow} aria-hidden="true"><i class="ph-arrow-right max-lg:rotate-90"></i></div>
-      <div class={`${card} border-primary bg-deep`}>
-        <div class="flex items-center gap-3">
-          <span class={number}>2</span>
-          <Heading level={3}>Nexus vérifie</Heading>
-        </div>
-        <div class="mt-5 flex items-start gap-4">
-          <span class={tile}><i class={nexus.icon} aria-hidden="true"></i></span>
-          <p class="text-base text-gray-600">{nexus.text}</p>
-        </div>
-      </div>
-      <div class={arrow} aria-hidden="true"><i class="ph-arrow-right max-lg:rotate-90"></i></div>
-      <div class={`${card} border-pixel/50 bg-gray-50`}>
-        <div class="flex items-center gap-3">
-          <span class={number}>3</span>
-          <Heading level={3}>Le matériel agit</Heading>
-        </div>
-        <div class="mt-5 flex items-start gap-4">
-          <span class={tile}><i class="ph-cpu" aria-hidden="true"></i></span>
-          <p class="text-base text-gray-600">Pompes, vannes et éclairage ne reçoivent que des ordres vérifiés.</p>
-        </div>
-      </div>
+      <p class="mt-2 text-center text-sm text-gray-500">
+        <i class="ph-hand-pointing mr-1" aria-hidden="true"></i>Cliquez sur un agent pour voir son rôle.
+      </p>
     </div>
 
-    <div class="mt-10 grid gap-5 px-6 lg:grid-cols-[200px_1fr_1fr] lg:gap-12 lg:px-7">
-      <Heading level={3}>Et deux agents vous informent</Heading>
-      {pick("echo", "atlas").map((a) => <Agent {...a} />)}
+    <!-- Mobile et tablette : le même schéma, en vertical -->
+    <div class="lg:hidden">
+      <div class="agents-map relative mx-auto w-full max-w-[400px]" style={`aspect-ratio:${MW}/${MH}`}>
+        <svg viewBox={`0 0 ${MW} ${MH}`} class="absolute inset-0 h-full w-full" aria-hidden="true">
+          <rect x="6" y="78" width="348" height="120" rx="28" class="agents-frame"></rect>
+          <rect x="6" y="222" width="348" height="270" rx="28" class="agents-frame"></rect>
+          {
+            edgesSm.map((e) => (
+              <g class={`agents-edge agents-edge-${e.kind}`} data-a={e.a}>
+                <path d={e.d} class="agents-edge-base" />
+                <path d={e.d} class="agents-edge-flow" />
+                {e.label && (
+                  <text x={e.lx} y={e.ly} text-anchor={e.anchor} class="agents-edge-label agents-edge-label-sm">
+                    {e.label}
+                  </text>
+                )}
+              </g>
+            ))
+          }
+        </svg>
+
+        <span class="agents-frame-label-sm absolute" style={`left:${pct(26, MW)};top:${pct(90, MH)}`}
+          >{families[1].label}</span
+        >
+        <span class="agents-frame-label-sm absolute" style={`left:${pct(26, MW)};top:${pct(234, MH)}`}
+          >{families[0].label}</span
+        >
+
+        {
+          Object.entries(posSm).map(([k, p]) => {
+            const a = byKey[k];
+            return (
+              <button
+                type="button"
+                class={`agents-node absolute -translate-x-1/2 -translate-y-1/2 rounded-[20px] border bg-night ${p.stack ? "flex flex-col items-center gap-1 px-1 py-2" : "flex items-center gap-2 px-2 py-2"}`}
+                style={`left:${pct(p.x, MW)};top:${pct(p.y, MH)};width:${pct(p.w, MW)}`}
+                data-agent={k}
+                aria-controls={`agents-panel`}
+                aria-pressed={k === DEFAULT ? "true" : "false"}
+              >
+                <span class="agents-node-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-[14px] text-lg">
+                  <i class={a.icon} aria-hidden="true" />
+                </span>
+                <span class="block min-w-0 truncate font-display text-base leading-tight text-mist">{a.name}</span>
+              </button>
+            );
+          })
+        }
+
+        <div
+          class="agents-fixed absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-2 rounded-[20px] border border-dashed border-pixel bg-night px-2 py-2"
+          style={`left:${pct(158, MW)};top:${pct(572, MH)};width:${pct(190, MW)}`}
+        >
+          <i class="ph-cpu text-xl text-gray-400" aria-hidden="true"></i>
+          <span class="text-sm text-mist">Le matériel</span>
+        </div>
+        <div
+          class="agents-fixed absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-2 rounded-[20px] border border-dashed border-pixel bg-night px-2 py-2"
+          style={`left:${pct(270, MW)};top:${pct(36, MH)};width:${pct(120, MW)}`}
+        >
+          <i class="ph-user text-xl text-gray-400" aria-hidden="true"></i>
+          <span class="text-sm text-mist">Vous</span>
+        </div>
+      </div>
+      <p class="mt-3 text-center text-sm text-gray-500">
+        <i class="ph-hand-pointing mr-1" aria-hidden="true"></i>Touchez un agent pour voir son rôle.
+      </p>
+    </div>
+
+    <!-- Fiche de l'agent choisi -->
+    <div id="agents-panel" class="agents-panels mx-auto mt-6 max-w-5xl lg:mt-8" aria-live="polite">
+      {
+        agents.map((a) => (
+          <div
+            class={`agents-panel rounded-[28px] border border-pixel/50 bg-gray-50 p-6 lg:p-8 ${a.key === DEFAULT ? "is-active" : ""}`}
+            data-panel={a.key}
+            aria-hidden={a.key === DEFAULT ? "false" : "true"}
+            inert={a.key !== DEFAULT}
+          >
+            <div class="grid gap-6 lg:grid-cols-2 lg:gap-14">
+              <div class="agents-stagger" style="--i:0">
+                <div class="flex items-center gap-4">
+                  <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-[14px] bg-deep text-3xl text-primary">
+                    <i class={a.icon} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span class="block font-display text-[28px] leading-8 text-mist">{a.name}</span>
+                    <span class="block text-[15px] text-gray-500">{a.role}</span>
+                  </span>
+                </div>
+                <p class="mt-4 text-base text-gray-600 lg:text-lg">{a.text}</p>
+              </div>
+              <div class="agents-stagger" style="--i:1">
+                <ul class="space-y-2.5">
+                  {a.does.map((item) => (
+                    <li class="flex items-start gap-3 text-base text-mist">
+                      <i class="ph-check mt-1 text-lg leading-none text-primary" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p class="mt-4 flex items-start gap-3 text-base text-gray-500">
+                  <i class="ph-prohibit mt-1 text-lg leading-none" aria-hidden="true" />
+                  <span>{a.doesnt}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        ))
+      }
     </div>
   </div>
 </section>
+
+<style>
+  .agents-frame {
+    fill: color-mix(in srgb, var(--color-deep) 25%, transparent);
+    stroke: color-mix(in srgb, var(--color-pixel) 70%, transparent);
+    stroke-width: 1.2;
+    stroke-dasharray: 5 7;
+  }
+  .agents-frame-label {
+    fill: var(--color-gray-400);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .agents-edge-base {
+    fill: none;
+    stroke: var(--color-pixel);
+    stroke-width: 2;
+    transition:
+      stroke 0.4s ease,
+      opacity 0.4s ease;
+  }
+  .agents-edge-talk .agents-edge-base {
+    stroke-dasharray: 6 6;
+  }
+  .agents-edge-cmd .agents-edge-base {
+    stroke-width: 3;
+  }
+  .agents-edge-flow {
+    fill: none;
+    stroke: var(--color-growth);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 2 26;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    animation: agents-flow 1.4s linear infinite;
+  }
+  .agents-edge-label {
+    fill: var(--color-gray-400);
+    font-size: 13px;
+    transition: fill 0.4s ease;
+  }
+  .agents-edge.is-on .agents-edge-base {
+    stroke: color-mix(in srgb, var(--color-growth) 55%, transparent);
+  }
+  .agents-edge.is-on .agents-edge-flow {
+    opacity: 1;
+  }
+  .agents-edge.is-on .agents-edge-label {
+    fill: var(--color-growth);
+  }
+  .agents-edge.is-dim {
+    opacity: 0.35;
+  }
+  @keyframes agents-flow {
+    to {
+      stroke-dashoffset: -28;
+    }
+  }
+
+  .agents-node {
+    border-color: var(--color-pixel);
+    transition:
+      border-color 0.35s ease,
+      box-shadow 0.35s ease,
+      opacity 0.35s ease,
+      transform 0.35s ease,
+      background-color 0.35s ease;
+    cursor: pointer;
+  }
+  .agents-node-icon {
+    color: var(--color-mist);
+    background: var(--color-deep);
+    transition: color 0.35s ease;
+  }
+  .agents-node[aria-pressed="true"] .agents-node-icon {
+    color: var(--color-growth);
+  }
+  .agents-node:hover {
+    border-color: var(--color-growth);
+    transform: translateY(-3px);
+  }
+  .agents-node[aria-pressed="true"] {
+    border-color: var(--color-growth);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-growth) 18%, transparent);
+  }
+  .agents-node.is-dim {
+    opacity: 0.55;
+  }
+  .agents-edge-label-sm {
+    font-size: 14px;
+  }
+  .agents-frame-label-sm {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-gray-400);
+    white-space: nowrap;
+  }
+
+  /* Fiches empilées : seule la fiche active est visible, la hauteur suit en douceur */
+  .agents-panels {
+    display: grid;
+    transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: clip;
+    overflow-clip-margin: 24px;
+  }
+  .agents-panel {
+    grid-area: 1 / 1;
+    align-self: start;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px) scale(0.99);
+    transition:
+      opacity 0.35s ease,
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.35s;
+  }
+  .agents-panel.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.45s ease 0.1s,
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
+      visibility 0s;
+  }
+  .agents-stagger {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 0.4s ease,
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .agents-panel.is-active .agents-stagger {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(0.18s + var(--i) * 0.08s);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .agents-edge-flow {
+      animation: none;
+      stroke-dasharray: none;
+      stroke-width: 2;
+    }
+    .agents-panels,
+    .agents-panel,
+    .agents-panel.is-active,
+    .agents-stagger,
+    .agents-panel.is-active .agents-stagger,
+    .agents-node {
+      transition: none;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-agents]").forEach((root) => {
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-agent]"));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-panel]"));
+    const wrap = root.querySelector<HTMLElement>(".agents-panels");
+    const edges = Array.from(root.querySelectorAll<SVGGElement>(".agents-edge"));
+    const nodes = Array.from(root.querySelectorAll<HTMLElement>(".agents-node"));
+    if (!wrap || !panels.length) return;
+
+    const activePanel = () => panels.find((p) => p.classList.contains("is-active"));
+    const fit = () => {
+      const p = activePanel();
+      if (p) wrap.style.height = `${p.offsetHeight}px`;
+    };
+
+    const highlight = (key: string) => {
+      const linked = new Set<string>([key]);
+      edges.forEach((e) => {
+        const ends = (e.dataset.a || "").split(" ");
+        const on = ends.includes(key);
+        e.classList.toggle("is-on", on);
+        e.classList.toggle("is-dim", !on);
+        if (on) ends.forEach((k) => linked.add(k));
+      });
+      nodes.forEach((n) => n.classList.toggle("is-dim", !linked.has(n.dataset.agent || "")));
+    };
+
+    const show = (key: string) => {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", b.dataset.agent === key ? "true" : "false"));
+      panels.forEach((p) => {
+        const on = p.dataset.panel === key;
+        p.classList.toggle("is-active", on);
+        p.setAttribute("aria-hidden", on ? "false" : "true");
+        p.inert = !on;
+      });
+      highlight(key);
+      fit();
+    };
+
+    buttons.forEach((b) => b.addEventListener("click", () => show(b.dataset.agent || "")));
+
+    const initial = activePanel()?.dataset.panel;
+    if (initial) highlight(initial);
+    fit();
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(fit);
+      panels.forEach((p) => ro.observe(p));
+    }
+  });
+</script>

@@ -15,7 +15,8 @@ interface ButtonType {
 interface HeroImage {
   image: string;
   image_alt: string;
-  placement?: "front_bottom" | "back_top_right" | "back_top_left";
+  // Partie de la photo à garder au cadrage (object-position)
+  focus?: string;
 }
 
 interface Props {
@@ -31,20 +32,6 @@ interface Props {
 }
 
 const { title, description, tagline, button, image, image_alt, hero_images } = Astro.props;
-
-// Helper function to get placement class
-const getPlacementClass = (placement: string) => {
-  switch (placement) {
-    case "front_bottom":
-      return "col-start-1 row-start-2 aspect-[1/1.1]";
-    case "back_top_right":
-      return "col-start-2 row-span-2 row-start-1";
-    case "back_top_left":
-      return "col-start-1 row-start-1 aspect-[1/1.1]";
-    default:
-      return "";
-  }
-};
 
 // Check if we're using multiple images or single image
 const hasMultipleImages = hero_images && hero_images.length > 0;
@@ -78,28 +65,20 @@ const hasSingleImage = image && image_alt;
     >
       {
         hasMultipleImages ? (
-          /* Multiple Images Layout (About Page Style) */
-          <div class="relative grid grid-cols-[1fr_1.3fr] gap-3 lg:gap-5">
+          /* Une grande photo, puis les suivantes côte à côte dessous */
+          <div class="grid grid-cols-2 gap-3 lg:gap-4">
             {hero_images.map((heroImage, i) => (
-              <div
-                class={`${getPlacementClass(heroImage.placement || "")} relative hero-pic hero-pic-${heroImage.placement || "default"}`}
-              >
-                <div class="absolute inset-0">
-                  {heroImage?.image && (
-                    <Image
-                      src={resolveImage(heroImage.image)}
-                      alt={heroImage.image_alt || ""}
-                      width={600}
-                      widths={[300, 600, 900]}
-                      sizes="(min-width: 1024px) 300px, 40vw"
-                      fetchpriority={i === 0 ? "high" : undefined}
-                      class="w-full h-full object-cover rounded-[28px] bg-deep shadow-xl ring-1 ring-pixel/50"
-                      loading="eager"
-                      decoding="async"
-                    />
-                  )}
-                </div>
-              </div>
+              <Image
+                src={resolveImage(heroImage.image)}
+                alt={heroImage.image_alt || ""}
+                width={i === 0 ? 1200 : 700}
+                widths={i === 0 ? [640, 960, 1200] : [320, 500, 700]}
+                sizes={i === 0 ? "(min-width: 1024px) 680px, 100vw" : "(min-width: 1024px) 340px, 50vw"}
+                fetchpriority={i === 0 ? "high" : undefined}
+                loading="eager"
+                class={`hero-in hero-in-img w-full rounded-[28px] bg-deep object-cover ring-1 ring-pixel/50 ${i === 0 ? "col-span-2 aspect-16/9 lg:aspect-2/1" : "aspect-4/3 lg:aspect-3/2"}`}
+                style={`--d:${300 + i * 140}ms${heroImage.focus ? `;object-position:${heroImage.focus}` : ""}`}
+              />
             ))}
           </div>
         ) : hasSingleImage ? (

@@ -72,10 +72,10 @@ La pleine terre garde ses atouts : le sol amortit une partie des variations d'ea
 
 ## Se lancer avec HydroGrow : l'aventure en trois temps
 
-**2023, l'étincelle.** HydroGrow naît d'un logiciel de gestion d'hydroponie, puis devient un [projet mené en équipe](/about/).
+**2023, l'étincelle.** HydroGrow naît d'un logiciel de gestion d'hydroponie, puis devient un [projet mené en équipe](/a-propos/).
 
 **La première version, le terrain.** Elle a affiché des mesures, conservé leur historique, déclenché des alertes et tenu un carnet de culture. Des capteurs ont relevé la température de l'eau, le niveau et le climat. De quoi garder les chiffres d'un premier essai au même endroit.
 
-**La suite, l'ensemble complet.** Nous retravaillons la méthode et le code pour réunir capteurs, boîtier de contrôle et application dans un matériel que nous voulons livrer prêt à l'emploi. Les sondes de pH et d'EC et le pilotage des pompes sont prévus dans les [packs matériel](/pricing/).
+**La suite, l'ensemble complet.** Nous retravaillons la méthode et le code pour réunir capteurs, boîtier de contrôle et application dans un matériel que nous voulons livrer prêt à l'emploi. Les sondes de pH et d'EC et le pilotage des pompes sont prévus dans les [packs matériel](/tarifs/).
 
 Les producteurs et les fermes urbaines d'abord, les particuliers ensuite. Le prochain chapitre vous tente ? [Être informé du lancement](/contact/).

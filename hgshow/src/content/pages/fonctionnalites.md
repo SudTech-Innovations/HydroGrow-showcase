@@ -42,15 +42,16 @@ content_blocks:
         title: Surveiller en temps réel
         text: >-
           pH, nutriments, température, humidité et lumière : vous retrouverez chaque mesure sur votre téléphone, à toute heure.
+      - image: /images/feature/feature-card-alertes.webp
+        image_alt: "Main tenant un smartphone qui affiche l'alerte « Réservoir bas : 30 % » de l'application HydroGrow, à côté de plants de basilic en bac hydroponique"
+        wide: true
+        title: Des alertes quand il faut agir
+        text: "Une valeur dérive, l'eau baisse : vous serez prévenu. Même sans internet, le boîtier continuera de réguler."
       - image: /images/feature/feature-card-five.webp
         image_alt: Boîtier HydroGrow automatisant les pompes de dosage, l'irrigation et l'éclairage
         focus: 50% 18%
         title: Moins de gestes répétitifs
         text: Éclairage, irrigation et nutriments suivront vos règles, ou des préréglages.
-      - image: /images/feature/feature-card-alertes.webp
-        image_alt: "Main tenant un smartphone qui affiche l'alerte « Réservoir bas : 30 % » de l'application HydroGrow, à côté de plants de basilic en bac hydroponique"
-        title: Des alertes quand il faut agir
-        text: "Une valeur dérive, l'eau baisse : vous serez prévenu. Même sans internet, le boîtier continuera de réguler."
       - image: /images/feature/feature-card-profils.webp
         image_alt: Tablette affichant les profils de culture Tomate, Laitue et Basilic de l'application HydroGrow, devant des plants en bacs hydroponiques
         focus: 50% 70%
@@ -79,7 +80,7 @@ content_blocks:
       link: /contact/?sujet=lancement
     secondary_button:
       text: "Voir les formules"
-      link: /pricing/
+      link: /tarifs/
   # - _name: global/testimonial
   #   title: Des cultivateurs
   #   title_suffix: satisfaits

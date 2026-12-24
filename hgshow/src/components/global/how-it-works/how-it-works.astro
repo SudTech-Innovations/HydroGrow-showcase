@@ -3,7 +3,8 @@ import Button from "../../shared/Button.astro";
 import Heading from "../../shared/Heading.astro";
 import Screen from "./Screen.astro";
 
-// « Comment ça marche » : une carte par étape, avec l'écran de l'application à ce moment (écrans illustratifs)
+// « Comment ça marche » : étapes à faire défiler, avec un téléphone qui reste à l'écran et change d'écran
+// à chaque étape. Sur mobile, chaque étape garde son propre écran (écrans illustratifs)
 interface Step {
   visual: "kit" | "live" | "profile" | "harvest";
   when: string;
@@ -20,43 +21,546 @@ interface Props {
 const { steps, note } = Astro.props;
 ---
 
-<section class="pt-12 lg:pt-18">
-  <div class="max-w-7xl mx-auto px-6 lg:px-14">
-    <ol class="grid gap-4 xl:grid-cols-2 xl:gap-6">
-      {
-        steps.map((s, i) => (
-          <li class="flex flex-col gap-6 overflow-hidden rounded-[28px] border border-pixel/50 bg-gray-50 px-6 pt-6 sm:flex-row lg:px-8 lg:pt-9">
-            <div class="flex-1 sm:pb-8">
-              <div class="flex items-center gap-4 sm:block">
-                <span
-                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary font-display text-xl text-night"
-                  aria-hidden="true"
-                >
+<section class="hiw pt-6 md:pt-0" data-hiw>
+  <div class="mx-auto max-w-7xl px-6 lg:px-14">
+    <div
+      class="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_18rem] md:gap-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-20"
+    >
+      <ol class="hiw-steps relative min-w-0">
+        <li class="hiw-rail" aria-hidden="true" role="presentation"><span class="hiw-rail-fill"></span></li>
+        {
+          steps.map((s, i) => (
+            <li class={`hiw-step ${i === 0 ? "is-active is-seen" : ""}`} data-step={i}>
+              <div class="relative min-w-0 pl-14 sm:pl-20">
+                <span class="hiw-marker" aria-hidden="true">
                   {i + 1}
                 </span>
-                <div class="sm:mt-4">
-                  <p class="text-[15px] text-gray-500">{s.when}</p>
-                  <Heading level={2}>{s.title}</Heading>
+                <p class="hiw-when">{s.when}</p>
+                <Heading level={2} class="mt-1">
+                  {s.title}
+                </Heading>
+                <p class="mt-3 max-w-md text-base text-gray-600 lg:text-lg">{s.text}</p>
+                {s.link && (
+                  <Button
+                    href={s.link.href}
+                    text={s.link.text}
+                    variant="link"
+                    size="md"
+                    class="mt-2 min-h-11 text-left"
+                  />
+                )}
+                <div class="hiw-phone hiw-phone-sm mt-6 md:hidden" aria-hidden="true">
+                  <div class="hiw-phone-inner">
+                    <Screen visual={s.visual} />
+                  </div>
                 </div>
               </div>
-              <p class="mt-4 text-base text-gray-600">{s.text}</p>
-              {s.link && (
-                <Button
-                  href={s.link.href}
-                  text={s.link.text}
-                  variant="link"
-                  size="md"
-                  class="mt-2 min-h-11 text-left"
-                />
-              )}
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="hidden md:block">
+        <div class="hiw-device top-24">
+          <div class="mb-3 flex justify-center gap-2" role="group" aria-label="Aller à une étape">
+            {
+              steps.map((s, i) => (
+                <button
+                  type="button"
+                  class={`hiw-seg ${i === 0 ? "is-active" : ""}`}
+                  data-go={i}
+                  aria-label={`Étape ${i + 1} : ${s.title}`}
+                >
+                  <span />
+                </button>
+              ))
+            }
+          </div>
+          <div class="hiw-phone" aria-hidden="true">
+            <div class="hiw-phone-inner">
+              <span class="hiw-notch"></span>
+              <div class="grid">
+                {
+                  steps.map((s, i) => (
+                    <div class={`hiw-slot ${i === 0 ? "is-active" : ""}`} data-slot={i}>
+                      <Screen visual={s.visual} />
+                    </div>
+                  ))
+                }
+              </div>
             </div>
-            <div class="mx-auto w-full max-w-[300px] self-end sm:w-[272px] sm:shrink-0" aria-hidden="true">
-              <Screen visual={s.visual} />
-            </div>
-          </li>
-        ))
-      }
-    </ol>
-    {note && <p class="mt-6 text-sm text-gray-500 lg:text-center">{note}</p>}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {note && <p class="mt-6 text-sm text-gray-500 md:text-center">{note}</p>}
   </div>
 </section>
+
+<style is:global>
+  /* ---------- Étapes ---------- */
+  .hiw-step {
+    padding-block: 2.5rem;
+  }
+  @media (min-width: 768px) {
+    .hiw-step {
+      min-height: min(72vh, 640px);
+      display: flex;
+      align-items: center;
+      padding-block: 0;
+    }
+    .hiw-step > div {
+      opacity: 0.45;
+      transition: opacity 0.5s ease;
+    }
+    .hiw-step.is-active > div {
+      opacity: 1;
+    }
+  }
+  .hiw-when {
+    font-size: 15px;
+    color: var(--color-gray-500);
+  }
+  .hiw-marker {
+    position: absolute;
+    left: 0;
+    top: -0.35rem;
+    display: flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 2px solid var(--color-pixel);
+    background: var(--color-night);
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    color: var(--color-gray-400);
+    transition: all 0.4s ease;
+    z-index: 1;
+  }
+  @media (min-width: 640px) {
+    .hiw-marker {
+      width: 3.25rem;
+      height: 3.25rem;
+      font-size: 1.05rem;
+    }
+  }
+  .hiw-step.is-active .hiw-marker {
+    border-color: var(--color-growth);
+    background: var(--color-growth);
+    color: var(--color-night);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-growth) 18%, transparent);
+  }
+  .hiw-rail {
+    position: absolute;
+    left: calc(1.375rem - 1px);
+    top: 2.5rem;
+    bottom: 2.5rem;
+    width: 2px;
+    background: color-mix(in srgb, var(--color-pixel) 55%, transparent);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  @media (min-width: 640px) {
+    .hiw-rail {
+      left: calc(1.625rem - 1px);
+    }
+  }
+  .hiw-rail-fill {
+    display: block;
+    width: 100%;
+    height: calc(var(--p, 0) * 100%);
+    background: var(--color-growth);
+    transition: height 0.15s linear;
+  }
+
+  /* ---------- Téléphone ---------- */
+  .hiw-device {
+    position: sticky;
+  }
+  .hiw-phone {
+    position: relative;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 21rem;
+    border-radius: 44px; /* da-ok: maquette de téléphone, pas un composant d'interface */
+    padding: 10px;
+    background: var(--color-deep);
+    border: 1px solid color-mix(in srgb, var(--color-pixel) 80%, white 10%);
+    box-shadow:
+      0 40px 80px -30px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 color-mix(in srgb, var(--color-mist) 8%, transparent);
+  }
+  .hiw-phone-sm {
+    max-width: 19rem;
+    margin-inline: 0;
+  }
+  .hiw-phone-inner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 34px; /* da-ok: écran du téléphone, concentrique au cadre */
+    padding: 2.25rem 1.1rem 1.25rem;
+    background: var(--color-night);
+    min-height: 30rem;
+    transition: background 0.6s ease;
+  }
+  .hiw-phone-sm .hiw-phone-inner {
+    min-height: 0;
+    padding-top: 1.5rem;
+  }
+  .hiw-notch {
+    position: absolute;
+    top: 0.7rem;
+    left: 50%;
+    width: 5.5rem;
+    height: 1.35rem;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: var(--color-deep);
+  }
+  .hiw-slot {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    transition:
+      opacity 0.45s ease,
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .hiw-slot.is-active {
+    opacity: 1;
+    transform: none;
+  }
+  .hiw-seg {
+    width: 2.75rem;
+    padding: 20px 0;
+    cursor: pointer;
+  }
+  .hiw-seg span {
+    display: block;
+    height: 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--color-pixel) 70%, transparent);
+    transition: background 0.3s ease;
+  }
+  .hiw-seg.is-active span {
+    background: var(--color-growth);
+  }
+  .hiw-seg:focus-visible {
+    outline: 2px solid var(--color-growth);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* ---------- Contenu des écrans ---------- */
+  .hiw-eyebrow {
+    font-size: 13px;
+    color: var(--color-gray-400);
+  }
+  .hiw-heading {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    color: var(--color-mist);
+  }
+  .hiw-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 14px;
+    padding: 0.6rem 0.75rem;
+    background: color-mix(in srgb, var(--color-mist) 4%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-mist) 6%, transparent);
+    font-size: 0.85rem;
+    color: var(--color-gray-700);
+  }
+  .hiw-ico {
+    display: flex;
+    flex-shrink: 0;
+    width: 1.9rem;
+    height: 1.9rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--color-growth) 16%, transparent);
+    color: var(--color-growth);
+  }
+  .hiw-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    border-radius: 9999px;
+    padding: 0.15rem 0.5rem;
+    font-size: 12px;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--color-growth) 16%, transparent);
+    color: var(--color-growth);
+  }
+  /* Téléphone étroit du mobile : la coche suffit */
+  .hiw-phone-sm .hiw-tag-text {
+    display: none;
+  }
+  .hiw-cta {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 14px;
+    padding: 0.7rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: var(--color-growth);
+    color: var(--color-night);
+  }
+  .hiw-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 9999px;
+    padding: 0.25rem 0.6rem;
+    font-size: 12px;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--color-growth) 14%, transparent);
+    color: var(--color-growth);
+  }
+  .hiw-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--color-growth);
+  }
+  .hiw-gauge {
+    border-radius: 14px;
+    padding: 0.7rem 0.8rem;
+    background: color-mix(in srgb, var(--color-mist) 4%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-mist) 6%, transparent);
+  }
+  .hiw-bar {
+    display: block;
+    margin-top: 0.5rem;
+    height: 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--color-mist) 8%, transparent);
+    overflow: hidden;
+  }
+  .hiw-bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 4px;
+    background: var(--color-growth);
+  }
+  .hiw-spark {
+    width: 100%;
+    height: 3rem;
+  }
+  .hiw-spark path {
+    fill: none;
+    stroke: var(--color-growth);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 320;
+    stroke-dashoffset: 320;
+  }
+  .hiw-ok {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    color: var(--color-growth);
+  }
+  .hiw-choice {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 14px;
+    padding: 0.8rem 0.25rem;
+    font-size: 0.8rem;
+    color: var(--color-gray-500);
+    background: color-mix(in srgb, var(--color-mist) 4%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-mist) 6%, transparent);
+  }
+  .hiw-choice.is-on {
+    color: var(--color-growth);
+    border-color: var(--color-growth);
+    background: color-mix(in srgb, var(--color-growth) 12%, transparent);
+  }
+  .hiw-choice-check {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    font-size: 0.95rem;
+  }
+  .hiw-notif {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    border-radius: 20px;
+    padding: 0.75rem;
+    background: color-mix(in srgb, var(--color-mist) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-mist) 8%, transparent);
+  }
+  .hiw-notif-ico {
+    display: flex;
+    width: 2.2rem;
+    height: 2.2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 1.15rem;
+  }
+  .tone-amber .hiw-notif-ico {
+    background: color-mix(in srgb, var(--color-amber) 18%, transparent);
+    color: var(--color-amber);
+  }
+  .tone-green .hiw-notif-ico {
+    background: color-mix(in srgb, var(--color-growth) 16%, transparent);
+    color: var(--color-growth);
+  }
+  .hiw-moon {
+    margin-top: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 14px;
+    padding: 0.8rem;
+    font-size: 0.85rem;
+    color: var(--color-gray-600);
+    border: 1px dashed color-mix(in srgb, var(--color-pixel) 90%, transparent);
+  }
+
+  /* ---------- Apparition quand l'écran est actif ---------- */
+  .js .hiw-pop {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  .js .hiw-step.is-seen .hiw-pop,
+  .js .hiw-slot.is-active .hiw-pop {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.45s ease,
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--d, 0) * 90ms + 180ms);
+  }
+  .hiw-step.is-seen .hiw-bar span,
+  .hiw-slot.is-active .hiw-bar span {
+    width: calc(var(--f) * 100%);
+    transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--d, 0) * 90ms + 350ms);
+  }
+  .hiw-step.is-seen .hiw-spark path,
+  .hiw-slot.is-active .hiw-spark path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1.4s ease 0.5s;
+  }
+  .hiw-step.is-active .hiw-live-dot,
+  .hiw-slot.is-active .hiw-live-dot {
+    animation: hiw-pulse 1.6s ease-out infinite;
+  }
+  @keyframes hiw-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-growth) 60%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 8px transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hiw *,
+    .hiw *::before {
+      transition: none !important;
+      animation: none !important;
+    }
+    .js .hiw-pop {
+      opacity: 1;
+      transform: none;
+    }
+    .hiw-bar span {
+      width: calc(var(--f) * 100%);
+    }
+    .hiw-spark path {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-hiw]").forEach((root) => {
+    const steps = Array.from(root.querySelectorAll<HTMLElement>(".hiw-step"));
+    const slots = Array.from(root.querySelectorAll<HTMLElement>("[data-slot]"));
+    const segs = Array.from(root.querySelectorAll<HTMLElement>("[data-go]"));
+    const list = root.querySelector<HTMLElement>(".hiw-steps");
+    const fill = root.querySelector<HTMLElement>(".hiw-rail");
+
+    const setActive = (i: number) => {
+      steps.forEach((s, k) => s.classList.toggle("is-active", k === i));
+      // Sur mobile, chaque écran reste affiché une fois qu'il est apparu
+      steps[i].classList.add("is-seen");
+      slots.forEach((s, k) => s.classList.toggle("is-active", k === i));
+      segs.forEach((s, k) => {
+        s.classList.toggle("is-active", k === i);
+        s.setAttribute("aria-current", k === i ? "step" : "false");
+      });
+    };
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) setActive(steps.indexOf(e.target as HTMLElement));
+          });
+        },
+        { rootMargin: "-45% 0px -45% 0px" },
+      );
+      steps.forEach((s) => io.observe(s));
+      // Le téléphone d'une étape, sur mobile, s'anime dès qu'il entre à l'écran
+      const seen = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.closest(".hiw-step")?.classList.add("is-seen");
+            seen.unobserve(e.target);
+          });
+        },
+        { rootMargin: "0px 0px -20% 0px" },
+      );
+      root.querySelectorAll(".hiw-phone-sm").forEach((p) => seen.observe(p));
+    }
+
+    segs.forEach((b) =>
+      b.addEventListener("click", () => {
+        const i = Number(b.dataset.go);
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        steps[i].scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      }),
+    );
+
+    // Remplissage du fil au fil du défilement
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      if (!list || !fill) return;
+      const r = list.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.5 - r.top) / r.height));
+      fill.style.setProperty("--p", String(p));
+    };
+    addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+  });
+</script>
