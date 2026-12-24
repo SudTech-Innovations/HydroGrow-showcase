@@ -1,0 +1,40 @@
+---
+import Button from "../../shared/Button.astro";
+import Heading from "../../shared/Heading.astro";
+
+// Bandeau de fin de page, le même partout : une action principale, une action secondaire
+interface Action {
+  text: string;
+  link: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  button: Action;
+  secondary_button?: Action;
+}
+
+const { title, description, button, secondary_button } = Astro.props;
+// Un mot à trait d'union (« Cultivez-le ») ne se coupe pas en fin de ligne
+const parts = title.split(/(\S+-\S+)/);
+---
+
+<section class="pt-16 last-of-type:pb-16 lg:pt-24 lg:last-of-type:pb-24">
+  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+    <div
+      class="flex flex-col gap-6 rounded-[28px] border border-pixel bg-deep px-6 py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:px-14 lg:py-12"
+    >
+      <div>
+        <Heading level={2} class="text-balance">
+          {parts.map((part, i) => (i % 2 ? <span class="whitespace-nowrap">{part}</span> : part))}
+        </Heading>
+        {description && <p class="mt-3 text-base text-gray-600 lg:text-lg">{description}</p>}
+      </div>
+      <div class="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+        <Button href={button.link} text={button.text} />
+        {secondary_button && <Button href={secondary_button.link} text={secondary_button.text} variant="secondary" />}
+      </div>
+    </div>
+  </div>
+</section>

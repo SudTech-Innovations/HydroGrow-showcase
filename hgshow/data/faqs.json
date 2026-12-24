@@ -1,6 +1,10 @@
 {
   "pricing": [
     {
+      "title": "Les packs matériel incluent-ils un abonnement ?",
+      "description": "Le Pack Total IA inclura 1 an d'abonnement Agronome Pro. Pour les packs Essentiel et Confort, l'abonnement se choisira séparément. Les modalités seront précisées au lancement."
+    },
+    {
       "title": "Puis-je utiliser mon propre matériel (Arduino, ESP32) ?",
       "description": "C'est prévu : l'abonnement Cultivateur donnera accès aux identifiants MQTT (le langage d'échange des objets connectés) pour relier vos propres montages à la plateforme."
     },
@@ -9,20 +13,8 @@
       "description": "Avec le mode hors-ligne, le système est conçu pour continuer à fonctionner, à réguler le pH (l'acidité de l'eau) et à enregistrer les mesures sur place. Les données se synchroniseront au retour de la connexion."
     },
     {
-      "title": "Les packs matériel incluent-ils un abonnement ?",
-      "description": "Le Pack Total IA inclura 1 an d'abonnement Agronome Pro. Pour les packs Essentiel et Confort, l'abonnement se choisira séparément. Les modalités seront précisées au lancement."
-    },
-    {
       "title": "Puis-je gérer plusieurs installations avec un seul compte ?",
       "description": "Oui, ce sera le rôle de l'abonnement Agronome Pro : gérer plusieurs installations, ou parcelles, depuis une seule interface."
-    },
-    {
-      "title": "Mes données sont-elles privées ?",
-      "description": "Vos données de culture vous appartiendront et ne seront pas partagées."
-    },
-    {
-      "title": "Le matériel est-il garanti ?",
-      "description": "Il est prévu de garantir les capteurs, pompes et boîtiers de contrôle 2 ans, et 3 ans pour le Pack Total IA. En cas de problème, l'équipe vous accompagnera."
     },
     {
       "title": "Puis-je changer d'abonnement en cours d'année ?",
@@ -37,18 +29,6 @@
     {
       "title": "Dois-je être un expert pour l'utiliser ?",
       "description": "Non. L'application est conçue pour guider vos équipes, et les packs pour s'installer facilement. Vous suivrez l'état de vos plantes, et HydroGrow vous préviendra quand il faudra agir."
-    },
-    {
-      "title": "Quelle est la différence avec une culture en pleine terre ?",
-      "description": "En hydroponie, les racines baignent dans une eau enrichie en nutriments. Ce sont les mesures qui guident vos gestes, pas la météo, et la plante consomme beaucoup moins d'eau."
-    },
-    {
-      "title": "Que contiennent les packs ?",
-      "description": "Le Pack Essentiel mesurera le pH (l'acidité de l'eau), l'EC (sa concentration en nutriments), la température et le niveau d'eau. Le Pack Confort ajoutera la régulation du pH, les nutriments et l'éclairage. Le Pack Total IA ajoutera la caméra et l'analyse de santé des plantes."
-    },
-    {
-      "title": "Comment fonctionnera Nexus, l'assistant d'HydroGrow ?",
-      "description": "Nexus est l'intelligence artificielle d'HydroGrow. Il analysera vos mesures et vous proposera des conseils, par exemple quand une valeur s'éloignera de la normale. Il sera inclus dans l'offre Agronome Pro."
     },
     {
       "title": "HydroGrow fonctionnera-t-il avec mon système (bac, tour, goutte-à-goutte) ?",
@@ -75,14 +55,6 @@
     {
       "title": "Quelles tâches seront automatisées ?",
       "description": "Le boîtier de contrôle est conçu pour gérer les pompes d'irrigation, le dosage du pH et des nutriments et l'éclairage LED, selon vos règles ou des préréglages. Le niveau d'automatisation dépend du pack choisi."
-    },
-    {
-      "title": "À quoi servira l'intelligence artificielle Nexus ?",
-      "description": "Nexus analysera vos mesures pour vous proposer des conseils d'optimisation et repérer les anomalies avant qu'elles ne s'aggravent. Cette fonction est prévue dans la formule Agronome Pro."
-    },
-    {
-      "title": "Quand HydroGrow sera-t-il disponible ?",
-      "description": "Le produit est en cours de développement. Aucune date n'est annoncée pour l'instant : laissez-nous votre adresse depuis la page Contact pour être informé du lancement."
     }
   ]
 }

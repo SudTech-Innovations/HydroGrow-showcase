@@ -1,0 +1,47 @@
+---
+// Liste de sources repliée. Un appel de note (« #source-… ») l'ouvre.
+interface Props {
+  sources: { id: string; label: string; url: string }[];
+}
+
+const { sources } = Astro.props;
+---
+
+<details id="sources" class="group mt-8 scroll-mt-28 rounded-[14px] border border-pixel/50 px-5" data-sources>
+  <summary
+    class="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold text-gray-600 [&::-webkit-details-marker]:hidden"
+  >
+    Voir les {sources.length} sources
+    <i class="ph-caret-down text-lg text-primary transition-transform group-open:rotate-180" aria-hidden="true"></i>
+  </summary>
+  <ol class="space-y-2 pb-5 text-sm text-gray-500">
+    {
+      sources.map((s, i) => (
+        <li id={`source-${s.id}`} class="scroll-mt-28">
+          <span class="text-primary">[{i + 1}]</span>{" "}
+          <a
+            href={s.url}
+            class="underline underline-offset-4 hover:text-primary"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {s.label}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</details>
+
+<script>
+  const openSource = () => {
+    if (!location.hash.startsWith("#source")) return;
+    const target = document.getElementById(location.hash.slice(1));
+    const details = target?.closest<HTMLDetailsElement>("[data-sources]");
+    if (!target || !details) return;
+    details.open = true;
+    target.scrollIntoView();
+  };
+  window.addEventListener("hashchange", openSource);
+  openSource();
+</script>

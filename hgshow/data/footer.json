@@ -5,33 +5,33 @@
   "copyright": "HydroGrow. Tous droits réservés.",
   "sections": [
     {
-      "title": "Pages principales",
+      "title": "Solution",
       "links": [
-        {
-          "text": "Accueil",
-          "link": "/"
-        },
         {
           "text": "Fonctionnalités",
           "link": "/features/"
         },
         {
+          "text": "Comment ça marche",
+          "link": "/comment-ca-marche/"
+        },
+        {
+          "text": "Intelligence artificielle",
+          "link": "/intelligence-artificielle/"
+        },
+        {
           "text": "Comparatif",
           "link": "/comparatif/"
-        },
-        {
-          "text": "Tarifs",
-          "link": "/pricing/"
-        },
-        {
-          "text": "À propos",
-          "link": "/about/"
         }
       ]
     },
     {
       "title": "Ressources",
       "links": [
+        {
+          "text": "Tarifs",
+          "link": "/pricing/"
+        },
         {
           "text": "Blog",
           "link": "/blog/"
@@ -45,6 +45,10 @@
     {
       "title": "Entreprise",
       "links": [
+        {
+          "text": "À propos",
+          "link": "/about/"
+        },
         {
           "text": "Contact",
           "link": "/contact/"

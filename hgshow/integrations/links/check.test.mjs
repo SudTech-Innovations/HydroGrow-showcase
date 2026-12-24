@@ -40,6 +40,15 @@ test("sources : les liens valides passent", (t) => {
   assert.deepEqual(summary(checkSources(root).errors), []);
 });
 
+test("sources : le champ id d'un bloc de page est une ancre", (t) => {
+  const page = "---\ntitle: Tarifs\ncontent_blocks:\n  - _name: global/x\n    steps:\n      - id: materiel\n---\n";
+  const root = project(t, {
+    "src/content/pages/pricing.md": page,
+    "src/content/blog/a.md": post("[a](/pricing/#materiel)\n\n[b](/pricing/#absent)"),
+  });
+  assert.deepEqual(summary(checkSources(root).errors), ["src/content/blog/a.md:9 /pricing/#absent"]);
+});
+
 test("sources : chaque lien cassé est signalé avec son fichier et sa ligne", (t) => {
   const root = project(t, {
     "src/content/blog/cible.md": post("## Titre"),

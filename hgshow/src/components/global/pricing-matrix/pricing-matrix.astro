@@ -1,8 +1,5 @@
 ---
-import Heading from "../../shared/Heading.astro";
-import Text from "../../shared/Text.astro";
-
-// Comparaison détaillée des offres, un tableau par catalogue (mêmes clés que pricing-plans).
+// Comparaison détaillée des offres, repliée : un tableau par brique (logiciel, matériel).
 // Valeur d'une cellule : true (inclus), false (non inclus) ou un texte court.
 interface Row {
   label: string;
@@ -25,119 +22,116 @@ interface Table {
 }
 
 interface Props {
-  title: string;
-  title_suffix?: string;
-  description?: string;
   tables: Table[];
   note?: string;
-  remove_top_padding?: boolean;
 }
 
-const { title, title_suffix, description, tables, note, remove_top_padding } = Astro.props;
+const { tables, note } = Astro.props;
 ---
 
-<section class={remove_top_padding ? "pb-16 lg:pb-24" : "pt-16 pb-16 lg:pt-24 lg:pb-24"} data-matrix id="comparer">
-  <div class="max-w-5xl mx-auto px-6 lg:px-14">
-    <div class="w-full lg:w-4/5 mx-auto text-center pb-10">
-      <Heading level={2} class="pb-6">
-        {title}
-        {title_suffix && <span class="text-primary">{title_suffix}</span>}
-      </Heading>
-      {description && <Text text={description} markdown={true} size="lg" />}
-    </div>
+<section class="pt-6" data-matrix id="comparer">
+  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+    {note && <p class="mb-4 text-[15px] text-gray-500">{note}</p>}
+    <details class="group rounded-[14px] border border-pixel/50">
+      <summary
+        class="flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 px-5 text-base font-semibold text-primary [&::-webkit-details-marker]:hidden"
+      >
+        Comparer ligne par ligne
+        <i class="ph-caret-down text-xl transition-transform group-open:rotate-180" aria-hidden="true"></i>
+      </summary>
+      <div class="px-1 pt-4 pb-1 md:px-5 md:pb-5">
+        {
+          tables.length > 1 && (
+            <div class="flex justify-center pb-8">
+              <div class="pm-switch" role="tablist" aria-label="Offre à comparer">
+                {tables.map((t, i) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`pm-tab-${t.key}`}
+                    aria-controls={`pm-panel-${t.key}`}
+                    aria-selected={i === 0 ? "true" : "false"}
+                    tabindex={i === 0 ? 0 : -1}
+                    class="pm-switch-btn"
+                    data-mtab={t.key}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )
+        }
 
-    {
-      tables.length > 1 && (
-        <div class="flex justify-center pb-8">
-          <div class="pm-switch" role="tablist" aria-label="Offre à comparer">
-            {tables.map((t, i) => (
-              <button
-                type="button"
-                role="tab"
-                id={`pm-tab-${t.key}`}
-                aria-controls={`pm-panel-${t.key}`}
-                aria-selected={i === 0 ? "true" : "false"}
-                tabindex={i === 0 ? 0 : -1}
-                class="pm-switch-btn"
-                data-mtab={t.key}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )
-    }
-
-    {
-      tables.map((t, ti) => (
-        <div
-          id={`pm-panel-${t.key}`}
-          role="tabpanel"
-          aria-labelledby={tables.length > 1 ? `pm-tab-${t.key}` : undefined}
-          class={`pm-panel ${ti === 0 ? "is-active" : ""}`}
-          data-mpanel={t.key}
-          hidden={ti !== 0}
-        >
-          <div class="pm-wrap">
-            <table class="pm-table">
-              <caption class="sr-only">Comparaison détaillée : {t.label}</caption>
-              <thead>
-                <tr>
-                  <th scope="col" class="pm-label-col">
-                    <span class="sr-only">Fonctionnalité</span>
-                  </th>
-                  {t.columns.map((c, ci) => (
-                    <th scope="col" class={`pm-col ${ci === t.highlight ? "is-hl" : ""}`}>
-                      <span class="pm-col-name">{c}</span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              {t.groups.map((g) => (
-                <tbody class="pm-group">
-                  <tr class="pm-group-row">
-                    <th scope="colgroup" colspan={t.columns.length + 1}>
-                      <span class="inline-flex items-center gap-2">
-                        {g.icon && <i class={`${g.icon} text-primary`} aria-hidden="true" />}
-                        {g.label}
-                      </span>
-                    </th>
-                  </tr>
-                  {g.rows.map((r, ri) => (
-                    <tr class="pm-row" style={`--r:${ri}`}>
-                      <th scope="row" class="pm-label">
-                        <span class="block">{r.label}</span>
-                        {r.hint && <span class="block text-xs text-gray-400">{r.hint}</span>}
+        {
+          tables.map((t, ti) => (
+            <div
+              id={`pm-panel-${t.key}`}
+              role="tabpanel"
+              aria-labelledby={tables.length > 1 ? `pm-tab-${t.key}` : undefined}
+              class={`pm-panel ${ti === 0 ? "is-active" : ""}`}
+              data-mpanel={t.key}
+              hidden={ti !== 0}
+            >
+              <div class="pm-wrap">
+                <table class="pm-table">
+                  <caption class="sr-only">Comparaison détaillée : {t.label}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="pm-label-col">
+                        <span class="sr-only">Fonctionnalité</span>
                       </th>
-                      {r.values.map((v, vi) => (
-                        <td class={`pm-cell ${vi === t.highlight ? "is-hl" : ""}`}>
-                          {v === true ? (
-                            <span class="pm-yes">
-                              <i class="ph-check" aria-hidden="true" />
-                              <span class="sr-only">Inclus</span>
-                            </span>
-                          ) : v === false ? (
-                            <span class="pm-no">
-                              <i class="ph-minus" aria-hidden="true" />
-                              <span class="sr-only">Non inclus</span>
-                            </span>
-                          ) : (
-                            <span class="pm-text">{v}</span>
-                          )}
-                        </td>
+                      {t.columns.map((c, ci) => (
+                        <th scope="col" class={`pm-col ${ci === t.highlight ? "is-hl" : ""}`}>
+                          <span class="pm-col-name">{c}</span>
+                        </th>
                       ))}
                     </tr>
+                  </thead>
+                  {t.groups.map((g) => (
+                    <tbody class="pm-group">
+                      <tr class="pm-group-row">
+                        <th scope="colgroup" colspan={t.columns.length + 1}>
+                          <span class="inline-flex items-center gap-2">
+                            {g.icon && <i class={`${g.icon} text-primary`} aria-hidden="true" />}
+                            {g.label}
+                          </span>
+                        </th>
+                      </tr>
+                      {g.rows.map((r, ri) => (
+                        <tr class="pm-row" style={`--r:${ri}`}>
+                          <th scope="row" class="pm-label">
+                            <span class="block">{r.label}</span>
+                            {r.hint && <span class="block text-xs text-gray-400">{r.hint}</span>}
+                          </th>
+                          {r.values.map((v, vi) => (
+                            <td class={`pm-cell ${vi === t.highlight ? "is-hl" : ""}`}>
+                              {v === true ? (
+                                <span class="pm-yes">
+                                  <i class="ph-check" aria-hidden="true" />
+                                  <span class="sr-only">Inclus</span>
+                                </span>
+                              ) : v === false ? (
+                                <span class="pm-no">
+                                  <i class="ph-minus" aria-hidden="true" />
+                                  <span class="sr-only">Non inclus</span>
+                                </span>
+                              ) : (
+                                <span class="pm-text">{v}</span>
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
                   ))}
-                </tbody>
-              ))}
-            </table>
-          </div>
-        </div>
-      ))
-    }
-
-    {note && <p class="mt-6 text-center text-sm text-gray-400">{note}</p>}
+                </table>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </details>
   </div>
 </section>
 
@@ -184,7 +178,12 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
   }
   /* Le titre d'un groupe couvre toute la ligne : la colonne des libellés garde sa largeur */
   .pm-label-col {
-    width: 40%;
+    width: 31%;
+  }
+  @media (min-width: 768px) {
+    .pm-label-col {
+      width: 40%;
+    }
   }
   .pm-table thead th {
     position: sticky;
@@ -317,7 +316,7 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
     window.addEventListener("resize", setTop);
     const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-mpanel]"));
 
-    const select = (key: string, opts: { focus?: boolean; broadcast?: boolean } = {}) => {
+    const select = (key: string, focus = false) => {
       const idx = tabs.findIndex((t) => t.dataset.mtab === key);
       if (idx < 0) return;
       tabs.forEach((t, i) => {
@@ -329,28 +328,18 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
         p.hidden = !on;
         p.classList.toggle("is-active", on);
       });
-      if (opts.focus) tabs[idx].focus();
-      if (opts.broadcast) document.dispatchEvent(new CustomEvent("hg:pricing-tab", { detail: { key, from: root } }));
+      if (focus) tabs[idx].focus();
     };
 
     tabs.forEach((t, i) => {
-      t.addEventListener("click", () => select(t.dataset.mtab!, { broadcast: true }));
+      t.addEventListener("click", () => select(t.dataset.mtab!));
       t.addEventListener("keydown", (e) => {
         const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
         if (!dir) return;
         e.preventDefault();
-        select(tabs[(i + dir + tabs.length) % tabs.length].dataset.mtab!, { focus: true, broadcast: true });
+        select(tabs[(i + dir + tabs.length) % tabs.length].dataset.mtab!, true);
       });
     });
-
-    document.addEventListener("hg:pricing-tab", (e) => {
-      const { key, from } = (e as CustomEvent).detail;
-      if (from !== root) select(key);
-    });
-
-    // Onglet demandé dans l'adresse (?offre=materiel), comme pour pricing-plans
-    const wanted = new URLSearchParams(location.search).get("offre");
-    if (wanted) select(wanted);
 
     // Coches qui apparaissent ligne par ligne au défilement
     if (!("IntersectionObserver" in window)) return;

@@ -13,70 +13,35 @@ content_blocks:
   - _name: global/simple-hero
     title: "De la livraison à la récolte"
     description: >-
-      Quatre étapes, pensées pour rester simples. HydroGrow est en cours de développement : voici le parcours prévu, de l'ouverture du colis à la première récolte.
+      Quatre étapes, pensées pour rester simples. HydroGrow est en cours de développement : voici le parcours prévu.
   - _name: global/how-it-works
-    title: "Quatre étapes, "
-    title_suffix: et c'est parti
-    description: >-
-      Faites défiler : l'application vous montre ce que vous verrez à chaque étape.
     steps:
       - visual: kit
         when: Le jour de la livraison
         title: Installer
-        text: >-
-          Vos capteurs arriveront pré-assemblés et calibrés. Vous les posez sur votre installation hydroponique, sans calibrage à faire vous-même.
-        points:
-          - Sondes d'acidité (pH) et de nutriments (EC), de température et de niveau d'eau
-          - Boîtier protégé contre l'eau et la poussière
-          - Trois packs au choix, du suivi simple au dosage automatique
+        text: Vos capteurs arriveront pré-assemblés et calibrés. Il ne restera qu'à les poser.
         link:
           text: Comparer les packs
-          href: /pricing/?offre=materiel#offres
+          href: /pricing/#materiel
       - visual: live
         when: Quelques minutes plus tard
         title: Connecter
-        text: >-
-          Vous reliez le boîtier à l'application. Vos mesures s'affichent en direct sur votre téléphone.
-        points:
-          - pH, EC, eau et température suivis en continu
-          - L'historique se construit dès la première mesure
-          - Un coup d'œil suffit pour savoir si tout va bien
+        text: Vous relierez le boîtier à l'application. Vos mesures s'afficheront en direct.
       - visual: profile
         when: Avant de planter
         title: Choisir un profil
-        text: >-
-          Tomate, laitue, basilic… Vous choisissez le profil de votre culture et le système applique les réglages adaptés.
-        points:
-          - Acidité, nutriments, éclairage et arrosage réglés d'un coup
-          - Vous gardez la main pour ajuster chaque valeur
-          - Un carnet de culture pour comparer vos cycles
-        link:
-          text: Voir les profils de culture
-          href: /features/
+        text: "Tomate, laitue ou basilic : les bons réglages s'appliqueront, et vous garderez la main."
       - visual: harvest
-        when: Chaque jour, jusqu'à la récolte
+        when: Jusqu'à la récolte
         title: Récolter
-        text: >-
-          HydroGrow surveille vos cultures jour et nuit. Au moindre écart, vous êtes prévenu ; le reste du temps, vous vous occupez de la récolte.
-        points:
-          - Alertes sur mobile dès qu'une valeur sort de la plage
-          - Régulation automatique du pH avec les packs Confort et Total IA
-          - L'IA proposera d'affiner les réglages au fil des cycles
+        text: HydroGrow surveillera jour et nuit et vous préviendra au moindre écart.
         link:
           text: Découvrir notre IA
           href: /intelligence-artificielle/
     note: Écrans illustratifs. L'application est en cours de développement et son apparence peut changer.
-    button:
-      text: Être informé du lancement
-      link: /contact/?sujet=lancement
-    secondary_button:
-      text: Voir les fonctionnalités
-      link: /features/
   - _name: global/faq
-    title: "Vos questions sur "
-    title_suffix: la mise en route
-    description: >-
-      Ce que l'on sait déjà du parcours prévu.
+    title: La mise en route
+    title_suffix: en questions
     FAQ:
       - title: Quand pourrai-je installer HydroGrow ?
         description: >-
@@ -90,4 +55,13 @@ content_blocks:
       - title: Que se passe-t-il si une valeur sort de la plage ?
         description: >-
           Vous recevez une alerte sur mobile. Avec les packs Confort et Total IA, le système corrige aussi le pH de lui-même grâce à ses pompes de régulation.
+  - _name: global/cta
+    title: "L'avenir est local. Cultivez-le avec HydroGrow."
+    description: "Recevez un message quand HydroGrow sera disponible."
+    button:
+      text: Être informé du lancement
+      link: /contact/?sujet=lancement
+    secondary_button:
+      text: "Voir les fonctionnalités"
+      link: /features/
 ---

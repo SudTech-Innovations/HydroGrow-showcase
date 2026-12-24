@@ -2,82 +2,89 @@
 import { Image } from "astro:assets";
 import { resolveImage } from "../../../shared/images";
 import Heading from "../../shared/Heading.astro";
+import SectionHead from "../../shared/SectionHead.astro";
 
 interface TeamMember {
   name: string;
   designation: string;
-  image?: string;
-  image_alt?: string;
+  image: string;
+  image_alt: string;
 }
 
 interface Props {
   title: string;
-  description?: string;
-  badge?: string;
+  title_suffix?: string;
+  // Petite liste avec portraits ronds, pour les anciens membres
+  compact?: boolean;
   team_members: TeamMember[];
 }
 
-const { title, description, badge, team_members } = Astro.props;
+const { title, title_suffix, compact = false, team_members } = Astro.props;
 ---
 
-<section class="py-16 xl:py-24 2xl:py-32 border-t border-pixel/30">
+<section class={compact ? "pt-12 lg:pt-18" : "pt-16 lg:pt-24"}>
   <div class="max-w-7xl mx-auto px-6 lg:px-14">
-    <div class="max-w-4xl xl:max-w-3xl mx-auto mb-12 lg:mb-16">
-      <div class="text-center">
-        {
-          badge && (
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-primary text-night mb-4">
-              <i class="ph-users-three text-sm" />
-              <span>{badge}</span>
-            </div>
-          )
-        }
-        <Heading level={2} text={title} class="mb-4" />
-        {description && <p class="text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">{description}</p>}
-      </div>
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-4">
-      {
-        team_members?.map((member: TeamMember) => (
-          <div class="team-card img-float">
-            <div class="text-center group bg-deep rounded-[20px] p-4 border border-pixel/40 hover:border-primary hover:-translate-y-1.5 transition-all duration-300 h-full flex flex-col justify-between">
-              <div>
-                <div class="mb-4 rounded-[14px] overflow-hidden">
-                  {member.image ? (
-                    <Image
-                      src={resolveImage(member.image)}
-                      alt={member.image_alt ?? member.name}
-                      loading="lazy"
-                      width={516}
-                      widths={[320, 516, 800]}
-                      sizes="(min-width: 1024px) 258px, (min-width: 640px) 50vw, 100vw"
-                      class="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div
-                      class="w-full aspect-[516/579] bg-night flex items-center justify-center text-5xl font-display text-primary"
-                      aria-hidden="true"
-                    >
-                      {member.name
-                        .split(" ")
-                        .map((w: string) => w[0])
-                        .join("")
-                        .slice(0, 2)
-                        .toUpperCase()}
-                    </div>
-                  )}
+    {
+      compact ? (
+        <Fragment>
+          <Heading level={2} size={3} class="mb-6 lg:mb-8">
+            {title}
+          </Heading>
+          <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+            {team_members.map((m) => (
+              <li class="flex items-center gap-4">
+                <Image
+                  src={resolveImage(m.image)}
+                  alt={m.image_alt}
+                  width={128}
+                  height={128}
+                  class="h-16 w-16 shrink-0 rounded-full object-cover object-top"
+                  loading="lazy"
+                />
+                <div>
+                  <Heading level={3} size={5}>
+                    {m.name}
+                  </Heading>
+                  <p class="text-[15px] text-gray-500">{m.designation}</p>
                 </div>
-                <div class="space-y-1">
-                  <h3 class="text-lg font-display text-gray-900">{member.name}</h3>
-                  <p class="inline-block rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary font-semibold">
-                    {member.designation}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        ))
-      }
-    </div>
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      ) : (
+        <Fragment>
+          <SectionHead title={title} title_suffix={title_suffix} />
+          <ul class="grid grid-cols-2 gap-4 md:grid-cols-5 lg:gap-5">
+            {team_members.map((m) => (
+              <li class="team-card first:max-md:col-span-2">
+                <Image
+                  src={resolveImage(m.image)}
+                  alt={m.image_alt}
+                  width={654}
+                  widths={[320, 516, 654]}
+                  sizes="(min-width: 1024px) 220px, 50vw"
+                  class="team-photo aspect-[1/1.1] w-full rounded-[20px] object-cover"
+                  loading="lazy"
+                />
+                <Heading level={3} size={4} class="mt-3">
+                  {m.name}
+                </Heading>
+                <p class="text-[15px] text-gray-500">{m.designation}</p>
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      )
+    }
   </div>
 </section>
+
+<style>
+  /* Sur petit écran, le premier membre occupe toute la largeur */
+  @media (max-width: 767px) {
+    .team-card:first-child .team-photo {
+      aspect-ratio: 16 / 10;
+      object-position: 50% 20%;
+    }
+  }
+</style>

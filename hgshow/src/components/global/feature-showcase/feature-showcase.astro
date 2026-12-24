@@ -1,0 +1,79 @@
+---
+import { Image } from "astro:assets";
+import { resolveImage } from "../../../shared/images";
+import Button from "../../shared/Button.astro";
+import Heading from "../../shared/Heading.astro";
+import SectionHead from "../../shared/SectionHead.astro";
+
+// Les fonctionnalités : la première en grand, les suivantes deux par deux
+interface Feature {
+  image: string;
+  image_alt: string;
+  // Partie de la photo à garder au cadrage (object-position), par exemple « 50% 62% »
+  focus?: string;
+  title: string;
+  text: string;
+  link?: { text: string; href: string };
+}
+
+interface Props {
+  title: string;
+  title_suffix?: string;
+  description?: string;
+  features: Feature[];
+}
+
+const { title, title_suffix, description, features } = Astro.props;
+const [main, ...others] = features;
+---
+
+<section class="pt-16 lg:pt-24">
+  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+    <SectionHead title={title} title_suffix={title_suffix} description={description} />
+
+    <div class="grid items-center gap-4 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
+      <div class="card-image-wrapper overflow-hidden rounded-[20px] lg:rounded-[28px]">
+        <Image
+          src={resolveImage(main.image)}
+          alt={main.image_alt}
+          width={1280}
+          widths={[480, 800, 1280]}
+          sizes="(min-width: 1024px) 640px, 100vw"
+          class="aspect-16/10 w-full object-cover"
+          style={main.focus && `object-position: ${main.focus}`}
+          loading="lazy"
+        />
+      </div>
+      <div>
+        <Heading level={3} size={2}>{main.title}</Heading>
+        <p class="mt-2 text-base text-gray-600 lg:mt-4 lg:text-lg">{main.text}</p>
+      </div>
+    </div>
+
+    <ul class="mt-9 grid gap-9 md:grid-cols-2 lg:mt-12 lg:gap-12">
+      {
+        others.map((f) => (
+          <li>
+            <div class="card-image-wrapper overflow-hidden rounded-[20px]">
+              <Image
+                src={resolveImage(f.image)}
+                alt={f.image_alt}
+                width={1120}
+                widths={[480, 800, 1120]}
+                sizes="(min-width: 768px) 50vw, 100vw"
+                class="aspect-16/10 w-full object-cover"
+                style={f.focus && `object-position: ${f.focus}`}
+                loading="lazy"
+              />
+            </div>
+            <Heading level={3} class="mt-4 lg:mt-5">
+              {f.title}
+            </Heading>
+            <p class="mt-2 text-base text-gray-600">{f.text}</p>
+            {f.link && <Button href={f.link.href} text={f.link.text} variant="link" size="md" class="mt-1 min-h-11" />}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

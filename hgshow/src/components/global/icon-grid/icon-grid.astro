@@ -1,0 +1,49 @@
+---
+import Heading from "../../shared/Heading.astro";
+import SectionHead from "../../shared/SectionHead.astro";
+
+// Repères courts : une icône, un titre, une phrase. Trois colonnes en ligne, quatre ou cinq en colonnes.
+interface Item {
+  icon: string;
+  title: string;
+  text: string;
+}
+
+interface Props {
+  title?: string;
+  title_suffix?: string;
+  description?: string;
+  items: Item[];
+}
+
+const { title, title_suffix, description, items } = Astro.props;
+const columns: Record<number, string> = {
+  3: "lg:grid-cols-3",
+  4: "sm:grid-cols-2 lg:grid-cols-4",
+  5: "sm:grid-cols-2 lg:grid-cols-5",
+};
+const inline = items.length === 3;
+---
+
+<section class="pt-16 lg:pt-24">
+  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+    {title && <SectionHead title={title} title_suffix={title_suffix} description={description} />}
+    <ul class={`grid gap-x-7 gap-y-5 ${columns[items.length] ?? "sm:grid-cols-2 lg:grid-cols-3"}`}>
+      {
+        items.map((it) => (
+          <li class={`flex items-center gap-4 ${inline ? "" : "lg:flex-col lg:items-start lg:gap-3"}`}>
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border border-pixel/50 bg-night text-2xl text-primary">
+              <i class={it.icon} aria-hidden="true" />
+            </span>
+            <div>
+              <Heading level={title ? 3 : 2} size={4}>
+                {it.title}
+              </Heading>
+              <p class="mt-1 text-base text-gray-600">{it.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

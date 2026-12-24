@@ -1,0 +1,27 @@
+---
+import Heading from "./Heading.astro";
+import Text from "./Text.astro";
+
+// Titre de section centré : H2, un segment en vert pousse, une phrase
+interface Props {
+  title: string;
+  title_suffix?: string;
+  description?: string;
+}
+
+const { title, title_suffix, description } = Astro.props;
+---
+
+<div class="mx-auto mb-8 max-w-2xl text-center lg:mb-12">
+  <Heading level={2} class="text-balance">
+    {title.trim()}{
+      title_suffix && (
+        <Fragment>
+          {" "}
+          <span class="text-primary">{title_suffix}</span>
+        </Fragment>
+      )
+    }
+  </Heading>
+  {description && <Text text={description} markdown={true} size="lg" class="mt-3 text-pretty" />}
+</div>

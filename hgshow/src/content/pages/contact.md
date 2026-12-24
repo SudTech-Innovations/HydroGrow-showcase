@@ -105,8 +105,6 @@ content_blocks:
   - _name: global/faq
     title: "Avant de "
     title_suffix: nous écrire
-    description: >-
-      Les questions que l'on nous pose le plus souvent.
     FAQ:
       - title: HydroGrow est-il déjà disponible ?
         description: >-

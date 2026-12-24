@@ -239,6 +239,14 @@ function codeIds(code) {
   return { exact, patterns };
 }
 
+/** Ancres posées par les blocs d'une page : les champs « id » de son content_blocks. */
+function blockIds(value) {
+  if (!value || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([key, item]) =>
+    key === "id" && typeof item === "string" ? [item] : blockIds(item),
+  );
+}
+
 /** Lit le projet : adresses publiées et liens écrits dans les sources. */
 function readProject(root) {
   const relative = (file) => toPosix(path.relative(root, file));
@@ -329,7 +337,7 @@ function readProject(root) {
         if (!draft) posts.push(data);
       } else {
         if (id === "blog") pageSize = data.page_size ?? pageSize;
-        if (!data.hidden) addPage(url, markdownIds(`${body}\n`));
+        if (!data.hidden) addPage(url, [...markdownIds(`${body}\n`), ...blockIds(data.content_blocks)]);
       }
       const add = collector(file, url, draft);
       // Image de partage d'une page : utilisée telle quelle, elle doit se trouver dans public/

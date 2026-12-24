@@ -1,250 +1,232 @@
 ---
-import comparison from "@data/comparison.json";
-import Heading from "../../shared/Heading.astro";
-import Text from "../../shared/Text.astro";
+import data from "@data/comparison.json";
+import SectionHead from "../../shared/SectionHead.astro";
+import { typo } from "../../../shared/typography";
 
-// Tableau comparatif : pleine terre, hydroponie manuelle et HydroGrow (données dans data/comparison.json)
+// Pleine terre, hydroponie manuelle et HydroGrow (data/comparison.json) :
+// les lignes « main » dans le tableau, les autres critères repliés
 interface Props {
   title: string;
   title_suffix?: string;
   description?: string;
-  // Affiche la liste numérotée des sources sous le tableau
-  show_sources?: boolean;
-  remove_top_padding?: boolean;
 }
 
-const { title, title_suffix, description, show_sources = true, remove_top_padding } = Astro.props;
-const { methods, rows, sources, groups } = comparison;
-// Titre de groupe à afficher avant une ligne quand le groupe change
-const groupBefore = (r: number) => {
-  const g = (rows[r] as any).group;
-  if (!g || (r > 0 && (rows[r - 1] as any).group === g)) return undefined;
-  return groups.find((x: any) => x.key === g);
-};
+interface Row {
+  label: string;
+  main?: boolean;
+  hint?: string;
+  source?: string;
+  values: { text: string; objective?: boolean }[];
+}
 
-const sourceIndex = (id?: string) => (id ? sources.findIndex((s) => s.id === id) + 1 : 0);
-const sourceHref = (id?: string) => (show_sources ? `#source-${id}` : (sources.find((s) => s.id === id)?.url ?? "#"));
-const hasObjective = rows.some((row) => row.values.some((v: any) => v.objective));
+const { title, title_suffix, description } = Astro.props;
+const { methods, sources } = typo(data);
+const rows = typo(data.rows) as Row[];
+const main = rows.filter((row) => row.main);
+const more = rows.filter((row) => !row.main);
+const sourceIndex = (id: string) => sources.findIndex((s) => s.id === id) + 1;
 ---
 
-<section class={remove_top_padding ? "pb-16 lg:pb-24" : "pt-16 pb-16 lg:pt-24 lg:pb-24"} id="comparatif-tableau">
+<section class="pt-12 lg:pt-18" id="comparatif-tableau">
   <div class="max-w-7xl mx-auto px-6 lg:px-14">
-    <div class="w-full lg:w-2/3 mx-auto text-center pb-12">
-      <Heading level={2} class="pb-6">
-        {title}
-        {title_suffix && <span class="text-primary">{title_suffix}</span>}
-      </Heading>
-      {description && <Text text={description} markdown={true} size="lg" />}
-    </div>
+    <SectionHead title={title} title_suffix={title_suffix} description={description} />
 
-    <!-- Bureau : tableau, colonne HydroGrow encadrée -->
-    <div class="hidden md:block">
-      <table class="cmp-table w-full border-separate border-spacing-0 text-left">
-        <caption class="sr-only">Comparaison de la pleine terre, de l'hydroponie manuelle et d'HydroGrow</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="w-[22%]"><span class="sr-only">Critère</span></th>
-            {
-              methods.map((m: any) => (
-                <th
-                  scope="col"
-                  class={`w-[26%] px-5 pt-6 pb-5 text-center align-bottom ${m.highlight ? "cmp-hl cmp-hl-top" : ""}`}
-                >
-                  {m.highlight && (
-                    <span class="mb-3 inline-block rounded-full border border-primary/50 px-3 py-1 text-xs font-semibold text-primary">
-                      Ce que nous construisons
-                    </span>
-                  )}
-                  <span
-                    class={`flex items-center justify-center gap-2 text-lg font-display font-normal ${m.highlight ? "text-primary text-xl" : "text-gray-700"}`}
-                  >
-                    <i class={`${m.icon} text-2xl`} aria-hidden="true" />
-                    {m.name}
-                  </span>
-                </th>
-              ))
-            }
-          </tr>
-        </thead>
-        <tbody>
+    <table class="cmp-table">
+      <caption class="sr-only">Comparaison de la pleine terre, de l'hydroponie manuelle et d'HydroGrow</caption>
+      <thead>
+        <tr>
+          <td class="cmp-corner"></td>
           {
-            rows.map((row: any, r: number) => {
-              const g = groupBefore(r);
-              return [
-                g && (
-                  <tr class="cmp-group">
-                    <th
-                      scope="colgroup"
-                      colspan="1"
-                      class="border-t border-pixel/40 pt-8 pb-2 pr-4 text-left align-bottom font-normal"
-                    >
-                      <span
-                        class={`block font-display text-xl ${g.key === "optimisation" ? "text-primary" : "text-mist"}`}
-                      >
-                        {g.label}
-                      </span>
-                      <span class="block text-sm text-gray-400">{g.hint}</span>
-                    </th>
-                    {methods.map((m: any) => (
-                      <td class={m.highlight ? "cmp-hl" : "border-t border-pixel/40"} />
-                    ))}
-                  </tr>
-                ),
-                <tr class="group">
-                  <th scope="row" class="border-t border-pixel/40 py-5 pr-4 align-top font-normal">
-                    <span class="block text-base text-mist">
-                      {row.label}
-                      {row.source && (
-                        <a
-                          href={sourceHref(row.source)}
-                          class="ml-1 align-super text-xs text-primary no-underline hover:underline"
-                          aria-label={`Source ${sourceIndex(row.source)}`}
-                        >
-                          [{sourceIndex(row.source)}]
-                        </a>
-                      )}
-                    </span>
-                    {row.hint && <span class="block text-sm text-gray-400">{row.hint}</span>}
-                  </th>
-                  {row.values.map((v: any, i: number) => {
-                    const hl = methods[i].highlight;
-                    return (
-                      <td
-                        class={`px-5 py-5 text-center align-top ${hl ? `cmp-hl ${r === rows.length - 1 ? "cmp-hl-bottom" : ""}` : "border-t border-pixel/40"}`}
-                      >
-                        <span
-                          class={`block text-lg leading-snug ${hl ? "text-primary font-display" : "text-gray-700"}`}
-                        >
-                          {v.text}
-                          {v.objective && (
-                            <span class="text-primary" aria-label="(objectif)">
-                              *
-                            </span>
-                          )}
-                        </span>
-                        {v.note && <span class="mt-1 block text-sm text-gray-400">{v.note}</span>}
-                      </td>
-                    );
-                  })}
-                </tr>,
-              ];
-            })
+            methods.map((m, i) => (
+              <th scope="col" class={i === 2 ? "is-hl" : ""}>
+                <i class={`${m.icon} text-xl max-md:hidden`} aria-hidden="true" />
+                <span class="max-md:hidden">{m.name}</span>
+                <span class="md:hidden">{m.short}</span>
+              </th>
+            ))
           }
-        </tbody>
-      </table>
-    </div>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          main.map((row) => (
+            <tr>
+              <th scope="row">
+                {row.label}
+                {row.source && (
+                  <a href={`#source-${row.source}`} aria-label={`Source ${sourceIndex(row.source)}`}>
+                    [{sourceIndex(row.source)}]
+                  </a>
+                )}
+                {row.hint && <span class="cmp-hint">{row.hint}</span>}
+              </th>
+              {row.values.map((v, i) => (
+                <td class={i === 2 ? "is-hl" : ""}>
+                  {v.text}
+                  {v.objective && <span aria-label="(objectif)">*</span>}
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
 
-    <!-- Mobile : une carte par critère -->
-    <div class="md:hidden space-y-4">
-      {
-        rows.map((row: any, r: number) => {
-          const g = groupBefore(r);
-          return [
-            g && (
-              <p class="pt-6 first:pt-0">
-                <span class={`block font-display text-xl ${g.key === "optimisation" ? "text-primary" : "text-mist"}`}>
-                  {g.label}
-                </span>
-                <span class="block text-sm text-gray-400">{g.hint}</span>
-              </p>
-            ),
-            <div class="rounded-[20px] border border-pixel/40 bg-deep/60 p-5">
-              <p class="mb-3 text-base text-mist">
+    <details class="group mt-8 rounded-[14px] border border-pixel/50 px-5">
+      <summary
+        class="flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 text-base font-semibold text-primary [&::-webkit-details-marker]:hidden"
+      >
+        Voir les {more.length} autres critères
+        <i class="ph-caret-down text-xl transition-transform group-open:rotate-180" aria-hidden="true"></i>
+      </summary>
+      <dl>
+        {
+          more.map((row) => (
+            <div class="grid gap-1 border-t border-pixel/50 py-4 text-base text-gray-600 md:grid-cols-[1.2fr_1fr_1fr_1fr] md:gap-4">
+              <dt class="font-semibold text-mist">
                 {row.label}
                 {row.source && (
                   <a
-                    href={sourceHref(row.source)}
-                    class="ml-1 align-super text-xs text-primary"
+                    href={`#source-${row.source}`}
+                    class="ml-1 align-super text-xs font-normal text-primary"
                     aria-label={`Source ${sourceIndex(row.source)}`}
                   >
                     [{sourceIndex(row.source)}]
                   </a>
                 )}
-                {row.hint && <span class="block text-sm text-gray-400">{row.hint}</span>}
-              </p>
-              <dl class="space-y-2">
-                {row.values.map((v: any, i: number) => {
-                  const m = methods[i];
-                  return (
-                    <div
-                      class={`flex items-start justify-between gap-4 rounded-[14px] px-3 py-2 ${m.highlight ? "border border-primary/60 bg-night" : ""}`}
-                    >
-                      <dt
-                        class={`flex shrink-0 items-center gap-2 text-sm ${m.highlight ? "text-primary" : "text-gray-400"}`}
-                      >
-                        <i class={m.icon} aria-hidden="true" />
-                        {m.short}
-                      </dt>
-                      <dd class={`text-right text-sm ${m.highlight ? "text-primary" : "text-gray-700"}`}>
-                        {v.text}
-                        {v.objective && <span aria-label="(objectif)">*</span>}
-                      </dd>
-                    </div>
-                  );
-                })}
-              </dl>
-            </div>,
-          ];
-        })
-      }
-    </div>
+              </dt>
+              {row.values.map((v, i) => (
+                <dd class={i === 2 ? "font-semibold text-primary" : ""}>
+                  <span class="md:sr-only">{methods[i].short} : </span>
+                  {v.text}
+                  {v.objective && <span aria-label="(objectif)">*</span>}
+                </dd>
+              ))}
+            </div>
+          ))
+        }
+      </dl>
+    </details>
 
-    <div class="mt-8 space-y-2 text-sm text-gray-400">
-      {
-        hasObjective && (
-          <p>
-            <span class="text-primary">*</span> Objectif de conception : HydroGrow est en cours de développement, ces
-            valeurs seront mesurées sur nos installations pilotes. Pour l'eau, le rendement et l'énergie, nous affichons
-            les chiffres de l'hydroponie : HydroGrow vise d'abord à les tenir, puis à faire mieux par l'optimisation, ce
-            qui reste à mesurer.
-          </p>
-        )
-      }
-      <p>Les résultats varient selon la culture, le climat et l'installation.</p>
-    </div>
-
-    {
-      show_sources && (
-        <div id="sources" class="mt-10 rounded-[20px] border border-pixel/40 bg-deep/40 p-6">
-          <p class="mb-3 font-display text-lg text-mist">Sources</p>
-          <ol class="space-y-2 text-sm text-gray-500">
-            {sources.map((s: any, i: number) => (
-              <li id={`source-${s.id}`} class="scroll-mt-28">
-                <span class="text-primary">[{i + 1}]</span>{" "}
-                <a
-                  href={s.url}
-                  class="underline underline-offset-4 hover:text-primary"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )
-    }
+    <p class="mt-4 text-sm text-gray-500">
+      * Objectif de conception : HydroGrow est en cours de développement, ces valeurs seront mesurées sur nos
+      installations pilotes. Les résultats varient selon la culture, le climat et l'installation.
+    </p>
   </div>
 </section>
 
 <style>
-  .cmp-hl {
-    background: color-mix(in srgb, var(--color-deep) 85%, transparent);
-    border-left: 1.5px solid var(--color-growth);
-    border-right: 1.5px solid var(--color-growth);
-    border-top: 1px solid color-mix(in srgb, var(--color-pixel) 50%, transparent);
+  .cmp-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
   }
-  .cmp-hl-top {
-    border-top: 1.5px solid var(--color-growth);
+  .cmp-table th,
+  .cmp-table td {
+    padding: 1.35rem 1rem;
+    text-align: center;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-pixel) 50%, transparent);
+  }
+  .cmp-table thead th {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 400;
+  }
+  .cmp-table thead i {
+    margin-right: 0.5rem;
+    vertical-align: -0.15em;
+  }
+  .cmp-table tbody th {
+    padding-left: 0;
+    text-align: left;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .cmp-table tbody th a {
+    margin-left: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    vertical-align: super;
+    color: var(--color-growth);
+  }
+  .cmp-hint {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--color-gray-500);
+  }
+  .cmp-table tbody td {
+    font-size: 1.125rem;
+    color: var(--color-gray-600);
+  }
+  .cmp-table thead .is-hl {
+    color: var(--color-growth);
+    background: var(--color-deep);
     border-radius: 20px 20px 0 0;
   }
-  .cmp-hl-bottom {
-    border-bottom: 1.5px solid var(--color-growth);
+  .cmp-table tbody .is-hl {
+    font-weight: 600;
+    color: var(--color-growth);
+    background: var(--color-deep);
+  }
+  .cmp-table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .cmp-table tbody tr:last-child .is-hl {
     border-radius: 0 0 20px 20px;
   }
-  .cmp-table tbody tr:not(.cmp-group):hover th,
-  .cmp-table tbody tr:not(.cmp-group):hover td:not(.cmp-hl) {
-    background: color-mix(in srgb, var(--color-deep) 35%, transparent);
+
+  /* Mobile : le critère au-dessus de ses trois valeurs */
+  @media (max-width: 767px) {
+    .cmp-table,
+    .cmp-table thead,
+    .cmp-table tbody {
+      display: block;
+    }
+    .cmp-table tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.1fr;
+      gap: 0.5rem 0.75rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--color-pixel) 50%, transparent);
+    }
+    .cmp-table thead tr {
+      padding: 0 0 0.75rem;
+      border-color: var(--color-pixel);
+    }
+    .cmp-corner {
+      display: none;
+    }
+    .cmp-table th,
+    .cmp-table td,
+    .cmp-table tbody th {
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+    .cmp-table thead th {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-gray-600);
+    }
+    .cmp-table tbody th {
+      grid-column: 1 / -1;
+      font-size: 1rem;
+    }
+    .cmp-hint {
+      display: inline;
+      margin-left: 0.25rem;
+    }
+    .cmp-table tbody td {
+      font-size: 0.9375rem;
+      line-height: 1.4;
+    }
+    .cmp-table thead .is-hl,
+    .cmp-table tbody .is-hl {
+      color: var(--color-growth);
+      background: none;
+    }
   }
 </style>

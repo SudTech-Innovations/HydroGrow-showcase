@@ -2,44 +2,21 @@
 import MarkdownIt from "markdown-it";
 const md = new MarkdownIt({ html: true });
 
-interface FaqItemProps {
+interface Props {
   title: string;
   description: string;
+  open?: boolean;
 }
 
-interface Props {
-  faq: FaqItemProps;
-  i: number;
-}
-
-const { faq, i, ...rest } = Astro.props;
+const { title, description, open = false } = Astro.props;
 ---
 
-<details class="bg-deep rounded-[20px] border border-pixel/40 overflow-hidden group" {...rest}>
+<details class="group border-b border-pixel/50" open={open}>
   <summary
-    class="w-full px-6 py-6 text-left flex items-center justify-between transition-colors duration-200 cursor-pointer list-none"
+    class="flex min-h-15 cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-semibold text-mist transition-colors hover:text-primary lg:min-h-16 lg:text-lg [&::-webkit-details-marker]:hidden"
   >
-    <div class="flex items-center space-x-4">
-      <span
-        class="shrink-0 w-8 h-8 bg-primary text-night rounded-full flex items-center justify-center text-sm font-semibold"
-      >
-        0{i + 1}
-      </span>
-      <h3 class="text-[22px] leading-[26px] font-normal text-mist">
-        {faq.title}
-      </h3>
-    </div>
-    <svg
-      class="w-5 h-5 shrink-0 ml-4 text-mist group-open:text-growth transition-transform duration-200 group-open:rotate-180"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 9l-7 7-7-7"></path>
-    </svg>
+    {title}
+    <i class="ph-caret-down text-xl text-primary transition-transform group-open:rotate-180" aria-hidden="true"></i>
   </summary>
-
-  <div class="px-6 pb-7 sm:pl-18 sm:pr-12">
-    <div class="text-mist/90 text-base leading-7 prose max-w-none" set:html={md.render(faq.description || "")} />
-  </div>
+  <div class="prose max-w-3xl pr-10 pb-6 text-base leading-7 text-gray-600" set:html={md.render(description)} />
 </details>

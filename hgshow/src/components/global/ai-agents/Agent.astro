@@ -1,0 +1,25 @@
+---
+interface Props {
+  icon: string;
+  name: string;
+  role: string;
+  text: string;
+}
+
+const { icon, name, role, text } = Astro.props;
+---
+
+<div class="flex items-start gap-4">
+  <span
+    class="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border border-pixel/50 bg-night text-2xl text-primary"
+  >
+    <i class={icon} aria-hidden="true"></i>
+  </span>
+  <div>
+    <p>
+      <span class="font-display text-xl text-mist">{name}</span>
+      <span class="text-[15px] text-gray-500"> · {role}</span>
+    </p>
+    <p class="mt-0.5 text-base text-gray-600">{text}</p>
+  </div>
+</div>

@@ -1,0 +1,61 @@
+---
+import { Image } from "astro:assets";
+import { resolveImage } from "../../../shared/images";
+import Button from "../../shared/Button.astro";
+import Heading from "../../shared/Heading.astro";
+import SectionHead from "../../shared/SectionHead.astro";
+
+// Trois idées en images : photo au-dessus sur bureau, vignette à gauche sur mobile
+interface Card {
+  image: string;
+  image_alt: string;
+  title: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  title_suffix?: string;
+  description?: string;
+  cards: Card[];
+  button?: { text: string; link: string };
+}
+
+const { title, title_suffix, description, cards, button } = Astro.props;
+---
+
+<section class="pt-16 lg:pt-24">
+  <div class="max-w-7xl mx-auto px-6 lg:px-14">
+    <SectionHead title={title} title_suffix={title_suffix} description={description} />
+    <ul class="grid gap-5 md:grid-cols-3 md:gap-7">
+      {
+        cards.map((c) => (
+          <li class="flex items-center gap-4 md:block">
+            <div class="card-image-wrapper w-26 shrink-0 overflow-hidden rounded-[20px] md:w-full">
+              <Image
+                src={resolveImage(c.image)}
+                alt={c.image_alt}
+                width={800}
+                widths={[240, 480, 800]}
+                sizes="(min-width: 768px) 33vw, 104px"
+                class="aspect-square w-full object-cover md:aspect-4/3"
+                loading="lazy"
+              />
+            </div>
+            <div class="md:mt-4">
+              <Heading level={3}>{c.title}</Heading>
+              <p class="mt-1 text-base text-gray-600 md:mt-2">{c.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    {
+      button && (
+        <div class="mt-8 flex justify-center lg:mt-12">
+          <Button href={button.link} text={button.text} variant="secondary" />
+        </div>
+      )
+    }
+  </div>
+</section>

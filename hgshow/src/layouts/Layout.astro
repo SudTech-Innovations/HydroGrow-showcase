@@ -145,7 +145,7 @@ const blogTags = [
           return;
         }
         var targets = document.querySelectorAll(
-          "main h2, section h2, section details, #counter-up .grid > div, .card-image-wrapper, article, .team-card",
+          "main h2, section h2, section details, .card-image-wrapper, article, .team-card",
         );
         targets.forEach(function (el) {
           if (el.closest("header")) return;
