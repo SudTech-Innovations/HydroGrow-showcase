@@ -5,6 +5,7 @@ import Button from "../../shared/Button.astro";
 import Heading from "../../shared/Heading.astro";
 import Text from "../../shared/Text.astro";
 import Rings from "../../shared/Rings.astro";
+import AppDemo from "../../shared/AppDemo.astro";
 
 // Define TypeScript interfaces
 interface ButtonType {
@@ -29,9 +30,11 @@ interface Props {
   image_alt?: string;
   // Multiple images props (for about page and similar)
   hero_images?: HeroImage[];
+  // Maquette interactive de l'application, à la place d'une image
+  app_demo?: boolean;
 }
 
-const { title, description, tagline, button, image, image_alt, hero_images } = Astro.props;
+const { title, description, tagline, button, image, image_alt, hero_images, app_demo } = Astro.props;
 
 // Check if we're using multiple images or single image
 const hasMultipleImages = hero_images && hero_images.length > 0;
@@ -64,7 +67,9 @@ const hasSingleImage = image && image_alt;
       class={`${hasMultipleImages ? "" : "hero-in hero-in-img"} mx-auto mt-10 grid max-w-2xl lg:mt-0 lg:mr-0 lg:ml-14 lg:max-w-none lg:min-w-0 lg:flex-1 xl:ml-18`}
     >
       {
-        hasMultipleImages ? (
+        app_demo ? (
+          <AppDemo />
+        ) : hasMultipleImages ? (
           /* Une grande photo, puis les suivantes côte à côte dessous */
           <div class="grid grid-cols-2 gap-3 lg:gap-4">
             {hero_images.map((heroImage, i) => (

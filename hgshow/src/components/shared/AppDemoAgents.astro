@@ -1,0 +1,491 @@
+---
+// Onglet « Agents » de la maquette : une scène par agent. Noms, icônes et rôles viennent de data/ai.json,
+// comme la page Intelligence artificielle. Aucune valeur chiffrée : rien ici n'est mesuré.
+import { Image } from "astro:assets";
+import data from "@data/ai.json";
+import { resolveImage } from "../../shared/images";
+import { typo } from "../../shared/typography";
+
+const NOW: Record<string, string> = {
+  argos: "Une petite tache sur une feuille de laitue. À confirmer sur place.",
+  pulse: "Le pH montait. Une petite correction l'a ramené dans la plage.",
+  orbit: "La tomate mûrit : plus de nutriments, pour le goût.",
+  nexus: "L'ordre de Pulse respecte vos limites. Il peut partir.",
+  atlas: "Un cycle de laitue se détache. Il cherche pourquoi.",
+  echo: "Il explique chaque décision, avec des mots simples.",
+};
+const agents = typo(Object.keys(NOW).map((key) => ({ ...data.agents.find((a) => a.key === key)!, now: NOW[key] })));
+const checks = ["Dans les limites du profil", "Dose sous le maximum", "Aucun ordre contraire"];
+const stages = ["Semis", "Feuilles", "Fleurs", "Fruits"];
+const cycles = [52, 60, 56, 88, 64, 70];
+---
+
+<div class="agt" data-agents-demo>
+  <div class="agt-tabs" role="group" aria-label="Choisir un agent">
+    {
+      agents.map((a, i) => (
+        <button type="button" data-agent-tab={a.key} aria-pressed={i === 0 ? "true" : "false"}>
+          <i class={a.icon} aria-hidden="true" />
+          {a.name}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="agt-scenes">
+    {
+      agents.map((a, i) => (
+        <div class:list={["agt-scene", i === 0 && "is-active"]} data-scene={a.key}>
+          <div class="agt-visual">
+            {a.key === "argos" && (
+              <div class="agt-photo">
+                <Image
+                  src={resolveImage("/images/blog/hydroponie-vision.webp")}
+                  alt="Laitue photographiée du dessus"
+                  width={640}
+                  widths={[480, 640]}
+                  sizes="480px"
+                  loading="lazy"
+                />
+                <span class="agt-spot agt-pop" style="--i:2">
+                  <span>À vérifier</span>
+                </span>
+              </div>
+            )}
+
+            {a.key === "pulse" && (
+              <svg viewBox="0 0 300 170" aria-hidden="true">
+                <rect x="0" y="66" width="300" height="56" class="agt-band" />
+                <text x="10" y="84" class="agt-label">
+                  Plage
+                </text>
+                <path
+                  class="agt-line"
+                  pathLength="1"
+                  d="M10 104 C40 100 60 106 90 94 S140 58 168 48 C186 44 196 78 216 92 S262 98 288 94"
+                />
+                <g class="agt-pop" style="--i:6">
+                  <circle cx="168" cy="48" r="6" class="agt-dot" />
+                  <text x="168" y="30" text-anchor="middle" class="agt-label agt-label-on">
+                    Correction
+                  </text>
+                </g>
+              </svg>
+            )}
+
+            {a.key === "orbit" && (
+              <svg viewBox="0 0 300 170" aria-hidden="true">
+                <text x="12" y="26" class="agt-label">
+                  Nutriments
+                </text>
+                {stages.map((s, n) => (
+                  <g class="agt-pop" style={`--i:${n + 1}`}>
+                    <rect
+                      x={12 + n * 70}
+                      y={122 - n * 24}
+                      width="66"
+                      height={16 + n * 24}
+                      rx="6"
+                      class:list={["agt-bar", n === stages.length - 1 && "is-on"]}
+                    />
+                    <text
+                      x={45 + n * 70}
+                      y="158"
+                      text-anchor="middle"
+                      class:list={["agt-label", n === stages.length - 1 && "agt-label-on"]}
+                    >
+                      {s}
+                    </text>
+                  </g>
+                ))}
+              </svg>
+            )}
+
+            {a.key === "nexus" && (
+              <div class="agt-order">
+                <p class="agt-pop" style="--i:0">
+                  <i class="ph-flask" aria-hidden="true" /> Baisser le pH, bac 7
+                </p>
+                <ul>
+                  {checks.map((c, n) => (
+                    <li class="agt-pop" style={`--i:${n * 2 + 2}`}>
+                      <i class="ph-check-circle" aria-hidden="true" /> {c}
+                    </li>
+                  ))}
+                </ul>
+                <p class="agt-verdict agt-pop" style="--i:8">
+                  Ordre autorisé
+                </p>
+              </div>
+            )}
+
+            {a.key === "atlas" && (
+              <svg viewBox="0 0 300 170" aria-hidden="true">
+                {cycles.map((h, n) => (
+                  <g>
+                    <rect
+                      x={14 + n * 47}
+                      y={138 - h * 1.2}
+                      width="34"
+                      height={h * 1.2}
+                      rx="6"
+                      class:list={["agt-bar agt-grow", n === 3 && "is-on"]}
+                      style={`--i:${n}`}
+                    />
+                    <text
+                      x={31 + n * 47}
+                      y="158"
+                      text-anchor="middle"
+                      class:list={["agt-label", n === 3 && "agt-label-on"]}
+                    >
+                      {n + 1}
+                    </text>
+                  </g>
+                ))}
+              </svg>
+            )}
+
+            {a.key === "echo" && (
+              <div class="agt-chat">
+                <p class="agt-ask agt-pop" style="--i:1">
+                  Pourquoi le bac 7 a-t-il été corrigé&nbsp;?
+                </p>
+                <p class="agt-pop" style="--i:5">
+                  Son pH dépassait la plage de la tomate. Pulse a proposé un dosage, et Nexus l'a vérifié.
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div class="agt-text">
+            <p class="agt-name">{a.name}</p>
+            <p class="agt-role">{a.role}</p>
+            <p class="agt-now">{a.now}</p>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .agt {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .agt-tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .agt-tabs button {
+    display: flex;
+    min-height: 56px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-gray-500);
+    cursor: pointer;
+  }
+  .agt-tabs i {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .agt-tabs button:hover {
+    color: var(--color-mist);
+  }
+  .agt-tabs button[aria-pressed="true"] {
+    background: var(--color-deep);
+    color: var(--color-mist);
+  }
+  .agt-tabs button[aria-pressed="true"] i {
+    color: var(--color-growth);
+  }
+
+  /* Scènes superposées : passer d'un agent à l'autre ne change pas la hauteur */
+  .agt-scenes {
+    display: grid;
+    flex: 1;
+  }
+  .agt-scene {
+    grid-area: 1 / 1;
+    display: grid;
+    min-width: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.9rem;
+    padding: 0.75rem;
+    border-radius: 20px;
+    background: var(--color-deep);
+    visibility: hidden;
+    opacity: 0;
+  }
+  .agt-scene.is-active {
+    visibility: inherit;
+    opacity: 1;
+  }
+  .agt-visual {
+    position: relative;
+    display: flex;
+    min-height: 180px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--color-night);
+  }
+  .agt-visual svg {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+  }
+  .agt-text {
+    padding: 0 0.35rem 0.35rem;
+  }
+  .agt-name {
+    font-family: var(--font-display);
+    font-size: 1.5em;
+    line-height: 1.2;
+  }
+  .agt-role {
+    font-size: 13px;
+    color: var(--color-gray-500);
+  }
+  .agt-now {
+    margin-top: 0.5rem;
+    line-height: 1.45;
+  }
+
+  /* Argos : la photo garde ses proportions, le cadre suit donc la tache */
+  .agt-photo {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    aspect-ratio: 1600 / 893;
+    /* Cadrage légèrement à gauche : la tache reste visible sur téléphone */
+    transform: translateX(-40%);
+  }
+  .agt-photo :global(img) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+  .agt-spot {
+    position: absolute;
+    top: 23.4%;
+    left: 29.1%;
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    border: 2px solid var(--color-amber);
+    border-radius: 8px;
+  }
+  .agt-spot span {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: -2px;
+    padding: 0.1rem 0.5rem;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--color-amber);
+    color: var(--color-night);
+  }
+
+  /* Schémas de Pulse, Orbit et Atlas */
+  .agt-band {
+    fill: color-mix(in srgb, var(--color-growth) 14%, transparent);
+  }
+  .agt-line {
+    fill: none;
+    stroke: var(--color-growth);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .agt-dot {
+    fill: var(--color-mist);
+  }
+  .agt-label {
+    font-size: 16px;
+    fill: var(--color-gray-500);
+  }
+  .agt-label-on {
+    fill: var(--color-mist);
+    font-weight: 600;
+  }
+  .agt-bar {
+    fill: var(--color-pixel);
+  }
+  .agt-bar.is-on {
+    fill: var(--color-growth);
+  }
+
+  /* Nexus */
+  .agt-order {
+    display: grid;
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 290px;
+    padding: 0.9rem 1rem;
+  }
+  .agt-order p:first-child {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+  }
+  .agt-order ul {
+    display: grid;
+    gap: 0.35rem;
+    padding-block: 0.6rem;
+    border-block: 1px solid color-mix(in srgb, var(--color-pixel) 60%, transparent);
+    font-size: 13px;
+    color: var(--color-gray-600);
+  }
+  .agt-order li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .agt-order li i {
+    font-size: 16px;
+    color: var(--color-growth);
+  }
+  .agt-verdict {
+    font-weight: 600;
+    color: var(--color-growth);
+  }
+
+  /* Echo */
+  .agt-chat {
+    display: grid;
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 320px;
+    padding: 0.9rem;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .agt-chat p {
+    max-width: 88%;
+    padding: 0.6rem 0.8rem;
+    border-radius: 14px;
+    background: var(--color-deep);
+  }
+  .agt-chat .agt-ask {
+    justify-self: end;
+    border: 1px solid var(--color-pixel);
+    background: transparent;
+  }
+
+  /* Très petit téléphone */
+  @container (max-width: 300px) {
+    .agt-tabs button {
+      font-size: 11px;
+    }
+  }
+
+  /* Tablette : le visuel à gauche, le texte à droite */
+  @container (min-width: 560px) {
+    .agt {
+      gap: 1rem;
+    }
+    .agt-tabs button,
+    .agt-label {
+      font-size: 13px;
+    }
+    .agt-scene {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+    .agt-text {
+      align-self: center;
+      padding: 0 0.5rem 0 0;
+    }
+  }
+
+  /* À l'arrivée d'une scène, ses éléments entrent l'un après l'autre, une seule fois */
+  @media (prefers-reduced-motion: no-preference) {
+    .agt-scene.is-active {
+      transition: opacity 0.4s var(--ease-out);
+    }
+    .is-live .agt-scene.is-active .agt-pop {
+      animation: agt-pop 0.5s var(--ease-out) calc(var(--i) * 160ms + 150ms) both;
+    }
+    .is-live .agt-scene.is-active .agt-grow {
+      transform-box: fill-box;
+      transform-origin: bottom;
+      animation: agt-grow 0.6s var(--ease-out) calc(var(--i) * 80ms + 100ms) both;
+    }
+    .is-live .agt-scene.is-active .agt-line {
+      stroke-dasharray: 1;
+      animation: agt-draw 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.15s both;
+    }
+  }
+  @keyframes agt-pop {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes agt-grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes agt-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
+<script>
+  // Les agents se présentent à tour de rôle quand l'onglet est ouvert ; le premier choix du visiteur arrête le défilé.
+  // L'onglet ouvert porte la classe is-live, posée par AppDemo.astro.
+  document.querySelectorAll<HTMLElement>("[data-agents-demo]").forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-agent-tab]"));
+    const scenes = Array.from(root.querySelectorAll<HTMLElement>("[data-scene]"));
+    let current = 0;
+    let visible = false;
+    let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const show = (index: number) => {
+      current = index;
+      tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
+      scenes.forEach((scene, i) => scene.classList.toggle("is-active", i === index));
+    };
+    tabs.forEach((tab, i) =>
+      tab.addEventListener("click", () => {
+        paused = true;
+        show(i);
+      }),
+    );
+    if (paused || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver((entries) => (visible = entries[entries.length - 1].isIntersecting)).observe(root);
+
+    const DWELL = 5;
+    let seconds = 0;
+    const timer = setInterval(() => {
+      if (paused) return clearInterval(timer);
+      const reading = root.matches(":hover") || root.contains(document.activeElement);
+      if (!visible || document.hidden || reading || !root.closest(".is-live")) return;
+      if (++seconds < DWELL) return;
+      seconds = 0;
+      show((current + 1) % tabs.length);
+    }, 1000);
+  });
+</script>

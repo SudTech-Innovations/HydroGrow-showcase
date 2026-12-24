@@ -15,8 +15,7 @@ content_blocks:
     description: >-
       Cultivez-le avec HydroGrow, la solution d'hydroponie connectée pensée pour les professionnels : des fruits et légumes frais et locaux, toute l'année.
     tagline: Planter. Connecter. Savourer.
-    image: /images/hero/hero-image.webp
-    image_alt: Application HydroGrow, parcelle de basilic, état optimal, pH, eau et température
+    app_demo: true
     button:
       text: Être informé du lancement
       link: /contact/?sujet=lancement

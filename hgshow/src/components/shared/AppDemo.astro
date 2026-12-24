@@ -1,0 +1,899 @@
+---
+// Maquette interactive de l'application : tablette si la place le permet, téléphone sinon.
+// Trois écrans : la serre au fil d'une journée, les six agents, le journal des décisions.
+// Scénario dans shared/app-demo.ts, agents dans AppDemoAgents.astro. Sans JS, le premier écran reste lisible.
+import AppDemoAgents from "./AppDemoAgents.astro";
+import {
+  airAt,
+  CHART,
+  CROPS,
+  DAY,
+  DRIFTING,
+  EVENT,
+  formatClock,
+  formatPh,
+  linePath,
+  messageAt,
+  PER_CROP,
+  phAt,
+  TANKS,
+  waterAt,
+  xOf,
+  yOf,
+} from "../../shared/app-demo";
+
+const { crop } = TANKS[0];
+const message = messageAt(0, null);
+const range = (c: typeof crop) => `${formatPh(c.low)} à ${formatPh(c.high)}`;
+
+const tabs = [
+  { key: "serre", label: "Serre", icon: "ph-plant" },
+  { key: "agents", label: "Agents", icon: "ph-circles-three-plus" },
+  { key: "journal", label: "Journal", icon: "ph-notebook" },
+];
+const metrics = [
+  { key: "ph", label: "pH", value: formatPh(phAt(0, 0, null)), unit: "" },
+  { key: "water", label: "Eau", value: String(waterAt(0, 0)), unit: "%" },
+  { key: "air", label: "Air", value: String(airAt(0)), unit: "°C" },
+];
+const drifting = TANKS[DRIFTING];
+const journal = [
+  {
+    icon: "ph-eye",
+    title: "À vérifier, laitue",
+    text: "Argos a vu une tache sur une feuille.",
+    when: "Hier",
+  },
+  { icon: "ph-planet", title: "Éclairage, basilic", text: "Orbit suit le stade de croissance.", when: "Hier" },
+  { icon: "ph-heartbeat", title: "Appoint d'eau, laitue", text: "Pulse a compensé l'eau évaporée.", when: "Hier" },
+];
+---
+
+<div class="appd" data-app-demo>
+  <div class="appd-device" role="group" aria-label="Maquette interactive de l'application HydroGrow">
+    <!-- Volume +, volume −, marche/arrêt et caméra : l'habillage de l'appareil -->
+    <span class="appd-key appd-key-up" aria-hidden="true"></span>
+    <span class="appd-key appd-key-down" aria-hidden="true"></span>
+    <span class="appd-key appd-key-power" aria-hidden="true"></span>
+    <span class="appd-camera" aria-hidden="true"></span>
+    <div class="appd-screen">
+      <div class="appd-top">
+        <img src="/images/logo-icon.svg" alt="" width="44" height="44" class="appd-logo" />
+        <div class="min-w-0 flex-1">
+          <p class="appd-title">Serre 1</p>
+          <p class="appd-sub" data-summary>Tout est dans la plage</p>
+        </div>
+        <p class="appd-clock" data-clock>{formatClock(0)}</p>
+      </div>
+
+      <div class="appd-views">
+        <!-- Serre -->
+        <div class="appd-view is-active" data-view="serre">
+          <div class="appd-main">
+            <div class="appd-plan" role="group" aria-label="Plan des bacs">
+              {
+                CROPS.map((c, row) => (
+                  <div class:list={["appd-row", row === CROPS.length - 1 && "appd-row-extra"]}>
+                    <span class="appd-row-name">{c.name}</span>
+                    {TANKS.slice(row * PER_CROP, (row + 1) * PER_CROP).map(({ number }) => (
+                      <button
+                        type="button"
+                        class="appd-tank"
+                        data-tank={number - 1}
+                        aria-label={`Bac ${number}, ${c.name}`}
+                        aria-pressed={number === 1 ? "true" : "false"}
+                      >
+                        {number}
+                      </button>
+                    ))}
+                  </div>
+                ))
+              }
+            </div>
+
+            <div class="appd-card" data-card>
+              <div class="appd-card-head">
+                <p class="appd-card-title" data-tank-name>Bac 1</p>
+                <span class="appd-status" data-status>Optimal</span>
+              </div>
+              <p class="appd-small" data-tank-crop>{crop.name}, plage {range(crop)}</p>
+              <dl class="appd-metrics">
+                {
+                  metrics.map((m) => (
+                    <div>
+                      <dt>{m.label}</dt>
+                      <dd>
+                        <span data-metric={m.key}>{m.value}</span>
+                        {m.unit && <small>{m.unit}</small>}
+                      </dd>
+                    </div>
+                  ))
+                }
+              </dl>
+              <svg viewBox={`0 0 ${CHART.width} ${CHART.height}`} aria-hidden="true">
+                <rect data-band width={CHART.width} y={yOf(crop.high)} height={yOf(crop.low) - yOf(crop.high)} rx="4"
+                ></rect>
+                <path data-line d={linePath(0, 0, null)}></path>
+                <circle data-point cx={xOf(0)} cy={yOf(phAt(0, 0, null))} r="4.5"></circle>
+              </svg>
+            </div>
+          </div>
+
+          <div class="appd-say" data-say>
+            <div class="flex min-w-0 items-center gap-2.5">
+              <span class="appd-ico"><i class={message.icon} data-say-icon aria-hidden="true"></i></span>
+              <p class="min-w-0">
+                <span class="appd-li-title" data-say-title>{message.title}</span>
+                <span class="appd-small" data-say-text>{message.text}</span>
+              </p>
+            </div>
+            <div class="appd-answers" data-answers hidden>
+              <button type="button" class="appd-btn" data-answer="refused">Refuser</button>
+              <button type="button" class="appd-btn appd-btn-on" data-answer="accepted">Accepter</button>
+            </div>
+          </div>
+
+          <div class="appd-time">
+            <button type="button" class="appd-btn appd-play" data-play aria-label="Lire la journée">
+              <i class="ph-play" data-play-icon aria-hidden="true"></i>
+            </button>
+            <input
+              type="range"
+              min="0"
+              max={DAY}
+              step="0.05"
+              value="0"
+              aria-label="Heure de la journée"
+              aria-valuetext={formatClock(0)}
+              data-range
+            />
+          </div>
+        </div>
+
+        <!-- Agents -->
+        <div class="appd-view" data-view="agents">
+          <AppDemoAgents />
+        </div>
+
+        <!-- Journal -->
+        <div class="appd-view" data-view="journal">
+          <p>
+            <span class="appd-card-title">Journal</span>
+            <span class="appd-small">Chaque décision, avec sa raison.</span>
+          </p>
+          <ul class="appd-list">
+            <li data-log hidden>
+              <span class="appd-ico"><i class="ph-shield-check" data-log-icon aria-hidden="true"></i></span>
+              <span class="min-w-0 flex-1">
+                <span class="appd-li-title" data-log-title></span>
+                <span class="appd-small">
+                  pH à {formatPh(phAt(DRIFTING, EVENT, null))}, plage {range(drifting.crop)}. <span data-log-text
+                  ></span>
+                </span>
+              </span>
+              <span class="appd-small">{formatClock(EVENT)}</span>
+            </li>
+            {
+              journal.map((j) => (
+                <li>
+                  <span class="appd-ico">
+                    <i class={j.icon} aria-hidden="true" />
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="appd-li-title">{j.title}</span>
+                    <span class="appd-small">{j.text}</span>
+                  </span>
+                  <span class="appd-small">{j.when}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div class="appd-nav" role="group" aria-label="Écrans de l'application">
+        {
+          tabs.map((t, i) => (
+            <button type="button" data-tab={t.key} aria-pressed={i === 0 ? "true" : "false"}>
+              <i class={t.icon} aria-hidden="true" />
+              {t.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    <p class="sr-only" role="status" data-live></p>
+  </div>
+  <p class="appd-note">Maquette de l'application, données d'exemple.</p>
+</div>
+
+<style>
+  .appd {
+    container-type: inline-size;
+    width: 100%;
+  }
+  .appd-note {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 13px;
+    color: var(--color-gray-400);
+  }
+
+  /* ---------- Appareil : téléphone par défaut ---------- */
+  .appd-device {
+    --metal: color-mix(in srgb, var(--color-gray-400) 55%, black);
+    position: relative;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 22rem;
+    padding: 14px;
+    border-radius: 44px; /* da-ok: maquette de téléphone */
+    background: rgb(0 0 0);
+    border: 2px solid var(--metal);
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+  }
+  /* Boutons : ils dépassent du bord, en métal. Téléphone : volume à gauche, marche/arrêt à droite */
+  .appd-key {
+    position: absolute;
+    left: -6px;
+    width: 4px;
+    height: 48px;
+    border-radius: 2px 0 0 2px;
+    background: var(--metal);
+  }
+  .appd-key-up {
+    top: 112px;
+  }
+  .appd-key-down {
+    top: 170px;
+  }
+  .appd-key-power {
+    top: 136px;
+    right: -6px;
+    left: auto;
+    height: 72px;
+    border-radius: 0 2px 2px 0;
+  }
+  .appd-camera {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border-radius: 999px;
+    background: var(--color-deep);
+  }
+  .appd-screen {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 30px; /* da-ok: écran concentrique au cadre du téléphone */
+    background: var(--color-night);
+    font-size: 14px;
+    color: var(--color-mist);
+  }
+  .appd-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.25rem 1.25rem 0;
+  }
+  .appd-logo {
+    width: 44px;
+    height: 44px;
+  }
+  .appd-title {
+    font-family: var(--font-display);
+    font-size: 1.5em;
+    line-height: 1.2;
+  }
+  .appd-sub {
+    color: var(--color-gray-500);
+  }
+  .appd-clock {
+    font-family: var(--font-display);
+    font-size: 1.9em;
+    line-height: 1;
+  }
+  .appd-card-title {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.4em;
+    line-height: 1.2;
+  }
+  .appd-small {
+    display: block;
+    font-size: 13px;
+    color: var(--color-gray-500);
+  }
+
+  /* Écrans superposés : la hauteur ne bouge pas d'un onglet à l'autre */
+  .appd-views {
+    display: grid;
+    flex: 1;
+    padding: 1rem 1.25rem;
+  }
+  .appd-view {
+    grid-area: 1 / 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .appd-view.is-active {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* ---------- Serre ---------- */
+  .appd-main {
+    display: grid;
+    flex: 1;
+    gap: 0.75rem;
+  }
+  /* Une ligne par culture. Téléphone : les deux premières, pour garder un écran court */
+  .appd-plan {
+    display: grid;
+    grid-template-columns: auto repeat(4, minmax(0, 1fr));
+    align-content: space-evenly;
+    align-items: center;
+    justify-items: center;
+    gap: 0.6rem 0.35rem;
+    padding: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--color-pixel) 60%, transparent);
+    border-radius: 20px;
+  }
+  .appd-row {
+    display: contents;
+  }
+  .appd-row-extra {
+    display: none;
+  }
+  .appd-row-name {
+    justify-self: start;
+    padding-right: 0.25rem;
+    font-size: 13px;
+    color: var(--color-gray-500);
+  }
+  .appd-tank {
+    position: relative;
+    isolation: isolate;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  /* Le rond est plus petit que la zone tactile de 44 px : les bacs respirent */
+  .appd-tank::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--color-deep);
+  }
+  .appd-tank:hover::before {
+    background: var(--color-pixel);
+  }
+  .appd-tank[aria-pressed="true"]::before {
+    box-shadow:
+      0 0 0 2px var(--color-night),
+      0 0 0 4px var(--color-growth);
+  }
+  .appd-tank.is-off {
+    color: var(--color-night);
+  }
+  .appd-tank.is-off::before {
+    background: var(--color-amber);
+  }
+  /* Le bac qui dérive émet un signal, comme le point de la marque */
+  .appd-tank.is-off::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid var(--color-amber);
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .appd-card {
+    --state: var(--color-growth);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0.9rem 1rem;
+    border-radius: 20px;
+    background: var(--color-deep);
+  }
+  .appd-card.is-off {
+    --state: var(--color-amber);
+  }
+  .appd-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .appd-status {
+    flex-shrink: 0;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--state);
+    background: color-mix(in srgb, var(--state) 14%, transparent);
+  }
+  .appd-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-block: 0.7rem;
+  }
+  .appd-metrics dt {
+    font-size: 13px;
+    color: var(--color-gray-500);
+  }
+  .appd-metrics dd {
+    font-family: var(--font-display);
+    font-size: 1.6em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .appd-metrics small {
+    margin-left: 0.2rem;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--color-gray-500);
+  }
+  [data-metric="ph"] {
+    color: var(--state);
+  }
+  .appd-card svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: auto;
+  }
+  .appd-card rect {
+    fill: color-mix(in srgb, var(--color-growth) 14%, transparent);
+  }
+  .appd-card path {
+    fill: none;
+    stroke: var(--state);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .appd-card circle {
+    fill: var(--color-mist);
+  }
+
+  /* Ce que dit l'application : la hauteur est réservée, avec ou sans boutons */
+  .appd-say {
+    display: grid;
+    min-height: 144px;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    padding: 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    background: var(--color-deep);
+  }
+  .appd-say.is-pending {
+    border-color: var(--color-amber);
+  }
+  .appd-ico {
+    display: flex;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 20px;
+    color: var(--color-mist);
+    background: color-mix(in srgb, var(--color-pixel) 55%, transparent);
+  }
+  /* Un peu plus petite ici : le titre de la proposition tient sur une ligne dès 360 px */
+  .appd-say .appd-ico {
+    width: 36px;
+    height: 36px;
+  }
+  .is-pending .appd-ico {
+    color: var(--color-amber);
+    background: color-mix(in srgb, var(--color-amber) 14%, transparent);
+  }
+  .appd-li-title {
+    display: block;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .appd-answers:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .appd-btn {
+    min-height: 44px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--color-pixel);
+    border-radius: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .appd-btn:hover {
+    border-color: var(--color-gray-400);
+  }
+  .appd-btn-on,
+  .appd-btn-on:hover {
+    border-color: var(--color-growth);
+    color: var(--color-growth);
+  }
+  .appd-time {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .appd-play {
+    display: flex;
+    flex-shrink: 0;
+    width: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 18px;
+  }
+  .appd-time input {
+    min-width: 0;
+    height: 44px;
+    flex: 1;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+  .appd-time input::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--color-pixel);
+  }
+  .appd-time input::-moz-range-track {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--color-pixel);
+  }
+  .appd-time input::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    border-radius: 999px;
+    background: var(--color-mist);
+  }
+  .appd-time input::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-mist);
+  }
+
+  /* ---------- Journal ---------- */
+  .appd-list {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .appd-list li:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 20px;
+    background: var(--color-deep);
+  }
+
+  /* ---------- Onglets ---------- */
+  .appd-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid color-mix(in srgb, var(--color-pixel) 60%, transparent);
+  }
+  .appd-nav button {
+    display: flex;
+    min-height: 60px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--color-gray-600);
+    cursor: pointer;
+  }
+  .appd-nav i {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .appd-nav button:hover {
+    color: var(--color-mist);
+  }
+  .appd-nav button[aria-pressed="true"] {
+    color: var(--color-growth);
+  }
+
+  /* Très petit téléphone : les bacs avant le nom des cultures */
+  @container (max-width: 300px) {
+    .appd-plan {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .appd-row-name {
+      display: none;
+    }
+    .appd-btn {
+      padding-inline: 0.25rem;
+    }
+  }
+
+  /* ---------- Tablette ---------- */
+  @container (min-width: 560px) {
+    .appd-device {
+      max-width: none;
+      --bezel: clamp(20px, 3.6cqw, 30px);
+      padding: var(--bezel);
+      border-radius: 40px; /* da-ok: maquette de tablette */
+    }
+    /* Tablette couchée : volume en haut à gauche, marche/arrêt sur le côté gauche */
+    .appd-key-up,
+    .appd-key-down {
+      top: -6px;
+      left: 60px;
+      width: 40px;
+      height: 4px;
+      border-radius: 2px 2px 0 0;
+    }
+    .appd-key-down {
+      left: 108px;
+    }
+    .appd-key-power {
+      top: 56px;
+      right: auto;
+      left: -6px;
+      height: 44px;
+      border-radius: 2px 0 0 2px;
+    }
+    .appd-camera {
+      top: 50%;
+      left: calc(var(--bezel) / 2);
+      margin: -3.5px 0 0 -3.5px;
+    }
+    .appd-screen {
+      border-radius: 14px; /* écran concentrique au cadre de la tablette */
+      font-size: clamp(14px, 2.1cqw, 17px);
+    }
+    .appd-top {
+      padding: clamp(1.25rem, 3.4cqw, 2rem) clamp(1.25rem, 4cqw, 2.25rem) 0;
+    }
+    .appd-logo {
+      width: 56px;
+      height: 56px;
+    }
+    .appd-title {
+      font-size: 1.8em;
+    }
+    .appd-views {
+      padding: clamp(1rem, 2.6cqw, 1.5rem) clamp(1.25rem, 4cqw, 2.25rem);
+    }
+    .appd-view {
+      gap: 1rem;
+    }
+    .appd-main {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .appd-row-extra {
+      display: contents;
+    }
+    .appd-say {
+      min-height: 80px;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .appd-view.is-active {
+      transition: opacity 0.4s var(--ease-out);
+    }
+    .appd-tank.is-off::after {
+      animation: appd-signal 2.4s var(--ease-out) infinite;
+    }
+  }
+  @keyframes appd-signal {
+    from {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.6);
+    }
+  }
+</style>
+
+<script>
+  import {
+    airAt,
+    DAY,
+    DRIFTING,
+    EVENT,
+    formatClock,
+    formatPh,
+    isOff,
+    linePath,
+    messageAt,
+    phAt,
+    TANKS,
+    waterAt,
+    xOf,
+    yOf,
+    type Answer,
+  } from "../../shared/app-demo";
+
+  // Heures simulées par seconde de lecture
+  const SPEED = 1.7;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  document.querySelectorAll<HTMLElement>("[data-app-demo]").forEach((root) => {
+    const $ = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const all = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
+    // N'écrit que ce qui change : draw() passe à chaque image pendant la lecture
+    const text = (selector: string, value: string) => {
+      const el = $(selector);
+      if (el.textContent !== value) el.textContent = value;
+    };
+    const range = $<HTMLInputElement>("[data-range]");
+    const tanks = all("[data-tank]");
+
+    let tank = 0;
+    let answer: Answer = null;
+    let playing = false;
+    let frame = 0;
+    const time = () => Number(range.value);
+
+    const draw = () => {
+      const t = time();
+      const { number, crop } = TANKS[tank];
+      const ph = phAt(tank, t, answer);
+      const off = isOff(tank, t, answer);
+      const drifting = isOff(DRIFTING, t, answer);
+      const message = messageAt(t, answer);
+
+      text("[data-clock]", formatClock(t));
+      range.setAttribute("aria-valuetext", formatClock(t));
+      text("[data-summary]", drifting ? "1 bac à surveiller" : "Tout est dans la plage");
+      tanks.forEach((b, i) => {
+        const bad = i === DRIFTING && drifting;
+        b.classList.toggle("is-off", bad);
+        b.setAttribute("aria-pressed", String(i === tank));
+        b.setAttribute("aria-label", `Bac ${i + 1}, ${TANKS[i].crop.name}${bad ? ", à surveiller" : ""}`);
+      });
+
+      $("[data-card]").classList.toggle("is-off", off);
+      text("[data-tank-name]", `Bac ${number}`);
+      text("[data-tank-crop]", `${crop.name}, plage ${formatPh(crop.low)} à ${formatPh(crop.high)}`);
+      text("[data-status]", off ? "À surveiller" : "Optimal");
+      text('[data-metric="ph"]', formatPh(ph));
+      text('[data-metric="water"]', String(waterAt(tank, t)));
+      text('[data-metric="air"]', String(airAt(t)));
+      $("[data-band]").setAttribute("y", String(yOf(crop.high)));
+      $("[data-band]").setAttribute("height", String(yOf(crop.low) - yOf(crop.high)));
+      $("[data-line]").setAttribute("d", linePath(tank, t, answer));
+      $("[data-point]").setAttribute("cx", String(xOf(t)));
+      $("[data-point]").setAttribute("cy", String(yOf(ph)));
+
+      $("[data-say]").classList.toggle("is-pending", message.pending);
+      $("[data-say-icon]").className = message.icon;
+      text("[data-say-title]", message.title);
+      text("[data-say-text]", message.text);
+      $("[data-answers]").hidden = !message.pending;
+
+      $("[data-log]").hidden = !answer || t < EVENT;
+    };
+
+    const play = (on: boolean) => {
+      cancelAnimationFrame(frame);
+      playing = on && !messageAt(time(), answer).pending;
+      $("[data-play-icon]").className = playing ? "ph-pause" : "ph-play";
+      $("[data-play]").setAttribute("aria-label", playing ? "Mettre en pause" : "Lire la journée");
+      if (!playing) return;
+      let before = performance.now();
+      const step = (now: number) => {
+        // Onglet resté en arrière-plan : on reprend où on en était, sans sauter des heures
+        const elapsed = Math.min(0.1, Math.max(0, (now - before) / 1000));
+        before = now;
+        moveTo(clock + elapsed * SPEED);
+        if (playing) frame = requestAnimationFrame(step);
+      };
+      let clock = time();
+      const moveTo = (t: number) => {
+        clock = t;
+        go(t);
+        if (t >= DAY) play(false);
+      };
+      frame = requestAnimationFrame(step);
+    };
+
+    // La journée ne dépasse pas la proposition tant qu'elle n'a pas de réponse
+    const go = (t: number) => {
+      const waiting = answer === null && t >= EVENT;
+      range.value = String(waiting ? EVENT : Math.min(t, DAY));
+      if (waiting) {
+        tank = DRIFTING;
+        play(false);
+      }
+      draw();
+    };
+
+    const show = (key: string) => {
+      all("[data-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === key)));
+      all("[data-view]").forEach((v) => {
+        v.classList.toggle("is-active", v.dataset.view === key);
+        v.classList.toggle("is-live", v.dataset.view === key);
+      });
+      if (key !== "serre") play(false);
+    };
+
+    tanks.forEach((b, i) =>
+      b.addEventListener("click", () => {
+        tank = i;
+        draw();
+      }),
+    );
+    all("[data-tab]").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab!)));
+    range.addEventListener("input", () => {
+      play(false);
+      go(time());
+    });
+    $("[data-play]").addEventListener("click", () => {
+      if (time() >= DAY) {
+        answer = null;
+        tank = 0;
+        go(0);
+      }
+      play(!playing);
+    });
+    all("[data-answer]").forEach((b) =>
+      b.addEventListener("click", () => {
+        answer = b.dataset.answer as Answer;
+        tank = DRIFTING;
+        const accepted = answer === "accepted";
+        const where = `bac ${TANKS[DRIFTING].number}`;
+        text("[data-log-title]", `Dosage, ${where}`);
+        text("[data-log-text]", accepted ? "Proposé par Pulse, vérifié par Nexus." : "Refusé par vous.");
+        $("[data-log-icon]").className = accepted ? "ph-shield-check" : "ph-x";
+        text("[data-live]", accepted ? "Proposition acceptée. Nexus vérifie l'ordre." : "Proposition refusée.");
+        $("[data-play]").focus({ preventScroll: true });
+        // Sans animation, on passe directement au résultat
+        if (still) go(12);
+        else {
+          draw();
+          play(true);
+        }
+      }),
+    );
+
+    if (still || !("IntersectionObserver" in window)) return go(EVENT);
+    // La journée démarre quand la maquette est visible, une fois l'entrée du hero terminée
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        setTimeout(() => {
+          if (time() === 0 && !playing && $('[data-tab="serre"]').getAttribute("aria-pressed") === "true") play(true);
+        }, 1600);
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(root);
+  });
+</script>
