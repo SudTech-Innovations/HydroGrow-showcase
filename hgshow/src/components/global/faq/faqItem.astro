@@ -5,13 +5,12 @@ const md = new MarkdownIt({ html: true });
 interface Props {
   title: string;
   description: string;
-  open?: boolean;
 }
 
-const { title, description, open = false } = Astro.props;
+const { title, description } = Astro.props;
 ---
 
-<details class="group border-b border-pixel/50" open={open}>
+<details class="group border-b border-pixel/50">
   <summary
     class="flex min-h-15 cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-semibold text-mist transition-colors hover:text-primary lg:min-h-16 lg:text-lg [&::-webkit-details-marker]:hidden"
   >

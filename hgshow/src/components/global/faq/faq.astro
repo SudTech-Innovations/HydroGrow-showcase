@@ -35,7 +35,7 @@ const questions = [...(faq_group ? typo(faqData[faq_group]) : []), ...FAQ];
       }
     </Heading>
     <div class="border-t border-pixel/50">
-      {questions.map((q, i) => <FaqItem title={q.title} description={q.description} open={i === 0} />)}
+      {questions.map((q) => <FaqItem title={q.title} description={q.description} />)}
     </div>
   </div>
 </section>
