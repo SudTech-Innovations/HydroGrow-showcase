@@ -1,5 +1,6 @@
 ---
 // Maquette interactive de l'application : tablette si la place le permet, téléphone sinon.
+// Elle se pilote seule par défaut ; l'interrupteur « Mode autonome » rend la décision au visiteur.
 // Trois écrans : la serre au fil d'une journée, les six agents, le journal des décisions.
 // Scénario dans shared/app-demo.ts, agents dans AppDemoAgents.astro. Sans JS, le premier écran reste lisible.
 import AppDemoAgents from "./AppDemoAgents.astro";
@@ -23,7 +24,7 @@ import {
 } from "../../shared/app-demo";
 
 const { crop } = TANKS[0];
-const message = messageAt(0, null);
+const message = messageAt(0, "auto");
 const range = (c: typeof crop) => `${formatPh(c.low)} à ${formatPh(c.high)}`;
 
 const tabs = [
@@ -61,7 +62,7 @@ const journal = [
         <img src="/images/logo-icon.svg" alt="" width="44" height="44" class="appd-logo" />
         <div class="min-w-0 flex-1">
           <p class="appd-title">Serre 1</p>
-          <p class="appd-sub" data-summary>Tout est dans la plage</p>
+          <p class="appd-sub" data-summary>Tout est stable</p>
         </div>
         <p class="appd-clock" data-clock>{formatClock(0)}</p>
       </div>
@@ -127,6 +128,10 @@ const journal = [
                 <span class="appd-small" data-say-text>{message.text}</span>
               </p>
             </div>
+            <button type="button" class="appd-switch" role="switch" aria-checked="true" data-auto>
+              Mode autonome
+              <span class="appd-track" aria-hidden="true"></span>
+            </button>
             <div class="appd-answers" data-answers hidden>
               <button type="button" class="appd-btn" data-answer="refused">Refuser</button>
               <button type="button" class="appd-btn appd-btn-on" data-answer="accepted">Accepter</button>
@@ -512,6 +517,38 @@ const journal = [
     font-weight: 500;
     line-height: 1.35;
   }
+  .appd-switch:not([hidden]) {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .appd-track {
+    flex-shrink: 0;
+    width: 44px;
+    height: 26px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--color-pixel);
+  }
+  .appd-track::after {
+    content: "";
+    display: block;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--color-mist);
+  }
+  .appd-switch[aria-checked="true"] .appd-track {
+    background: var(--color-growth);
+  }
+  .appd-switch[aria-checked="true"] .appd-track::after {
+    background: var(--color-night);
+    transform: translateX(18px);
+  }
   .appd-answers:not([hidden]) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -622,6 +659,13 @@ const journal = [
     color: var(--color-growth);
   }
 
+  /* Téléphone : la décision du jour prend la place de la plus ancienne, la hauteur reste la même */
+  @container (max-width: 559.98px) {
+    .appd-list li[data-log]:not([hidden]) ~ li:last-child {
+      display: none;
+    }
+  }
+
   /* Très petit téléphone : les bacs avant le nom des cultures */
   @container (max-width: 300px) {
     .appd-plan {
@@ -704,6 +748,9 @@ const journal = [
     .appd-view.is-active {
       transition: opacity 0.4s var(--ease-out);
     }
+    .appd-track::after {
+      transition: transform 0.3s var(--ease-out);
+    }
     .appd-tank.is-off::after {
       animation: appd-signal 2.4s var(--ease-out) infinite;
     }
@@ -728,6 +775,8 @@ const journal = [
     EVENT,
     formatClock,
     formatPh,
+    isCorrecting,
+    isLogged,
     isOff,
     linePath,
     messageAt,
@@ -741,6 +790,7 @@ const journal = [
 
   // Heures simulées par seconde de lecture
   const SPEED = 1.7;
+  const SLOW = 0.5;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   document.querySelectorAll<HTMLElement>("[data-app-demo]").forEach((root) => {
@@ -755,8 +805,13 @@ const journal = [
     const tanks = all("[data-tank]");
 
     let tank = 0;
-    let answer: Answer = null;
+    let answer: Answer = "auto";
+    const auto = $("[data-auto]");
+    const isAuto = () => auto.getAttribute("aria-checked") === "true";
     let playing = false;
+    // Lecture à reprendre dès que la serre est à l'écran (vrai au départ : la journée se lance seule)
+    let resume = true;
+    let visible = false;
     let frame = 0;
     const time = () => Number(range.value);
 
@@ -766,11 +821,12 @@ const journal = [
       const ph = phAt(tank, t, answer);
       const off = isOff(tank, t, answer);
       const drifting = isOff(DRIFTING, t, answer);
+      const correcting = isCorrecting(t, answer);
       const message = messageAt(t, answer);
 
       text("[data-clock]", formatClock(t));
       range.setAttribute("aria-valuetext", formatClock(t));
-      text("[data-summary]", drifting ? "1 bac à surveiller" : "Tout est dans la plage");
+      text("[data-summary]", correcting ? "En correction" : drifting ? "1 bac à suivre" : "Tout est stable");
       tanks.forEach((b, i) => {
         const bad = i === DRIFTING && drifting;
         b.classList.toggle("is-off", bad);
@@ -781,7 +837,7 @@ const journal = [
       $("[data-card]").classList.toggle("is-off", off);
       text("[data-tank-name]", `Bac ${number}`);
       text("[data-tank-crop]", `${crop.name}, plage ${formatPh(crop.low)} à ${formatPh(crop.high)}`);
-      text("[data-status]", off ? "À surveiller" : "Optimal");
+      text("[data-status]", !off ? "Optimal" : correcting ? "En correction" : "À surveiller");
       text('[data-metric="ph"]', formatPh(ph));
       text('[data-metric="water"]', String(waterAt(tank, t)));
       text('[data-metric="air"]', String(airAt(t)));
@@ -796,12 +852,14 @@ const journal = [
       text("[data-say-title]", message.title);
       text("[data-say-text]", message.text);
       $("[data-answers]").hidden = !message.pending;
+      auto.hidden = message.pending;
 
-      $("[data-log]").hidden = !answer || t < EVENT;
+      $("[data-log]").hidden = !isLogged(t, answer);
     };
 
     const play = (on: boolean) => {
       cancelAnimationFrame(frame);
+      resume = false;
       playing = on && !messageAt(time(), answer).pending;
       $("[data-play-icon]").className = playing ? "ph-pause" : "ph-play";
       $("[data-play]").setAttribute("aria-label", playing ? "Mettre en pause" : "Lire la journée");
@@ -811,27 +869,59 @@ const journal = [
         // Onglet resté en arrière-plan : on reprend où on en était, sans sauter des heures
         const elapsed = Math.min(0.1, Math.max(0, (now - before) / 1000));
         before = now;
-        moveTo(clock + elapsed * SPEED);
+        moveTo(clock + elapsed * (isCorrecting(clock, answer) ? SLOW : SPEED));
         if (playing) frame = requestAnimationFrame(step);
       };
       let clock = time();
       const moveTo = (t: number) => {
+        // Minuit : une nouvelle journée commence, sans s'arrêter
+        if (t >= DAY) {
+          t = 0;
+          decide(isAuto() ? "auto" : null);
+        }
         clock = t;
         go(t);
-        if (t >= DAY) play(false);
       };
       frame = requestAnimationFrame(step);
     };
 
-    // La journée ne dépasse pas la proposition tant qu'elle n'a pas de réponse
+    // En manuel, la journée ne dépasse pas la proposition tant qu'elle n'a pas de réponse
+    let last = 0;
     const go = (t: number) => {
       const waiting = answer === null && t >= EVENT;
       range.value = String(waiting ? EVENT : Math.min(t, DAY));
-      if (waiting) {
-        tank = DRIFTING;
-        play(false);
-      }
+      // Le bac qui dérive passe au premier plan, sans empêcher d'en choisir un autre ensuite
+      if (waiting || (last < EVENT && time() >= EVENT)) tank = DRIFTING;
+      last = time();
+      if (waiting) play(false);
+      // L'interrupteur laisse sa place aux réponses : le focus clavier suit
+      const focused = document.activeElement === auto;
       draw();
+      if (waiting && focused) $("[data-answer]").focus({ preventScroll: true });
+    };
+
+    // La ligne du journal dit qui a décidé
+    const decide = (by: Answer) => {
+      answer = by;
+      if (!by) return;
+      const texts = {
+        auto: "Décidé par Pulse, vérifié par Nexus.",
+        accepted: "Accepté par vous, vérifié par Nexus.",
+        refused: "Refusé par vous.",
+      };
+      text("[data-log-title]", `Dosage, bac ${TANKS[DRIFTING].number}`);
+      text("[data-log-text]", texts[by]);
+      $("[data-log-icon]").className = by === "refused" ? "ph-x" : "ph-shield-check";
+    };
+
+    // En veille hors de l'écran ou sur un autre onglet, puis reprise où on en était
+    const suspend = () => {
+      if (!playing) return;
+      play(false);
+      resume = true;
+    };
+    const wake = () => {
+      if (resume && visible && $('[data-tab="serre"]').getAttribute("aria-pressed") === "true") play(true);
     };
 
     const show = (key: string) => {
@@ -840,7 +930,8 @@ const journal = [
         v.classList.toggle("is-active", v.dataset.view === key);
         v.classList.toggle("is-live", v.dataset.view === key);
       });
-      if (key !== "serre") play(false);
+      if (key === "serre") wake();
+      else suspend();
     };
 
     tanks.forEach((b, i) =>
@@ -851,26 +942,16 @@ const journal = [
     );
     all("[data-tab]").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab!)));
     range.addEventListener("input", () => {
-      play(false);
+      suspend();
       go(time());
     });
-    $("[data-play]").addEventListener("click", () => {
-      if (time() >= DAY) {
-        answer = null;
-        tank = 0;
-        go(0);
-      }
-      play(!playing);
-    });
+    range.addEventListener("change", wake);
+    $("[data-play]").addEventListener("click", () => play(!playing));
     all("[data-answer]").forEach((b) =>
       b.addEventListener("click", () => {
-        answer = b.dataset.answer as Answer;
+        decide(b.dataset.answer as Answer);
         tank = DRIFTING;
         const accepted = answer === "accepted";
-        const where = `bac ${TANKS[DRIFTING].number}`;
-        text("[data-log-title]", `Dosage, ${where}`);
-        text("[data-log-text]", accepted ? "Proposé par Pulse, vérifié par Nexus." : "Refusé par vous.");
-        $("[data-log-icon]").className = accepted ? "ph-shield-check" : "ph-x";
         text("[data-live]", accepted ? "Proposition acceptée. Nexus vérifie l'ordre." : "Proposition refusée.");
         $("[data-play]").focus({ preventScroll: true });
         // Sans animation, on passe directement au résultat
@@ -882,15 +963,32 @@ const journal = [
       }),
     );
 
-    if (still || !("IntersectionObserver" in window)) return go(EVENT);
+    // Changer de mode après la dérive la rejoue, pour voir la différence tout de suite
+    auto.addEventListener("click", () => {
+      const on = !isAuto();
+      auto.setAttribute("aria-checked", String(on));
+      const replay = time() >= EVENT;
+      decide(on ? "auto" : null);
+      if (!replay) return;
+      tank = DRIFTING;
+      go(on && still ? 12 : EVENT);
+      if (on && !still) play(true);
+    });
+
+    decide("auto");
+    if (still || !("IntersectionObserver" in window)) {
+      visible = true;
+      resume = false;
+      return go(12);
+    }
     // La journée démarre quand la maquette est visible, une fois l'entrée du hero terminée
+    let delay = 1600;
     const io = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        setTimeout(() => {
-          if (time() === 0 && !playing && $('[data-tab="serre"]').getAttribute("aria-pressed") === "true") play(true);
-        }, 1600);
+        visible = entries[entries.length - 1].isIntersecting;
+        if (!visible) return suspend();
+        setTimeout(wake, delay);
+        delay = 0;
       },
       { threshold: 0.35 },
     );

@@ -20,28 +20,38 @@ export const TANKS = CROPS.flatMap((crop, c) =>
   Array.from({ length: PER_CROP }, (_, i) => ({ number: c * PER_CROP + i + 1, crop })),
 );
 
-/** Le bac qui dérive (rang dans TANKS) et l'heure où Pulse propose de le corriger */
+/** Le bac qui dérive (rang dans TANKS) et l'heure où Pulse le repère */
 export const DRIFTING = 6;
 export const EVENT = 6.7;
 export const DAY = 24;
-/** Durée du contrôle par Nexus, puis du dosage, en heures de la journée simulée */
+/** Durée du calcul par Pulse, du contrôle par Nexus, puis du dosage, en heures de la journée simulée */
+const DETECT = 0.9;
 const CHECK = 0.8;
 const DOSING = 1.8;
 
-/** Réponse à la proposition : pas encore donnée, acceptée ou refusée */
-export type Answer = "accepted" | "refused" | null;
+/** Qui décide du dosage : l'application seule ("auto"), ou le visiteur (pas encore répondu, accepté, refusé) */
+export type Answer = "auto" | "accepted" | "refused" | null;
+
+/** Début du contrôle par Nexus : après le calcul de Pulse, ou dès l'accord du visiteur */
+const checkStart = (answer: Answer) => EVENT + (answer === "auto" ? DETECT : 0);
+/** La correction se joue au ralenti, pour qu'on ait le temps de la lire */
+export const isCorrecting = (t: number, answer: Answer) =>
+  t >= EVENT && t < checkStart(answer) + CHECK + DOSING && (answer === "auto" || answer === "accepted");
+/** La décision entre au journal une fois l'ordre contrôlé, ou refusé */
+export const isLogged = (t: number, answer: Answer) =>
+  answer === "refused" ? t >= EVENT : answer !== null && t >= checkStart(answer) + CHECK;
 
 export function phAt(tank: number, t: number, answer: Answer): number {
   const { crop } = TANKS[tank];
   if (tank !== DRIFTING) return crop.ph + 0.06 * Math.sin(t * 0.9 + tank) + 0.03 * Math.sin(t * 2.1 + tank);
   const rising = 6.19 + 0.055 * Math.min(t, EVENT) + 0.01 * Math.sin(t * 2.4);
-  const since = Math.max(0, t - EVENT);
-  if (answer !== "accepted") return rising + 0.022 * since;
+  if (answer === null || answer === "refused") return rising + 0.022 * Math.max(0, t - EVENT);
+  const since = Math.max(0, t - checkStart(answer));
   const k = Math.min(1, Math.max(0, (since - CHECK) / DOSING));
   return rising - 0.33 * k * k * (3 - 2 * k) + 0.006 * Math.max(0, since - CHECK - DOSING);
 }
 
-/** Une dérive n'est signalée qu'à l'heure de la proposition */
+/** Une dérive n'est signalée qu'à l'heure où Pulse la repère */
 export const isOff = (tank: number, t: number, answer: Answer) =>
   tank === DRIFTING && t >= EVENT && phAt(tank, t, answer) > TANKS[tank].crop.high;
 
@@ -68,13 +78,23 @@ export function messageAt(t: number, answer: Answer) {
   if (t < EVENT) return say("ph-sun", "La journée commence", "L'éclairage s'allume dans la serre.");
   if (answer === "refused")
     return t >= DAY
-      ? say("ph-moon", "Fin de journée", "Rejouez-la et acceptez, pour comparer.")
+      ? say("ph-moon", "Fin de journée", "Passez en autonome, pour comparer.")
       : say("ph-x", "Proposition refusée", `Le pH du ${tank} continue de monter.`);
-  if (t < EVENT + CHECK) return say("ph-shield-check", "Nexus vérifie l'ordre", "Il le compare aux limites du profil.");
-  if (t < EVENT + CHECK + DOSING) return say("ph-flask", "Dosage en cours", `Le pH du ${tank} redescend.`);
+  const start = checkStart(answer);
+  if (t < start) return say("ph-heartbeat", "Pulse calcule un dosage", `Le ${tank} sort de sa plage.`);
+  if (t < start + CHECK) return say("ph-shield-check", "Nexus vérifie l'ordre", "Il le compare aux limites du profil.");
+  if (t < start + CHECK + DOSING) return say("ph-flask", "Dosage en cours", `Le pH du ${tank} redescend.`);
   return t >= DAY
-    ? say("ph-moon", "Fin de journée", "Une dérive, corrigée et notée au journal.")
-    : say("ph-check-circle", "pH revenu dans la plage", "La décision est notée dans le journal.");
+    ? say(
+        "ph-moon",
+        "Fin de journée",
+        answer === "auto" ? "Une dérive corrigée, sans intervention." : "Une dérive, corrigée et notée au journal.",
+      )
+    : say(
+        "ph-check-circle",
+        "pH revenu dans la plage",
+        answer === "auto" ? "Sans intervention, et noté au journal." : "La décision est notée dans le journal.",
+      );
 }
 
 // ---------- Courbe du jour ----------
