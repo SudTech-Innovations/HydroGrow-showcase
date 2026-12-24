@@ -31,7 +31,6 @@ interface Props {
   hero_images?: HeroImage[];
 }
 
-
 const { title, description, tagline, button, image, image_alt, hero_images } = Astro.props;
 
 // Helper function to get placement class
@@ -53,70 +52,89 @@ const hasMultipleImages = hero_images && hero_images.length > 0;
 const hasSingleImage = image && image_alt;
 ---
 
-
 <section class="relative isolate pt-24 bg-night overflow-hidden">
   <!-- Cercles concentriques : le signal qui se propage -->
-  <Rings class="absolute -z-10 -top-24 -right-[620px] sm:-right-[420px] lg:-top-40 lg:-right-56 w-[820px] h-[820px] max-w-none" />
+  <Rings
+    class="absolute -z-10 -top-24 -right-[620px] sm:-right-[420px] lg:-top-40 lg:-right-56 w-[820px] h-[820px] max-w-none"
+  />
   <!-- Trame de points -->
-  {!hasMultipleImages && <DotGrid variant="field" cols={12} rows={6} class="hidden lg:block absolute -z-10 left-8 bottom-10 w-[420px] opacity-80" />}
+  {
+    !hasMultipleImages && (
+      <DotGrid
+        variant="field"
+        cols={12}
+        rows={6}
+        class="hidden lg:block absolute -z-10 left-8 bottom-10 w-[420px] opacity-80"
+      />
+    )
+  }
 
   <div class="mx-auto max-w-[1500px] px-6 pt-10 pb-24 sm:pb-32 lg:flex lg:px-14 lg:py-40">
     <div class="mx-auto max-w-2xl shrink-0 lg:mx-0 lg:pt-8">
       <Heading level={1} text={title} class="mb-6 hero-in" style="--d:100ms" />
       <Text text={description} size="xl" markdown={true} class="text-pretty hero-in" style="--d:260ms" />
-      {tagline && (
-        <p class="mt-6 inline-block rounded-full bg-growth px-4 py-2 text-[13px] leading-[18px] font-semibold text-night hero-in" style="--d:340ms">{tagline}</p>
-      )}
+      {
+        tagline && (
+          <p
+            class="mt-6 inline-block rounded-full bg-growth px-4 py-2 text-[13px] leading-[18px] font-semibold text-night hero-in"
+            style="--d:340ms"
+          >
+            {tagline}
+          </p>
+        )
+      }
       <div class="mt-10 flex items-center gap-x-6 hero-in" style="--d:420ms">
         {button && <Button href={button.link} variant={"primary"} size={"lg"} text={button.text} />}
       </div>
     </div>
-    
+
     <!-- Image Section -->
-    <div class={`${hasMultipleImages ? "" : "hero-in hero-in-img"} mx-auto mt-16 grid max-w-2xl sm:mt-24 lg:mt-0 lg:mr-0 lg:ml-10 lg:max-w-none lg:flex-none xl:ml-16`}>
-      {hasMultipleImages ? (
-        /* Multiple Images Layout (About Page Style) */
-        <div class="grid grid-cols-[1fr_1fr_1fr_2fr] gap-5 max-w-3xl">
-          {hero_images.map((heroImage, i) => (
-            <div 
-              class={`${getPlacementClass(heroImage.placement || "")} hero-pic hero-pic-${heroImage.placement || "default"}`}
-            >
-              <div class="relative w-full h-full">
-                {
-                  heroImage?.image && (
+    <div
+      class={`${hasMultipleImages ? "" : "hero-in hero-in-img"} mx-auto mt-16 grid max-w-2xl sm:mt-24 lg:mt-0 lg:mr-0 lg:ml-10 lg:max-w-none lg:flex-none xl:ml-16`}
+    >
+      {
+        hasMultipleImages ? (
+          /* Multiple Images Layout (About Page Style) */
+          <div class="grid grid-cols-[1fr_1fr_1fr_2fr] gap-5 max-w-3xl">
+            {hero_images.map((heroImage, i) => (
+              <div
+                class={`${getPlacementClass(heroImage.placement || "")} hero-pic hero-pic-${heroImage.placement || "default"}`}
+              >
+                <div class="relative w-full h-full">
+                  {heroImage?.image && (
                     <Image
                       src={resolveImage(heroImage.image)}
                       alt={heroImage.image_alt || ""}
                       width={600}
                       widths={[300, 600, 900]}
                       sizes="(min-width: 1024px) 300px, 40vw"
-                      fetchpriority={i === 0 ? 'high' : undefined}
+                      fetchpriority={i === 0 ? "high" : undefined}
                       class="w-full h-full object-cover rounded-[28px] bg-deep shadow-xl ring-1 ring-pixel/50"
                       loading="eager"
                       decoding="async"
                     />
-                  )
-                }
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
-          <DotGrid variant="h" class="absolute -z-10 bottom-0 -left-6 w-40 hidden sm:block" />
-        </div>
-      ) : hasSingleImage ? (
-        /* Single Image Layout (Original Style) */
-        <div class="max-w-3xl flex-none sm:max-w-5xl lg:max-w-none img-float img-float-lg">
-          <Image
-            src={resolveImage(image)}
-            alt={image_alt || ""}
-            width={1400}
-            widths={[640, 960, 1400]}
-            sizes="(min-width: 1280px) 680px, (min-width: 1024px) 560px, 100vw"
-            loading={"eager"}
-            fetchpriority="high"
-            class="h-auto w-full max-w-full lg:w-[560px] xl:w-[680px] rounded-[28px] bg-deep shadow-xl ring-1 ring-pixel/50"
-          />
-        </div>
-      ) : null}
+            ))}
+            <DotGrid variant="h" class="absolute -z-10 bottom-0 -left-6 w-40 hidden sm:block" />
+          </div>
+        ) : hasSingleImage ? (
+          /* Single Image Layout (Original Style) */
+          <div class="max-w-3xl flex-none sm:max-w-5xl lg:max-w-none img-float img-float-lg">
+            <Image
+              src={resolveImage(image)}
+              alt={image_alt || ""}
+              width={1400}
+              widths={[640, 960, 1400]}
+              sizes="(min-width: 1280px) 680px, (min-width: 1024px) 560px, 100vw"
+              loading={"eager"}
+              fetchpriority="high"
+              class="h-auto w-full max-w-full lg:w-[560px] xl:w-[680px] rounded-[28px] bg-deep shadow-xl ring-1 ring-pixel/50"
+            />
+          </div>
+        ) : null
+      }
     </div>
   </div>
 </section>

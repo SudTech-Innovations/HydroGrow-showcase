@@ -27,93 +27,90 @@ interface Props {
   video?: VideoType;
 }
 
-
 const { title, description, button, video } = Astro.props;
 ---
 
 <section class="py-16 xl:py-24 2xl:py-32">
-  <!-- Video Modal -->
+  {/* Video Modal */}
   <Modal id="about-video-modal" label="Vidéo de présentation" size={"7xl"} showCloseButton unloadOnClose>
     <div slot="header">
       <h3 class="text-lg font-semibold text-gray-900">Vidéo de présentation</h3>
     </div>
 
-    <!-- Main content - VideoPlayer (handles Vimeo or Local) -->
+    {/* Main content - VideoPlayer (handles Vimeo or Local) */}
     <div class="aspect-video">
-      {video && (
-        <VideoPlayer url={video.video_url} title="Vidéo de présentation d’HydroGrow" autoplay={false} class="w-full h-full" />
-      )}
+      {
+        video && (
+          <VideoPlayer
+            url={video.video_url}
+            title="Vidéo de présentation d’HydroGrow"
+            autoplay={false}
+            class="w-full h-full"
+          />
+        )
+      }
     </div>
   </Modal>
 
   <div class="max-w-7xl mx-auto px-6 lg:px-14">
     <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-center">
-      <!-- Content Section -->
+      {/* Content Section */}
       <div class="lg:order-1">
         <div class="max-w-2xl">
-          <Heading 
-            level={2}
-            text={title}
-            class="mb-6 tracking-tight"
+          <Heading level={2} text={title} class="mb-6 tracking-tight" />
+          <div
+            class="text-lg text-gray-600 leading-relaxed mb-8 prose prose-lg max-w-none"
+            set:html={md.render(description)}
           />
-          <div 
-            class="text-lg text-gray-600 leading-relaxed mb-8 prose prose-lg max-w-none" 
-            set:html={md.render(description)} 
-          />
-          {button && (
-            <Button 
-              href={button.link}
-              variant="secondary"
-              size="lg"
-              text={button.text}
-            />
-          )}
+          {button && <Button href={button.link} variant="secondary" size="lg" text={button.text} />}
         </div>
       </div>
-      
-      <!-- Video Section -->
-      <div class="lg:order-2">
-        {video && (
-          <div class="relative img-float img-float-lg">
-            <div class="rounded-[28px] overflow-hidden relative">
-              <Image
-                src={resolveImage(video.image)}
-                alt={video.image_alt}
-                width={648}
-                widths={[480, 648, 1296]}
-                sizes="(min-width: 1024px) 648px, 100vw"
-                class="w-full"
-                loading="lazy"
-              />
-            </div>
 
-            <!-- Video play button -->
-            <div class="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
-              <div class="video-play-wrapper relative">
-                <button
-                  type="button"
-                  onclick="document.getElementById('about-video-modal').showModal()"
-                  class="relative w-[86px] h-[86px] rounded-full bg-primary z-10 focus-visible:outline-mist flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 active:scale-95"
-                  aria-label="Lire la vidéo"
-                >
-                  <svg
-                    width="28"
-                    height="32"
-                    viewBox="0 0 28 32"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="ml-0.5"
+      {/* Video Section */}
+      <div class="lg:order-2">
+        {
+          video && (
+            <div class="relative img-float img-float-lg">
+              <div class="rounded-[28px] overflow-hidden relative">
+                <Image
+                  src={resolveImage(video.image)}
+                  alt={video.image_alt}
+                  width={648}
+                  widths={[480, 648, 1296]}
+                  sizes="(min-width: 1024px) 648px, 100vw"
+                  class="w-full"
+                  loading="lazy"
+                />
+              </div>
+
+              {/* Video play button */}
+              <div class="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
+                <div class="video-play-wrapper relative">
+                  <button
+                    type="button"
+                    onclick="document.getElementById('about-video-modal').showModal()"
+                    class="relative w-[86px] h-[86px] rounded-full bg-primary z-10 focus-visible:outline-mist flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 active:scale-95"
+                    aria-label="Lire la vidéo"
                   >
-                    <path
-                      d="M26 12.5359C28.6667 14.0755 28.6667 17.9245 26 19.4641L6.5 30.7224C3.83333 32.262 0.499998 30.3375 0.499999 27.2583L0.5 4.74167C0.5 1.66247 3.83333 -0.262033 6.5 1.27757L26 12.5359Z"
-                      fill="#08172B"
-                    />
-                  </svg>
-                </button>
+                    <svg
+                      width="28"
+                      height="32"
+                      viewBox="0 0 28 32"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="ml-0.5"
+                    >
+                      <path
+                        d="M26 12.5359C28.6667 14.0755 28.6667 17.9245 26 19.4641L6.5 30.7224C3.83333 32.262 0.499998 30.3375 0.499999 27.2583L0.5 4.74167C0.5 1.66247 3.83333 -0.262033 6.5 1.27757L26 12.5359Z"
+                        fill="#08172B"
+                      />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )
+        }
       </div>
     </div>
   </div>
@@ -123,7 +120,7 @@ const { title, description, button, video } = Astro.props;
   .video-play-wrapper::before,
   .video-play-wrapper::after {
     content: "";
-    border: 1.5px solid #5BE3A8;
+    border: 1.5px solid #5be3a8;
     border-radius: 50%;
     position: absolute;
     transform-origin: top left;

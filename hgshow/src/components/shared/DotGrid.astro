@@ -27,15 +27,17 @@ const w = (cols - 1) * step + big * 2;
 const h = (rows - 1) * step + big * 2;
 ---
 
-<svg
-  viewBox={`0 0 ${w} ${h}`}
-  width={w}
-  height={h}
-  class={`dg ${className}`}
-  aria-hidden="true"
-  focusable="false"
->
-  {dots.map((d) => (
-    <circle cx={d.x} cy={d.y} r={d.big ? big : small} fill={d.big ? "#EAF3EE" : "#2D5083"} class={d.big ? "dot-big" : "dot-small"} style={`--d:${d.d}ms`} />
-  ))}
+<svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} class={`dg ${className}`} aria-hidden="true" focusable="false">
+  {
+    dots.map((d) => (
+      <circle
+        cx={d.x}
+        cy={d.y}
+        r={d.big ? big : small}
+        fill={d.big ? "#EAF3EE" : "#2D5083"}
+        class={d.big ? "dot-big" : "dot-small"}
+        style={`--d:${d.d}ms`}
+      />
+    ))
+  }
 </svg>

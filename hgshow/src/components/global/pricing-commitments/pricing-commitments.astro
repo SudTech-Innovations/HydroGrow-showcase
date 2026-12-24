@@ -38,34 +38,54 @@ const { title, title_suffix, description, items, cta, remove_top_padding } = Ast
     </div>
 
     <ul class="pc-grid">
-      {items.map((it, i) => (
-        <li class="pc-item" style={`--i:${i}`}>
-          <span class="pc-ico"><i class={it.icon} aria-hidden="true" /></span>
-          <div>
-            <Heading level={3} size={5} class="text-mist">{it.title}</Heading>
-            <p class="mt-2 text-[15px] leading-relaxed text-gray-500">{it.text}</p>
-          </div>
-        </li>
-      ))}
+      {
+        items.map((it, i) => (
+          <li class="pc-item" style={`--i:${i}`}>
+            <span class="pc-ico">
+              <i class={it.icon} aria-hidden="true" />
+            </span>
+            <div>
+              <Heading level={3} size={5} class="text-mist">
+                {it.title}
+              </Heading>
+              <p class="mt-2 text-[15px] leading-relaxed text-gray-500">{it.text}</p>
+            </div>
+          </li>
+        ))
+      }
     </ul>
 
-    {cta && (
-      <div class="pc-cta">
-        <div class="pc-cta-grid" aria-hidden="true"></div>
-        <div class="relative flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
-          <div class="max-w-2xl">
-            <Heading level={2} size={2} class="text-mist">{cta.title}</Heading>
-            {cta.text && <p class="mt-3 text-base leading-relaxed text-gray-600 sm:text-lg">{cta.text}</p>}
-          </div>
-          <div class="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
-            <Button href={cta.button.link} text={cta.button.text} variant="primary" class="justify-center whitespace-nowrap" />
-            {cta.secondary_button && (
-              <Button href={cta.secondary_button.link} text={cta.secondary_button.text} variant="secondary" class="justify-center whitespace-nowrap" />
-            )}
+    {
+      cta && (
+        <div class="pc-cta">
+          <div class="pc-cta-grid" aria-hidden="true" />
+          <div class="relative flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div class="max-w-2xl">
+              <Heading level={2} size={2} class="text-mist">
+                {cta.title}
+              </Heading>
+              {cta.text && <p class="mt-3 text-base leading-relaxed text-gray-600 sm:text-lg">{cta.text}</p>}
+            </div>
+            <div class="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
+              <Button
+                href={cta.button.link}
+                text={cta.button.text}
+                variant="primary"
+                class="justify-center whitespace-nowrap"
+              />
+              {cta.secondary_button && (
+                <Button
+                  href={cta.secondary_button.link}
+                  text={cta.secondary_button.text}
+                  variant="secondary"
+                  class="justify-center whitespace-nowrap"
+                />
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    )}
+      )
+    }
   </div>
 </section>
 
@@ -78,8 +98,16 @@ const { title, title_suffix, description, items, cta, remove_top_padding } = Ast
     border: 1px solid color-mix(in srgb, var(--color-pixel) 55%, transparent);
     background: color-mix(in srgb, var(--color-pixel) 45%, transparent);
   }
-  @media (min-width: 640px) { .pc-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1024px) { .pc-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 640px) {
+    .pc-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .pc-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
   .pc-item {
     display: flex;
     gap: 1rem;
@@ -87,7 +115,9 @@ const { title, title_suffix, description, items, cta, remove_top_padding } = Ast
     background: color-mix(in srgb, var(--color-deep) 30%, var(--color-night));
     transition: background 0.3s ease;
   }
-  .pc-item:hover { background: color-mix(in srgb, var(--color-deep) 60%, var(--color-night)); }
+  .pc-item:hover {
+    background: color-mix(in srgb, var(--color-deep) 60%, var(--color-night));
+  }
   .pc-ico {
     display: flex;
     flex-shrink: 0;
@@ -102,7 +132,9 @@ const { title, title_suffix, description, items, cta, remove_top_padding } = Ast
     border: 1px solid color-mix(in srgb, var(--color-growth) 25%, transparent);
     transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .pc-item:hover .pc-ico { transform: rotate(-6deg) scale(1.06); }
+  .pc-item:hover .pc-ico {
+    transform: rotate(-6deg) scale(1.06);
+  }
 
   .pc-cta {
     position: relative;
@@ -113,7 +145,11 @@ const { title, title_suffix, description, items, cta, remove_top_padding } = Ast
     border: 1px solid color-mix(in srgb, var(--color-growth) 35%, transparent);
     background: var(--color-deep);
   }
-  @media (min-width: 1024px) { .pc-cta { padding: 3.5rem; } }
+  @media (min-width: 1024px) {
+    .pc-cta {
+      padding: 3.5rem;
+    }
+  }
   .pc-cta-grid {
     position: absolute;
     inset: 0;
@@ -134,10 +170,15 @@ const { title, title_suffix, description, items, cta, remove_top_padding } = Ast
     [data-commit].is-visible .pc-cta {
       opacity: 1;
       transform: none;
-      transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+      transition:
+        opacity 0.6s ease,
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.3s ease;
       transition-delay: calc(var(--i, 6) * 0.07s);
     }
-    [data-commit].is-visible .pc-item:hover { transition-delay: 0s; }
+    [data-commit].is-visible .pc-item:hover {
+      transition-delay: 0s;
+    }
   }
 </style>
 

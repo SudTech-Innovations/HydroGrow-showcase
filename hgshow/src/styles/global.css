@@ -17,7 +17,7 @@
 
   /* Couleurs secondaires */
   --color-pixel: #2d5083; /* Bleu pixel : points, cercles */
-  --color-vivid: #1f6fEB; /* Bleu vif : information, liens */
+  --color-vivid: #1f6feb; /* Bleu vif : information, liens */
   --color-leaf: #3dbe8a; /* Vert feuille */
   --color-amber: #f2b94b; /* Attention */
   --color-alert: #ff7a6b; /* Erreur */
@@ -57,7 +57,12 @@
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-display);
     font-weight: 400; /* Cal Sans n'a qu'une graisse */
     letter-spacing: -0.01em;
@@ -73,7 +78,9 @@
   }
 }
 
-.font-display { font-family: var(--font-display); }
+.font-display {
+  font-family: var(--font-display);
+}
 
 .prose {
   --tw-prose-body: var(--color-mist);
@@ -184,12 +191,24 @@ html.vt-off * {
   }
 
   @keyframes ring-breathe {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.55; transform: scale(1.015); }
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.55;
+      transform: scale(1.015);
+    }
   }
   @keyframes core-pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.22); }
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.22);
+    }
   }
 
   /* Entrée orchestrée du hero au chargement */
@@ -203,12 +222,24 @@ html.vt-off * {
     animation-duration: 1.3s;
   }
   @keyframes hero-rise {
-    from { opacity: 0; transform: translateY(28px); }
-    to { opacity: 1; transform: none; }
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   @keyframes hero-img {
-    from { opacity: 0; transform: translateY(40px) scale(0.96); }
-    to { opacity: 1; transform: none; }
+    from {
+      opacity: 0;
+      transform: translateY(40px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   /* Hero multi-images : chaque image arrive à sa manière, puis flotte à son rythme
@@ -218,58 +249,139 @@ html.vt-off * {
     animation-timing-function: var(--ease-out);
   }
   .js .hero-pic-back_top_left {
-    animation: pic-from-left 1.2s var(--ease-out) 0.5s both, pic-float-a 9s ease-in-out 2s infinite;
+    animation:
+      pic-from-left 1.2s var(--ease-out) 0.5s both,
+      pic-float-a 9s ease-in-out 2s infinite;
   }
   .js .hero-pic-front_bottom {
-    animation: pic-from-below 1.3s var(--ease-out) 0.85s both, pic-float-b 7s ease-in-out 2.4s infinite;
+    animation:
+      pic-from-below 1.3s var(--ease-out) 0.85s both,
+      pic-float-b 7s ease-in-out 2.4s infinite;
   }
   .js .hero-pic-back_top_right {
-    animation: pic-from-right 1.2s var(--ease-out) 0.7s both, pic-float-c 11s ease-in-out 2.2s infinite;
+    animation:
+      pic-from-right 1.2s var(--ease-out) 0.7s both,
+      pic-float-c 11s ease-in-out 2.2s infinite;
   }
   @keyframes pic-from-left {
-    from { opacity: 0; transform: translateX(-56px) rotate(-3deg) scale(0.96); }
-    to { opacity: 1; transform: none; }
+    from {
+      opacity: 0;
+      transform: translateX(-56px) rotate(-3deg) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   @keyframes pic-from-right {
-    from { opacity: 0; transform: translateY(-36px) translateX(40px) rotate(3deg); }
-    to { opacity: 1; transform: none; }
+    from {
+      opacity: 0;
+      transform: translateY(-36px) translateX(40px) rotate(3deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   @keyframes pic-from-below {
-    from { opacity: 0; transform: translateY(64px) scale(0.92); }
-    to { opacity: 1; transform: none; }
+    from {
+      opacity: 0;
+      transform: translateY(64px) scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
-  @keyframes pic-float-a { 0%, 100% { translate: 0 0; } 50% { translate: -4px 8px; } }
-  @keyframes pic-float-b { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
-  @keyframes pic-float-c { 0%, 100% { translate: 0 0; } 50% { translate: 5px 7px; } }
+  @keyframes pic-float-a {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: -4px 8px;
+    }
+  }
+  @keyframes pic-float-b {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -10px;
+    }
+  }
+  @keyframes pic-float-c {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 5px 7px;
+    }
+  }
 
   /* Flottement générique des images (une fois apparues) : amplitude/rythme variés selon la position */
   .js .img-float {
     animation: img-float var(--dur, 9s) ease-in-out var(--dl, 0s) infinite;
   }
-  .js .img-float[data-fv="1"] { --dur: 7.5s; --dl: -2s; --fx: -3px; --fy: -7px; }
-  .js .img-float[data-fv="2"] { --dur: 11s; --dl: -5s; --fx: 4px; --fy: 6px; }
-  .js .img-float-lg { --fx: 0px; --fy: 6px; }
-  .js .img-float-lg[data-fv="1"], .js .img-float-lg[data-fv="2"] { --fx: 0px; --fy: -6px; }
-  .js .img-float:hover { animation-play-state: paused; }
+  .js .img-float[data-fv="1"] {
+    --dur: 7.5s;
+    --dl: -2s;
+    --fx: -3px;
+    --fy: -7px;
+  }
+  .js .img-float[data-fv="2"] {
+    --dur: 11s;
+    --dl: -5s;
+    --fx: 4px;
+    --fy: 6px;
+  }
+  .js .img-float-lg {
+    --fx: 0px;
+    --fy: 6px;
+  }
+  .js .img-float-lg[data-fv="1"],
+  .js .img-float-lg[data-fv="2"] {
+    --fx: 0px;
+    --fy: -6px;
+  }
+  .js .img-float:hover {
+    animation-play-state: paused;
+  }
   @keyframes img-float {
-    0%, 100% { translate: 0 0; }
-    50% { translate: var(--fx, 4px) var(--fy, 8px); }
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: var(--fx, 4px) var(--fy, 8px);
+    }
   }
 
   /* Équipe : cartes en cascade, puce de rôle */
-  .js .team-card.reveal { transform: translateY(24px) scale(0.97); transition-duration: 0.9s; }
-  .js .team-card.reveal.is-visible { transform: none; }
+  .js .team-card.reveal {
+    transform: translateY(24px) scale(0.97);
+    transition-duration: 0.9s;
+  }
+  .js .team-card.reveal.is-visible {
+    transform: none;
+  }
 
   /* Images : entrée plus ample + zoom lent au survol */
   .js .reveal.card-image-wrapper {
     transform: translateY(32px) scale(0.97);
     transition-duration: 1.1s;
   }
-  .js .reveal.card-image-wrapper.is-visible { transform: none; }
+  .js .reveal.card-image-wrapper.is-visible {
+    transform: none;
+  }
   .card-image-wrapper img {
     transition: transform 1.2s var(--ease-out);
   }
-  .card-image-wrapper:hover img { transform: scale(1.04); }
+  .card-image-wrapper:hover img {
+    transform: scale(1.04);
+  }
 
   /* Trame : scintillement lent qui traverse la grille après l'apparition */
   .js .dg.is-visible .dot-small {
@@ -281,12 +393,22 @@ html.vt-off * {
     animation-delay: calc(2.2s + var(--d, 0ms) * 3);
   }
   @keyframes dot-twinkle {
-    0%, 100% { opacity: 1; }
-    45% { opacity: 0.25; }
+    0%,
+    100% {
+      opacity: 1;
+    }
+    45% {
+      opacity: 0.25;
+    }
   }
   @keyframes dot-swell {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.18); }
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.18);
+    }
   }
 
   /* Cercles : impulsion émise depuis le point vert, en continu */
@@ -302,13 +424,23 @@ html.vt-off * {
     animation-delay: 4.35s;
   }
   @keyframes ring-pulse {
-    0% { opacity: 0.7; transform: scale(0.04); }
-    80% { opacity: 0; }
-    100% { opacity: 0; transform: scale(1); }
+    0% {
+      opacity: 0.7;
+      transform: scale(0.04);
+    }
+    80% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1);
+    }
   }
 
   /* FAQ : survol + ouverture/fermeture fluide */
-  details:hover { border-color: rgb(91 227 168 / 0.55); }
+  details:hover {
+    border-color: rgb(91 227 168 / 0.55);
+  }
   .js details.reveal {
     transition:
       opacity 0.8s var(--ease-out),
@@ -316,9 +448,13 @@ html.vt-off * {
       border-color 0.25s var(--ease-out);
     transition-delay: var(--d, 0ms), var(--d, 0ms), 0ms;
   }
-  details[open] { border-color: rgb(91 227 168 / 0.4); }
+  details[open] {
+    border-color: rgb(91 227 168 / 0.4);
+  }
   @supports (interpolate-size: allow-keywords) {
-    details { interpolate-size: allow-keywords; }
+    details {
+      interpolate-size: allow-keywords;
+    }
     details::details-content {
       block-size: 0;
       overflow: hidden;
@@ -335,7 +471,10 @@ html.vt-off * {
   }
 
   /* Survols : courts, sans rebond */
-  a, button, summary, details {
+  a,
+  button,
+  summary,
+  details {
     transition-property: color, background-color, border-color, opacity, transform;
     transition-duration: 0.25s;
     transition-timing-function: var(--ease-out);
@@ -395,11 +534,22 @@ html.vt-off * {
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.2s ease;
 }
-.nav-burger-line:nth-child(1) { transform: translateY(-6px); }
-.nav-burger-line:nth-child(3) { transform: translateY(6px); }
-.nav-burger.is-open .nav-burger-line:nth-child(1) { transform: rotate(45deg); }
-.nav-burger.is-open .nav-burger-line:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
-.nav-burger.is-open .nav-burger-line:nth-child(3) { transform: rotate(-45deg); }
+.nav-burger-line:nth-child(1) {
+  transform: translateY(-6px);
+}
+.nav-burger-line:nth-child(3) {
+  transform: translateY(6px);
+}
+.nav-burger.is-open .nav-burger-line:nth-child(1) {
+  transform: rotate(45deg);
+}
+.nav-burger.is-open .nav-burger-line:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.2);
+}
+.nav-burger.is-open .nav-burger-line:nth-child(3) {
+  transform: rotate(-45deg);
+}
 
 /* Panneau mobile */
 .nav-mobile {

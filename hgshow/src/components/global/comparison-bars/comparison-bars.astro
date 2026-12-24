@@ -37,88 +37,110 @@ const sourceOf = (id: string) => sources.find((s) => s.id === id);
         {description && <Text text={description} markdown={true} size="lg" class="mb-8" />}
 
         <div role="tablist" aria-label="Critère de comparaison" class="flex flex-wrap gap-2">
-          {bars.map((bar: any, i: number) => (
-            <button
-              type="button"
-              role="tab"
-              id={`${uid}-tab-${bar.key}`}
-              aria-controls={`${uid}-panel-${bar.key}`}
-              aria-selected={i === 0 ? "true" : "false"}
-              tabindex={i === 0 ? 0 : -1}
-              class="cmp-tab rounded-[14px] border border-pixel bg-deep px-4 py-2 text-sm text-gray-700 transition-colors duration-200 hover:border-primary hover:text-primary">
-              {bar.tab}
-            </button>
-          ))}
+          {
+            bars.map((bar: any, i: number) => (
+              <button
+                type="button"
+                role="tab"
+                id={`${uid}-tab-${bar.key}`}
+                aria-controls={`${uid}-panel-${bar.key}`}
+                aria-selected={i === 0 ? "true" : "false"}
+                tabindex={i === 0 ? 0 : -1}
+                class="cmp-tab rounded-[14px] border border-pixel bg-deep px-4 py-2 text-sm text-gray-700 transition-colors duration-200 hover:border-primary hover:text-primary"
+              >
+                {bar.tab}
+              </button>
+            ))
+          }
         </div>
 
-        {button && (
-          <div class="mt-10 hidden lg:block">
-            <Button href={button.link} variant="secondary" text={button.text} />
-          </div>
-        )}
+        {
+          button && (
+            <div class="mt-10 hidden lg:block">
+              <Button href={button.link} variant="secondary" text={button.text} />
+            </div>
+          )
+        }
       </div>
 
       <div class="rounded-[28px] border border-pixel/50 bg-deep/70 p-6 sm:p-8">
-        {bars.map((bar: any, i: number) => {
-          const widths = widthsOf(bar);
-          const src = sourceOf(bar.source);
-          return (
-            <div
-              role="tabpanel"
-              id={`${uid}-panel-${bar.key}`}
-              aria-labelledby={`${uid}-tab-${bar.key}`}
-              hidden={i !== 0}
-              class="cmp-panel">
-              <p class="mb-6 text-sm text-gray-400">{bar.unit}</p>
-              <ul class="space-y-5">
-                {methods.map((m: any, j: number) => {
-                  const w = widths[j];
-                  const inside = w >= 40;
-                  return (
-                    <li>
-                      <p class={`mb-2 flex items-center gap-2 text-sm ${m.highlight ? "text-primary" : "text-gray-600"}`}>
-                        <i class={m.icon} aria-hidden="true" />
-                        {m.name}
-                      </p>
-                      <div class="flex h-11 items-center gap-3 rounded-[14px] bg-night/70">
-                        <div
-                          class={`cmp-fill flex h-full items-center rounded-[14px] ${fills[j]} ${w === 0 ? "hidden" : ""}`}
-                          style={`--w:${w}%`}>
-                          {inside && (
-                            <span class={`px-4 font-display text-lg whitespace-nowrap ${m.highlight ? "text-night" : "text-mist"}`}>
+        {
+          bars.map((bar: any, i: number) => {
+            const widths = widthsOf(bar);
+            const src = sourceOf(bar.source);
+            return (
+              <div
+                role="tabpanel"
+                id={`${uid}-panel-${bar.key}`}
+                aria-labelledby={`${uid}-tab-${bar.key}`}
+                hidden={i !== 0}
+                class="cmp-panel"
+              >
+                <p class="mb-6 text-sm text-gray-400">{bar.unit}</p>
+                <ul class="space-y-5">
+                  {methods.map((m: any, j: number) => {
+                    const w = widths[j];
+                    const inside = w >= 40;
+                    return (
+                      <li>
+                        <p
+                          class={`mb-2 flex items-center gap-2 text-sm ${m.highlight ? "text-primary" : "text-gray-600"}`}
+                        >
+                          <i class={m.icon} aria-hidden="true" />
+                          {m.name}
+                        </p>
+                        <div class="flex h-11 items-center gap-3 rounded-[14px] bg-night/70">
+                          <div
+                            class={`cmp-fill flex h-full items-center rounded-[14px] ${fills[j]} ${w === 0 ? "hidden" : ""}`}
+                            style={`--w:${w}%`}
+                          >
+                            {inside && (
+                              <span
+                                class={`px-4 font-display text-lg whitespace-nowrap ${m.highlight ? "text-night" : "text-mist"}`}
+                              >
+                                {bar.labels[j]}
+                              </span>
+                            )}
+                          </div>
+                          {!inside && (
+                            <span
+                              class={`font-display text-lg whitespace-nowrap ${w === 0 ? "pl-4 text-gray-400" : m.highlight ? "text-primary" : "text-mist"}`}
+                            >
                               {bar.labels[j]}
                             </span>
                           )}
                         </div>
-                        {!inside && (
-                          <span class={`font-display text-lg whitespace-nowrap ${w === 0 ? "pl-4 text-gray-400" : m.highlight ? "text-primary" : "text-mist"}`}>
-                            {bar.labels[j]}
-                          </span>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p class="mt-7 border-t border-pixel/40 pt-5 text-base text-gray-600">{bar.takeaway}</p>
-              {src && (
-                <p class="mt-3 text-xs text-gray-400">
-                  Source :{" "}
-                  <a href={src.url} class="underline underline-offset-4 hover:text-primary" target="_blank" rel="noopener noreferrer">
-                    {src.label}
-                  </a>
-                </p>
-              )}
-            </div>
-          );
-        })}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p class="mt-7 border-t border-pixel/40 pt-5 text-base text-gray-600">{bar.takeaway}</p>
+                {src && (
+                  <p class="mt-3 text-xs text-gray-400">
+                    Source :{" "}
+                    <a
+                      href={src.url}
+                      class="underline underline-offset-4 hover:text-primary"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {src.label}
+                    </a>
+                  </p>
+                )}
+              </div>
+            );
+          })
+        }
       </div>
 
-      {button && (
-        <div class="lg:hidden">
-          <Button href={button.link} variant="secondary" text={button.text} />
-        </div>
-      )}
+      {
+        button && (
+          <div class="lg:hidden">
+            <Button href={button.link} variant="secondary" text={button.text} />
+          </div>
+        )
+      }
     </div>
   </div>
 </section>

@@ -10,13 +10,7 @@ interface Props {
   [key: string]: any;
 }
 
-const {
-  size = "base",
-  text,
-  markdown = false,
-  class: className = "",
-  ...rest
-} = Astro.props;
+const { size = "base", text, markdown = false, class: className = "", ...rest } = Astro.props;
 
 // Runtime check to ensure proper usage
 const hasSlotContent = Astro.slots.has("default");

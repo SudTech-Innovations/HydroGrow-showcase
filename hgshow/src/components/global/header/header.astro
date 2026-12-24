@@ -17,7 +17,9 @@ const { title, title_suffix, description, remove_top_padding } = Astro.props;
   <div class="max-w-7xl mx-auto px-6 lg:px-14">
     <div class="flex">
       <div class="w-full lg:w-2/3 mx-auto">
-        <div class={`text-center relative ${remove_top_padding ? "pt-0 pb-16" : "pt-12 sm:pt-24 xl:pt-36 2xl:pt-40 pb-16"}`}>
+        <div
+          class={`text-center relative ${remove_top_padding ? "pt-0 pb-16" : "pt-12 sm:pt-24 xl:pt-36 2xl:pt-40 pb-16"}`}
+        >
           <Heading level={2} class="pb-6">
             {title}
             <span class="text-primary">

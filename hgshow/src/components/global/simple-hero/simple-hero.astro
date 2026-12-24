@@ -16,41 +16,51 @@ interface Props {
 const { title, description, badge, badge_icon, is_section } = Astro.props;
 ---
 
-<section class={`relative overflow-hidden ${
-  is_section
-    ? "pt-12 pb-16 xl:pt-16 xl:pb-20 bg-deep/30"
-    : "bg-night pt-28 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14"
-}`}>
-  {is_section && (
-    /* Decorative Transition Divider */
-    <div class="max-w-4xl mx-auto px-4 mb-12 flex items-center justify-center">
-      <div class="w-full border-t border-pixel/50 relative">
-        <div class="absolute left-1/2 -top-3.5 -translate-x-1/2 bg-deep px-5 py-1 rounded-full border border-pixel text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-2">
-          {badge_icon && <i class={`${badge_icon} text-primary text-base`} />}
-          <span>{badge || "Section"}</span>
+<section
+  class={`relative overflow-hidden ${
+    is_section ? "pt-12 pb-16 xl:pt-16 xl:pb-20 bg-deep/30" : "bg-night pt-28 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14"
+  }`}
+>
+  {
+    is_section && (
+      /* Decorative Transition Divider */
+      <div class="max-w-4xl mx-auto px-4 mb-12 flex items-center justify-center">
+        <div class="w-full border-t border-pixel/50 relative">
+          <div class="absolute left-1/2 -top-3.5 -translate-x-1/2 bg-deep px-5 py-1 rounded-full border border-pixel text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-2">
+            {badge_icon && <i class={`${badge_icon} text-primary text-base`} />}
+            <span>{badge || "Section"}</span>
+          </div>
         </div>
       </div>
-    </div>
-  )}
+    )
+  }
 
   {!is_section && <Rings rings={4} class="hidden md:block absolute -top-32 -right-40 w-[620px] h-[620px] max-w-none" />}
   <div class="relative max-w-7xl mx-auto px-6 lg:px-14">
     <div class="flex justify-center">
       <div class="w-full lg:w-2/3 text-center">
         <div class="relative pb-4">
-          {is_section ? (
-            <h2 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal leading-tight mb-6 tracking-tight">
-              {title}
-            </h2>
-          ) : (
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal leading-tight mb-6 tracking-tight hero-in" style="--d:100ms">
-              {title}
-            </h1>
-          )}
-          <div class={`text-lg text-gray-600 leading-relaxed ${is_section ? "" : "hero-in"}`} style={is_section ? undefined : "--d:260ms"} set:html={md.render(description)} />
+          {
+            is_section ? (
+              <h2 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal leading-tight mb-6 tracking-tight">
+                {title}
+              </h2>
+            ) : (
+              <h1
+                class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal leading-tight mb-6 tracking-tight hero-in"
+                style="--d:100ms"
+              >
+                {title}
+              </h1>
+            )
+          }
+          <div
+            class={`text-lg text-gray-600 leading-relaxed ${is_section ? "" : "hero-in"}`}
+            style={is_section ? undefined : "--d:260ms"}
+            set:html={md.render(description)}
+          />
         </div>
       </div>
     </div>
   </div>
 </section>
-

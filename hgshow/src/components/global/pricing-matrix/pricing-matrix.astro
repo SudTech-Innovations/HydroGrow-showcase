@@ -46,82 +46,96 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
       {description && <Text text={description} markdown={true} size="lg" />}
     </div>
 
-    {tables.length > 1 && (
-      <div class="flex justify-center pb-8">
-        <div class="pm-switch" role="tablist" aria-label="Offre à comparer">
-          {tables.map((t, i) => (
-            <button
-              type="button"
-              role="tab"
-              id={`pm-tab-${t.key}`}
-              aria-controls={`pm-panel-${t.key}`}
-              aria-selected={i === 0 ? "true" : "false"}
-              tabindex={i === 0 ? 0 : -1}
-              class="pm-switch-btn"
-              data-mtab={t.key}>
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </div>
-    )}
-
-    {tables.map((t, ti) => (
-      <div
-        id={`pm-panel-${t.key}`}
-        role="tabpanel"
-        aria-labelledby={tables.length > 1 ? `pm-tab-${t.key}` : undefined}
-        class={`pm-panel ${ti === 0 ? "is-active" : ""}`}
-        data-mpanel={t.key}
-        hidden={ti !== 0}>
-        <div class="pm-wrap">
-          <table class="pm-table">
-            <caption class="sr-only">Comparaison détaillée : {t.label}</caption>
-            <thead>
-              <tr>
-                <th scope="col" class="pm-label-col"><span class="sr-only">Fonctionnalité</span></th>
-                {t.columns.map((c, ci) => (
-                  <th scope="col" class={`pm-col ${ci === t.highlight ? "is-hl" : ""}`}>
-                    <span class="pm-col-name">{c}</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            {t.groups.map((g) => (
-              <tbody class="pm-group">
-                <tr class="pm-group-row">
-                  <th scope="colgroup" colspan={t.columns.length + 1}>
-                    <span class="inline-flex items-center gap-2">
-                      {g.icon && <i class={`${g.icon} text-primary`} aria-hidden="true" />}
-                      {g.label}
-                    </span>
-                  </th>
-                </tr>
-                {g.rows.map((r, ri) => (
-                  <tr class="pm-row" style={`--r:${ri}`}>
-                    <th scope="row" class="pm-label">
-                      <span class="block">{r.label}</span>
-                      {r.hint && <span class="block text-xs text-gray-400">{r.hint}</span>}
-                    </th>
-                    {r.values.map((v, vi) => (
-                      <td class={`pm-cell ${vi === t.highlight ? "is-hl" : ""}`}>
-                        {v === true ? (
-                          <span class="pm-yes"><i class="ph-check" aria-hidden="true" /><span class="sr-only">Inclus</span></span>
-                        ) : v === false ? (
-                          <span class="pm-no"><i class="ph-minus" aria-hidden="true" /><span class="sr-only">Non inclus</span></span>
-                        ) : (
-                          <span class="pm-text">{v}</span>
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
+    {
+      tables.length > 1 && (
+        <div class="flex justify-center pb-8">
+          <div class="pm-switch" role="tablist" aria-label="Offre à comparer">
+            {tables.map((t, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`pm-tab-${t.key}`}
+                aria-controls={`pm-panel-${t.key}`}
+                aria-selected={i === 0 ? "true" : "false"}
+                tabindex={i === 0 ? 0 : -1}
+                class="pm-switch-btn"
+                data-mtab={t.key}
+              >
+                {t.label}
+              </button>
             ))}
-          </table>
+          </div>
         </div>
-      </div>
-    ))}
+      )
+    }
+
+    {
+      tables.map((t, ti) => (
+        <div
+          id={`pm-panel-${t.key}`}
+          role="tabpanel"
+          aria-labelledby={tables.length > 1 ? `pm-tab-${t.key}` : undefined}
+          class={`pm-panel ${ti === 0 ? "is-active" : ""}`}
+          data-mpanel={t.key}
+          hidden={ti !== 0}
+        >
+          <div class="pm-wrap">
+            <table class="pm-table">
+              <caption class="sr-only">Comparaison détaillée : {t.label}</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="pm-label-col">
+                    <span class="sr-only">Fonctionnalité</span>
+                  </th>
+                  {t.columns.map((c, ci) => (
+                    <th scope="col" class={`pm-col ${ci === t.highlight ? "is-hl" : ""}`}>
+                      <span class="pm-col-name">{c}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              {t.groups.map((g) => (
+                <tbody class="pm-group">
+                  <tr class="pm-group-row">
+                    <th scope="colgroup" colspan={t.columns.length + 1}>
+                      <span class="inline-flex items-center gap-2">
+                        {g.icon && <i class={`${g.icon} text-primary`} aria-hidden="true" />}
+                        {g.label}
+                      </span>
+                    </th>
+                  </tr>
+                  {g.rows.map((r, ri) => (
+                    <tr class="pm-row" style={`--r:${ri}`}>
+                      <th scope="row" class="pm-label">
+                        <span class="block">{r.label}</span>
+                        {r.hint && <span class="block text-xs text-gray-400">{r.hint}</span>}
+                      </th>
+                      {r.values.map((v, vi) => (
+                        <td class={`pm-cell ${vi === t.highlight ? "is-hl" : ""}`}>
+                          {v === true ? (
+                            <span class="pm-yes">
+                              <i class="ph-check" aria-hidden="true" />
+                              <span class="sr-only">Inclus</span>
+                            </span>
+                          ) : v === false ? (
+                            <span class="pm-no">
+                              <i class="ph-minus" aria-hidden="true" />
+                              <span class="sr-only">Non inclus</span>
+                            </span>
+                          ) : (
+                            <span class="pm-text">{v}</span>
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              ))}
+            </table>
+          </div>
+        </div>
+      ))
+    }
 
     {note && <p class="mt-6 text-center text-sm text-gray-400">{note}</p>}
   </div>
@@ -143,9 +157,13 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
     font-weight: 600;
     color: var(--color-gray-400);
     cursor: pointer;
-    transition: color 0.25s ease, background 0.25s ease;
+    transition:
+      color 0.25s ease,
+      background 0.25s ease;
   }
-  .pm-switch-btn:hover { color: var(--color-mist); }
+  .pm-switch-btn:hover {
+    color: var(--color-mist);
+  }
   .pm-switch-btn[aria-selected="true"] {
     color: var(--color-night);
     background: var(--color-growth);
@@ -165,7 +183,9 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
     table-layout: fixed;
   }
   /* Le titre d'un groupe couvre toute la ligne : la colonne des libellés garde sa largeur */
-  .pm-label-col { width: 40%; }
+  .pm-label-col {
+    width: 40%;
+  }
   .pm-table thead th {
     position: sticky;
     top: var(--pm-top, 5rem);
@@ -174,7 +194,9 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
     background: color-mix(in srgb, var(--color-night) 55%, var(--color-deep));
     border-bottom: 1px solid color-mix(in srgb, var(--color-pixel) 55%, transparent);
   }
-  .pm-col { text-align: center; }
+  .pm-col {
+    text-align: center;
+  }
   .pm-col-name {
     display: block;
     font-family: var(--font-display);
@@ -185,9 +207,13 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
     color: var(--color-gray-700);
   }
   @media (min-width: 768px) {
-    .pm-col-name { font-size: 1.15rem; }
+    .pm-col-name {
+      font-size: 1.15rem;
+    }
   }
-  .pm-col.is-hl .pm-col-name { color: var(--color-growth); }
+  .pm-col.is-hl .pm-col-name {
+    color: var(--color-growth);
+  }
   .pm-group-row th {
     padding: 1.4rem 1rem 0.6rem;
     font-family: var(--font-display);
@@ -196,7 +222,10 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
     color: var(--color-mist);
   }
   @media (min-width: 768px) {
-    .pm-group-row th { padding-left: 1.75rem; font-size: 1.05rem; }
+    .pm-group-row th {
+      padding-left: 1.75rem;
+      font-size: 1.05rem;
+    }
   }
   .pm-label {
     padding: 0.85rem 0.5rem 0.85rem 0.875rem;
@@ -208,7 +237,10 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
     border-top: 1px solid color-mix(in srgb, var(--color-pixel) 30%, transparent);
   }
   @media (min-width: 768px) {
-    .pm-label { padding-left: 1.75rem; font-size: 0.95rem; }
+    .pm-label {
+      padding-left: 1.75rem;
+      font-size: 0.95rem;
+    }
   }
   .pm-cell {
     padding: 0.85rem 0.25rem;
@@ -221,7 +253,11 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
     background-color: color-mix(in srgb, var(--color-growth) 6%, transparent);
   }
   .pm-table thead .pm-col.is-hl {
-    background-color: color-mix(in srgb, var(--color-growth) 10%, color-mix(in srgb, var(--color-night) 55%, var(--color-deep)));
+    background-color: color-mix(
+      in srgb,
+      var(--color-growth) 10%,
+      color-mix(in srgb, var(--color-night) 55%, var(--color-deep))
+    );
     box-shadow: inset 0 3px 0 var(--color-growth);
   }
   .pm-row:hover .pm-label,
@@ -239,14 +275,18 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
     color: var(--color-growth);
     background: color-mix(in srgb, var(--color-growth) 14%, transparent);
   }
-  .pm-no { color: color-mix(in srgb, var(--color-mist) 30%, transparent); }
+  .pm-no {
+    color: color-mix(in srgb, var(--color-mist) 30%, transparent);
+  }
   .pm-text {
     font-size: 0.8rem;
     font-weight: 600;
     color: var(--color-mist);
   }
   @media (min-width: 768px) {
-    .pm-text { font-size: 0.9rem; }
+    .pm-text {
+      font-size: 0.9rem;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -257,7 +297,9 @@ const { title, title_suffix, description, tables, note, remove_top_padding } = A
     [data-matrix].is-ready .pm-panel.is-active .pm-row.is-in .pm-yes {
       transform: none;
       opacity: 1;
-      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+      transition:
+        transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.3s ease;
       transition-delay: calc(var(--r) * 0.04s);
     }
   }

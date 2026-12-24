@@ -8,12 +8,16 @@ export function usedNames(texts) {
 /** Retire les règles des icônes non citées ; renvoie aussi les caractères à garder dans la police. */
 export function reduceCss(css, names) {
   let characters = "";
-  const reduced = css.replace(/\.ph\.(ph-[a-z0-9-]+):before\s*\{\s*content:\s*"\\([0-9a-f]+)";\s*\}\s*/g, (rule, name, code) => {
-    if (!names.has(name)) return "";
-    characters += String.fromCodePoint(parseInt(code, 16));
-    return rule;
-  });
-  if (!characters) throw new Error("Icônes Phosphor : aucune règle reconnue, le format de la feuille de style a changé.");
+  const reduced = css.replace(
+    /\.ph\.(ph-[a-z0-9-]+):before\s*\{\s*content:\s*"\\([0-9a-f]+)";\s*\}\s*/g,
+    (rule, name, code) => {
+      if (!names.has(name)) return "";
+      characters += String.fromCodePoint(parseInt(code, 16));
+      return rule;
+    },
+  );
+  if (!characters)
+    throw new Error("Icônes Phosphor : aucune règle reconnue, le format de la feuille de style a changé.");
   return { css: reduced, characters };
 }
 

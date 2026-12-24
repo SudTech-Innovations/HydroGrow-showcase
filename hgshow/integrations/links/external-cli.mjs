@@ -17,5 +17,7 @@ const errors = results.filter((result) => result.level === "error");
 const warnings = results.filter((result) => result.level === "warning");
 const report = formatReport(results);
 if (report) console.log(report);
-console.log(`\n${results.length - errors.length - warnings.length} valide(s), ${warnings.length} à vérifier, ${errors.length} cassé(s).`);
+console.log(
+  `\n${results.length - errors.length - warnings.length} valide(s), ${warnings.length} à vérifier, ${errors.length} cassé(s).`,
+);
 if (errors.length) process.exitCode = 1;

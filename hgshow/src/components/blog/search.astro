@@ -14,7 +14,9 @@ const { posts } = Astro.props;
 <div data-blog-search hidden class="max-w-7xl mx-auto px-6 lg:px-14 pt-12">
   <form role="search" class="relative max-w-2xl mx-auto">
     <label for="blog-search" class="sr-only">Rechercher un article</label>
-    <i class="ph ph-magnifying-glass absolute left-5 top-1/2 -translate-y-1/2 text-xl text-mist/70 pointer-events-none" aria-hidden="true"></i>
+    <i
+      class="ph ph-magnifying-glass absolute left-5 top-1/2 -translate-y-1/2 text-xl text-mist/70 pointer-events-none"
+      aria-hidden="true"></i>
     <input
       id="blog-search"
       type="search"
@@ -22,19 +24,23 @@ const { posts } = Astro.props;
       autocomplete="off"
       enterkeyhint="search"
       placeholder="Rechercher un article (pH, algues, pompe…)"
-      class="w-full bg-deep text-mist placeholder:text-mist/60 border border-pixel/60 rounded-[14px] py-4 pl-14 pr-5 transition-colors focus:border-primary" />
+      class="w-full bg-deep text-mist placeholder:text-mist/60 border border-pixel/60 rounded-[14px] py-4 pl-14 pr-5 transition-colors focus:border-primary"
+    />
   </form>
 
   <p data-search-status role="status" class="mt-4 text-center text-gray-600 empty:hidden"></p>
-  <div data-search-results hidden class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 items-stretch py-12"></div>
+  <div data-search-results hidden class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 items-stretch py-12">
+  </div>
 
   {/* Cartes prêtes à l'emploi : rien n'est chargé tant qu'elles ne sont pas affichées */}
   <template data-search-cards>
-    {posts.map((post) => (
-      <div data-slug={post.id}>
-        <PostSummary post={post} />
-      </div>
-    ))}
+    {
+      posts.map((post) => (
+        <div data-slug={post.id}>
+          <PostSummary post={post} />
+        </div>
+      ))
+    }
   </template>
 </div>
 

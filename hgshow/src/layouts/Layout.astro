@@ -6,7 +6,7 @@ import "@phosphor-icons/web/regular";
 import "../styles/global.css";
 import { getCollection } from "astro:content";
 import { SEO } from "astro-seo";
-import Analytics from '@vercel/analytics/astro'
+import Analytics from "@vercel/analytics/astro";
 import Footer from "@components/layouts/footer.astro";
 import SignupModal from "@components/shared/SignupModal.astro";
 import Navigation from "@components/layouts/navigation";
@@ -71,8 +71,9 @@ const graph: Record<string, unknown>[] = [
 ];
 if (jsonLd) graph.push(jsonLd);
 const structuredData = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
-const blogTags = [...new Set((await getCollection("blog", ({ data }) => !data.draft)).flatMap(({ data }) => data.tags))]
-  .sort((a, b) => a.localeCompare(b, "fr"));
+const blogTags = [
+  ...new Set((await getCollection("blog", ({ data }) => !data.draft)).flatMap(({ data }) => data.tags)),
+].sort((a, b) => a.localeCompare(b, "fr"));
 ---
 
 <!doctype html>
@@ -86,7 +87,9 @@ const blogTags = [...new Set((await getCollection("blog", ({ data }) => !data.dr
     <link rel="icon" href="/images/favicon.png?v=3" sizes="192x192" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
     <meta name="generator" content={Astro.generator} />
-    <script is:inline>document.documentElement.classList.add("js");</script>
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
 
     <SEO
       noindex={noindex || seo?.no_index || false}
@@ -119,9 +122,8 @@ const blogTags = [...new Set((await getCollection("blog", ({ data }) => !data.dr
     <Analytics />
   </head>
   <body class="min-h-screen flex flex-col bg-night text-mist">
-    
-      <Navigation client:load pageUrl={canonicalURL} blogTags={blogTags} />
-    
+    <Navigation client:load pageUrl={canonicalURL} blogTags={blogTags} />
+
     <div class="flex-1 outline-none" id="contenu" tabindex="-1">
       <slot />
     </div>
@@ -132,14 +134,18 @@ const blogTags = [...new Set((await getCollection("blog", ({ data }) => !data.dr
       // Apparition progressive au scroll (désactivée si "réduire les animations")
       (function () {
         // Variante de flottement par image (rythme/sens différents)
-        document.querySelectorAll(".img-float").forEach(function (el, i) { el.dataset.fv = String(i % 3); });
+        document.querySelectorAll(".img-float").forEach(function (el, i) {
+          el.dataset.fv = String(i % 3);
+        });
         var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (reduce || !("IntersectionObserver" in window)) {
-          document.querySelectorAll(".dg, .rings").forEach(function (el) { el.classList.add("is-visible"); });
+          document.querySelectorAll(".dg, .rings").forEach(function (el) {
+            el.classList.add("is-visible");
+          });
           return;
         }
         var targets = document.querySelectorAll(
-          "main h2, section h2, section details, #counter-up .grid > div, .card-image-wrapper, article, .team-card"
+          "main h2, section h2, section details, #counter-up .grid > div, .card-image-wrapper, article, .team-card",
         );
         targets.forEach(function (el) {
           if (el.closest("header")) return;
@@ -147,31 +153,52 @@ const blogTags = [...new Set((await getCollection("blog", ({ data }) => !data.dr
           if (el.offsetHeight > window.innerHeight) return;
           el.classList.add("reveal");
         });
-        var io = new IntersectionObserver(function (entries) {
-          // Décalage par lot, dans l'ordre d'affichage, plafonné (évite qu'un élément tardif passe avant les autres)
-          var k = 0;
-          entries
-            .filter(function (e) { return e.isIntersecting; })
-            .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; })
-            .forEach(function (e) {
-              if (e.target.classList.contains("reveal")) e.target.style.setProperty("--d", Math.min(k++, 5) * 90 + "ms");
-              e.target.classList.add("is-visible");
-              io.unobserve(e.target);
-            });
-        }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-        document.querySelectorAll(".reveal, .dg, .rings").forEach(function (el) { io.observe(el); });
+        var io = new IntersectionObserver(
+          function (entries) {
+            // Décalage par lot, dans l'ordre d'affichage, plafonné (évite qu'un élément tardif passe avant les autres)
+            var k = 0;
+            entries
+              .filter(function (e) {
+                return e.isIntersecting;
+              })
+              .sort(function (a, b) {
+                return a.boundingClientRect.top - b.boundingClientRect.top;
+              })
+              .forEach(function (e) {
+                if (e.target.classList.contains("reveal"))
+                  e.target.style.setProperty("--d", Math.min(k++, 5) * 90 + "ms");
+                e.target.classList.add("is-visible");
+                io.unobserve(e.target);
+              });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+        );
+        document.querySelectorAll(".reveal, .dg, .rings").forEach(function (el) {
+          io.observe(el);
+        });
 
         var ticking = false;
         function update() {
           // Révèle d'office ce qui a été dépassé par un saut de scroll (ancre, retour de page…)
           document.querySelectorAll(".reveal:not(.is-visible)").forEach(function (el) {
-            if (el.getBoundingClientRect().bottom < 0) { el.style.setProperty("--d", "0ms"); el.classList.add("is-visible"); io.unobserve(el); }
+            if (el.getBoundingClientRect().bottom < 0) {
+              el.style.setProperty("--d", "0ms");
+              el.classList.add("is-visible");
+              io.unobserve(el);
+            }
           });
           ticking = false;
         }
-        window.addEventListener("scroll", function () {
-          if (!ticking) { ticking = true; requestAnimationFrame(update); }
-        }, { passive: true });
+        window.addEventListener(
+          "scroll",
+          function () {
+            if (!ticking) {
+              ticking = true;
+              requestAnimationFrame(update);
+            }
+          },
+          { passive: true },
+        );
         update();
       })();
     </script>

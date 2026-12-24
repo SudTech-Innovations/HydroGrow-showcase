@@ -32,23 +32,28 @@ const { title, title_suffix, description, audiences, remove_top_padding } = Astr
     </div>
 
     <ul class="flex flex-wrap justify-center gap-6">
-      {audiences.map((a, i) => (
-        <li class="aud-card w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]" style={`--i:${i}`}>
-          <a
-            href={a.link.href}
-            class="group flex h-full flex-col rounded-[28px] border border-pixel/50 bg-deep/50 p-6 no-underline transition-colors hover:border-primary/60 hover:bg-deep/80 sm:p-7">
-            <span class="flex h-12 w-12 items-center justify-center rounded-[14px] bg-night/70 text-2xl text-primary">
-              <i class={a.icon} aria-hidden="true" />
-            </span>
-            <Heading level={3} size={4} class="mt-5 text-mist">{a.title}</Heading>
-            <p class="mt-3 text-base text-gray-700">{a.text}</p>
-            <span class="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-primary">
-              {a.link.text}
-              <i class="ph-arrow-right transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </span>
-          </a>
-        </li>
-      ))}
+      {
+        audiences.map((a, i) => (
+          <li class="aud-card w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]" style={`--i:${i}`}>
+            <a
+              href={a.link.href}
+              class="group flex h-full flex-col rounded-[28px] border border-pixel/50 bg-deep/50 p-6 no-underline transition-colors hover:border-primary/60 hover:bg-deep/80 sm:p-7"
+            >
+              <span class="flex h-12 w-12 items-center justify-center rounded-[14px] bg-night/70 text-2xl text-primary">
+                <i class={a.icon} aria-hidden="true" />
+              </span>
+              <Heading level={3} size={4} class="mt-5 text-mist">
+                {a.title}
+              </Heading>
+              <p class="mt-3 text-base text-gray-700">{a.text}</p>
+              <span class="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-primary">
+                {a.link.text}
+                <i class="ph-arrow-right transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </span>
+            </a>
+          </li>
+        ))
+      }
     </ul>
   </div>
 </section>
@@ -58,7 +63,9 @@ const { title, title_suffix, description, audiences, remove_top_padding } = Astr
     [data-audiences].is-ready .aud-card {
       opacity: 0;
       transform: translateY(18px);
-      transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transition:
+        opacity 0.6s ease,
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
       transition-delay: calc(var(--i) * 0.08s);
     }
     [data-audiences].is-ready.is-visible .aud-card {

@@ -44,7 +44,8 @@ if (!blogPage) {
 }
 
 // Catégorie du mot-clé, affichée au-dessus du titre (« Autres sujets » si non classé)
-const category = (tagGroups as { label: string; tags: string[] }[]).find((g) => g.tags.includes(tag))?.label ?? "Autres sujets";
+const category =
+  (tagGroups as { label: string; tags: string[] }[]).find((g) => g.tags.includes(tag))?.label ?? "Autres sujets";
 
 // Copie : ne jamais modifier l'entrée de contenu, elle est partagée (et mise en cache) avec /blog/
 const page = {

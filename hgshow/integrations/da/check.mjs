@@ -71,11 +71,18 @@ export function checkText(file, text) {
     if (/^\s*--[\w-]+\s*:/.test(line)) return;
 
     // Couleurs hexadécimales. Dans le Markdown, seules les valeurs de champ sont lues (accent: "#6aa8ff")
-    const hexPattern = code ? /(?<![\w&/#-])#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})(?![\w-])/gi : /(?<=:\s*["']?)#([0-9a-f]{6}|[0-9a-f]{3})(?=["']?\s*$)/gi;
+    const hexPattern = code
+      ? /(?<![\w&/#-])#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})(?![\w-])/gi
+      : /(?<=:\s*["']?)#([0-9a-f]{6}|[0-9a-f]{3})(?=["']?\s*$)/gi;
     for (const m of line.matchAll(hexPattern)) {
       let hex = m[1].toLowerCase();
       if (hex.length === 3) hex = [...hex].map((c) => c + c).join("");
-      if (!PALETTE[hex.slice(0, 6)]) report(i, "couleur", `« ${m[0]} » n'est pas dans la palette : utiliser un jeton (var(--color-…) ou classe Tailwind du thème).`);
+      if (!PALETTE[hex.slice(0, 6)])
+        report(
+          i,
+          "couleur",
+          `« ${m[0]} » n'est pas dans la palette : utiliser un jeton (var(--color-…) ou classe Tailwind du thème).`,
+        );
     }
     if (!code) return;
 
@@ -88,15 +95,28 @@ export function checkText(file, text) {
       const parts = m[2].split(/[\s,/]+/).filter(Boolean);
       if (parts.length < 3 || parts.slice(0, 3).some((p) => !/^\d+(\.\d+)?$/.test(p))) continue;
       const hex = rgbToHex(parts);
-      if (hex !== "000000" && !PALETTE[hex]) report(i, "couleur", `« ${m[0]} » n'est pas dans la palette : préférer color-mix(in srgb, var(--color-…) N%, transparent).`);
+      if (hex !== "000000" && !PALETTE[hex])
+        report(
+          i,
+          "couleur",
+          `« ${m[0]} » n'est pas dans la palette : préférer color-mix(in srgb, var(--color-…) N%, transparent).`,
+        );
     }
     for (const m of line.matchAll(TW_COLORS)) {
-      report(i, "couleur", `« ${m[0]} » : couleur Tailwind par défaut, utiliser celles du thème (night, deep, growth/primary, mist, pixel, vivid, leaf, amber, alert, gray-*).`);
+      report(
+        i,
+        "couleur",
+        `« ${m[0]} » : couleur Tailwind par défaut, utiliser celles du thème (night, deep, growth/primary, mist, pixel, vivid, leaf, amber, alert, gray-*).`,
+      );
     }
 
     // Dégradés. Un masque de fondu (mask-image) n'est pas une couleur : il reste permis
     if (/gradient\(/.test(line) && !/mask/.test(line)) {
-      report(i, "degrade", "Dégradé : la charte demande des aplats. Justifier par « da-ok: » s'il dessine un motif de la marque (trame de points).");
+      report(
+        i,
+        "degrade",
+        "Dégradé : la charte demande des aplats. Justifier par « da-ok: » s'il dessine un motif de la marque (trame de points).",
+      );
     }
     for (const m of line.matchAll(TW_GRADIENT)) report(i, "degrade", `« ${m[0]} » : la charte demande des aplats.`);
 
@@ -105,15 +125,25 @@ export function checkText(file, text) {
     if (radius) {
       for (const m of radius[1].matchAll(/([0-9.]+)(px|rem)/g)) {
         const px = toPx(m[1], m[2]);
-        if (!radiusOk(px)) report(i, "rayon", `Rayon de ${px} px : l'échelle est 14 (boutons), 20 (cartes) ou 28 px (grands blocs).`);
+        if (!radiusOk(px))
+          report(i, "rayon", `Rayon de ${px} px : l'échelle est 14 (boutons), 20 (cartes) ou 28 px (grands blocs).`);
       }
     }
     for (const m of line.matchAll(TW_RADIUS_ARBITRARY)) {
       const px = toPx(m[1], m[2]);
-      if (!radiusOk(px)) report(i, "rayon", `« ${m[0]} » : l'échelle est 14, 20 ou 28 px (rounded-button, rounded-card, rounded-block).`);
+      if (!radiusOk(px))
+        report(
+          i,
+          "rayon",
+          `« ${m[0]} » : l'échelle est 14, 20 ou 28 px (rounded-button, rounded-card, rounded-block).`,
+        );
     }
     for (const m of line.matchAll(TW_RADIUS_NAMED)) {
-      report(i, "rayon", `« ${m[0]} » : rayon Tailwind par défaut, utiliser rounded-button (14), rounded-card (20) ou rounded-block (28).`);
+      report(
+        i,
+        "rayon",
+        `« ${m[0]} » : rayon Tailwind par défaut, utiliser rounded-button (14), rounded-card (20) ou rounded-block (28).`,
+      );
     }
   });
   return errors;
@@ -122,7 +152,9 @@ export function checkText(file, text) {
 /** Contrôle de tout src/ sous `root` (dossier hgshow). */
 export function checkSources(root) {
   const files = listFiles(path.join(root, "src")).filter((f) => SCANNED.test(f) && !IGNORED.test(f));
-  const errors = files.flatMap((f) => checkText(path.relative(root, f).split(path.sep).join("/"), readFileSync(f, "utf-8")));
+  const errors = files.flatMap((f) =>
+    checkText(path.relative(root, f).split(path.sep).join("/"), readFileSync(f, "utf-8")),
+  );
   return { errors, checked: files.length };
 }
 

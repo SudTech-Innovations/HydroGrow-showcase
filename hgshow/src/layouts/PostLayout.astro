@@ -37,7 +37,8 @@ const props = "frontmatter" in Astro.props ? Astro.props.frontmatter : Astro.pro
 const { title, date, featured_image, author } = props;
 // Date de mise à jour : prise en compte seulement si elle est postérieure à la publication
 const updated = props.updated && new Date(props.updated) > new Date(date) ? new Date(props.updated) : null;
-const formatDate = (value: Date) => value.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" });
+const formatDate = (value: Date) =>
+  value.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" });
 const content = "body" in Astro.props ? Astro.props.body : (Astro.props.rawContent() ?? "");
 // Mots lus par le visiteur : sans les adresses des liens ni les signes de mise en forme
 const wordCount = content
@@ -51,7 +52,8 @@ const allPosts = await getCollection("blog", ({ data }) => !data.draft);
 const currentSlug = "slug" in props ? props.slug : undefined;
 const currentTags = allPosts.find((p) => p.id === currentSlug)?.data.tags ?? [];
 const tagCount = (tag: string) => allPosts.filter((p) => p.data.tags.includes(tag)).length;
-const score = (tags: string[]) => tags.filter((t) => currentTags.includes(t)).reduce((sum, t) => sum + 1 / tagCount(t), 0);
+const score = (tags: string[]) =>
+  tags.filter((t) => currentTags.includes(t)).reduce((sum, t) => sum + 1 / tagCount(t), 0);
 const relatedPosts = allPosts
   .filter((p) => p.id !== currentSlug)
   .sort((a, b) => score(b.data.tags) - score(a.data.tags) || b.data.date.getTime() - a.data.date.getTime())
@@ -113,17 +115,20 @@ const jsonLd = {
                   )
                 }
                 <li
-                  class="relative pl-2 ml-5 flex items-center before:absolute before:content-[''] before:bg-gray-400 before:w-0.5 before:h-4 before:-left-3.5 before:top-1/2 before:-translate-y-1/2">
+                  class="relative pl-2 ml-5 flex items-center before:absolute before:content-[''] before:bg-gray-400 before:w-0.5 before:h-4 before:-left-3.5 before:top-1/2 before:-translate-y-1/2"
+                >
                   <p class="mb-0 text-primary">
                     {author}
                   </p>
                 </li>
                 <li
-                  class="relative pl-2 ml-5 flex items-center before:absolute before:content-[''] before:bg-gray-400 before:w-0.5 before:h-4 before:-left-3.5 before:top-1/2 before:-translate-y-1/2">
+                  class="relative pl-2 ml-5 flex items-center before:absolute before:content-[''] before:bg-gray-400 before:w-0.5 before:h-4 before:-left-3.5 before:top-1/2 before:-translate-y-1/2"
+                >
                   <p class="mb-0 text-primary">{readingTime} <span>min de lecture</span></p>
                 </li>
                 <li
-                  class="relative pl-2 ml-5 flex items-center before:absolute before:content-[''] before:bg-gray-400 before:w-0.5 before:h-4 before:-left-3.5 before:top-1/2 before:-translate-y-1/2">
+                  class="relative pl-2 ml-5 flex items-center before:absolute before:content-[''] before:bg-gray-400 before:w-0.5 before:h-4 before:-left-3.5 before:top-1/2 before:-translate-y-1/2"
+                >
                   <p class="mb-0 text-primary">{wordCount} <span>mots</span></p>
                 </li>
               </ul>

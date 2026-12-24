@@ -25,7 +25,12 @@ export interface Props {
 
     <!-- Main content - VideoPlayer (handles Vimeo or Local) -->
     <div class="aspect-video">
-      <VideoPlayer url={video_url} title="L’avenir est local, du plant à l’assiette" autoplay={false} class="w-full h-full" />
+      <VideoPlayer
+        url={video_url}
+        title="L’avenir est local, du plant à l’assiette"
+        autoplay={false}
+        class="w-full h-full"
+      />
     </div>
   </Modal>
 
@@ -59,8 +64,16 @@ export interface Props {
                 type="button"
                 onclick="document.getElementById('video-modal').showModal()"
                 class="relative w-[86px] h-[86px] rounded-full bg-primary z-10 focus-visible:outline-mist flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 active:scale-95"
-                aria-label="Lire la vidéo">
-                <svg width="28" height="32" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="ml-0.5">
+                aria-label="Lire la vidéo"
+              >
+                <svg
+                  width="28"
+                  height="32"
+                  viewBox="0 0 28 32"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="ml-0.5"
+                >
                   <path
                     d="M26 12.5359C28.6667 14.0755 28.6667 17.9245 26 19.4641L6.5 30.7224C3.83333 32.262 0.499998 30.3375 0.499999 27.2583L0.5 4.74167C0.5 1.66247 3.83333 -0.262033 6.5 1.27757L26 12.5359Z"
                     fill="#08172B"></path>
@@ -78,7 +91,7 @@ export interface Props {
   .video-play-wrapper::before,
   .video-play-wrapper::after {
     content: "";
-    background: #5BE3A8;
+    background: #5be3a8;
     border-radius: 50%;
     position: absolute;
     transform-origin: top left;

@@ -17,7 +17,8 @@ const {
 ---
 
 <article
-  class="group bg-deep rounded-[20px] border border-pixel/40 overflow-hidden max-w-xl h-full flex flex-col transition-colors duration-300 hover:border-primary">
+  class="group bg-deep rounded-[20px] border border-pixel/40 overflow-hidden max-w-xl h-full flex flex-col transition-colors duration-300 hover:border-primary"
+>
   <a data-astro-prefetch href={`/blog/${slug}/`} class="block aspect-4/3 overflow-hidden" tabindex="-1">
     <Image
       transition:persist={`blog-image-${slug}`}
@@ -38,14 +39,17 @@ const {
           <a
             data-astro-prefetch
             href={tagUrl(tag)}
-            class="inline-flex items-center px-3 py-1 text-[13px] leading-[18px] font-semibold bg-primary/15 hover:bg-primary text-primary hover:text-night rounded-full transition-colors">
+            class="inline-flex items-center px-3 py-1 text-[13px] leading-[18px] font-semibold bg-primary/15 hover:bg-primary text-primary hover:text-night rounded-full transition-colors"
+          >
             {tag[0].toUpperCase() + tag.slice(1)}
           </a>
         ))
       }
     </div>
     <a data-astro-prefetch href={`/blog/${slug}/`} class="block flex-1 group/title">
-      <h3 class="font-display text-[22px] leading-[26px] text-gray-900 line-clamp-3 transition-colors group-hover/title:text-primary">
+      <h3
+        class="font-display text-[22px] leading-[26px] text-gray-900 line-clamp-3 transition-colors group-hover/title:text-primary"
+      >
         {title}
       </h3>
     </a>

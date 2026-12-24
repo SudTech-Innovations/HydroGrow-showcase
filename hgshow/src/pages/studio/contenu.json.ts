@@ -15,7 +15,11 @@ const assets = import.meta.glob<string>("/src/assets/images/**/*.{webp,png,jpg,j
 });
 
 // L'empreinte évite au studio de télécharger à nouveau une image inchangée
-const empreinte = async (fichier: string) => createHash("sha256").update(await readFile(join(process.cwd(), fichier))).digest("hex").slice(0, 16);
+const empreinte = async (fichier: string) =>
+  createHash("sha256")
+    .update(await readFile(join(process.cwd(), fichier)))
+    .digest("hex")
+    .slice(0, 16);
 
 export async function GET() {
   const posts = await getCollection("blog", ({ data }) => !data.draft);

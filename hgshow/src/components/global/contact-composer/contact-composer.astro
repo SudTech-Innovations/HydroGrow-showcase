@@ -24,32 +24,42 @@ const first = intents[0];
 
 <section class="pb-16 lg:pb-24" data-composer data-email={email} id="ecrire">
   <div class="max-w-7xl mx-auto px-6 lg:px-14">
-    <form class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12 lg:gap-8" action={`mailto:${email}`} method="get" novalidate data-cc-form>
+    <form
+      class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12 lg:gap-8"
+      action={`mailto:${email}`}
+      method="get"
+      novalidate
+      data-cc-form
+    >
       <fieldset class="min-w-0 lg:col-span-5">
         <legend class="cc-step-label">
           <span class="cc-step-num">1</span>
           Votre demande
         </legend>
         <div class="grid gap-3">
-          {intents.map((it, i) => (
-            <label class="cc-intent" style={`--i:${i}`}>
-              <input
-                type="radio"
-                name="intent"
-                value={it.key}
-                class="sr-only"
-                checked={i === 0}
-                data-subject={it.subject}
-                data-message={it.message}
-              />
-              <span class="cc-intent-icon"><i class={it.icon} aria-hidden="true" /></span>
-              <span class="min-w-0 flex-1">
-                <span class="block font-display text-lg leading-6 text-mist">{it.title}</span>
-                <span class="mt-1 hidden text-sm leading-5 text-gray-500 sm:block">{it.text}</span>
-              </span>
-              <span class="cc-intent-dot" aria-hidden="true" />
-            </label>
-          ))}
+          {
+            intents.map((it, i) => (
+              <label class="cc-intent" style={`--i:${i}`}>
+                <input
+                  type="radio"
+                  name="intent"
+                  value={it.key}
+                  class="sr-only"
+                  checked={i === 0}
+                  data-subject={it.subject}
+                  data-message={it.message}
+                />
+                <span class="cc-intent-icon">
+                  <i class={it.icon} aria-hidden="true" />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block font-display text-lg leading-6 text-mist">{it.title}</span>
+                  <span class="mt-1 hidden text-sm leading-5 text-gray-500 sm:block">{it.text}</span>
+                </span>
+                <span class="cc-intent-dot" aria-hidden="true" />
+              </label>
+            ))
+          }
         </div>
       </fieldset>
 
@@ -64,7 +74,7 @@ const first = intents[0];
               <span class="cc-head-key">À</span>
               <span class="min-w-0 flex-1 truncate text-mist">{email}</span>
               <button type="button" class="cc-icon-btn" data-cc-copy-address aria-label={`Copier l'adresse ${email}`}>
-                <i class="ph-copy" aria-hidden="true" />
+                <i class="ph-copy" aria-hidden="true"></i>
               </button>
             </div>
             <div class="cc-head-row">
@@ -77,39 +87,64 @@ const first = intents[0];
             <div class="grid gap-5 sm:grid-cols-2">
               <div>
                 <label for="cc-name" class="cc-label">Nom et prénom</label>
-                <input id="cc-name" type="text" class="cc-field" autocomplete="name" placeholder="Camille Martin" required aria-describedby="cc-status" />
+                <input
+                  id="cc-name"
+                  type="text"
+                  class="cc-field"
+                  autocomplete="name"
+                  placeholder="Camille Martin"
+                  required
+                  aria-describedby="cc-status"
+                />
               </div>
               <div>
-                <label for="cc-org" class="cc-label">Structure <span class="font-normal text-gray-400">(facultatif)</span></label>
-                <input id="cc-org" type="text" class="cc-field" autocomplete="organization" placeholder="Restaurant, école, ferme…" />
+                <label for="cc-org" class="cc-label"
+                  >Structure <span class="font-normal text-gray-400">(facultatif)</span></label
+                >
+                <input
+                  id="cc-org"
+                  type="text"
+                  class="cc-field"
+                  autocomplete="organization"
+                  placeholder="Restaurant, école, ferme…"
+                />
               </div>
             </div>
             <div>
               <label for="cc-message" class="cc-label">Message</label>
-              <textarea id="cc-message" name="body" class="cc-field cc-textarea" rows="8" required aria-describedby="cc-status">{first.message}</textarea>
+              <textarea
+                id="cc-message"
+                name="body"
+                class="cc-field cc-textarea"
+                rows="8"
+                required
+                aria-describedby="cc-status">{first.message}</textarea
+              >
               <input type="hidden" name="subject" value={`HydroGrow · ${first.subject}`} data-cc-subject-input />
             </div>
 
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
               <button type="submit" class="cc-send">
-                <span class="cc-signal" aria-hidden="true"><span /><span /></span>
-                <i class="ph-paper-plane-tilt text-lg" aria-hidden="true" />
+                <span class="cc-signal" aria-hidden="true"><span></span><span></span></span>
+                <i class="ph-paper-plane-tilt text-lg" aria-hidden="true"></i>
                 Ouvrir dans ma messagerie
               </button>
               <button type="button" class="cc-copy" data-cc-copy>
-                <i class="ph-copy text-lg" aria-hidden="true" data-cc-copy-icon />
+                <i class="ph-copy text-lg" aria-hidden="true" data-cc-copy-icon></i>
                 <span data-cc-copy-label>Copier le message</span>
               </button>
             </div>
-            <p id="cc-status" class="cc-status" data-cc-status aria-live="polite" hidden />
+            <p id="cc-status" class="cc-status" data-cc-status aria-live="polite" hidden></p>
           </div>
         </div>
-        {note && (
-          <p class="mt-4 flex items-start gap-2 text-sm text-gray-500">
-            <i class="ph-lock-simple mt-0.5 text-base" aria-hidden="true" />
-            <span>{note}</span>
-          </p>
-        )}
+        {
+          note && (
+            <p class="mt-4 flex items-start gap-2 text-sm text-gray-500">
+              <i class="ph-lock-simple mt-0.5 text-base" aria-hidden="true" />
+              <span>{note}</span>
+            </p>
+          )
+        }
       </div>
     </form>
   </div>
@@ -150,7 +185,10 @@ const first = intents[0];
     border: 1px solid color-mix(in srgb, var(--color-pixel) 50%, transparent);
     background: color-mix(in srgb, var(--color-deep) 45%, transparent);
     cursor: pointer;
-    transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      border-color 0.3s ease,
+      background-color 0.3s ease,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .cc-intent:hover {
     border-color: color-mix(in srgb, var(--color-pixel) 90%, transparent);
@@ -176,7 +214,9 @@ const first = intents[0];
     background: var(--color-night);
     font-size: 1.375rem;
     color: var(--color-mist);
-    transition: color 0.3s ease, border-color 0.3s ease;
+    transition:
+      color 0.3s ease,
+      border-color 0.3s ease;
   }
   .cc-intent:has(input:checked) .cc-intent-icon {
     color: var(--color-growth);
@@ -188,7 +228,10 @@ const first = intents[0];
     flex-shrink: 0;
     border-radius: 999px;
     border: 1px solid color-mix(in srgb, var(--color-pixel) 90%, transparent);
-    transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .cc-intent:has(input:checked) .cc-intent-dot {
     background: var(--color-growth);
@@ -217,7 +260,10 @@ const first = intents[0];
     font-size: 0.9375rem;
   }
   @media (min-width: 640px) {
-    .cc-head-row { padding-left: 1.75rem; padding-right: 1.25rem; }
+    .cc-head-row {
+      padding-left: 1.75rem;
+      padding-right: 1.25rem;
+    }
   }
   .cc-head-row + .cc-head-row {
     border-top: 1px solid color-mix(in srgb, var(--color-pixel) 30%, transparent);
@@ -240,10 +286,17 @@ const first = intents[0];
     font-size: 1.125rem;
     color: var(--color-gray-600);
     cursor: pointer;
-    transition: color 0.25s ease, background-color 0.25s ease;
+    transition:
+      color 0.25s ease,
+      background-color 0.25s ease;
   }
-  .cc-icon-btn:hover { color: var(--color-mist); background: color-mix(in srgb, var(--color-pixel) 35%, transparent); }
-  .cc-icon-btn.is-done { color: var(--color-growth); }
+  .cc-icon-btn:hover {
+    color: var(--color-mist);
+    background: color-mix(in srgb, var(--color-pixel) 35%, transparent);
+  }
+  .cc-icon-btn.is-done {
+    color: var(--color-growth);
+  }
 
   .cc-label {
     display: block;
@@ -262,17 +315,28 @@ const first = intents[0];
     color: var(--color-mist);
     font-size: 1rem;
     line-height: 1.5rem;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
   }
-  .cc-field::placeholder { color: var(--color-gray-400); }
-  .cc-field:hover { border-color: var(--color-pixel); }
+  .cc-field::placeholder {
+    color: var(--color-gray-400);
+  }
+  .cc-field:hover {
+    border-color: var(--color-pixel);
+  }
   .cc-field:focus {
     outline: none;
     border-color: var(--color-growth);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-growth) 25%, transparent);
   }
-  .cc-field.is-invalid { border-color: var(--color-alert); }
-  .cc-textarea { min-height: 12rem; resize: vertical; }
+  .cc-field.is-invalid {
+    border-color: var(--color-alert);
+  }
+  .cc-textarea {
+    min-height: 12rem;
+    resize: vertical;
+  }
 
   .cc-send,
   .cc-copy {
@@ -288,13 +352,33 @@ const first = intents[0];
     font-size: 1rem;
     font-weight: 500;
     cursor: pointer;
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, color 0.3s ease;
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.3s ease,
+      color 0.3s ease;
   }
-  .cc-send { background: var(--color-growth); color: var(--color-night); }
-  .cc-send:hover { background: transparent; color: var(--color-growth); transform: translateY(-2px); }
-  .cc-copy { background: transparent; color: var(--color-growth); border-color: color-mix(in srgb, var(--color-growth) 60%, transparent); }
-  .cc-copy:hover { border-color: var(--color-growth); transform: translateY(-2px); }
-  .cc-copy.is-done { color: var(--color-mist); border-color: color-mix(in srgb, var(--color-pixel) 90%, transparent); }
+  .cc-send {
+    background: var(--color-growth);
+    color: var(--color-night);
+  }
+  .cc-send:hover {
+    background: transparent;
+    color: var(--color-growth);
+    transform: translateY(-2px);
+  }
+  .cc-copy {
+    background: transparent;
+    color: var(--color-growth);
+    border-color: color-mix(in srgb, var(--color-growth) 60%, transparent);
+  }
+  .cc-copy:hover {
+    border-color: var(--color-growth);
+    transform: translateY(-2px);
+  }
+  .cc-copy.is-done {
+    color: var(--color-mist);
+    border-color: color-mix(in srgb, var(--color-pixel) 90%, transparent);
+  }
 
   /* Signal émis au départ du message : les cercles concentriques de la marque */
   .cc-signal {
@@ -320,36 +404,67 @@ const first = intents[0];
     font-size: 0.875rem;
     color: var(--color-gray-700);
   }
-  .cc-status[hidden] { display: none; }
-  .cc-status a { color: var(--color-growth); }
+  .cc-status[hidden] {
+    display: none;
+  }
+  .cc-status a {
+    color: var(--color-growth);
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     [data-composer].is-ready .cc-intent,
     [data-composer].is-ready .cc-card {
       opacity: 0;
       transform: translateY(18px);
-      transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, background-color 0.3s ease;
+      transition:
+        opacity 0.6s ease,
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s ease,
+        background-color 0.3s ease;
       transition-delay: calc(var(--i, 0) * 0.07s);
     }
-    [data-composer].is-ready .cc-card { --i: 2; }
+    [data-composer].is-ready .cc-card {
+      --i: 2;
+    }
     [data-composer].is-ready.is-visible .cc-intent,
     [data-composer].is-ready.is-visible .cc-card {
       opacity: 1;
       transform: none;
     }
-    [data-composer].is-ready.is-visible .cc-intent:hover { transform: translateX(4px); transition-delay: 0s; }
-
-    .cc-swap { animation: cc-swap 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes cc-swap {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: none; }
+    [data-composer].is-ready.is-visible .cc-intent:hover {
+      transform: translateX(4px);
+      transition-delay: 0s;
     }
 
-    .cc-send.is-sent .cc-signal span { animation: cc-signal 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-    .cc-send.is-sent .cc-signal span + span { animation-delay: 0.15s; }
+    .cc-swap {
+      animation: cc-swap 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cc-swap {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .cc-send.is-sent .cc-signal span {
+      animation: cc-signal 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cc-send.is-sent .cc-signal span + span {
+      animation-delay: 0.15s;
+    }
     @keyframes cc-signal {
-      from { opacity: 0.9; transform: scale(0.4); }
-      to { opacity: 0; transform: scale(3); }
+      from {
+        opacity: 0.9;
+        transform: scale(0.4);
+      }
+      to {
+        opacity: 0;
+        transform: scale(3);
+      }
     }
   }
 </style>
@@ -464,7 +579,8 @@ const first = intents[0];
         missing.forEach((f) => setInvalid(f, true));
         missing[0].focus();
         status.hidden = false;
-        status.innerHTML = '<i class="ph-info mt-0.5" aria-hidden="true"></i><span>Indiquez votre nom et quelques mots de message.</span>';
+        status.innerHTML =
+          '<i class="ph-info mt-0.5" aria-hidden="true"></i><span>Indiquez votre nom et quelques mots de message.</span>';
         return;
       }
       send.classList.remove("is-sent");

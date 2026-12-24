@@ -13,7 +13,9 @@ const assets = import.meta.glob<ImageMetadata>("/src/assets/images/**/*.{webp,pn
 export function resolveImage(path: string): ImageMetadata {
   const image = assets[`/src/assets${path}`];
   if (!image) {
-    throw new Error(`Image introuvable : « ${path} ». Placez le fichier dans src/assets${path} (webp, png, jpg ou avif).`);
+    throw new Error(
+      `Image introuvable : « ${path} ». Placez le fichier dans src/assets${path} (webp, png, jpg ou avif).`,
+    );
   }
   return image;
 }

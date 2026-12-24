@@ -120,7 +120,12 @@ function diagnose(link, site, redirects) {
 function splitFrontmatter(text) {
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(\r?\n|$)/);
   if (!match) return { yaml: "", yamlOffset: 0, body: text, bodyOffset: 0 };
-  return { yaml: match[1], yamlOffset: text.indexOf("\n") + 1, body: text.slice(match[0].length), bodyOffset: match[0].length };
+  return {
+    yaml: match[1],
+    yamlOffset: text.indexOf("\n") + 1,
+    body: text.slice(match[0].length),
+    bodyOffset: match[0].length,
+  };
 }
 
 const lineAt = (text, index) => text.slice(0, index).split("\n").length;
@@ -139,7 +144,11 @@ function linksInData(source, offset, text, add, publicOnly = () => false) {
       const start = offset + node.range[0];
       const key = keys.at(-1) ?? "";
       const looksLikeLink = /^(\/|#|https?:\/\/(www\.)?hydrogrow\.fr)/.test(value) && !/\s/.test(value);
-      if (looksLikeLink && !/_alt$/.test(key) && (LINK_KEY.test(key) || /^\/(images|videos)\//.test(value) || /^https?:/.test(value))) {
+      if (
+        looksLikeLink &&
+        !/_alt$/.test(key) &&
+        (LINK_KEY.test(key) || /^\/(images|videos)\//.test(value) || /^https?:/.test(value))
+      ) {
         add(value, lineAt(text, start), { assets: !publicOnly(keys) });
       } else {
         // Texte pouvant contenir du Markdown ou du HTML (descriptions, réponses de FAQ…)
@@ -161,7 +170,8 @@ function linksInMarkdown(body) {
   const visit = (tokens, map) => {
     for (const token of tokens) {
       const lines = token.map ?? map;
-      const href = token.type === "link_open" ? token.attrGet("href") : token.type === "image" ? token.attrGet("src") : null;
+      const href =
+        token.type === "link_open" ? token.attrGet("href") : token.type === "image" ? token.attrGet("src") : null;
       if (href) links.push({ href, lines });
       if (token.type === "html_inline" || token.type === "html_block") {
         for (const match of token.content.matchAll(HTML_ATTRIBUTE)) links.push({ href: match[1] ?? match[2], lines });
@@ -189,7 +199,9 @@ function markdownIds(body) {
 
 // Commentaires effacés (à longueur égale, pour garder les numéros de ligne)
 const blankComments = (code) =>
-  code.replace(/<!--[\s\S]*?-->|(?<=^|[\s{}(;,])\/\*[\s\S]*?\*\/|(?<=^|[\s;{}(),])\/\/[^\n]*/g, (comment) => comment.replace(/[^\n]/g, " "));
+  code.replace(/<!--[\s\S]*?-->|(?<=^|[\s{}(;,])\/\*[\s\S]*?\*\/|(?<=^|[\s;{}(),])\/\/[^\n]*/g, (comment) =>
+    comment.replace(/[^\n]/g, " "),
+  );
 
 // Chaînes écrites en dur dans le code. Les adresses calculées (`/blog/${slug}/`) sont vérifiées sur dist/.
 const CODE_LINK_PATTERNS = [
@@ -236,7 +248,8 @@ function readProject(root) {
   const pages = new Map(); // clé d'adresse → identifiants propres à la page
   const draftPages = new Map();
   const sharedIds = { exact: new Set(), patterns: [] };
-  const addPage = (url, ids = [], target = pages) => target.set(pageKey(url), new Set([...(target.get(pageKey(url)) ?? []), ...ids]));
+  const addPage = (url, ids = [], target = pages) =>
+    target.set(pageKey(url), new Set([...(target.get(pageKey(url)) ?? []), ...ids]));
 
   const publicDir = path.join(root, "public");
   const files = new Set(listFiles(publicDir).map((file) => `/${toPosix(path.relative(publicDir, file))}`));
@@ -253,11 +266,18 @@ function readProject(root) {
     try {
       task();
     } catch (error) {
-      errors.push({ file: relative(file), line: 1, href: "", message: `fichier illisible : ${error.message.split("\n")[0]}` });
+      errors.push({
+        file: relative(file),
+        line: 1,
+        href: "",
+        message: `fichier illisible : ${error.message.split("\n")[0]}`,
+      });
     }
   };
-  const collector = (file, from, draft = false) => (href, line, options) =>
-    links.push({ file: relative(file), line, href, from, draft, ...options });
+  const collector =
+    (file, from, draft = false) =>
+    (href, line, options) =>
+      links.push({ file: relative(file), line, href, from, draft, ...options });
 
   // Composants, mises en page, pages et styles
   for (const file of listFiles(path.join(root, "src")).filter((f) => /\.(astro|jsx?|tsx?|mdx|css)$/.test(f))) {
@@ -318,7 +338,12 @@ function readProject(root) {
       for (const { href, lines } of linksInMarkdown(body)) {
         // markdown-it encode les adresses : on cherche aussi la forme écrite par l'auteur
         const candidates = [href, safeDecode(href)];
-        const blockStart = bodyOffset + body.split("\n").slice(0, lines?.[0] ?? 0).join("\n").length;
+        const blockStart =
+          bodyOffset +
+          body
+            .split("\n")
+            .slice(0, lines?.[0] ?? 0)
+            .join("\n").length;
         let found = -1;
         for (const candidate of candidates) {
           found = text.indexOf(candidate, Math.max(blockStart, searchFrom));
@@ -398,7 +423,12 @@ export function checkSources(root) {
       const message = diagnose(link, siteFor({}), redirects);
       if (message) {
         const line = lineAt(text, Math.max(0, text.indexOf(`"${source}"`)));
-        errors.push({ file: "vercel.json", line, href: destination, message: `destination de « ${source} » : ${message}` });
+        errors.push({
+          file: "vercel.json",
+          line,
+          href: destination,
+          message: `destination de « ${source} » : ${message}`,
+        });
       }
     }
   }
@@ -464,7 +494,9 @@ export function checkDist(root, distDir = path.join(root, "dist")) {
 const unescapeHtml = (value) =>
   value.replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos);/gi, (_entity, code) => {
     if (code[0] !== "#") return { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }[code.toLowerCase()];
-    return String.fromCodePoint(parseInt(code.slice(code[1].toLowerCase() === "x" ? 2 : 1), code[1].toLowerCase() === "x" ? 16 : 10));
+    return String.fromCodePoint(
+      parseInt(code.slice(code[1].toLowerCase() === "x" ? 2 : 1), code[1].toLowerCase() === "x" ? 16 : 10),
+    );
   });
 
 // ---------------------------------------------------------------------------
@@ -490,7 +522,8 @@ export function distOnlyErrors(distErrors, sourceErrors) {
 export function formatErrors(errors) {
   const count = `${errors.length} lien${errors.length > 1 ? "s" : ""} interne${errors.length > 1 ? "s" : ""} à corriger`;
   const lines = errors.map(
-    ({ file, line, href, message }) => `  ${file}${line ? `:${line}` : ""}\n      ${href ? `« ${href} » : ` : ""}${message}`,
+    ({ file, line, href, message }) =>
+      `  ${file}${line ? `:${line}` : ""}\n      ${href ? `« ${href} » : ` : ""}${message}`,
   );
   return `${count}\n${lines.join("\n")}`;
 }

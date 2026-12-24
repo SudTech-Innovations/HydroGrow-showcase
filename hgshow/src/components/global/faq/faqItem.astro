@@ -15,10 +15,7 @@ interface Props {
 const { faq, i, ...rest } = Astro.props;
 ---
 
-<details
-  class="bg-deep rounded-[20px] border border-pixel/40 overflow-hidden group"
-  {...rest}
->
+<details class="bg-deep rounded-[20px] border border-pixel/40 overflow-hidden group" {...rest}>
   <summary
     class="w-full px-6 py-6 text-left flex items-center justify-between transition-colors duration-200 cursor-pointer list-none"
   >
@@ -38,18 +35,11 @@ const { faq, i, ...rest } = Astro.props;
       stroke="currentColor"
       viewBox="0 0 24 24"
     >
-      <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="1.8"
-        d="M19 9l-7 7-7-7"></path>
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 9l-7 7-7-7"></path>
     </svg>
   </summary>
 
   <div class="px-6 pb-7 sm:pl-18 sm:pr-12">
-    <div
-      class="text-mist/90 text-base leading-7 prose max-w-none"
-      set:html={md.render(faq.description || "")}
-    />
+    <div class="text-mist/90 text-base leading-7 prose max-w-none" set:html={md.render(faq.description || "")} />
   </div>
 </details>

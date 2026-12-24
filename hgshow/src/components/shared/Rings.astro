@@ -23,10 +23,21 @@ const c = size / 2;
   aria-hidden="true"
   focusable="false"
 >
-  {Array.from({ length: rings }).map((_, i) => (
-    <circle cx={c} cy={c} r={(i + 1) * gap} fill="none" stroke={stroke} stroke-width="1.5" class="ring" style={`--i:${i}`} />
-  ))}
-  <circle cx={c} cy={c} r={rings * gap} fill="none" stroke="#5BE3A8" stroke-width="1.5" class="pulse" />
-  <circle cx={c} cy={c} r={rings * gap} fill="none" stroke="#5BE3A8" stroke-width="1.5" class="pulse pulse-2" />
-  <circle cx={c} cy={c} r="13" fill="#5BE3A8" class="core" />
+  {
+    Array.from({ length: rings }).map((_, i) => (
+      <circle
+        cx={c}
+        cy={c}
+        r={(i + 1) * gap}
+        fill="none"
+        stroke={stroke}
+        stroke-width="1.5"
+        class="ring"
+        style={`--i:${i}`}
+      />
+    ))
+  }
+  <circle cx={c} cy={c} r={rings * gap} fill="none" stroke="#5BE3A8" stroke-width="1.5" class="pulse"></circle>
+  <circle cx={c} cy={c} r={rings * gap} fill="none" stroke="#5BE3A8" stroke-width="1.5" class="pulse pulse-2"></circle>
+  <circle cx={c} cy={c} r="13" fill="#5BE3A8" class="core"></circle>
 </svg>

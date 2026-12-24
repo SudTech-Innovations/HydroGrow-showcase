@@ -24,18 +24,16 @@ const { title, description, badge, team_members } = Astro.props;
   <div class="max-w-7xl mx-auto px-6 lg:px-14">
     <div class="max-w-4xl xl:max-w-3xl mx-auto mb-12 lg:mb-16">
       <div class="text-center">
-        {badge && (
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-primary text-night mb-4">
-            <i class="ph-users-three text-sm" />
-            <span>{badge}</span>
-          </div>
-        )}
+        {
+          badge && (
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-primary text-night mb-4">
+              <i class="ph-users-three text-sm" />
+              <span>{badge}</span>
+            </div>
+          )
+        }
         <Heading level={2} text={title} class="mb-4" />
-        {description && (
-          <p class="text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
-            {description}
-          </p>
-        )}
+        {description && <p class="text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">{description}</p>}
       </div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-4">
@@ -46,28 +44,31 @@ const { title, description, badge, team_members } = Astro.props;
               <div>
                 <div class="mb-4 rounded-[14px] overflow-hidden">
                   {member.image ? (
-                  <Image
-                    src={resolveImage(member.image)}
-                    alt={member.image_alt ?? member.name}
-                    loading="lazy"
-                    width={516}
-                    widths={[320, 516, 800]}
-                    sizes="(min-width: 1024px) 258px, (min-width: 640px) 50vw, 100vw"
-                    class="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
+                    <Image
+                      src={resolveImage(member.image)}
+                      alt={member.image_alt ?? member.name}
+                      loading="lazy"
+                      width={516}
+                      widths={[320, 516, 800]}
+                      sizes="(min-width: 1024px) 258px, (min-width: 640px) 50vw, 100vw"
+                      class="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
                   ) : (
                     <div
                       class="w-full aspect-[516/579] bg-night flex items-center justify-center text-5xl font-display text-primary"
                       aria-hidden="true"
                     >
-                      {member.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase()}
+                      {member.name
+                        .split(" ")
+                        .map((w: string) => w[0])
+                        .join("")
+                        .slice(0, 2)
+                        .toUpperCase()}
                     </div>
                   )}
                 </div>
                 <div class="space-y-1">
-                  <h3 class="text-lg font-display text-gray-900">
-                    {member.name}
-                  </h3>
+                  <h3 class="text-lg font-display text-gray-900">{member.name}</h3>
                   <p class="inline-block rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary font-semibold">
                     {member.designation}
                   </p>

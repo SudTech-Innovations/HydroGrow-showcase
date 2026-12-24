@@ -23,19 +23,17 @@ const WEIGHTS = { title: 10, tags: 6, description: 3, body: 1 } as const;
 
 // Mots trop courants pour aider à trouver un article
 const STOP_WORDS = new Set(
-  ("a au aux avec ce ces comment dans de des du elle en est et il je la le les leur ma mais mes mon ne " +
-    "ou par pas pour pourquoi qu que quel quelle qui sa se ses son sur ta te tes ton tu un une vos votre").split(" "),
+  (
+    "a au aux avec ce ces comment dans de des du elle en est et il je la le les leur ma mais mes mon ne " +
+    "ou par pas pour pourquoi qu que quel quelle qui sa se ses son sur ta te tes ton tu un une vos votre"
+  ).split(" "),
 );
 
 // Minuscules, sans accents ni ligatures : « Détecter l’œil » → ["detecter", "l", "oeil"]
 function split(text: string): { key: string; word: string }[] {
   return (text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map((word) => ({
     word,
-    key: word
-      .normalize("NFD")
-      .replace(/\p{M}/gu, "")
-      .replace(/œ/g, "oe")
-      .replace(/æ/g, "ae"),
+    key: word.normalize("NFD").replace(/\p{M}/gu, "").replace(/œ/g, "oe").replace(/æ/g, "ae"),
   }));
 }
 
@@ -128,8 +126,7 @@ export function createSearch(documents: SearchDocument[]) {
     const wholeWords = closest.filter(({ whole }) => whole);
     const kept = wholeWords.length ? wholeWords : closest;
     // Mot proposé à l'écran : même première lettre de préférence, puis le plus fréquent
-    const rank = ({ key }: { key: string }) =>
-      (key[0] === term[0] ? 1_000_000 : 0) + vocabulary.get(key)!.count;
+    const rank = ({ key }: { key: string }) => (key[0] === term[0] ? 1_000_000 : 0) + vocabulary.get(key)!.count;
     kept.sort((a, b) => rank(b) - rank(a));
     for (const { key } of kept) {
       // Le mot retrouvé vaut aussi pour son pluriel : « captuer » trouve « capteurs »

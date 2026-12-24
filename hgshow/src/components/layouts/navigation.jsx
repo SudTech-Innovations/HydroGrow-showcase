@@ -149,15 +149,21 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
             href={d.dropdown_link}
             onClick={closeAll}
             aria-current={active ? "page" : undefined}
-            className={cx(`nav-card group/card flex items-start gap-3 rounded-[14px] p-3 transition-colors duration-200 hover:bg-night/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${active ? "bg-night/50" : ""}`)}
+            className={cx(
+              `nav-card group/card flex items-start gap-3 rounded-[14px] p-3 transition-colors duration-200 hover:bg-night/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${active ? "bg-night/50" : ""}`,
+            )}
           >
             <span
-              className={cx(`nav-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] border text-xl transition-colors duration-200 ${active ? "border-primary/60 text-primary" : "border-pixel/50 text-mist group-hover/card:border-primary/60 group-hover/card:text-primary"}`)}
+              className={cx(
+                `nav-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] border text-xl transition-colors duration-200 ${active ? "border-primary/60 text-primary" : "border-pixel/50 text-mist group-hover/card:border-primary/60 group-hover/card:text-primary"}`,
+              )}
             >
               <i className={cx(`ph ${d.dropdown_icon ?? "ph-arrow-right"}`)} aria-hidden="true" />
             </span>
             <span className="min-w-0">
-              <span className={cx(`block text-[15px] font-medium leading-5 ${active ? "text-primary" : "text-mist"}`)}>{d.dropdown_text}</span>
+              <span className={cx(`block text-[15px] font-medium leading-5 ${active ? "text-primary" : "text-mist"}`)}>
+                {d.dropdown_text}
+              </span>
               {d.dropdown_description && (
                 <span className="mt-1 block text-[13px] leading-[18px] text-gray-500">{d.dropdown_description}</span>
               )}
@@ -175,13 +181,18 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
         href={item.link}
         onClick={closeAll}
         aria-current={isPageActive(item.link) ? "page" : undefined}
-        className={cx(`group/all flex items-center justify-between gap-3 rounded-[14px] border px-4 py-3 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isPageActive(item.link) ? "border-primary/60 text-primary" : "border-pixel/50 text-mist hover:border-primary/60"}`)}
+        className={cx(
+          `group/all flex items-center justify-between gap-3 rounded-[14px] border px-4 py-3 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isPageActive(item.link) ? "border-primary/60 text-primary" : "border-pixel/50 text-mist hover:border-primary/60"}`,
+        )}
       >
         <span className="flex items-center gap-3 font-medium">
           <i className="ph ph-article text-xl text-primary" aria-hidden="true" />
           Tous les articles
         </span>
-        <i className="ph ph-arrow-right transition-transform duration-300 group-hover/all:translate-x-0.5" aria-hidden="true" />
+        <i
+          className="ph ph-arrow-right transition-transform duration-300 group-hover/all:translate-x-0.5"
+          aria-hidden="true"
+        />
       </a>
       <div className={mobile ? "mt-5 space-y-5" : "mt-5 grid grid-cols-2 gap-x-6 gap-y-5"}>
         {blogGroups.map((group) => (
@@ -197,7 +208,9 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
                       href={tagUrl(tag)}
                       onClick={closeAll}
                       aria-current={active ? "page" : undefined}
-                      className={cx(`nav-chip inline-flex min-h-8 items-center rounded-full border px-3 text-[13px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${mobile ? "min-h-10 px-3.5 text-sm" : ""} ${active ? "border-primary text-primary" : "border-pixel/50 text-gray-700 hover:border-primary/70 hover:text-mist"}`)}
+                      className={cx(
+                        `nav-chip inline-flex min-h-8 items-center rounded-full border px-3 text-[13px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${mobile ? "min-h-10 px-3.5 text-sm" : ""} ${active ? "border-primary text-primary" : "border-pixel/50 text-gray-700 hover:border-primary/70 hover:text-mist"}`,
+                      )}
                     >
                       {formatTag(tag)}
                     </a>
@@ -224,7 +237,9 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
       </a>
 
       <header
-        className={cx(`nav-bar fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${solid ? "border-deep bg-night/90 backdrop-blur" : "border-transparent"}`)}
+        className={cx(
+          `nav-bar fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${solid ? "border-deep bg-night/90 backdrop-blur" : "border-transparent"}`,
+        )}
       >
         <nav
           ref={navRef}
@@ -274,7 +289,9 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
                   >
                     {item.text}
                     <i
-                      className={cx(`ph ph-caret-down text-sm transition-transform duration-300 ${open ? "rotate-180" : ""}`)}
+                      className={cx(
+                        `ph ph-caret-down text-sm transition-transform duration-300 ${open ? "rotate-180" : ""}`,
+                      )}
                       aria-hidden="true"
                     />
                   </button>
@@ -285,7 +302,9 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
                     onKeyDown={(e) => onPanelKey(e, i)}
                   >
                     <div
-                      className={cx(`overflow-hidden rounded-[20px] border border-pixel/40 bg-deep shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] ${item.tags_menu ? "w-[38rem]" : "w-[36rem]"}`)}
+                      className={cx(
+                        `overflow-hidden rounded-[20px] border border-pixel/40 bg-deep shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] ${item.tags_menu ? "w-[38rem]" : "w-[36rem]"}`,
+                      )}
                     >
                       {item.tags_menu ? blogPanel(item) : solutionPanel(item)}
                     </div>
@@ -309,7 +328,9 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
             <button
               ref={burgerRef}
               type="button"
-              className={cx(`nav-burger relative flex h-11 w-11 items-center justify-center rounded-[14px] border text-mist transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden ${mobileOpen ? "is-open border-pixel/60 bg-deep" : "border-pixel/40"}`)}
+              className={cx(
+                `nav-burger relative flex h-11 w-11 items-center justify-center rounded-[14px] border text-mist transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden ${mobileOpen ? "is-open border-pixel/60 bg-deep" : "border-pixel/40"}`,
+              )}
               aria-controls="nav-mobile"
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
@@ -360,13 +381,19 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
                       >
                         {item.text}
                         <span
-                          className={cx(`flex h-9 w-9 items-center justify-center rounded-full border border-pixel/50 text-base text-mist transition-transform duration-300 ${mobileSub === i ? "rotate-180" : ""}`)}
+                          className={cx(
+                            `flex h-9 w-9 items-center justify-center rounded-full border border-pixel/50 text-base text-mist transition-transform duration-300 ${mobileSub === i ? "rotate-180" : ""}`,
+                          )}
                           aria-hidden="true"
                         >
                           <i className="ph ph-caret-down" />
                         </span>
                       </button>
-                      <div id={`nav-m-sub-${i}`} className={cx(`nav-m-sub pb-5 ${mobileSub === i ? "is-open" : ""}`)} hidden={mobileSub !== i}>
+                      <div
+                        id={`nav-m-sub-${i}`}
+                        className={cx(`nav-m-sub pb-5 ${mobileSub === i ? "is-open" : ""}`)}
+                        hidden={mobileSub !== i}
+                      >
                         {item.tags_menu ? (
                           blogPanel(item, { mobile: true })
                         ) : (
@@ -380,17 +407,32 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
                                     href={d.dropdown_link}
                                     onClick={closeAll}
                                     aria-current={on ? "page" : undefined}
-                                    className={cx(`flex items-center gap-3 rounded-[14px] p-2.5 transition-colors duration-200 hover:bg-deep/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${on ? "bg-deep/60" : ""}`)}
+                                    className={cx(
+                                      `flex items-center gap-3 rounded-[14px] p-2.5 transition-colors duration-200 hover:bg-deep/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${on ? "bg-deep/60" : ""}`,
+                                    )}
                                   >
                                     <span
-                                      className={cx(`flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] border text-xl ${on ? "border-primary/60 text-primary" : "border-pixel/50 text-mist"}`)}
+                                      className={cx(
+                                        `flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] border text-xl ${on ? "border-primary/60 text-primary" : "border-pixel/50 text-mist"}`,
+                                      )}
                                     >
-                                      <i className={cx(`ph ${d.dropdown_icon ?? "ph-arrow-right"}`)} aria-hidden="true" />
+                                      <i
+                                        className={cx(`ph ${d.dropdown_icon ?? "ph-arrow-right"}`)}
+                                        aria-hidden="true"
+                                      />
                                     </span>
                                     <span className="min-w-0">
-                                      <span className={cx(`block text-base font-medium ${on ? "text-primary" : "text-mist"}`)}>{d.dropdown_text}</span>
+                                      <span
+                                        className={cx(
+                                          `block text-base font-medium ${on ? "text-primary" : "text-mist"}`,
+                                        )}
+                                      >
+                                        {d.dropdown_text}
+                                      </span>
                                       {d.dropdown_description && (
-                                        <span className="block text-[13px] leading-[18px] text-gray-500">{d.dropdown_description}</span>
+                                        <span className="block text-[13px] leading-[18px] text-gray-500">
+                                          {d.dropdown_description}
+                                        </span>
                                       )}
                                     </span>
                                   </a>
@@ -409,7 +451,10 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
         </div>
 
         {navigation.enable_nav_btn && (
-          <div className="nav-m-item border-t border-pixel/30 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4" style={{ "--i": navigation.nav_items.length }}>
+          <div
+            className="nav-m-item border-t border-pixel/30 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4"
+            style={{ "--i": navigation.nav_items.length }}
+          >
             <a
               data-astro-prefetch
               href={navigation.nav_btn?.link}

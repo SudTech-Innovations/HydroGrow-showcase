@@ -9,8 +9,16 @@
     { "source": "/tags/sant%C3%A9%20des%20plantes", "destination": "/tags/sante-des-plantes/", "permanent": true },
     { "source": "/tags/computer%20vision/", "destination": "/tags/computer-vision/", "permanent": true },
     { "source": "/tags/computer%20vision", "destination": "/tags/computer-vision/", "permanent": true },
-    { "source": "/tags/intelligence%20artificielle/", "destination": "/tags/intelligence-artificielle/", "permanent": true },
-    { "source": "/tags/intelligence%20artificielle", "destination": "/tags/intelligence-artificielle/", "permanent": true },
+    {
+      "source": "/tags/intelligence%20artificielle/",
+      "destination": "/tags/intelligence-artificielle/",
+      "permanent": true
+    },
+    {
+      "source": "/tags/intelligence%20artificielle",
+      "destination": "/tags/intelligence-artificielle/",
+      "permanent": true
+    },
     { "source": "/tags/donn%C3%A9es/", "destination": "/tags/donnees/", "permanent": true },
     { "source": "/tags/donn%C3%A9es", "destination": "/tags/donnees/", "permanent": true },
     { "source": "/tags/durabilit%C3%A9/", "destination": "/tags/durabilite/", "permanent": true },

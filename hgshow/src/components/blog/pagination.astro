@@ -112,18 +112,26 @@ const pageLinks = lastPage > 1 ? generatePageLinks() : [];
                 ? "bg-deep text-primary border border-pixel/60 hover:bg-primary hover:text-night hover:border-primary hover:scale-105 active:scale-95"
                 : "bg-deep text-mist/40 border border-pixel/40 cursor-not-allowed opacity-50"
             }`}
-            aria-disabled={!prev}>
+            aria-disabled={!prev}
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="20"
               height="20"
               viewBox="0 0 20.657 11.314"
               style="transform: scale(-1, 1)"
-              class="fill-current">
+              class="fill-current"
+            >
               <g data-name="Group 12">
                 <path d="M0 4.657h18v2H0z" data-name="Rectangle 2400" />
-                <path d="M13.586 9.9l5.6568542-5.6568542 1.4142136 1.4142135-5.6568542 5.6568543z" data-name="Rectangle 2401" />
-                <path d="M15 0l5.6568542 5.6568542-1.4142135 1.4142136-5.6568543-5.6568542z" data-name="Rectangle 2402" />
+                <path
+                  d="M13.586 9.9l5.6568542-5.6568542 1.4142136 1.4142135-5.6568542 5.6568543z"
+                  data-name="Rectangle 2401"
+                />
+                <path
+                  d="M15 0l5.6568542 5.6568542-1.4142135 1.4142136-5.6568543-5.6568542z"
+                  data-name="Rectangle 2402"
+                />
               </g>
             </svg>
           </a>
@@ -133,7 +141,10 @@ const pageLinks = lastPage > 1 ? generatePageLinks() : [];
         {pageLinks.map((link) => (
           <li>
             {link.isEllipsis ? (
-              <span class="inline-flex items-center justify-center w-12 h-12 md:w-14 md:h-14 font-semibold text-lg text-mist/40" aria-hidden="true">
+              <span
+                class="inline-flex items-center justify-center w-12 h-12 md:w-14 md:h-14 font-semibold text-lg text-mist/40"
+                aria-hidden="true"
+              >
                 {link.page}
               </span>
             ) : (
@@ -146,7 +157,8 @@ const pageLinks = lastPage > 1 ? generatePageLinks() : [];
                   link.isActive
                     ? "bg-primary text-night border border-primary"
                     : "bg-deep text-primary border border-pixel/60 hover:bg-primary hover:text-night hover:border-primary hover:scale-105 active:scale-95"
-                }`}>
+                }`}
+              >
                 {link.page}
               </a>
             )}
@@ -164,12 +176,25 @@ const pageLinks = lastPage > 1 ? generatePageLinks() : [];
                 ? "bg-deep text-primary border border-pixel/60 hover:bg-primary hover:text-night hover:border-primary hover:scale-105 active:scale-95"
                 : "bg-deep text-mist/40 border border-pixel/40 cursor-not-allowed opacity-50"
             }`}
-            aria-disabled={!next}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20.657 11.314" class="fill-current">
+            aria-disabled={!next}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 20.657 11.314"
+              class="fill-current"
+            >
               <g data-name="Group 12">
                 <path d="M0 4.657h18v2H0z" data-name="Rectangle 2400" />
-                <path d="M13.586 9.9l5.6568542-5.6568542 1.4142136 1.4142135-5.6568542 5.6568543z" data-name="Rectangle 2401" />
-                <path d="M15 0l5.6568542 5.6568542-1.4142135 1.4142136-5.6568543-5.6568542z" data-name="Rectangle 2402" />
+                <path
+                  d="M13.586 9.9l5.6568542-5.6568542 1.4142136 1.4142135-5.6568542 5.6568543z"
+                  data-name="Rectangle 2401"
+                />
+                <path
+                  d="M15 0l5.6568542 5.6568542-1.4142135 1.4142136-5.6568543-5.6568542z"
+                  data-name="Rectangle 2402"
+                />
               </g>
             </svg>
           </a>

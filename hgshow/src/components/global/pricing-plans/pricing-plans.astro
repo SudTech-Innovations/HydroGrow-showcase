@@ -40,7 +40,8 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
   class={`relative ${remove_top_padding ? "pb-16 lg:pb-24" : "pt-16 pb-16 lg:pt-24 lg:pb-24"}`}
   data-plans
   id="offres"
-  style="scroll-margin-top: 4rem">
+  style="scroll-margin-top: 4rem"
+>
   <div class="relative max-w-7xl mx-auto px-6 lg:px-14">
     <div class="w-full lg:w-2/3 mx-auto text-center pb-10">
       <Heading level={2} class="pb-6">
@@ -54,86 +55,102 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
     <div class="flex justify-center pb-12">
       <div class="pp-tabs" role="tablist" aria-label="Type d'offre">
         <span class="pp-tabs-thumb" aria-hidden="true"></span>
-        {catalogs.map((c, i) => (
-          <button
-            type="button"
-            role="tab"
-            id={`pp-tab-${c.key}`}
-            aria-controls={`pp-panel-${c.key}`}
-            aria-selected={i === 0 ? "true" : "false"}
-            tabindex={i === 0 ? 0 : -1}
-            class="pp-tab"
-            data-tab={c.key}>
-            <i class={`${c.icon} text-xl`} aria-hidden="true" />
-            <span class="text-left">
-              <span class="block text-sm font-semibold sm:text-base">{c.label}</span>
-              <span class="pp-tab-hint hidden text-xs sm:block">{c.hint}</span>
-            </span>
-          </button>
-        ))}
+        {
+          catalogs.map((c, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`pp-tab-${c.key}`}
+              aria-controls={`pp-panel-${c.key}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              class="pp-tab"
+              data-tab={c.key}
+            >
+              <i class={`${c.icon} text-xl`} aria-hidden="true" />
+              <span class="text-left">
+                <span class="block text-sm font-semibold sm:text-base">{c.label}</span>
+                <span class="pp-tab-hint hidden text-xs sm:block">{c.hint}</span>
+              </span>
+            </button>
+          ))
+        }
       </div>
     </div>
 
-    {catalogs.map((c, ci) => (
-      <div
-        id={`pp-panel-${c.key}`}
-        role="tabpanel"
-        aria-labelledby={`pp-tab-${c.key}`}
-        class={`pp-panel ${ci === 0 ? "is-active" : ""}`}
-        data-panel={c.key}
-        hidden={ci !== 0}>
-        <ul class="grid gap-6 lg:grid-cols-3 lg:items-stretch">
-          {c.plans.map((p, i) => (
-            <li class={`pp-card ${p.highlight ? "is-highlight" : ""}`} style={`--i:${i}`}>
-              <div class="pp-card-inner">
-                <div class="flex items-start justify-between gap-3">
-                  <span class="pp-ico"><i class={p.icon} aria-hidden="true" /></span>
-                  {p.highlight && <span class="pp-badge"><i class="ph-star-four" aria-hidden="true" /> Recommandé</span>}
-                </div>
-                <p class="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-gray-400">{p.audience}</p>
-                <Heading level={3} size={2} class={`mt-2 ${p.highlight ? "text-primary" : "text-mist"}`}>{p.name}</Heading>
-                <p class="mt-3 text-base leading-relaxed text-gray-600 lg:min-h-[3.25rem]">{p.description}</p>
+    {
+      catalogs.map((c, ci) => (
+        <div
+          id={`pp-panel-${c.key}`}
+          role="tabpanel"
+          aria-labelledby={`pp-tab-${c.key}`}
+          class={`pp-panel ${ci === 0 ? "is-active" : ""}`}
+          data-panel={c.key}
+          hidden={ci !== 0}
+        >
+          <ul class="grid gap-6 lg:grid-cols-3 lg:items-stretch">
+            {c.plans.map((p, i) => (
+              <li class={`pp-card ${p.highlight ? "is-highlight" : ""}`} style={`--i:${i}`}>
+                <div class="pp-card-inner">
+                  <div class="flex items-start justify-between gap-3">
+                    <span class="pp-ico">
+                      <i class={p.icon} aria-hidden="true" />
+                    </span>
+                    {p.highlight && (
+                      <span class="pp-badge">
+                        <i class="ph-star-four" aria-hidden="true" /> Recommandé
+                      </span>
+                    )}
+                  </div>
+                  <p class="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-gray-400">{p.audience}</p>
+                  <Heading level={3} size={2} class={`mt-2 ${p.highlight ? "text-primary" : "text-mist"}`}>
+                    {p.name}
+                  </Heading>
+                  <p class="mt-3 text-base leading-relaxed text-gray-600 lg:min-h-[3.25rem]">{p.description}</p>
 
-                <div class="pp-price">
-                  <span class="pp-price-dot" aria-hidden="true"></span>
-                  <span>{p.price_status || "Tarif annoncé au lancement"}</span>
-                </div>
+                  <div class="pp-price">
+                    <span class="pp-price-dot" aria-hidden="true" />
+                    <span>{p.price_status || "Tarif annoncé au lancement"}</span>
+                  </div>
 
-                <a href={p.button.link} class={`pp-cta ${p.highlight ? "is-primary" : ""}`} data-astro-prefetch>
-                  {p.button.text}
-                  <i class="ph-arrow-right" aria-hidden="true" />
-                </a>
+                  <a href={p.button.link} class={`pp-cta ${p.highlight ? "is-primary" : ""}`} data-astro-prefetch>
+                    {p.button.text}
+                    <i class="ph-arrow-right" aria-hidden="true" />
+                  </a>
 
-                <div class="mt-8 border-t border-pixel/40 pt-6">
-                  {p.includes ? (
-                    <p class="mb-4 flex items-center gap-2 text-sm font-semibold text-mist">
-                      <i class="ph-stack text-primary" aria-hidden="true" />
-                      Tout {p.includes}, plus :
-                    </p>
-                  ) : (
-                    <p class="mb-4 text-sm font-semibold text-mist">Inclus :</p>
-                  )}
-                  <ul class="space-y-3">
-                    {p.features.map((f) => (
-                      <li class="flex items-start gap-3 text-[15px] leading-snug text-gray-600">
-                        <span class="pp-check"><i class="ph-check" aria-hidden="true" /></span>
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div class="mt-8 border-t border-pixel/40 pt-6">
+                    {p.includes ? (
+                      <p class="mb-4 flex items-center gap-2 text-sm font-semibold text-mist">
+                        <i class="ph-stack text-primary" aria-hidden="true" />
+                        Tout {p.includes}, plus :
+                      </p>
+                    ) : (
+                      <p class="mb-4 text-sm font-semibold text-mist">Inclus :</p>
+                    )}
+                    <ul class="space-y-3">
+                      {p.features.map((f) => (
+                        <li class="flex items-start gap-3 text-[15px] leading-snug text-gray-600">
+                          <span class="pp-check">
+                            <i class="ph-check" aria-hidden="true" />
+                          </span>
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-        {c.note && (
-          <p class="mt-8 flex items-start justify-center gap-2 text-center text-sm text-gray-400">
-            <i class="ph-info mt-0.5 text-primary" aria-hidden="true" />
-            <span>{c.note}</span>
-          </p>
-        )}
-      </div>
-    ))}
+              </li>
+            ))}
+          </ul>
+          {c.note && (
+            <p class="mt-8 flex items-start justify-center gap-2 text-center text-sm text-gray-400">
+              <i class="ph-info mt-0.5 text-primary" aria-hidden="true" />
+              <span>{c.note}</span>
+            </p>
+          )}
+        </div>
+      ))
+    }
   </div>
 </section>
 
@@ -177,16 +194,33 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
     transition: color 0.3s ease;
   }
   @media (max-width: 639px) {
-    .pp-tab { justify-content: center; gap: 0.5rem; padding: 0.7rem 0.5rem; }
+    .pp-tab {
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 0.5rem;
+    }
   }
   @media (min-width: 640px) {
-    .pp-tabs { display: inline-grid; width: auto; }
-    .pp-tab { padding: 0.8rem 1.5rem; }
+    .pp-tabs {
+      display: inline-grid;
+      width: auto;
+    }
+    .pp-tab {
+      padding: 0.8rem 1.5rem;
+    }
   }
-  .pp-tab:hover { color: var(--color-mist); }
-  .pp-tab[aria-selected="true"] { color: var(--color-mist); }
-  .pp-tab[aria-selected="true"] > i { color: var(--color-growth); }
-  .pp-tab-hint { color: var(--color-gray-400); }
+  .pp-tab:hover {
+    color: var(--color-mist);
+  }
+  .pp-tab[aria-selected="true"] {
+    color: var(--color-mist);
+  }
+  .pp-tab[aria-selected="true"] > i {
+    color: var(--color-growth);
+  }
+  .pp-tab-hint {
+    color: var(--color-gray-400);
+  }
 
   /* Cartes */
   .pp-card {
@@ -194,7 +228,9 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
     border-radius: 28px;
     padding: 1px;
     background: color-mix(in srgb, var(--color-pixel) 55%, transparent);
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    transition:
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      background 0.3s ease;
   }
   .pp-card.is-highlight {
     background: var(--color-growth);
@@ -213,8 +249,12 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
     background: var(--color-deep);
   }
   @media (hover: hover) {
-    .pp-card:hover { transform: translateY(-4px); }
-    .pp-card:not(.is-highlight):hover { background: color-mix(in srgb, var(--color-growth) 35%, var(--color-pixel)); }
+    .pp-card:hover {
+      transform: translateY(-4px);
+    }
+    .pp-card:not(.is-highlight):hover {
+      background: color-mix(in srgb, var(--color-growth) 35%, var(--color-pixel));
+    }
   }
   .pp-ico {
     display: flex;
@@ -274,15 +314,34 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
     text-align: center;
     color: var(--color-growth);
     text-decoration: none;
-    transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+    transition:
+      background 0.3s ease,
+      color 0.3s ease,
+      transform 0.3s ease;
   }
-  .pp-cta i { transition: transform 0.3s ease; }
-  .pp-cta:hover { background: var(--color-growth); color: var(--color-night); }
-  .pp-cta:hover i { transform: translateX(3px); }
-  .pp-cta.is-primary { background: var(--color-growth); color: var(--color-night); border-color: var(--color-growth); }
-  .pp-cta.is-primary:hover { background: transparent; color: var(--color-growth); }
+  .pp-cta i {
+    transition: transform 0.3s ease;
+  }
+  .pp-cta:hover {
+    background: var(--color-growth);
+    color: var(--color-night);
+  }
+  .pp-cta:hover i {
+    transform: translateX(3px);
+  }
+  .pp-cta.is-primary {
+    background: var(--color-growth);
+    color: var(--color-night);
+    border-color: var(--color-growth);
+  }
+  .pp-cta.is-primary:hover {
+    background: transparent;
+    color: var(--color-growth);
+  }
   @media (min-width: 640px) {
-    .pp-cta { padding: 0 1.5rem; }
+    .pp-cta {
+      padding: 0 1.5rem;
+    }
   }
   .pp-check {
     display: inline-flex;
@@ -308,7 +367,11 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
       animation: pp-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
     }
     @keyframes pp-ping {
-      75%, 100% { transform: scale(2.6); opacity: 0; }
+      75%,
+      100% {
+        transform: scale(2.6);
+        opacity: 0;
+      }
     }
     /* Apparition au défilement et au changement d'onglet */
     [data-plans].is-ready .pp-panel .pp-card {
@@ -326,12 +389,16 @@ const { title, title_suffix, description, catalogs, remove_top_padding } = Astro
     @media (hover: hover) {
       [data-plans].is-ready.is-visible .pp-panel.is-active .pp-card:hover {
         transform: translateY(-4px);
-        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+        transition:
+          transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.3s ease;
       }
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pp-tabs-thumb { transition: none; }
+    .pp-tabs-thumb {
+      transition: none;
+    }
   }
 </style>
 

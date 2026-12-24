@@ -1,0 +1,10 @@
+dist/
+.astro/
+node_modules/
+public/
+package-lock.json
+# Contenus et documents : mise en forme laissée à la rédaction
+*.md
+data/
+# Script define:vars dans une expression : le plugin Astro ne sait pas le lire
+src/components/shared/Vimeo.astro

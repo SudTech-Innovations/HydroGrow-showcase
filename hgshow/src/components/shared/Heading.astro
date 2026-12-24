@@ -13,7 +13,9 @@ const { level = 1, size, text, class: className = "", ...rest } = Astro.props;
 // Runtime check to ensure proper usage
 const hasSlotContent = Astro.slots.has("default");
 if (text && hasSlotContent) {
-  throw new Error('Heading component: Cannot use both "text" prop and slot content. Use either text prop or slot, not both.');
+  throw new Error(
+    'Heading component: Cannot use both "text" prop and slot content. Use either text prop or slot, not both.',
+  );
 }
 
 // Default heading styles based on level/size
@@ -35,11 +37,5 @@ const Tag = `h${level}` as any;
 ---
 
 <Tag class={classes} {...rest}>
-  {
-    text ? (
-      text
-    ) : (
-      <slot />
-    )
-  }
+  {text ? text : <slot />}
 </Tag>

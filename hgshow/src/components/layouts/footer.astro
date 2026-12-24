@@ -33,13 +33,7 @@ const footerData = footer as FooterData;
         <div class="w-full lg:w-1/3 px-4 order-2 lg:order-1 lg:mr-auto">
           <div class="mt-7 md:mt-0 text-center lg:text-left sm:text-left">
             <a data-astro-prefetch href={footerData.logo_url} class="inline-block mb-6 sm:mb-5">
-              <Image
-                src={footerData.logo}
-                alt="HydroGrow"
-                width={225}
-                height={48}
-                class="h-12 w-auto max-w-full"
-              />
+              <Image src={footerData.logo} alt="HydroGrow" width={225} height={48} class="h-12 w-auto max-w-full" />
             </a>
             <p class="text-gray-600 text-sm font-semibold mb-2">
               © <span>{new Date().getFullYear()}</span>{" "}
@@ -48,25 +42,37 @@ const footerData = footer as FooterData;
             <div class="text-gray-400 text-xs space-y-1 mb-6 sm:mb-8 font-medium">
               <p>{company.address}</p>
               {company.postal_address && <p>{company.postal_address}</p>}
-              {company.phone && (
+              {
+                company.phone && (
+                  <p>
+                    <a href={`tel:${company.phone}`} class="inline-block py-1.5 hover:text-primary transition-colors">
+                      {company.phone}
+                    </a>
+                  </p>
+                )
+              }
               <p>
-                <a href={`tel:${company.phone}`} class="inline-block py-1.5 hover:text-primary transition-colors">
-                  {company.phone}
-                </a>
-              </p>
-              )}
-              <p>
-                <a href={`mailto:${company.contact_email_address}`} class="inline-block py-1.5 hover:text-primary transition-colors">
+                <a
+                  href={`mailto:${company.contact_email_address}`}
+                  class="inline-block py-1.5 hover:text-primary transition-colors"
+                >
                   {company.contact_email_address}
                 </a>
               </p>
-              {company.instagram_url && (
-              <p>
-                <a href={company.instagram_url} target="_blank" rel="noopener me" class="inline-block py-1.5 hover:text-primary transition-colors">
-                  Instagram
-                </a>
-              </p>
-              )}
+              {
+                company.instagram_url && (
+                  <p>
+                    <a
+                      href={company.instagram_url}
+                      target="_blank"
+                      rel="noopener me"
+                      class="inline-block py-1.5 hover:text-primary transition-colors"
+                    >
+                      Instagram
+                    </a>
+                  </p>
+                )
+              }
             </div>
           </div>
         </div>
@@ -77,16 +83,15 @@ const footerData = footer as FooterData;
               footerData.sections?.map((section: FooterSection) => (
                 <div class="w-1/2 md:w-1/4 lg:w-1/3 px-4">
                   <div class="2xl:ml-20 mb-6 lg:mb-8 sm:mb-8">
-                    <h3 class="mb-6 text-gray-500 text-sm font-semibold">
-                      {section.title}
-                    </h3>
+                    <h3 class="mb-6 text-gray-500 text-sm font-semibold">{section.title}</h3>
                     <ul class="space-y-2">
                       {section.links?.map((link: FooterLink) => (
                         <li>
                           <a
                             data-astro-prefetch
                             href={link.link}
-                            class="block py-2 px-1 text-mist font-medium transition-all duration-300 ease-in-out hover:text-primary">
+                            class="block py-2 px-1 text-mist font-medium transition-all duration-300 ease-in-out hover:text-primary"
+                          >
                             {link.text}
                           </a>
                         </li>

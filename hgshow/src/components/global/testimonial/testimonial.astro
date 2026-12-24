@@ -23,20 +23,14 @@ interface Props {
 const { title, title_suffix, description, testimonials } = Astro.props;
 ---
 
-<section
-  class="bg-night relative border-b border-gray-800 sm:border-b-0 overflow-hidden py-16 lg:py-20"
->
+<section class="bg-night relative border-b border-gray-800 sm:border-b-0 overflow-hidden py-16 lg:py-20">
   <div class="max-w-7xl mx-auto px-6 lg:px-14">
     <div class="flex items-center justify-center">
       <div class="lg:w-2/3 mx-auto text-center mb-12 lg:mb-16">
         <div class="testimonial-content pr-12 xl:pr-0 lg:text-center lg:pb-12">
-          <h2
-            class="text-mist text-3xl sm:text-4xl xl:text-5xl font-bold mb-5 leading-tight"
-          >
+          <h2 class="text-mist text-3xl sm:text-4xl xl:text-5xl font-bold mb-5 leading-tight">
             {title}
-            <span
-              class="text-primary"
-            >
+            <span class="text-primary">
               {title_suffix}
             </span>
           </h2>
@@ -49,9 +43,7 @@ const { title, title_suffix, description, testimonials } = Astro.props;
     </div>
     {
       testimonials?.length && (
-        <div
-          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-        >
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {testimonials?.map((testimonial: Testimonial) => (
             <div>
               <div class="bg-deep p-6 rounded-[20px]">
@@ -69,23 +61,11 @@ const { title, title_suffix, description, testimonials } = Astro.props;
                     </div>
                   )}
                   <div class="flex-1">
-                    <h3
-                      class="font-semibold text-gray-900"
-                    >
-                      {testimonial.author}
-                    </h3>
-                    <p
-                      class="text-gray-600"
-                    >
-                      {testimonial.designation}
-                    </p>
+                    <h3 class="font-semibold text-gray-900">{testimonial.author}</h3>
+                    <p class="text-gray-600">{testimonial.designation}</p>
                   </div>
                 </div>
-                <p
-                  class="text-gray-700 leading-relaxed"
-                >
-                  {testimonial.message}
-                </p>
+                <p class="text-gray-700 leading-relaxed">{testimonial.message}</p>
               </div>
             </div>
           ))}

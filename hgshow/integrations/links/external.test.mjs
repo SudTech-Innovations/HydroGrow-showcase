@@ -45,6 +45,12 @@ test("contrôle : 200, 404, redirection permanente, HEAD refusé", async (t) => 
   assert.equal(moved.level, "warning");
   assert.match(moved.message, /\/ok/);
 
-  const results = await checkLinks([{ url: `${base}/ok`, locations: [] }, { url: `${base}/absent`, locations: [] }]);
-  assert.deepEqual(results.map((result) => result.level), ["ok", "error"]);
+  const results = await checkLinks([
+    { url: `${base}/ok`, locations: [] },
+    { url: `${base}/absent`, locations: [] },
+  ]);
+  assert.deepEqual(
+    results.map((result) => result.level),
+    ["ok", "error"],
+  );
 });

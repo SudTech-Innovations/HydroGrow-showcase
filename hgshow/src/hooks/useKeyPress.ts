@@ -15,13 +15,9 @@ interface UseKeyPressOptions {
 export function useKeyPress(
   key: string,
   callback: (event: KeyboardEvent) => void,
-  options: UseKeyPressOptions = {}
+  options: UseKeyPressOptions = {},
 ): void {
-  const {
-    event = "keydown",
-    target = typeof window !== "undefined" ? window : undefined,
-    eventOptions,
-  } = options;
+  const { event = "keydown", target = typeof window !== "undefined" ? window : undefined, eventOptions } = options;
 
   useEffect(() => {
     if (!target) return;

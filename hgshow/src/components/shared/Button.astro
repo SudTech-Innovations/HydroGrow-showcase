@@ -17,7 +17,8 @@ if (text && hasSlotContent) {
   throw new Error("Button: Cannot use both text prop and slot children");
 }
 
-const baseClasses = "inline-flex items-center justify-center font-medium border transition-all duration-300 ease-in-out hover:-translate-y-0.5 active:translate-y-0 group";
+const baseClasses =
+  "inline-flex items-center justify-center font-medium border transition-all duration-300 ease-in-out hover:-translate-y-0.5 active:translate-y-0 group";
 
 const variantClasses = {
   primary: "text-secondary bg-primary hover:bg-transparent hover:text-primary border-primary",
@@ -43,26 +44,28 @@ const classes = `${baseClasses} ${variantClasses[variant]} ${variant === "link" 
 {
   href ? (
     <a data-astro-prefetch href={href} class={classes} {...rest}>
-      {text ? (
-        text
-      ) : (
-        <slot />
-      )}
+      {text ? text : <slot />}
       {variant === "link" && (
-        <svg class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg
+          class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 8l4 4m0 0l-4 4m4-4H3" />
         </svg>
       )}
     </a>
   ) : (
     <button class={classes} {...rest}>
-      {text ? (
-        text
-      ) : (
-        <slot />
-      )}
+      {text ? text : <slot />}
       {variant === "link" && (
-        <svg class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg
+          class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 8l4 4m0 0l-4 4m4-4H3" />
         </svg>
       )}

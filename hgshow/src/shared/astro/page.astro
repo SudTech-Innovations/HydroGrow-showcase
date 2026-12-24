@@ -1,17 +1,12 @@
 ---
 const components: Record<string, any> = {};
-const componentImports = import.meta.glob(
-  "../../components/**/*.{jsx,tsx,astro}",
-  {
-    eager: true,
-  }
-);
+const componentImports = import.meta.glob("../../components/**/*.{jsx,tsx,astro}", {
+  eager: true,
+});
 
 Object.entries(componentImports).forEach(([path, mod]: [string, any]) => {
   // Normalize path: strip leading ../../components/ and .jsx extension
-  let rel = path
-    .replace("../../components/", "")
-    .replace(/\.(jsx|tsx|astro)$/, "");
+  let rel = path.replace("../../components/", "").replace(/\.(jsx|tsx|astro)$/, "");
   const parts = rel.split("/");
   // If last two segments duplicate (e.g. feature/feature, hero/hero) drop the final
   if (parts.length > 1 && parts[parts.length - 1] === parts[parts.length - 2]) {
@@ -24,10 +19,7 @@ Object.entries(componentImports).forEach(([path, mod]: [string, any]) => {
 const { content_blocks } = Astro.props;
 ---
 
-<main
-  id="main-content"
-  tabindex="-1"
->
+<main id="main-content" tabindex="-1">
   {
     content_blocks.map((block: any) => {
       const key = block._name;
@@ -36,9 +28,7 @@ const { content_blocks } = Astro.props;
         console.warn(`Unknown component for block key '${key}'`, block);
         return null;
       }
-      return (
-        <Component {...block} />
-      );
+      return <Component {...block} />;
     })
   }
 </main>

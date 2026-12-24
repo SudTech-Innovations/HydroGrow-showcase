@@ -51,7 +51,9 @@ export default function internalLinks() {
           logger.error(formatErrors(errors));
           throw new Error(`${errors.length} lien(s) interne(s) à corriger (détail ci-dessus).`);
         }
-        logger.info(`Liens internes valides (${sources.checked} dans les sources, ${dist.checked} dans le site construit).`);
+        logger.info(
+          `Liens internes valides (${sources.checked} dans les sources, ${dist.checked} dans le site construit).`,
+        );
       },
     },
   };

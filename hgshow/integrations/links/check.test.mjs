@@ -16,7 +16,8 @@ function project(t, files) {
   return root;
 }
 
-const post = (body, extra = "") => `---\ntitle: Article\ntags: [santé des plantes]\ndraft: false\n${extra}---\n\n${body}\n`;
+const post = (body, extra = "") =>
+  `---\ntitle: Article\ntags: [santé des plantes]\ndraft: false\n${extra}---\n\n${body}\n`;
 
 const summary = (errors) => errors.map(({ file, line, href }) => `${file}:${line} ${href}`);
 
@@ -32,7 +33,8 @@ test("sources : les liens valides passent", (t) => {
       ].join("\n\n"),
     ),
     "public/images/logo.svg": "<svg/>",
-    "src/pages/legal.astro": '<a href="/legal/">ici</a>\n// href="/en-commentaire/"\n<a href={`/blog/${slug}/`}>calculé</a>',
+    "src/pages/legal.astro":
+      '<a href="/legal/">ici</a>\n// href="/en-commentaire/"\n<a href={`/blog/${slug}/`}>calculé</a>',
     "data/menu.json": '{ "link": "/legal/", "text": "/ mois" }',
   });
   assert.deepEqual(summary(checkSources(root).errors), []);
@@ -80,7 +82,9 @@ test("site construit : liens, images et ancres", (t) => {
     "dist/a.png": "",
   });
   assert.deepEqual(
-    checkDist(root).errors.map((error) => error.href).sort(),
+    checkDist(root)
+      .errors.map((error) => error.href)
+      .sort(),
     ["#ailleurs", "/b.png", "https://hydrogrow.fr/rien/?x=1&y=2"],
   );
 });

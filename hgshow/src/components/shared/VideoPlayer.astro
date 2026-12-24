@@ -29,14 +29,14 @@ const isVimeo = /vimeo\.com|^\d+$/.test(url);
 
 {
   isVimeo ? (
-    <Vimeo 
-      videoid={url} 
-      title={title} 
-      autoplay={autoplay} 
-      muted={muted} 
-      loop={loop} 
-      controls={controls} 
-      class={className} 
+    <Vimeo
+      videoid={url}
+      title={title}
+      autoplay={autoplay}
+      muted={muted}
+      loop={loop}
+      controls={controls}
+      class={className}
     />
   ) : (
     <div class="relative w-full h-0 pb-[56.25%] overflow-hidden rounded-[20px] bg-night">

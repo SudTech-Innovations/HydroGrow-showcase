@@ -8,12 +8,7 @@ interface AnimatedNumberProps {
   duration?: number;
 }
 
-const AnimatedNumber = ({
-  numberValue,
-  className = "",
-  style = {},
-  duration = 1500,
-}: AnimatedNumberProps) => {
+const AnimatedNumber = ({ numberValue, className = "", style = {}, duration = 1500 }: AnimatedNumberProps) => {
   const [displayNumber, setDisplayNumber] = useState<number>(0);
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const elementRef = useRef<HTMLSpanElement>(null);
