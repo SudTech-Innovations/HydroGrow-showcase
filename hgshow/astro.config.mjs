@@ -1,10 +1,11 @@
-import react from "@astrojs/react";
+import preact from "@astrojs/preact";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import { readdirSync, readFileSync } from "node:fs";
 import internalLinks from "./integrations/links/integration.mjs";
 import charte from "./integrations/da/integration.mjs";
+import phosphorSubset from "./integrations/icons/plugin.mjs";
 
 // Dernière modification de chaque article (champ `updated`, sinon `date`), pour le <lastmod> du sitemap
 const blogDir = new URL("./src/content/blog/", import.meta.url);
@@ -25,7 +26,7 @@ const blogLastmod = new Map(
 export default defineConfig({
   site: "https://hydrogrow.fr",
   integrations: [
-    react(),
+    preact(),
     // Pages sans valeur pour la recherche : 404, pagination du blog, pages de mots-clés
     sitemap({
       filter: (page) => !/\/404\/?$/.test(page) && !/\/tags\//.test(page) && !/\/blog\/\d+\/?$/.test(page),
@@ -40,7 +41,8 @@ export default defineConfig({
     charte(),
   ],
   vite: {
-    plugins: [tailwindcss()],
+    // Icônes : seules celles que le site emploie sont livrées
+    plugins: [phosphorSubset(), tailwindcss()],
   },
   prefetch: true,
 });

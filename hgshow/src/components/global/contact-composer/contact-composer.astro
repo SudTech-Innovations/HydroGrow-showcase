@@ -77,7 +77,7 @@ const first = intents[0];
             <div class="grid gap-5 sm:grid-cols-2">
               <div>
                 <label for="cc-name" class="cc-label">Nom et prénom</label>
-                <input id="cc-name" type="text" class="cc-field" autocomplete="name" placeholder="Camille Martin" required />
+                <input id="cc-name" type="text" class="cc-field" autocomplete="name" placeholder="Camille Martin" required aria-describedby="cc-status" />
               </div>
               <div>
                 <label for="cc-org" class="cc-label">Structure <span class="font-normal text-gray-400">(facultatif)</span></label>
@@ -86,7 +86,7 @@ const first = intents[0];
             </div>
             <div>
               <label for="cc-message" class="cc-label">Message</label>
-              <textarea id="cc-message" name="body" class="cc-field cc-textarea" rows="8" required>{first.message}</textarea>
+              <textarea id="cc-message" name="body" class="cc-field cc-textarea" rows="8" required aria-describedby="cc-status">{first.message}</textarea>
               <input type="hidden" name="subject" value={`HydroGrow · ${first.subject}`} data-cc-subject-input />
             </div>
 
@@ -101,7 +101,7 @@ const first = intents[0];
                 <span data-cc-copy-label>Copier le message</span>
               </button>
             </div>
-            <p class="cc-status" data-cc-status aria-live="polite" hidden />
+            <p id="cc-status" class="cc-status" data-cc-status aria-live="polite" hidden />
           </div>
         </div>
         {note && (
@@ -411,7 +411,12 @@ const first = intents[0];
 
     radios.forEach((r) => r.addEventListener("change", () => choose(r)));
     org.addEventListener("input", () => renderSubject(false));
-    [name, message].forEach((f) => f.addEventListener("input", () => f.classList.remove("is-invalid")));
+    const setInvalid = (field: HTMLElement, invalid: boolean) => {
+      field.classList.toggle("is-invalid", invalid);
+      if (invalid) field.setAttribute("aria-invalid", "true");
+      else field.removeAttribute("aria-invalid");
+    };
+    [name, message].forEach((f) => f.addEventListener("input", () => setInvalid(f, false)));
 
     const wanted = new URLSearchParams(location.search).get("sujet");
     const preset = radios.find((r) => r.value === wanted);
@@ -456,7 +461,7 @@ const first = intents[0];
       e.preventDefault();
       const missing = [name, message].filter((f) => !f.value.trim());
       if (missing.length) {
-        missing.forEach((f) => f.classList.add("is-invalid"));
+        missing.forEach((f) => setInvalid(f, true));
         missing[0].focus();
         status.hidden = false;
         status.innerHTML = '<i class="ph-info mt-0.5" aria-hidden="true"></i><span>Indiquez votre nom et quelques mots de message.</span>';

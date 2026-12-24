@@ -462,7 +462,7 @@ export function checkDist(root, distDir = path.join(root, "dist")) {
 }
 
 const unescapeHtml = (value) =>
-  value.replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos);/gi, (entity, code) => {
+  value.replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos);/gi, (_entity, code) => {
     if (code[0] !== "#") return { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }[code.toLowerCase()];
     return String.fromCodePoint(parseInt(code.slice(code[1].toLowerCase() === "x" ? 2 : 1), code[1].toLowerCase() === "x" ? 16 : 10));
   });

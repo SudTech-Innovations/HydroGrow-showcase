@@ -1,6 +1,6 @@
 # HydroGrow : site vitrine
 
-Site de présentation d'HydroGrow, en ligne sur [hydrogrow.fr](https://hydrogrow.fr). Construit avec Astro, React et Tailwind CSS, hébergé sur Vercel.
+Site de présentation d'HydroGrow, en ligne sur [hydrogrow.fr](https://hydrogrow.fr). Construit avec Astro, Preact et Tailwind CSS, hébergé sur Vercel.
 
 ## Développement
 
@@ -10,6 +10,12 @@ npm run dev
 ```
 
 `npm run build` génère le site dans `dist/`.
+
+`npm run check:types` contrôle les types (aussi lancé par GitHub Actions).
+
+## Icônes
+
+Les icônes viennent de Phosphor : `<i class="ph-leaf" aria-hidden="true"></i>`. En développement, tout le jeu est disponible. Au build, `integrations/icons/` ne garde que les icônes dont le nom figure en toutes lettres dans `src/` ou `data/` : ne pas composer un nom par morceaux (`ph-${nom}`).
 
 ## Liens internes
 

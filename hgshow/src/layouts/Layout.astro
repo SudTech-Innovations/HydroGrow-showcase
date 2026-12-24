@@ -116,15 +116,6 @@ const blogTags = [...new Set((await getCollection("blog", ({ data }) => !data.dr
       }}
     />
     <script type="application/ld+json" set:html={structuredData} is:inline />
-    <!-- Icônes : traits arrondis, un seul ton (charte v2, planche 13) -->
-    <script is:inline>
-      // Le balisage utilise `ph-xxx` seul ; Phosphor v2 exige aussi la classe `ph`.
-      document.addEventListener("DOMContentLoaded", function () {
-        document.querySelectorAll('[class^="ph-"], [class*=" ph-"]').forEach(function (el) {
-          el.classList.add("ph");
-        });
-      });
-    </script>
     <Analytics />
   </head>
   <body class="min-h-screen flex flex-col bg-night text-mist">
@@ -150,7 +141,7 @@ const blogTags = [...new Set((await getCollection("blog", ({ data }) => !data.dr
         var targets = document.querySelectorAll(
           "main h2, section h2, section details, #counter-up .grid > div, .card-image-wrapper, article, .team-card"
         );
-        targets.forEach(function (el, i) {
+        targets.forEach(function (el) {
           if (el.closest("header")) return;
           // Un bloc plus haut que l'écran (texte d'un article) n'atteindrait pas toujours le seuil et resterait invisible
           if (el.offsetHeight > window.innerHeight) return;
@@ -170,20 +161,11 @@ const blogTags = [...new Set((await getCollection("blog", ({ data }) => !data.dr
         }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
         document.querySelectorAll(".reveal, .dg, .rings").forEach(function (el) { io.observe(el); });
 
-        // Parallaxe douce : les décors dérivent légèrement plus lentement que la page
-        var deco = Array.prototype.slice.call(document.querySelectorAll(".dg, .rings"));
         var ticking = false;
         function update() {
-          var vh = window.innerHeight;
           // Révèle d'office ce qui a été dépassé par un saut de scroll (ancre, retour de page…)
           document.querySelectorAll(".reveal:not(.is-visible)").forEach(function (el) {
             if (el.getBoundingClientRect().bottom < 0) { el.style.setProperty("--d", "0ms"); el.classList.add("is-visible"); io.unobserve(el); }
-          });
-          deco.forEach(function (el) {
-            var r = el.getBoundingClientRect();
-            if (r.bottom < -200 || r.top > vh + 200) return;
-            var offset = (r.top + r.height / 2 - vh / 2) * -0.12;
-            el.style.setProperty("--py", Math.max(-60, Math.min(60, offset)).toFixed(1) + "px");
           });
           ticking = false;
         }

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect } from "preact/hooks";
 
 interface UseKeyPressOptions {
   event?: "keydown" | "keyup" | "keypress";

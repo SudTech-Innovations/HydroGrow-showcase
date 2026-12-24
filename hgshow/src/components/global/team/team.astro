@@ -40,7 +40,7 @@ const { title, description, badge, team_members } = Astro.props;
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-4">
       {
-        team_members?.map((member: TeamMember, i: number) => (
+        team_members?.map((member: TeamMember) => (
           <div class="team-card img-float">
             <div class="text-center group bg-deep rounded-[20px] p-4 border border-pixel/40 hover:border-primary hover:-translate-y-1.5 transition-all duration-300 h-full flex flex-col justify-between">
               <div>
@@ -48,7 +48,7 @@ const { title, description, badge, team_members } = Astro.props;
                   {member.image ? (
                   <Image
                     src={resolveImage(member.image)}
-                    alt={member.image_alt}
+                    alt={member.image_alt ?? member.name}
                     loading="lazy"
                     width={516}
                     widths={[320, 516, 800]}

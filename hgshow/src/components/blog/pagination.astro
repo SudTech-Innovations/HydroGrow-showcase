@@ -15,9 +15,11 @@ interface Pagination {
 
 interface Props {
   pagination: Pagination;
+  // Adresse de la première page, avec le slash final
+  basePath?: string;
 }
 
-const { pagination } = Astro.props;
+const { pagination, basePath = "/blog/" } = Astro.props;
 
 const {
   currentPage,
@@ -40,7 +42,7 @@ const generatePageLinks = (): PageLink[] => {
   // Always show first page
   links.push({
     page: 1,
-    href: "/blog/",
+    href: basePath,
     isActive: currentPage === 1,
     isEllipsis: false,
   });
@@ -63,7 +65,7 @@ const generatePageLinks = (): PageLink[] => {
   for (let i = rangeStart; i <= rangeEnd; i++) {
     links.push({
       page: i,
-      href: `/blog/${i}`,
+      href: `${basePath}${i}/`,
       isActive: i === currentPage,
       isEllipsis: false,
     });
@@ -83,7 +85,7 @@ const generatePageLinks = (): PageLink[] => {
   if (lastPage > 1) {
     links.push({
       page: lastPage,
-      href: `/blog/${lastPage}`,
+      href: `${basePath}${lastPage}/`,
       isActive: currentPage === lastPage,
       isEllipsis: false,
     });

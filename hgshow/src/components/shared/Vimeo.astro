@@ -64,7 +64,7 @@ if (preventTabAutoplay) {
 const embedUrl = `https://player.vimeo.com/video/${cleanVideoId}${params.toString() ? "?" + params.toString() : ""}`;
 
 // Generate unique ID for this component instance
-const componentId = `vimeo-${cleanVideoId}-${Math.random().toString(36).substr(2, 9)}`;
+const componentId = `vimeo-${cleanVideoId}-${Math.random().toString(36).slice(2, 11)}`;
 
 // Responsive wrapper classes
 const wrapperClasses = responsive ? "relative w-full h-0 pb-[56.25%] overflow-hidden rounded-[20px]" : "inline-block rounded-[20px] overflow-hidden";

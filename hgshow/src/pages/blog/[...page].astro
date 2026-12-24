@@ -16,7 +16,10 @@ export async function getStaticPaths({ paginate }: { paginate: Function }) {
   });
 
   const page = await getEntry("pages", "blog");
-  return paginate(sortedPosts, { pageSize: page?.data.page_size });
+  if (page?.data._schema !== "paginated_collection") {
+    throw new Error("La page « blog » doit être une liste paginée (_schema: paginated_collection)");
+  }
+  return paginate(sortedPosts, { pageSize: page.data.page_size });
 }
 
 const page = await getEntry("pages", "blog");

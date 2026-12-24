@@ -52,7 +52,7 @@ const pageSchema = z.object({
   description: z.undefined().optional(),
   seo: seoSchema,
   content_blocks: z
-    .array(z.object({ _name: z.string() }).passthrough())
+    .array(z.looseObject({ _name: z.string() }))
     .min(1)
     .refine((blocks) => PAGE_HEADERS.includes(blocks[0]._name), {
       message: `Le premier bloc doit être un en-tête de page : ${PAGE_HEADERS.join(" ou ")}.`,

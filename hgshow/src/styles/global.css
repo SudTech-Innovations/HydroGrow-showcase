@@ -307,9 +307,6 @@ html.vt-off * {
     100% { opacity: 0; transform: scale(1); }
   }
 
-  /* Parallaxe douce des décors (propriété `translate`, indépendante de `transform`) */
-  .dg, .rings { translate: 0 var(--py, 0px); will-change: translate; }
-
   /* FAQ : survol + ouverture/fermeture fluide */
   details:hover { border-color: rgb(91 227 168 / 0.55); }
   .js details.reveal {

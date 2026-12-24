@@ -17,6 +17,6 @@ if (!post) {
 const { Content } = await render(post);
 ---
 
-<PostLayout {...post.data} slug={post.id} body={post.body}>
+<PostLayout {...post.data} slug={post.id} body={post.body ?? ""}>
   <Content />
 </PostLayout>

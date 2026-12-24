@@ -18,7 +18,7 @@ export interface Props {
 
 <section class="relative py-22 overflow-hidden">
   <!-- Video Modal -->
-  <Modal id="video-modal" size={"7xl"} showCloseButton unloadOnClose>
+  <Modal id="video-modal" label="Vidéo : L’avenir est local" size={"7xl"} showCloseButton unloadOnClose>
     <div slot="header">
       <h3 class="text-[22px] leading-[26px] font-normal text-mist">L’avenir est local</h3>
     </div>
@@ -58,9 +58,8 @@ export interface Props {
               <button
                 type="button"
                 onclick="document.getElementById('video-modal').showModal()"
-                class="relative w-[86px] h-[86px] rounded-full bg-primary z-10 outline-none flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 active:scale-95"
-                aria-label="Lire la vidéo"
-                role="button">
+                class="relative w-[86px] h-[86px] rounded-full bg-primary z-10 focus-visible:outline-mist flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 active:scale-95"
+                aria-label="Lire la vidéo">
                 <svg width="28" height="32" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="ml-0.5">
                   <path
                     d="M26 12.5359C28.6667 14.0755 28.6667 17.9245 26 19.4641L6.5 30.7224C3.83333 32.262 0.499998 30.3375 0.499999 27.2583L0.5 4.74167C0.5 1.66247 3.83333 -0.262033 6.5 1.27757L26 12.5359Z"
@@ -111,6 +110,12 @@ export interface Props {
     }
     100% {
       transform: scale(1) translate(-50%, -50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .video-play-wrapper::before,
+    .video-play-wrapper::after {
+      animation: none;
     }
   }
 </style>

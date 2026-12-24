@@ -14,7 +14,7 @@ export interface Props {
 
 const {
   url,
-  title = "Video Player",
+  title = "Vidéo",
   autoplay = false,
   muted = false,
   loop = false,
@@ -25,9 +25,6 @@ const {
 
 // Determine video type
 const isVimeo = /vimeo\.com|^\d+$/.test(url);
-const isLocal = url.toLowerCase().endsWith(".mp4") || url.toLowerCase().endsWith(".webm") || url.toLowerCase().endsWith(".ogg") || url.startsWith("/");
-
-const videoClasses = `w-full h-full rounded-[20px] ${className}`.trim();
 ---
 
 {
@@ -53,7 +50,7 @@ const videoClasses = `w-full h-full rounded-[20px] ${className}`.trim();
         class="absolute top-0 left-0 w-full h-full object-cover"
         title={title}
       >
-        Your browser does not support the video tag.
+        Votre navigateur ne peut pas lire cette vidéo.
       </video>
     </div>
   )

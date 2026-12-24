@@ -1,6 +1,6 @@
 import navigation from "@data/navigation.json";
 import tagGroups from "@data/blog-tag-groups.json";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 import { useKeyPress } from "../../hooks/useKeyPress";
 import { useSticky } from "../../hooks/useSticky";
@@ -35,6 +35,7 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
   const closeTimer = useRef(null);
   const panelRef = useRef(null);
   const navRef = useRef(null);
+  const burgerRef = useRef(null);
 
   useBodyScrollLock(mobileOpen);
 
@@ -49,12 +50,18 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
       setOpenMenu(null);
       btn?.focus();
     }
-    if (mobileOpen) setMobileOpen(false);
+    if (mobileOpen) {
+      setMobileOpen(false);
+      burgerRef.current?.focus();
+    }
   });
 
-  // Le panneau mobile fermé ne doit pas recevoir le focus
+  // Le panneau mobile fermé ne doit pas recevoir le focus ; ouvert, c'est la page derrière lui qui ne le doit pas
   useEffect(() => {
     if (panelRef.current) panelRef.current.inert = !mobileOpen;
+    const behind = [document.getElementById("contenu"), document.getElementById("footer")].filter(Boolean);
+    behind.forEach((el) => (el.inert = mobileOpen));
+    return () => behind.forEach((el) => (el.inert = false));
   }, [mobileOpen]);
 
   // Passage en largeur ordinateur : on referme le panneau mobile
@@ -300,6 +307,7 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
             )}
 
             <button
+              ref={burgerRef}
               type="button"
               className={cx(`nav-burger relative flex h-11 w-11 items-center justify-center rounded-[14px] border text-mist transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden ${mobileOpen ? "is-open border-pixel/60 bg-deep" : "border-pixel/40"}`)}
               aria-controls="nav-mobile"
@@ -320,9 +328,6 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
         ref={panelRef}
         id="nav-mobile"
         className={cx(`nav-mobile fixed inset-0 z-30 flex flex-col bg-night lg:hidden ${mobileOpen ? "is-open" : ""}`)}
-        aria-label="Menu"
-        role="dialog"
-        aria-modal="true"
       >
         <div className="flex-1 overflow-y-auto overscroll-contain px-6 pb-6 pt-[5.5rem]">
           <ul className="border-t border-pixel/30">

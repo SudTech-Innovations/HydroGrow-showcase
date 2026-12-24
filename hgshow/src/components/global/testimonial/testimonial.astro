@@ -52,7 +52,7 @@ const { title, title_suffix, description, testimonials } = Astro.props;
         <div
           class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
         >
-          {testimonials?.map((testimonial: Testimonial, i: number) => (
+          {testimonials?.map((testimonial: Testimonial) => (
             <div>
               <div class="bg-deep p-6 rounded-[20px]">
                 <div class="flex items-center gap-4 mt-4 mb-4">

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect } from "preact/hooks";
 
 /**
  * Custom hook to lock/unlock body scroll

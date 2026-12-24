@@ -13,7 +13,7 @@
  * - modal:open: Fired when modal opens
  *
  * Usage for video components:
- * <Modal id="video-modal" unloadOnClose={true}>
+ * <Modal id="video-modal" label="Vidéo" unloadOnClose={true}>
  *   <VideoComponent />
  * </Modal>
  *
@@ -27,8 +27,8 @@
 
 export interface Props {
   id: string;
-  trigger?: string;
-  triggerClass?: string;
+  // Nom annoncé par les lecteurs d'écran à l'ouverture
+  label: string;
   size?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl" | "full";
   closeOnBackdrop?: boolean;
   showCloseButton?: boolean;
@@ -38,8 +38,7 @@ export interface Props {
 
 const {
   id,
-  trigger,
-  triggerClass = "px-4 py-2 bg-primary text-night rounded-[14px] hover:bg-primary/80 transition-colors",
+  label,
   size = "md",
   closeOnBackdrop = true,
   showCloseButton = true,
@@ -76,22 +75,20 @@ const dialogClasses = `
   .replace(/\s+/g, " ");
 ---
 
-{
-  trigger && (
-    <button type="button" onclick={`document.getElementById('${id}').showModal()`} class={triggerClass}>
-      {trigger}
-    </button>
-  )
-}
-
-<dialog id={id} class={dialogClasses} data-modal="true" data-unload-on-close={unloadOnClose}>
+<dialog
+  id={id}
+  aria-label={label}
+  class={dialogClasses}
+  data-modal="true"
+  data-unload-on-close={String(unloadOnClose)}
+  data-close-on-backdrop={String(closeOnBackdrop)}>
   <div class="relative w-full h-full flex flex-col">
     <!-- Close button -->
     {
       showCloseButton && (
         <button
           type="button"
-          onclick={`document.getElementById('${id}').close()`}
+          data-modal-close
           class="absolute top-4 right-4 z-10 p-2 text-gray-500 hover:text-mist hover:bg-gray-100 rounded-full transition-colors"
           aria-label="Fermer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -117,7 +114,7 @@ const dialogClasses = `
         <div class="flex justify-end space-x-3">
           <button
             type="button"
-            onclick={`document.getElementById('${id}').close()`}
+            data-modal-close
             class="px-4 py-2 text-gray-700 bg-deep border border-gray-300 rounded-[14px] hover:bg-gray-50 transition-colors">
             Fermer
           </button>
@@ -204,10 +201,13 @@ const dialogClasses = `
 
     modals.forEach((modal) => {
       const dialogElement = modal as HTMLDialogElement;
-      const unloadOnClose = dialogElement.getAttribute("data-unload-on-close") === "true";
+      const unloadOnClose = dialogElement.dataset.unloadOnClose === "true";
+      const closeOnBackdrop = dialogElement.dataset.closeOnBackdrop === "true";
 
       // Smooth close with animation
       function closeModal() {
+        // Déjà en cours de fermeture (double clic)
+        if (!dialogElement.open || dialogElement.classList.contains("closing")) return;
         // Dispatch before-close event for child components to handle cleanup
         const beforeCloseEvent = new CustomEvent("modal:before-close", {
           bubbles: true,
@@ -253,8 +253,6 @@ const dialogClasses = `
         if (unloadOnClose && (dialogElement as any)._originalContent) {
           // Restore original content when reopening
           dialogElement.innerHTML = (dialogElement as any)._originalContent;
-          // Re-attach event listeners after content restoration
-          attachEventListeners();
         }
 
         // Dispatch open event
@@ -266,23 +264,10 @@ const dialogClasses = `
         dialogElement.dispatchEvent(openEvent);
       }
 
-      // Function to attach event listeners (needed after content restoration)
-      function attachEventListeners() {
-        // Re-attach close button listeners
-        const closeButtons = dialogElement.querySelectorAll('button[onclick*="close()"]');
-        closeButtons.forEach((btn) => {
-          btn.addEventListener("click", (e) => {
-            e.preventDefault();
-            closeModal();
-          });
-        });
-      }
-
-      // Click outside to close (if enabled)
+      // Boutons de fermeture (écoute déléguée : elle survit à la restauration du contenu) et clic sur le fond
       dialogElement.addEventListener("click", (e) => {
-        if (e.target === dialogElement) {
-          closeModal();
-        }
+        const target = e.target as Element;
+        if (target.closest("[data-modal-close]") || (closeOnBackdrop && target === dialogElement)) closeModal();
       });
 
       // ESC key handling is built into <dialog>
@@ -290,9 +275,6 @@ const dialogClasses = `
         e.preventDefault();
         closeModal();
       });
-
-      // Initial attachment of event listeners
-      attachEventListeners();
 
       // Override the showModal method to handle opening
       const originalShowModal = dialogElement.showModal.bind(dialogElement);

@@ -1,18 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
 
 interface AnimatedNumberProps {
   numberValue: number;
   className?: string;
-  style?: React.CSSProperties;
+  style?: CSSProperties;
   duration?: number;
 }
 
-const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
+const AnimatedNumber = ({
   numberValue,
   className = "",
   style = {},
   duration = 1500,
-}) => {
+}: AnimatedNumberProps) => {
   const [displayNumber, setDisplayNumber] = useState<number>(0);
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const elementRef = useRef<HTMLSpanElement>(null);

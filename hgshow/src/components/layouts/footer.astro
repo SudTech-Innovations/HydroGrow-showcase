@@ -6,12 +6,6 @@ import companyData from "@data/company.json";
 const company = companyData as any;
 
 // Define TypeScript interfaces
-interface SocialLink {
-  link: string;
-  icon: string;
-  icon_alt: string;
-}
-
 interface FooterLink {
   link: string;
   text: string;
@@ -80,14 +74,14 @@ const footerData = footer as FooterData;
         <div class="w-full lg:w-2/3 px-4 order-1">
           <div class="flex flex-wrap -mx-4">
             {
-              footerData.sections?.map((section: FooterSection, i: number) => (
+              footerData.sections?.map((section: FooterSection) => (
                 <div class="w-1/2 md:w-1/4 lg:w-1/3 px-4">
                   <div class="2xl:ml-20 mb-6 lg:mb-8 sm:mb-8">
                     <h3 class="mb-6 text-gray-500 text-sm font-semibold">
                       {section.title}
                     </h3>
                     <ul class="space-y-2">
-                      {section.links?.map((link: FooterLink, i: number) => (
+                      {section.links?.map((link: FooterLink) => (
                         <li>
                           <a
                             data-astro-prefetch
