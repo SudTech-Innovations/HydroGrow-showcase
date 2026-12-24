@@ -56,6 +56,7 @@
       "name": "Argos",
       "icon": "ph-eye",
       "role": "La vision",
+      "origin": "Comme Argos, le système satellitaire qui collecte des données sur l'environnement depuis 1978.",
       "text": "Il regarde les plantes, là où les sondes ne mesurent que l'eau.",
       "family": "act",
       "does": [
@@ -70,6 +71,7 @@
       "name": "Pulse",
       "icon": "ph-heartbeat",
       "role": "Le court terme",
+      "origin": "Comme un pulsar, une étoile qui émet des signaux très réguliers.",
       "text": "Il tient la culture dans sa plage, à toute heure.",
       "family": "act",
       "does": [
@@ -84,6 +86,7 @@
       "name": "Orbit",
       "icon": "ph-planet",
       "role": "Le long terme",
+      "origin": "Comme une orbite : un tour complet, du semis à la récolte.",
       "text": "Il voit loin et prépare la meilleure récolte.",
       "family": "act",
       "does": [
@@ -98,6 +101,7 @@
       "name": "Nexus",
       "icon": "ph-shield-check",
       "role": "Le gardien",
+      "origin": "« Lien », en latin : le point où toutes les trajectoires se croisent.",
       "text": "Aucun ordre n'atteindra le matériel sans passer par lui.",
       "family": "act",
       "does": [
@@ -112,6 +116,7 @@
       "name": "Echo",
       "icon": "ph-chats-circle",
       "role": "La conversation",
+      "origin": "Comme Echo 1, le satellite de 1960 qui renvoyait les signaux radio.",
       "text": "Il vous répond, en clair, sur vos cultures.",
       "family": "talk",
       "does": [
@@ -126,6 +131,7 @@
       "name": "Atlas",
       "icon": "ph-graph",
       "role": "Les statistiques",
+      "origin": "Comme Atlas, étoile des Pléiades, et comme un atlas qui réunit des cartes.",
       "text": "Il compare les cycles pour trouver ce qui compte vraiment.",
       "family": "talk",
       "does": [
