@@ -18,3 +18,7 @@ Le Studio Instagram est dans le dépôt privé `HydroGrow-studio`. Il lit les ar
   - en-têtes de page identiques partout, sans badge.
 - Avant de livrer, lancer `npm run check:da` dans `hgshow/` : aucun écart. `npm run build` échoue s'il en reste un.
 - Ne jamais contourner le contrôle. Un écart voulu se justifie par un commentaire `da-ok: raison`.
+
+## Standards HydroGrow : obligatoires
+
+Les règles communes (charte, déploiement, CI/CD, nginx, comptes, sécurité, données) sont dans `../HydroGrow-standards/` (GitHub : `SudTech-Innovations/HydroGrow-standards`). Avant de toucher à l'un de ces sujets, lire son `CLAUDE.md` (skill `hydrogrow-standards`). Après la modification : `node ../HydroGrow-standards/outils/verifier.mjs vitrine`.
