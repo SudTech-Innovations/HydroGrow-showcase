@@ -1,2 +1,7 @@
 # Ancien emplacement du studio (dépôt privé HydroGrow-studio) : des données locales, dont le jeton, peuvent y rester
 /instagram/
+
+# Secrets
+.env
+.env.*
+!.env.example
