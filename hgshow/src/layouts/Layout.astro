@@ -7,7 +7,6 @@ import calSansFile from "@fontsource/cal-sans/files/cal-sans-latin-400-normal.wo
 import "@phosphor-icons/web/regular";
 import "../styles/global.css";
 import { getCollection } from "astro:content";
-import { SEO } from "astro-seo";
 import Analytics from "@vercel/analytics/astro";
 import Footer from "@components/layouts/footer.astro";
 import SignupModal from "@components/shared/SignupModal.astro";
@@ -96,33 +95,21 @@ const blogTags = [
       document.documentElement.classList.add("js");
     </script>
 
-    <SEO
-      noindex={noindex || seo?.no_index || false}
-      title={title}
-      description={description}
-      canonical={canonicalURL.toString()}
-      openGraph={{
-        basic: {
-          title: isHome ? "HydroGrow : l'avenir est local" : Astro.props.title,
-          url: canonicalURL.toString(),
-          type: `${seo?.open_graph_type || "website"}`,
-          image: image,
-        },
-        optional: {
-          description: description,
-          siteName: site.site_title,
-        },
-        image: {
-          url: image,
-          alt: image_alt,
-        },
-      }}
-      twitter={{
-        creator: `${seo?.author_twitter_handle || site.twitter_site}`,
-        site: `${site.twitter_site}`,
-        card: "summary_large_image",
-      }}
-    />
+    <title>{title}</title>
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex || seo?.no_index ? "noindex, follow" : "index, follow"} />
+    <meta property="og:title" content={isHome ? "HydroGrow : l'avenir est local" : Astro.props.title} />
+    <meta property="og:type" content={seo?.open_graph_type || "website"} />
+    <meta property="og:image" content={image} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={site.site_title} />
+    <meta property="og:image:url" content={image} />
+    <meta property="og:image:alt" content={image_alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={site.twitter_site} />
+    <meta name="twitter:creator" content={seo?.author_twitter_handle || site.twitter_site} />
     <script type="application/ld+json" set:html={structuredData} is:inline />
     <Analytics />
   </head>
