@@ -34,8 +34,6 @@
     "@astrojs/rss": "^4.0.19",
     "@sudtech-innovations/lint": "file:paquets/sudtech-innovations-lint-0.1.0.tgz",
     "@tailwindcss/typography": "^0.5.20",
-    "@types/markdown-it": "^14.1.2",
-    "astro-seo": "^0.6.0",
     "github-slugger": "^2.0.0",
     "markdown-it": "^15.0.3",
     "prettier": "^3.6.2",
