@@ -2,13 +2,13 @@
 import { typo } from "../typography";
 
 const components: Record<string, any> = {};
-const componentImports = import.meta.glob("../../components/**/*.{jsx,tsx,astro}", {
+const componentImports = import.meta.glob("../../components/**/*.astro", {
   eager: true,
 });
 
 Object.entries(componentImports).forEach(([path, mod]: [string, any]) => {
-  // Normalize path: strip leading ../../components/ and .jsx extension
-  let rel = path.replace("../../components/", "").replace(/\.(jsx|tsx|astro)$/, "");
+  // Normalize path: strip leading ../../components/ and .astro extension
+  let rel = path.replace("../../components/", "").replace(/\.astro$/, "");
   const parts = rel.split("/");
   // If last two segments duplicate (e.g. feature/feature, hero/hero) drop the final
   if (parts.length > 1 && parts[parts.length - 1] === parts[parts.length - 2]) {

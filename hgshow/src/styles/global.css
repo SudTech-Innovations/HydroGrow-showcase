@@ -468,7 +468,7 @@ html.vt-off * {
   }
 }
 
-/* ---------- Navigation (components/layouts/navigation.jsx) ---------- */
+/* ---------- Navigation (components/layouts/navigation.astro) ---------- */
 
 /* Point vert sous la page active, rappel du point de la marque */
 .nav-link.is-active::after {
@@ -527,14 +527,14 @@ html.vt-off * {
 .nav-burger-line:nth-child(3) {
   transform: translateY(6px);
 }
-.nav-burger.is-open .nav-burger-line:nth-child(1) {
+.nav-burger[aria-expanded="true"] .nav-burger-line:nth-child(1) {
   transform: rotate(45deg);
 }
-.nav-burger.is-open .nav-burger-line:nth-child(2) {
+.nav-burger[aria-expanded="true"] .nav-burger-line:nth-child(2) {
   opacity: 0;
   transform: scaleX(0.2);
 }
-.nav-burger.is-open .nav-burger-line:nth-child(3) {
+.nav-burger[aria-expanded="true"] .nav-burger-line:nth-child(3) {
   transform: rotate(-45deg);
 }
 
