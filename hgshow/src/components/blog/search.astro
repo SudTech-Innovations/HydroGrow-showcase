@@ -37,7 +37,7 @@ const { posts } = Astro.props;
     {
       posts.map((post) => (
         <div data-slug={post.id}>
-          <PostSummary post={post} />
+          <PostSummary post={post} level={2} />
         </div>
       ))
     }

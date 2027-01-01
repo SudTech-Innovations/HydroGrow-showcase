@@ -124,9 +124,9 @@ const blogTags = [
   <body class="min-h-screen flex flex-col bg-night text-mist">
     <Navigation client:load pageUrl={canonicalURL} blogTags={blogTags} />
 
-    <div class="flex-1 outline-none" id="contenu" tabindex="-1">
+    <main class="flex-1 outline-none" id="contenu" tabindex="-1">
       <slot />
-    </div>
+    </main>
     <Footer />
     <SignupModal />
 
@@ -145,10 +145,12 @@ const blogTags = [
           return;
         }
         const targets = document.querySelectorAll(
-          "main h2, section h2, section details, .card-image-wrapper, article, .team-card",
+          "section h2, section details, .card-image-wrapper, article, .team-card",
         );
         targets.forEach(function (el) {
           if (el.closest("header")) return;
+          // Le titre d'une carte apparaît avec sa carte
+          if (el.tagName === "H2" && el.closest(".reveal")) return;
           // Un bloc plus haut que l'écran (texte d'un article) n'atteindrait pas toujours le seuil et resterait invisible
           if (el.offsetHeight > window.innerHeight) return;
           el.classList.add("reveal");

@@ -6,10 +6,13 @@ import type { CollectionEntry } from "astro:content";
 
 interface Props {
   post: CollectionEntry<"blog">;
+  // Niveau du titre : 2 directement sous le titre de la page, 3 sous un titre de section
+  level?: 2 | 3;
 }
 
 // Receive props
-const { post } = Astro.props;
+const { post, level = 3 } = Astro.props;
+const Title = `h${level}` as const;
 const {
   data: { thumb_image, tags, title },
   id: slug,
@@ -47,11 +50,11 @@ const {
       }
     </div>
     <a data-astro-prefetch href={`/blog/${slug}/`} class="block flex-1 group/title">
-      <h3
+      <Title
         class="font-display text-[22px] leading-[26px] text-gray-900 line-clamp-3 transition-colors group-hover/title:text-primary"
       >
         {title}
-      </h3>
+      </Title>
     </a>
     <time datetime={post.data.date.toISOString()} class="block text-[13px] leading-[18px] font-semibold text-mist/70">
       {post.data.date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}

@@ -21,16 +21,14 @@ Object.entries(componentImports).forEach(([path, mod]: [string, any]) => {
 const content_blocks = typo(Astro.props.content_blocks);
 ---
 
-<main id="main-content" tabindex="-1">
-  {
-    content_blocks.map((block: any) => {
-      const key = block._name;
-      const Component = components[key];
-      if (!Component) {
-        console.warn(`Unknown component for block key '${key}'`, block);
-        return null;
-      }
-      return <Component {...block} />;
-    })
-  }
-</main>
+{
+  content_blocks.map((block: any) => {
+    const key = block._name;
+    const Component = components[key];
+    if (!Component) {
+      console.warn(`Unknown component for block key '${key}'`, block);
+      return null;
+    }
+    return <Component {...block} />;
+  })
+}
