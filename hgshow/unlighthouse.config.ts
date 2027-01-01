@@ -18,6 +18,8 @@ export default defineUnlighthouseConfig({
   // Ralentissement standard de Lighthouse. L'option « throttle » d'Unlighthouse 0.20 ne convient pas :
   // elle ne ralentit pas le processeur et simule un réseau mobile même avec --desktop
   lighthouseOptions: {
+    // Script de statistiques fourni par Vercel : il n'existe qu'en ligne, son erreur 404 fausserait le score
+    blockedUrlPatterns: ["*/_vercel/insights/*"],
     throttlingMethod: "simulate",
     throttling: desktop
       ? { rttMs: 40, throughputKbps: 10240, cpuSlowdownMultiplier: 1 }
