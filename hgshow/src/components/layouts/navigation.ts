@@ -46,11 +46,14 @@ export function initNavigation(): void {
   };
 
   for (const { item, button, panel } of menus) {
-    item.addEventListener("mouseenter", () => {
+    // Au doigt, pas de survol : il ouvrirait le sous-menu juste avant que le clic ne le referme
+    item.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "touch") return;
       clearTimeout(closeTimer);
       openMenu(button);
     });
-    item.addEventListener("mouseleave", () => {
+    item.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "touch") return;
       clearTimeout(closeTimer);
       closeTimer = setTimeout(() => openMenu(null), CLOSE_DELAY);
     });
