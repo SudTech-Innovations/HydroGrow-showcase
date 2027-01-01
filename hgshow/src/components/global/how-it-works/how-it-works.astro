@@ -111,7 +111,8 @@ const { steps, note } = Astro.props;
       padding-block: 0;
     }
     .hiw-step > div {
-      opacity: 0.45;
+      /* Étape en retrait, mais lisible : au moins 4,5:1 pour chaque texte */
+      opacity: 0.75;
       transition: opacity 0.5s ease;
     }
     .hiw-step.is-active > div {
