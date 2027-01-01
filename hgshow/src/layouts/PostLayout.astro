@@ -3,7 +3,8 @@ import PostSummary from "@components/blog/summary.astro";
 import Heading from "@components/shared/Heading.astro";
 import Layout, { type SEOProps } from "@layouts/Layout.astro";
 import type { MarkdownLayoutProps } from "astro";
-import { getImage, Image } from "astro:assets";
+import { getImage } from "astro:assets";
+import Cover from "../components/blog/cover.astro";
 import { resolveImage } from "../shared/images";
 import { getCollection } from "astro:content";
 
@@ -134,22 +135,7 @@ const jsonLd = {
               </ul>
             </div>
           </div>
-          {
-            featured_image.image && (
-              <div class=" mb-16 xl:mb-12 overflow-hidden">
-                <div class="max-w-[1200px] max-h-96  lg:max-h-[666px] w-full h-[666px]">
-                  <Image
-                    width={1200}
-                    widths={[640, 1200, 1600]}
-                    sizes="(min-width: 1024px) 1200px, (min-width: 690px) 100vw, 690px"
-                    src={resolveImage(featured_image.image)}
-                    class="w-full h-full  max-w-full max-h-full object-cover rounded-[20px]"
-                    alt={featured_image.image_alt}
-                  />
-                </div>
-              </div>
-            )
-          }
+          {featured_image.image && <Cover image={featured_image.image} alt={featured_image.image_alt} />}
           <div class="max-w-4xl mx-auto prose lg:prose-xl">
             <div>
               <slot />

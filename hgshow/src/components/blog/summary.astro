@@ -8,10 +8,12 @@ interface Props {
   post: CollectionEntry<"blog">;
   // Niveau du titre : 2 directement sous le titre de la page, 3 sous un titre de section
   level?: 2 | 3;
+  // Première carte visible à l'arrivée : image chargée sans attendre
+  priority?: boolean;
 }
 
 // Receive props
-const { post, level = 3 } = Astro.props;
+const { post, level = 3, priority = false } = Astro.props;
 const Title = `h${level}` as const;
 const {
   data: { thumb_image, tags, title },
@@ -27,7 +29,8 @@ const {
       transition:persist={`blog-image-${slug}`}
       src={resolveImage(thumb_image.image)}
       alt={thumb_image.image_alt || title}
-      loading="lazy"
+      loading={priority ? "eager" : "lazy"}
+      fetchpriority={priority ? "high" : undefined}
       width={800}
       widths={[400, 800]}
       sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"

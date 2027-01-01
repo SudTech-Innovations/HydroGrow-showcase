@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { resolveImage } from "../../../shared/images";
+import { photo, resolveImage } from "../../../shared/images";
 import Button from "../../shared/Button.astro";
 import Heading from "../../shared/Heading.astro";
 import Text from "../../shared/Text.astro";
@@ -39,6 +39,13 @@ const { title, description, tagline, button, image, image_alt, hero_images, app_
 // Check if we're using multiple images or single image
 const hasMultipleImages = hero_images && hero_images.length > 0;
 const hasSingleImage = image && image_alt;
+
+// Largeur réelle du visuel selon l'écran : le navigateur choisit le fichier d'après elle
+const fullSizes =
+  "(min-width: 1500px) 836px, (min-width: 1280px) calc(100vw - 664px), (min-width: 1024px) calc(100vw - 608px), (min-width: 720px) 672px, calc(100vw - 48px)";
+// Deux photos côte à côte
+const halfSizes =
+  "(min-width: 1500px) 410px, (min-width: 1280px) calc(50vw - 340px), (min-width: 1024px) calc(50vw - 312px), (min-width: 720px) 330px, calc(50vw - 30px)";
 ---
 
 <section class="relative isolate pt-24 bg-night overflow-hidden">
@@ -76,9 +83,10 @@ const hasSingleImage = image && image_alt;
               <Image
                 src={resolveImage(heroImage.image)}
                 alt={heroImage.image_alt || ""}
+                {...photo}
                 width={i === 0 ? 1200 : 700}
-                widths={i === 0 ? [640, 960, 1200] : [320, 500, 700]}
-                sizes={i === 0 ? "(min-width: 1024px) 680px, 100vw" : "(min-width: 1024px) 340px, 50vw"}
+                widths={i === 0 ? [480, 640, 800, 960, 1200] : [320, 500, 700]}
+                sizes={i === 0 ? fullSizes : halfSizes}
                 fetchpriority={i === 0 ? "high" : undefined}
                 loading="eager"
                 class={`hero-in hero-in-img w-full rounded-[28px] bg-deep object-cover ring-1 ring-pixel/50 ${i === 0 ? "col-span-2 aspect-16/9 lg:aspect-2/1" : "aspect-4/3 lg:aspect-3/2"}`}
@@ -92,9 +100,10 @@ const hasSingleImage = image && image_alt;
             <Image
               src={resolveImage(image)}
               alt={image_alt || ""}
+              {...photo}
               width={1400}
-              widths={[640, 960, 1400]}
-              sizes="(min-width: 1280px) 680px, (min-width: 1024px) 560px, 100vw"
+              widths={[480, 640, 800, 960, 1400]}
+              sizes={fullSizes}
               loading={"eager"}
               fetchpriority="high"
               class="aspect-6/5 w-full object-cover rounded-[28px] bg-deep shadow-xl ring-1 ring-pixel/50"

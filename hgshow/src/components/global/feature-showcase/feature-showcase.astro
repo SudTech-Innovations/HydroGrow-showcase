@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { resolveImage } from "../../../shared/images";
+import { photo, resolveImage } from "../../../shared/images";
 import Button from "../../shared/Button.astro";
 import Heading from "../../shared/Heading.astro";
 import SectionHead from "../../shared/SectionHead.astro";
@@ -44,12 +44,13 @@ const { title, title_suffix, description, features } = Astro.props;
               <Image
                 src={resolveImage(f.image)}
                 alt={f.image_alt}
+                {...photo}
                 width={f.wide ? 1600 : 900}
                 widths={f.wide ? [480, 800, 1200, 1600] : [400, 700, 900]}
                 sizes={
                   f.wide
                     ? "(min-width: 1280px) 780px, (min-width: 1024px) 66vw, 100vw"
-                    : "(min-width: 1280px) 380px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                    : "(min-width: 1280px) 380px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, calc(100vw - 48px)"
                 }
                 class="absolute inset-0 h-full w-full object-cover"
                 style={f.focus && `object-position: ${f.focus}`}

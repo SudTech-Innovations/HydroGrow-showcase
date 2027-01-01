@@ -34,7 +34,7 @@ const { page, posts, badge } = Astro.props satisfies Props;
   />
   <div class="max-w-7xl mx-auto px-6 lg:px-14">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 items-stretch">
-      {posts && posts.map((post) => <PostSummary post={post} level={2} />)}
+      {posts && posts.map((post, i) => <PostSummary post={post} level={2} priority={i === 0} />)}
     </div>
   </div>
 </section>

@@ -6,6 +6,9 @@ const assets = import.meta.glob<ImageMetadata>("/src/assets/images/**/*.{webp,pn
   import: "default",
 });
 
+/** Encodage des grandes photos : à qualité voisine, l'AVIF pèse nettement moins que le WebP par défaut */
+export const photo = { format: "avif", quality: 60 } as const;
+
 /**
  * Traduit un chemin écrit dans les contenus (« /images/blog/photo.webp ») en image à optimiser.
  * Le build s'arrête si le fichier n'est pas dans src/assets/images.

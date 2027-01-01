@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { resolveImage } from "../../../shared/images";
+import { photo, resolveImage } from "../../../shared/images";
 import Heading from "../../shared/Heading.astro";
 import Modal from "../../shared/Modal.astro";
 import VideoPlayer from "../../shared/VideoPlayer.astro";
@@ -72,9 +72,10 @@ const { title, title_suffix, description, timeline, video } = Astro.props;
         <Image
           src={resolveImage(video.image)}
           alt={video.image_alt}
+          {...photo}
           width={1296}
-          widths={[480, 720, 1296]}
-          sizes="(min-width: 1024px) 660px, 100vw"
+          widths={[480, 720, 960, 1296]}
+          sizes={`(min-width: 1024px) ${timeline ? 460 : 660}px, calc(100vw - 48px)`}
           class={`w-full rounded-[28px] object-cover ${timeline ? "aspect-4/3 lg:aspect-[1/1.1]" : "aspect-video"}`}
           loading="lazy"
         />
