@@ -62,6 +62,18 @@ npm run check:external -- --all # tout src/ et data/
 
 Chaque adresse reçoit une requête (`HEAD`, puis `GET` si le serveur la refuse). Sont signalés comme **cassés** (code de sortie 1) : les 404, les 410 et les domaines introuvables. Sont **à vérifier** : les adresses déplacées définitivement (à mettre à jour), les délais dépassés, et les réponses 403, 429 ou 5xx, fréquentes quand un site refuse les robots. Le fichier et la ligne de chaque occurrence sont indiqués.
 
+## Analyse Lighthouse
+
+[Unlighthouse](https://unlighthouse.dev) mesure toutes les pages du sitemap (performance, accessibilité, bonnes pratiques, SEO), en simulant un mobile. L'analyse porte sur le site construit, servi en local :
+
+```bash
+npm run build
+npm run preview       # à laisser tourner
+npm run lighthouse    # dans un autre terminal : rapport interactif dans le navigateur
+```
+
+`npm run lighthouse:ci` fait la même analyse sans interface et écrit les scores dans `.unlighthouse/` (ignoré par git). Ajouter `-- --desktop` pour simuler un ordinateur. Réglages : `unlighthouse.config.ts`.
+
 ## Contenu
 
 | Quoi | Où |

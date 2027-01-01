@@ -13,7 +13,9 @@
     "check:types": "astro check",
     "test": "node --test \"integrations/**/*.test.mjs\" \"src/**/*.test.mjs\"",
     "astro": "astro",
-    "lint": "hydrogrow-lint"
+    "lint": "hydrogrow-lint",
+    "lighthouse": "unlighthouse",
+    "lighthouse:ci": "unlighthouse-ci"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.7",
@@ -41,6 +43,7 @@
     "subset-font": "^2.10.0",
     "typescript": "^5.9.3",
     "ultrahtml": "^1.7.0",
+    "unlighthouse": "^0.20.0",
     "yaml": "^2.9.1"
   },
   "engines": {
