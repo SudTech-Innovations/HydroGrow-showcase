@@ -63,7 +63,7 @@ const relatedPosts = allPosts
 const cover = featured_image?.image ? resolveImage(featured_image.image) : null;
 const shareImage = cover ? (await getImage({ src: cover, width: 1200, format: "jpg" })).src : null;
 const seo = {
-  ...(props.seo ?? {}),
+  ...props.seo,
   page_description: props.seo?.page_description ?? null,
   featured_image: shareImage ?? props.seo?.featured_image ?? null,
   featured_image_alt: featured_image?.image_alt ?? props.seo?.featured_image_alt ?? null,

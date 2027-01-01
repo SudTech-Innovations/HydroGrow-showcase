@@ -37,7 +37,7 @@ function extractVimeoId(url: string): string {
   if (/^\d+$/.test(url)) return url;
 
   // Extract from various Vimeo URL formats
-  const vimeoRegex = /(?:vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/(?:[^\/]*)\/videos\/|album\/(?:\d+)\/video\/|video\/|))(\d+)(?:$|\/|\?)/;
+  const vimeoRegex = /(?:vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/(?:[^/]*)\/videos\/|album\/(?:\d+)\/video\/|video\/|))(\d+)(?:$|\/|\?)/;
   const match = url.match(vimeoRegex);
 
   return match ? match[1] : url;

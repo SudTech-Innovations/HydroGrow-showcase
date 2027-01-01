@@ -146,7 +146,7 @@ function linksInData(source, offset, text, add, publicOnly = () => false) {
       const looksLikeLink = /^(\/|#|https?:\/\/(www\.)?hydrogrow\.fr)/.test(value) && !/\s/.test(value);
       if (
         looksLikeLink &&
-        !/_alt$/.test(key) &&
+        !key.endsWith("_alt") &&
         (LINK_KEY.test(key) || /^\/(images|videos)\//.test(value) || /^https?:/.test(value))
       ) {
         add(value, lineAt(text, start), { assets: !publicOnly(keys) });
