@@ -48,8 +48,8 @@ const generatePageLinks = (): PageLink[] => {
   });
 
   // Calculate range
-  let rangeStart = Math.max(2, currentPage - delta);
-  let rangeEnd = Math.min(lastPage - 1, currentPage + delta);
+  const rangeStart = Math.max(2, currentPage - delta);
+  const rangeEnd = Math.min(lastPage - 1, currentPage + delta);
 
   // Add left ellipsis if needed
   if (rangeStart > 2) {

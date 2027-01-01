@@ -137,14 +137,14 @@ const blogTags = [
         document.querySelectorAll(".img-float").forEach(function (el, i) {
           el.dataset.fv = String(i % 3);
         });
-        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (reduce || !("IntersectionObserver" in window)) {
           document.querySelectorAll(".dg, .rings").forEach(function (el) {
             el.classList.add("is-visible");
           });
           return;
         }
-        var targets = document.querySelectorAll(
+        const targets = document.querySelectorAll(
           "main h2, section h2, section details, .card-image-wrapper, article, .team-card",
         );
         targets.forEach(function (el) {
@@ -153,10 +153,10 @@ const blogTags = [
           if (el.offsetHeight > window.innerHeight) return;
           el.classList.add("reveal");
         });
-        var io = new IntersectionObserver(
+        const io = new IntersectionObserver(
           function (entries) {
             // Décalage par lot, dans l'ordre d'affichage, plafonné (évite qu'un élément tardif passe avant les autres)
-            var k = 0;
+            let k = 0;
             entries
               .filter(function (e) {
                 return e.isIntersecting;
@@ -177,7 +177,7 @@ const blogTags = [
           io.observe(el);
         });
 
-        var ticking = false;
+        let ticking = false;
         function update() {
           // Révèle d'office ce qui a été dépassé par un saut de scroll (ancre, retour de page…)
           document.querySelectorAll(".reveal:not(.is-visible)").forEach(function (el) {

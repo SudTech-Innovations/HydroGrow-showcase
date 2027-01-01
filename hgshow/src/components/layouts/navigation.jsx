@@ -296,6 +296,7 @@ export default function Navigation({ pageUrl, blogTags = [] }) {
                     />
                   </button>
                   {/* pt-3 : pont invisible entre le lien et le panneau, pour le survol */}
+                  {/* oxlint-disable-next-line hydrogrow/acces-clavier -- écoute Échap et les flèches de ses liens */}
                   <div
                     id={`nav-panel-${i}`}
                     className={cx(`nav-panel absolute left-1/2 top-full pt-3 ${open ? "is-open" : ""}`)}
