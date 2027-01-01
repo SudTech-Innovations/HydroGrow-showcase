@@ -23,8 +23,9 @@
   --color-alert: #ff7a6b; /* Erreur */
 
   /* Typographie */
-  --font-display: "Cal Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Cal Sans", "Cal Sans Arial", "Cal Sans Roboto", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter Arial", "Inter Roboto", ui-sans-serif, system-ui, sans-serif;
 
   /* Rayons (planche 13) : boutons 14, cartes 20, grands blocs 28 */
   --radius-button: 14px;
@@ -43,6 +44,71 @@
   --color-gray-700: #d6e4df;
   --color-gray-800: #e4efe9;
   --color-gray-900: #eaf3ee;
+}
+
+/* Polices de remplacement, affichées le temps que Cal Sans et Inter arrivent : Arial (Windows, Apple) ou Roboto
+   (Android), ramenées à la même largeur et à la même hauteur pour que le texte ne bouge pas ensuite.
+   size-adjust = largeur des textes du site dans la police voulue / dans celle de remplacement ;
+   ascent et descent = ceux de la police voulue / size-adjust. À recalculer si une police change. */
+@font-face {
+  font-family: "Inter Arial";
+  font-weight: 100 500;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 106.43%;
+  ascent-override: 91.02%;
+  descent-override: 22.66%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: "Inter Arial";
+  font-weight: 600 900;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 100.96%;
+  ascent-override: 95.95%;
+  descent-override: 23.89%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: "Inter Roboto";
+  font-weight: 100 500;
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 107.25%;
+  ascent-override: 90.33%;
+  descent-override: 22.49%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: "Inter Roboto";
+  font-weight: 600 900;
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 107.51%;
+  ascent-override: 90.11%;
+  descent-override: 22.44%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: "Cal Sans Arial";
+  font-weight: 400;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 90.86%;
+  ascent-override: 110.06%;
+  descent-override: 33.02%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: "Cal Sans Roboto";
+  font-weight: 400;
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 97.03%;
+  ascent-override: 103.06%;
+  descent-override: 30.92%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
 }
 
 @layer base {

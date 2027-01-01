@@ -10,8 +10,11 @@ interface Props {
 const { posts } = Astro.props;
 ---
 
-{/* Masquée sans JavaScript : la liste paginée reste alors le moyen de parcourir le blog */}
-<div data-blog-search hidden class="max-w-7xl mx-auto px-6 lg:px-14 pt-12">
+{
+  /* Masquée sans JavaScript : la liste paginée reste alors le moyen de parcourir le blog.
+    Affichée par le CSS, dès le premier rendu : révélée par le script, elle pousserait la liste vers le bas */
+}
+<div data-blog-search class="hidden [.js_&]:block max-w-7xl mx-auto px-6 lg:px-14 pt-12">
   <form role="search" class="relative max-w-2xl mx-auto">
     <label for="blog-search" class="sr-only">Rechercher un article</label>
     <i
@@ -129,7 +132,6 @@ const { posts } = Astro.props;
       update();
     });
 
-    root.hidden = false;
     input.value = new URLSearchParams(location.search).get("q") ?? "";
     if (input.value) update();
   }

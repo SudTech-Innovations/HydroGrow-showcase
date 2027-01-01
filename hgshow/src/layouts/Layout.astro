@@ -2,6 +2,8 @@
 // Polices et icônes servies par le site : aucun appel à un service tiers
 import "@fontsource-variable/inter/wght.css";
 import "@fontsource/cal-sans/400.css";
+import interFile from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import calSansFile from "@fontsource/cal-sans/files/cal-sans-latin-400-normal.woff2?url";
 import "@phosphor-icons/web/regular";
 import "../styles/global.css";
 import { getCollection } from "astro:content";
@@ -86,6 +88,9 @@ const blogTags = [
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
     <link rel="icon" href="/images/favicon.png?v=3" sizes="192x192" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+    {/* Polices de tous les textes : demandées d'emblée, sans attendre la lecture du CSS */}
+    <link rel="preload" href={interFile} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={calSansFile} as="font" type="font/woff2" crossorigin />
     <meta name="generator" content={Astro.generator} />
     <script is:inline>
       document.documentElement.classList.add("js");
