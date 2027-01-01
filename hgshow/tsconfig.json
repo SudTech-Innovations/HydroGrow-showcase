@@ -11,8 +11,6 @@
       "@layouts/*": ["src/layouts/*"],
       "@public/*": ["public/*"]
     },
-    "strictNullChecks": true,
-    "jsx": "react-jsx",
-    "jsxImportSource": "preact"
+    "strictNullChecks": true
   }
 }

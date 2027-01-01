@@ -1,6 +1,6 @@
 # HydroGrow : site vitrine
 
-Site de présentation d'HydroGrow, en ligne sur [hydrogrow.fr](https://hydrogrow.fr). Construit avec Astro, Preact et Tailwind CSS, hébergé sur Vercel.
+Site de présentation d'HydroGrow, en ligne sur [hydrogrow.fr](https://hydrogrow.fr). Construit avec Astro et Tailwind CSS, hébergé sur Vercel.
 
 ## Développement
 

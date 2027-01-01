@@ -10,7 +10,7 @@ import { getCollection } from "astro:content";
 import Analytics from "@vercel/analytics/astro";
 import Footer from "@components/layouts/footer.astro";
 import SignupModal from "@components/shared/SignupModal.astro";
-import Navigation from "@components/layouts/navigation";
+import Navigation from "@components/layouts/navigation.astro";
 import site from "@data/site.json";
 import company from "@data/company.json";
 
@@ -114,7 +114,7 @@ const blogTags = [
     <Analytics />
   </head>
   <body class="min-h-screen flex flex-col bg-night text-mist">
-    <Navigation client:load pageUrl={canonicalURL} blogTags={blogTags} />
+    <Navigation pageUrl={canonicalURL} blogTags={blogTags} />
 
     <main class="flex-1 outline-none" id="contenu" tabindex="-1">
       <slot />
