@@ -26,5 +26,11 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run check:types
+      # Images déjà converties (AVIF) : seules les nouvelles sont refaites. npm ci efface node_modules, d'où sa place ici.
+      - uses: actions/cache@v4
+        with:
+          path: hgshow/node_modules/.astro/assets
+          key: images-${{ hashFiles('hgshow/src/**/*.{avif,gif,jpeg,jpg,png,webp}', 'hgshow/src/**/*.astro', 'hgshow/src/shared/images.ts', 'hgshow/package-lock.json') }}
+          restore-keys: images-
       # Le build échoue si un lien interne est obsolète (integrations/links)
       - run: npm run build
